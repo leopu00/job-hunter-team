@@ -1551,5 +1551,6 @@
   "wizard.telegram.skipped_title": "Telegram opcional — omitido",
   "wizard.telegram.pair_body": "Conecta siempre un token recién generado: crea un bot nuevo en BotFather o haz /revoke del token de uno existente. Luego ejecuta estos comandos en un terminal del host:\n\n  jht telegram pair assistente\n  jht telegram pair capitano\n  jht telegram pair mentor\n\nCada comando pide el token sin mostrarlo (automatización: {\"bot_token\": ...} como JSON en la entrada estándar) y luego muestra un código de un solo uso que envías al bot desde tu Telegram: el chat id nunca se escribe. Un token antiguo puede haber sido leído ya por los agentes, aunque ya no aparezca en ~/.jht; un token que el servicio ya vio se rechaza con rotation_required.\n\nComprueba el resultado con: jht telegram status",
   "wizard.telegram.pair_title": "Telegram se conecta en el host",
-  "wizard.key.host_file_hint": "Un archivo con la clave en tu ordenador: pásalo a --api-key-file y el setup lo guarda por ti."
+  "wizard.key.host_file_hint": "Un archivo con la clave en tu ordenador: pásalo a --api-key-file y el setup lo guarda por ti.",
+  "analysis_note.held": "La posición #{id} espera revisión tras tres notas de análisis incompletas. La cola automática del Analista la omitirá hasta guardar una nota válida o una corrección manual."
 }

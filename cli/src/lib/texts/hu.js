@@ -327,4 +327,5 @@ export default {
   "budget.error_pace_no_budget": "Nincs elosztható keret: állíts be egyet a --usd-vel és egy időszakkal.",
   "budget.error_config": "Nem található beállítás: először futtasd a jht setup parancsot.",
   "budget.error_unreadable": "A beállítás (jht.config.json) nem olvasható: semmi sem változott.",
+  "agents.analysis_note_holds": "Felülvizsgálatra váró elemzések: {n} ({ids}).",
 };

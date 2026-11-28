@@ -1,0 +1,9 @@
+{
+  "en": {"short":"EXCLUDED: [DEAD_LINK] The listing is unavailable.","valid":"EXCLUDED: [DEAD_LINK] The listing did not open during my latest verification.\n\nI could review this decision if a working listing becomes available."},
+  "it": {"short":"EXCLUDED: [DEAD_LINK] Annuncio non disponibile.","valid":"EXCLUDED: [DEAD_LINK] L’annuncio non si apre durante la mia ultima verifica.\n\nPotrei rivedere il giudizio se fosse disponibile un annuncio accessibile."},
+  "de": {"short":"EXCLUDED: [DEAD_LINK] Anzeige nicht verfügbar.","valid":"EXCLUDED: [DEAD_LINK] Die Anzeige ließ sich bei meiner letzten Prüfung nicht öffnen.\n\nIch könnte dieses Urteil bei einer wieder erreichbaren Anzeige überprüfen."},
+  "es": {"short":"EXCLUDED: [DEAD_LINK] Anuncio no disponible.","valid":"EXCLUDED: [DEAD_LINK] El anuncio no se abrió durante mi última comprobación.\n\nPodría revisar este juicio si hubiera un anuncio accesible."},
+  "fr": {"short":"EXCLUDED: [DEAD_LINK] Annonce indisponible.","valid":"EXCLUDED: [DEAD_LINK] L’annonce ne s’est pas ouverte lors de ma dernière vérification.\n\nJe pourrais revoir ce jugement si une annonce accessible devenait disponible."},
+  "pt": {"short":"EXCLUDED: [DEAD_LINK] Anúncio não disponível.","valid":"EXCLUDED: [DEAD_LINK] O anúncio não abriu durante a minha última verificação.\n\nPoderia rever este juízo se surgisse um anúncio acessível."},
+  "hu": {"short":"EXCLUDED: [DEAD_LINK] A hirdetés nem elérhető.","valid":"EXCLUDED: [DEAD_LINK] A hirdetés nem nyílt meg a legutóbbi ellenőrzésem során.\n\nFelülvizsgálhatnám ezt az ítéletet, ha elérhető hirdetés állna rendelkezésre."}
+}

@@ -74,7 +74,7 @@ const ALL_TOKENS = ["NOTE_MISMATCH", "EXCLUDED", ...META_TOKENS];
 const STOP = `(?:\\n?\\s*(?:${ALL_TOKENS.join("|")})\\s*:)`;
 
 const TAGGED_RE = new RegExp(
-  `(NOTE_MISMATCH|EXCLUDED)\\s*:\\s*(?:\\[([^\\]]+)\\]\\s*)?([\\s\\S]*?)(?=${STOP}|$)`,
+  `(NOTE_MISMATCH|EXCLUDED)\\s*:\\s*(?:\\[([^\\]]+)\\]\\s*)?([\\s\\S]*?)(?=${STOP}|\\n[ \t]*\\n|$)`,
   "g",
 );
 

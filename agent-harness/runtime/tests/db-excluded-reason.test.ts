@@ -71,8 +71,8 @@ describe("the reason of an exclusion", () => {
       expect(refused.content).toContain("EXCLUDED REJECTED");
       expect(db.prepare("SELECT status, notes, title FROM positions WHERE id = 1").get()).toEqual({ status: "checked", notes: null, title: "Software Engineer" });
     }
-    expect((await run(["position", "1", "--status", "excluded", "--notes", "EXCLUDED: [DEAD_LINK] 404"])).ok).toBe(true);
-    expect(db.prepare("SELECT status, notes FROM positions WHERE id = 1").get()).toEqual({ status: "excluded", notes: "EXCLUDED: [DEAD_LINK] 404" });
+    expect((await run(["position", "1", "--status", "excluded", "--notes", "EXCLUDED: [DEAD_LINK] The listing did not open during my latest verification. I could review this if a working listing becomes available."])).ok).toBe(true);
+    expect(db.prepare("SELECT status, notes FROM positions WHERE id = 1").get()).toEqual({ status: "excluded", notes: "EXCLUDED: [DEAD_LINK] The listing did not open during my latest verification. I could review this if a working listing becomes available." });
     db.close();
   });
 
@@ -83,9 +83,9 @@ describe("the reason of an exclusion", () => {
       const done = await run(args);
       expect(done.ok, `${args.join(" ")} -> ${done.content}`).toBe(ok);
     };
-    await step(["position", "1", "--notes", "EXCLUDED: [SENIORITY] 8 years required"], true);
+    await step(["position", "1", "--notes", "EXCLUDED: [SENIORITY] The listing explicitly requires eight years of experience. A lower published requirement would change this judgement."], true);
     await step(["position", "1", "--status", "excluded"], true);
-    await step(["position", "2", "--notes", "just a remark"], true);
+    await step(["position", "2", "--notes", "The saved listing contains a potentially suitable role. A verified change in requirements could change this judgement."], true);
     await step(["position", "2", "--status", "excluded"], false);
     db.close();
   });
@@ -93,7 +93,7 @@ describe("the reason of an exclusion", () => {
   it("does not ask for a reason on an edit that is not an exclusion", async () => {
     const db = seeded(join(root, "ours3.db"));
     const run = update(db);
-    for (const args of [["position", "1", "--title", "Plain edit"], ["position", "2", "--notes", "a remark, not an exclusion"]]) {
+    for (const args of [["position", "1", "--title", "Plain edit"], ["position", "2", "--notes", "The saved listing supports this specific analysis decision. A verified change in the stated requirements could change it."]]) {
       const done = await run(args);
       expect(done.ok, `${args.join(" ")} -> ${done.content}`).toBe(true);
     }

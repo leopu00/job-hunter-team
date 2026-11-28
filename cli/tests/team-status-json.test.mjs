@@ -79,3 +79,12 @@ test('the system of the host: a VPS is Linux; in the container the share of the 
 test('hostWhere puts the two together', () => {
   assert.deepEqual(hostWhere({ env: { JHT_HOST_TYPE: 'vps' } }), { host_type: 'vps', host_os: 'linux' });
 });
+
+test('held analysis notes remain visible in status and corrupt local state does not block status', () => {
+  mkdirSync(join(process.env.JHT_HOME, 'state'), { recursive: true });
+  const file = join(process.env.JHT_HOME, 'state', 'analysis-note-refusals.json');
+  writeFileSync(file, JSON.stringify({ '1': { refusals: 3 }, '2': { refusals: 2 } }));
+  assert.deepEqual(jsonOf(null).analysis_note_holds, { count: 1, position_ids: [1] });
+  writeFileSync(file, 'bad');
+  assert.deepEqual(jsonOf(null).analysis_note_holds, { count: 0, position_ids: [] });
+});

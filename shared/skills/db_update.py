@@ -35,6 +35,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 
 from _db import get_db, ensure_schema, resolve_company_id, link_positions_to_company, _column_exists, LOCATION_PRECISIONS, SENIORITY_LEVELS
 from external_content import normalize_external_inline_fields
+import analysis_note_guard
 import role_taxonomy
 import maintenance_log
 import event_wake
@@ -303,7 +304,7 @@ def update_position(args):
     # nessuna entry viene scritta nel transition log.
     previous_status = None
     previous_notes = None
-    if args.status:
+    if args.status or getattr(args, "notes", None) is not None:
         row = conn.execute(
             "SELECT status, notes FROM positions WHERE id = ?", (args.id,)
         ).fetchone()
@@ -323,6 +324,20 @@ def update_position(args):
             )
             conn.close()
             sys.exit(1)
+    actor = os.environ.get('JHT_AGENT_NAME') or os.environ.get('JHT_AGENT_DIR', '').split('/')[-1] or 'unknown'
+    if analysis_note_guard.is_analyst(actor) and (
+            getattr(args, 'notes', None) is not None or args.status in ('checked', 'excluded')):
+        written = interpret_escapes(args.notes) if args.notes is not None else previous_notes
+        count = analysis_note_guard.sentence_count(written)
+        if count < 2:
+            if conn.execute('SELECT 1 FROM positions WHERE id=?', (args.id,)).fetchone():
+                message = analysis_note_guard.refuse(conn, args.id, count)
+            else:
+                message = f'ANALYSIS NOTE REJECTED: position {args.id} not found'
+            print(message, file=sys.stderr)
+            conn.close()
+            sys.exit(1)
+
     precision_floor = _checked_place_gate(conn, args, previous_status)
 
     # `getattr`: update_position è invocata anche con Namespace costruiti a
@@ -682,6 +697,8 @@ def update_position(args):
         changed.append(f"[{m_action}] {n} event(s)")
 
     conn.commit()
+    if args.notes:
+        analysis_note_guard.clear(conn, args.id)
     print(f"Position {args.id} updated: {', '.join(changed)}")
     conn.close()
     if args.status and previous_status != args.status:

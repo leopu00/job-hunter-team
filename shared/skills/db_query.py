@@ -61,6 +61,7 @@ Queste code sono SOLA LETTURA sul portafoglio; l'unica scrittura di questo
 file è il watermark di calibrazione (un file in profile/, non il DB).
 """
 
+import analysis_note_guard
 import argparse
 import json
 import sys
@@ -1215,6 +1216,8 @@ def role_queue_count(conn, role, for_agent=None):
     if entry is None:
         return 0
     source, where = entry
+    if role == 'analista':
+        where += ' AND ' + analysis_note_guard.queue_where(conn)
     if for_agent and role in queue_claims.ROLES and queue_claims.role_of(for_agent) == role:
         taken = queue_claims.claimed_by_others(role, str(for_agent).strip().lower())
         if taken:
@@ -1288,7 +1291,7 @@ def next_for_role(role, min_score=None, older_than_days=None, limit=None,
         rows = _claimed_queue(role, conn.execute(f"""
             SELECT p.id, p.title, p.company, p.found_at, COUNT(*) OVER () AS _total
             FROM positions p
-            WHERE {ANALYST_QUEUE_WHERE}
+            WHERE {ANALYST_QUEUE_WHERE} AND {analysis_note_guard.queue_where(conn)}
             ORDER BY p.found_at ASC
         """).fetchall(), lim)
         label = "New positions ready for analysis"

@@ -623,7 +623,7 @@ function fullSnapshot(db: Database) {
 
 const LONG = "a note that is well over forty characters long, to be cut";
 const ANALISTA_UPDATES: string[][] = [
-  ["position", "2", "--status", "checked", "--notes", "EXPERIENCE_REQUIRED: 3\\nSENIORITY_JD: mid", "--jd-summary", "**Backend** \\u2705\\n- builds APIs",
+  ["position", "2", "--status", "checked", "--notes", "EXPERIENCE_REQUIRED: 3\\nSENIORITY_JD: mid\\n\\nThe saved listing supports this specific analysis decision. A verified change in the stated requirements could change it.", "--jd-summary", "**Backend** \\u2705\\n- builds APIs",
     "--loc-city", "Milan", "--loc-country", "Italy", "--loc-country-code", "IT", "--work-mode", "hybrid", "--salary-estimated-min", "40000",
     "--salary-estimated-max", "50000", "--salary-estimated-currency", "EUR", "--salary-estimated-source", "glassdoor", "--role-family", "Backend"],
   ["position", "2", "--status", "excluded", "--notes", "EXCLUDED: [GEO] onsite only in Tokyo"],

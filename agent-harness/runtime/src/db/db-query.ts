@@ -21,6 +21,8 @@
  * enrichment policy.
  */
 
+import { noteHeldIds } from "../../../../shared/analysis-note-state.js";
+import { noteHome } from "./db-update.ts";
 import { parseArgv, type CommandSpec } from "./argv.ts";
 import { extractLinkedinJobId } from "./dedup.ts";
 import { Fence, flattenExternalValue } from "./external-content.ts";
@@ -1261,7 +1263,7 @@ function queue(db: Database, role: string, lim: number, asJson: boolean, gate: Q
     sql = `
             SELECT p.id, p.title, p.company, p.found_at, COUNT(*) OVER () AS _total
             FROM positions p
-            WHERE p.status = 'new'
+            WHERE p.status = 'new' ${noteHeldIds(noteHome(db)).length ? `AND p.id NOT IN (${noteHeldIds(noteHome(db)).join(',')})` : ''}
             ORDER BY p.found_at ASC
             LIMIT ?
         `;

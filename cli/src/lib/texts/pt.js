@@ -327,4 +327,5 @@ export default {
   "budget.error_pace_no_budget": "Não há orçamento para distribuir: define um com --usd e um período.",
   "budget.error_config": "Nenhuma configuração encontrada: corre primeiro jht setup.",
   "budget.error_unreadable": "A configuração (jht.config.json) não se lê: nada foi alterado.",
+  "agents.analysis_note_holds": "Notas de análise a aguardar revisão: {n} ({ids}).",
 };

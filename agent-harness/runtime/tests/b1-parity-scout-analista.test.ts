@@ -49,7 +49,7 @@ const SCOUT: Step[] = [
 const ANALISTA: Step[] = [
   // analista.md: the check of a new position, every field its skill fills.
   ["analista-1", "db_update.py", "db_update", [
-    "position", "1", "--status", "checked", "--jd-summary", "**Junior SWE** in Milan, hybrid.",
+    "position", "1", "--status", "checked", "--jd-summary", "**Junior SWE** in Milan, hybrid.", "--notes", "The saved listing supports this specific analysis decision. A verified change in the stated requirements could change it.",
     "--loc-city", "Milano", "--loc-region", "Lombardia", "--loc-country", "Italy", "--loc-country-code", "IT", "--loc-continent", "Europe",
     "--work-mode", "hybrid", "--work-country", "Italy", "--work-country-code", "IT",
     "--salary-estimated-min", "35000", "--salary-estimated-max", "45000", "--salary-estimated-currency", "EUR", "--salary-estimated-source", "manual",
@@ -68,7 +68,7 @@ const ANALISTA: Step[] = [
   // JHT-T45: the seniority the advert asks for, in the closed set; `none` says the advert states none.
   ["analista-1", "db_update.py", "db_update", ["position", "1", "--seniority-level", "senior"]],
   ["analista-1", "db_update.py", "db_update", ["position", "1", "--seniority-level", "none"]],
-  ["analista-1", "db_update.py", "db_update", ["position", "1", "--seniority-level", "lead", "--notes", "SENIORITY_JD: lead"]],
+  ["analista-1", "db_update.py", "db_update", ["position", "1", "--seniority-level", "lead", "--notes", "SENIORITY_JD: lead\n\nThe saved listing supports this specific analysis decision. A verified change in the stated requirements could change it."]],
   // RULE-08: the company, and the highlights.
   ["analista-1", "db_insert.py", "db_insert", [
     "company", "--name", "Globex", "--website", "https://globex.example", "--hq-country", "DE", "--sector", "retail", "--size", "10k+",
@@ -77,7 +77,7 @@ const ANALISTA: Step[] = [
   ["analista-1", "db_insert.py", "db_insert", ["highlight", "--position-id", "1", "--type", "pro", "--text", "Hybrid, two days in the office"]],
   ["analista-1", "db_insert.py", "db_insert", ["highlight", "--position-id", "1", "--type", "con", "--text", "Junior salary band"]],
   // A closed advert.
-  ["analista-1", "db_update.py", "db_update", ["position", "2", "--status", "excluded", "--notes", "[SCADUTO] the advert is gone"]],
+  ["analista-1", "db_update.py", "db_update", ["position", "2", "--status", "excluded", "--notes", "[SCADUTO] The saved listing is no longer available online. A working official listing would allow us to review it."]],
   // logo-extraction: the company's site, with its event.
   ["analista-1", "db_update.py", "db_update", ["company", "Acme", "--website", "https://www.acme.example", "--action", "website_fetch", "--outcome", "updated"]],
 ];
@@ -95,7 +95,7 @@ describe.skipIf(PYTHON_SKILLS === null)("B1 · the same refusals, and the compan
   it("JHT-T04: refuses a flag that contradicts the level on both sides, and writes nothing", async () => {
     const t = twins(root, pipelineSeed);
     const [refused] = await play(t, [["analista-1", "db_update.py", "db_update", [
-      "position", "1", "--location-precision", "street", "--office-verified", "true", "--notes", "must not land",
+      "position", "1", "--location-precision", "street", "--office-verified", "true", "--notes", "The saved listing supports this specific analysis decision. A verified change in the stated requirements could change it.",
     ]]]);
     expect(refused).toMatchObject({ tui: false, api: false });
     expect(strictDiff(t)).toEqual([]);
@@ -112,7 +112,7 @@ describe.skipIf(PYTHON_SKILLS === null)("B1 · the same refusals, and the compan
   it("JHT-T45: refuses a seniority outside the closed set on both sides, and writes nothing", async () => {
     const t = twins(root, pipelineSeed);
     const [refused] = await play(t, [["analista-1", "db_update.py", "db_update", [
-      "position", "1", "--seniority-level", "principal", "--notes", "must not land",
+      "position", "1", "--seniority-level", "principal", "--notes", "The saved listing supports this specific analysis decision. A verified change in the stated requirements could change it.",
     ]]]);
     expect(refused).toMatchObject({ tui: false, api: false });
     expect(strictDiff(t)).toEqual([]);
@@ -129,7 +129,7 @@ describe.skipIf(PYTHON_SKILLS === null)("B1 · the same refusals, and the compan
   it("JHT-T03: refuses `checked` without a place on both sides, and writes nothing", async () => {
     const t = twins(root, pipelineSeed);
     const [refused] = await play(t, [["analista-1", "db_update.py", "db_update", [
-      "position", "2", "--status", "checked", "--notes", "must not land", "--loc-city", "",
+      "position", "2", "--status", "checked", "--notes", "The saved listing supports this specific analysis decision. A verified change in the stated requirements could change it.", "--loc-city", "",
     ]]]);
     expect(refused).toMatchObject({ tui: false, api: false });
     expect(strictDiff(t)).toEqual([]);
@@ -148,11 +148,11 @@ describe.skipIf(PYTHON_SKILLS === null)("B1 · the same refusals, and the compan
     const t = twins(root, pipelineSeed);
     await played(t, [
       // a city (and the country): `city`
-      ["analista-1", "db_update.py", "db_update", ["position", "1", "--status", "checked", "--loc-city", "Milano", "--loc-country", "Italy"]],
+      ["analista-1", "db_update.py", "db_update", ["position", "1", "--status", "checked", "--loc-city", "Milano", "--loc-country", "Italy", "--notes", "The saved listing supports this specific analysis decision. A verified change in the stated requirements could change it."]],
       // fully remote with no country passes: `remote`
-      ["analista-1", "db_update.py", "db_update", ["position", "2", "--status", "checked", "--work-mode", "remote"]],
+      ["analista-1", "db_update.py", "db_update", ["position", "2", "--status", "checked", "--work-mode", "remote", "--notes", "The saved listing supports this specific analysis decision. A verified change in the stated requirements could change it."]],
       // a row that is already `checked` (3) is not asked for a place again, and gets no level
-      ["analista-1", "db_update.py", "db_update", ["position", "3", "--notes", "retouched"]],
+      ["analista-1", "db_update.py", "db_update", ["position", "3", "--notes", "The saved listing supports this specific analysis decision. A verified change in the stated requirements could change it."]],
     ]);
     expect(strictDiff(t)).toEqual([]);
     for (const path of [t.tui, t.api]) {
@@ -171,7 +171,7 @@ describe.skipIf(PYTHON_SKILLS === null)("B1 · the same refusals, and the compan
 
   it("JHT-T03: a country alone is a place, and its level is `country`, the same way on both sides", async () => {
     const t = twins(root, pipelineSeed);
-    await played(t, [["analista-1", "db_update.py", "db_update", ["position", "2", "--status", "checked", "--loc-country", "Germany"]]]);
+    await played(t, [["analista-1", "db_update.py", "db_update", ["position", "2", "--status", "checked", "--loc-country", "Germany", "--notes", "The saved listing supports this specific analysis decision. A verified change in the stated requirements could change it."]]]);
     expect(strictDiff(t)).toEqual([]);
     for (const path of [t.tui, t.api]) {
       const db = openJobsDb(path);

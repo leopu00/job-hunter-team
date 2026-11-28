@@ -177,7 +177,7 @@ export const SCORER_MOCK_SCRIPT: ScriptedTurn[] = [
 const MOCK_ANALYSIS = [
   "position", "1", "--status", "checked",
   "--notes",
-  "EXPERIENCE_REQUIRED: 3\\nEXPERIENCE_TYPE: preferred\\nDEGREE: not required\\nLANGUAGE_REQUIRED: English\\nSENIORITY_JD: mid\\n\\nA product team that ships weekly: worth a look.",
+  "EXPERIENCE_REQUIRED: 3\\nEXPERIENCE_TYPE: preferred\\nDEGREE: not required\\nLANGUAGE_REQUIRED: English\\nSENIORITY_JD: mid\\n\\nA product team that ships weekly: worth a look. A verified change in the requirements could change this judgement.",
   "--jd-summary", "**Backend Developer** at Acme, hybrid in **Milan**.\\n- TypeScript services\\n- Weekly releases",
   "--loc-city", "Milan", "--loc-country", "Italy", "--loc-country-code", "IT", "--work-mode", "hybrid",
   "--salary-estimated-min", "40000", "--salary-estimated-max", "55000", "--salary-estimated-currency", "EUR", "--salary-estimated-source", "default",

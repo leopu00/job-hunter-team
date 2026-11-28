@@ -109,7 +109,7 @@ describe("npm run role -- --role analista (T14)", () => {
       expires_at: "2099-12-31",
       last_actor: "analista-1",
       jd_summary: "**Backend Developer** at Acme, hybrid in **Milan**.\n- TypeScript services\n- Weekly releases",
-      notes: "EXPERIENCE_REQUIRED: 3\nEXPERIENCE_TYPE: preferred\nDEGREE: not required\nLANGUAGE_REQUIRED: English\nSENIORITY_JD: mid\n\nA product team that ships weekly: worth a look.",
+      notes: "EXPERIENCE_REQUIRED: 3\nEXPERIENCE_TYPE: preferred\nDEGREE: not required\nLANGUAGE_REQUIRED: English\nSENIORITY_JD: mid\n\nA product team that ships weekly: worth a look. A verified change in the requirements could change this judgement.",
     });
     expect(after.prepare("SELECT from_state, to_state, by_agent FROM position_state_transitions").all()).toEqual([
       { from_state: "new", to_state: "checked", by_agent: "analista-1" },

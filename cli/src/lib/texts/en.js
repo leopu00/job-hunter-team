@@ -87,6 +87,7 @@ export default {
   'agents.stopped': 'stopped',
   'agents.sessions_in_tmux': 'Session names in tmux:',
   'agents.description': 'List the agents and whether each one is running',
+  "agents.analysis_note_holds": "Analysis notes waiting for review: {n} ({ids}).",
   'agents.verbose': 'show the tmux session names',
   // team
   'team.title': 'Team',

@@ -1,3 +1,5 @@
+import { noteHeldIds } from '../lib/analysis-note-holds.js';
+import { JHT_HOME } from '../jht-paths.js';
 import { errorBlock } from '../lib/ui.js';
 import { say, show } from '../lib/texts.js';
 import { onboardingSpendText, quotaWallText, ramGuardText, spendNow, teamPause, teamPauseText } from '../lib/budget-pause.js';
@@ -17,12 +19,15 @@ import { spawnFailureTexts } from '../lib/spawn-failed.js';
 export function handleAgents(options = {}, read = readObservation, { pauseOf = teamPause, whereOf = hostWhere, spendOf = spendNow, switchOf = toolsSwitch } = {}) {
   try {
     const snapshot = read();
+    const held = noteHeldIds(JHT_HOME);
     if (options.json) {
       const moving = switchOf();
       console.log(JSON.stringify({ ...snapshot, pause: pauseOf() ?? null, spend_now: spendOf() ?? null, where: whereOf(),
+        analysis_note_holds: { count: held.length, position_ids: held },
         tools_switch: moving ? { at: new Date(moving.at * 1000).toISOString() } : null }, null, 2));
     }
     else {
+      if (held.length) console.log(`⚠ ${say('agents.analysis_note_holds', { n: held.length, ids: held.join(', ') })}`);
       // the pause of the team (the brake of pi on the budget JHT-T322, the person, a technical standby): read again at every status
       const pause = teamPauseText();
       // the switch of the tools (JHT-T346): the core team is stopped and the full one is starting, for a couple of minutes. «No agent»

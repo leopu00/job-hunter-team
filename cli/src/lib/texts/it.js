@@ -85,6 +85,7 @@ export default {
   'agents.stopped': 'spento',
   'agents.sessions_in_tmux': 'Nomi delle sessioni in tmux:',
   'agents.description': 'Elenca gli agenti e dice quali sono accesi',
+  "agents.analysis_note_holds": "Note di analisi in attesa di revisione: {n} ({ids}).",
   'agents.verbose': 'mostra i nomi delle sessioni tmux',
   'team.title': 'Squadra',
   'team.roles': '{n} ruoli',

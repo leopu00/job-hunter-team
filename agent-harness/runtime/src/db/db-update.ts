@@ -12,6 +12,9 @@
  */
 
 import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { changeNoteState, readSmallJson } from "../../../../shared/analysis-note-state.js";
+import { recordUserMessage } from "./user-messages.ts";
 
 import type { Parsed } from "./argv.ts";
 import { cleanAbout } from "./company-about.ts";
@@ -157,6 +160,34 @@ export function excludedReasonOk(notes: string | null | undefined): boolean {
   return EXCLUDE_NOTE.test(text) || EXCLUDE_LEGACY_NOTE.test(text);
 }
 
+export function analysisSentenceCount(notes: string | null | undefined): number {
+  const text = (notes ?? '').replace(/^\s*(?:EXPERIENCE_REQUIRED|ESPERIENZA_RICHIESTA|EXPERIENCE_TYPE|ESPERIENZA_TIPO|DEGREE|LAUREA|LANGUAGE_REQUIRED|LINGUA|SENIORITY_JD)\s*:.*$/gm, '')
+    .replace(/(?:EXCLUDED|NOTE_MISMATCH)\s*:\s*(?:\[[^\]]+\]\s*)?/g, '');
+  return [...text.matchAll(/[^.!?]+[.!?]+/g)].filter(m => (m[0].match(/\p{L}+(?:['’\-]\p{L}+)*/gu) ?? []).length >= 5).length;
+}
+export function noteHome(db: Database): string {
+  const row = db.prepare('PRAGMA database_list').get() as { file: string };
+  return process.env['JHT_HOME'] || dirname(row.file);
+}
+function noteRefusal(id: number, count: number, attempts: number): string {
+  return `ANALYSIS NOTE REJECTED: position ${id} has ${count}/2 complete sentences of at least 5 words (metadata does not count). Write two truthful sentences in the user language: why yes/no, then what evidence would change the judgement. Form: EXCLUDED: [CATEGORY] <specific factual reason>. \n\n<What would change the judgement>. Do not invent facts, dates or salary estimates. Attempt ${attempts}/3. ` +
+    (attempts >= 3 ? 'HELD: this position is out of the automatic Analyst queue; tell the Captain once for review. A valid note or an explicit manual note correction releases it.' : 'Correct the note before retrying; after three refusals it is held for review, not retried in a loop.');
+}
+function heldNotice(db: Database, id: number): void {
+  try {
+    const home = noteHome(db);
+    let language = 'en';
+    const prefs = readSmallJson(join(home, 'i18n-prefs.json')) as { locale?: unknown } | null;
+    if (typeof prefs?.locale === 'string') language = prefs.locale;
+    if (!['en','it','de','es','fr','pt','hu'].includes(language)) language = 'en';
+    const catalog = JSON.parse(readFileSync(new URL(`../../../../shared/locales/${language}.json`, import.meta.url), 'utf8')) as Record<string,string>;
+    const source = 'analysis-note-held:' + id;
+    if (db.prepare('SELECT 1 FROM pending_user_messages WHERE source_id=?').get(source)) return;
+    const noticeId = recordUserMessage(db, { from: 'capitano', kind: 'alert', positionId: id, ts: Date.now(), text: (catalog['analysis_note.held'] ?? '').replace('{id}', String(id)) });
+    db.prepare('UPDATE pending_user_messages SET source_id=?, source_action=?, source_payload=? WHERE id=?').run(source, 'analysis_note_hold', JSON.stringify({position_id:id}), noticeId);
+  } catch { /* The local hold remains visible through team status. */ }
+}
+
 /** `update_position`, with the actor as `last_actor` and in the transition and history rows. */
 export function updatePosition(db: Database, a: Parsed, actor: string, userId: string, guard?: UpdateGuard): ScriptResult {
   const id = a["id"] as number;
@@ -183,7 +214,7 @@ export function updatePosition(db: Database, a: Parsed, actor: string, userId: s
   try {
     let previous: string | null = null;
     let previousNotes: string | null = null;
-    if (pyTruthy(a["status"])) {
+    if (pyTruthy(a["status"]) || a["notes"] !== undefined && a["notes"] !== null) {
       const row = db.prepare("SELECT status, notes FROM positions WHERE id = ?").get(id) as
         | { status: string | null; notes: string | null }
         | undefined;
@@ -205,6 +236,23 @@ export function updatePosition(db: Database, a: Parsed, actor: string, userId: s
             `${EXCLUDE_HELP}.\n`,
           exitCode: 1,
         };
+      }
+    }
+    if (/^analista(?:-\d+)?$/i.test(actor.trim()) &&
+        (a['notes'] !== undefined && a['notes'] !== null || ['checked','excluded'].includes(String(a['status'])))) {
+      const written = a['notes'] != null ? interpretEscapes(String(a['notes'])) : previousNotes;
+      const count = analysisSentenceCount(written);
+      if (count < 2) {
+        db.exec('ROLLBACK');
+        let attempts = 0;
+        try {
+          if (db.prepare('SELECT 1 FROM positions WHERE id=?').get(id)) {
+            const state = changeNoteState(noteHome(db), id);
+            attempts = state.count;
+            if (state.firstHold) heldNotice(db, id);
+          }
+        } catch { /* Missing/unreadable retry state never blocks the queue. */ }
+        return { stdout: '', stderr: noteRefusal(id, count, attempts) + '\n', exitCode: 1 };
       }
     }
     // JHT-T03: no `checked` without a place — the gate of db_update.py `_checked_place_gate`, twin
@@ -524,6 +572,7 @@ export function updatePosition(db: Database, a: Parsed, actor: string, userId: s
       }
     }
     db.exec("COMMIT");
+    if (pyTruthy(a['notes'])) { try { changeNoteState(noteHome(db), id, true); } catch {} }
     out.push(`Position ${id} updated: ${changed.join(", ")}`);
     return result(0);
   } catch (error) {
