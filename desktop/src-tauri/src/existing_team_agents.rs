@@ -117,7 +117,7 @@ def hour_usage():
  return None
 def pi_costs():
  try:
-  import os,time,datetime,stat
+  import os,time,datetime,stat,math
   path=os.environ.get('JHT_HOME','/jht_home')+'/logs/token-meter-state.json'
   fd=os.open(path,os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK)
   try:
@@ -129,8 +129,8 @@ def pi_costs():
   if not -60<=time.time()-at<=900: return None
   hours=number(data.get('window_hours'))
   agents=data['pi']['agents']
-  if hours is None or hours<=0 or not isinstance(agents,dict): return None
-  return {'at':at,'hours':hours,'agents':{name.lower():value['cost'] for name,value in agents.items() if isinstance(name,str) and isinstance(value,dict) and number(value.get('cost')) is not None}}
+  if hours is None or not math.isfinite(hours) or hours<=0 or not isinstance(agents,dict): return None
+  return {'at':at,'hours':hours,'agents':{name.lower():value['cost'] for name,value in agents.items() if isinstance(name,str) and isinstance(value,dict) and number(value.get('cost')) is not None and math.isfinite(value['cost'])}}
  except Exception: return None
 def usage(name,known,hour,costs):
  context=known.get('context') if isinstance(known.get('context'),dict) else {}
