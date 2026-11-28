@@ -205,7 +205,7 @@ def write_spend_now(home, now_ts, spent, budget, rate, stop):
                 "usd": budget["usd"] if budget else 0, "spent": (max(0, (spent.get("budget_cost") or 0) -
                 (spent.get("before_start") or 0)) if (budget.get("starts") is not None or spent.get("first_worker") is not None)
                 else 0) if budget and budget.get("duration") else (spent.get("budget_cost") or 0),
-                "paid": spent.get("role_cost", {}), "last": spent.get("role_last", {}), "queues": _queue_chain(home)}
+                "paid": spent.get("role_cost", {}), "last": spent.get("role_last", {}), "queues": _chain(home)}
     _write_state(Path(home) / SPEND_NOW_FILE, {
         "at": int(now_ts), "spent_usd": round(figure, 6), "counts": counts, "today_usd": round(float(spent.get("cost") or 0.0), 6),
         "budget_usd": budget["usd"] if budget is not None else None, "usd_per_min": rate["usd_per_min"],

@@ -222,7 +222,7 @@ def test_existing_brake_accumulates_roles_once_and_preserves_old_fields(world,mo
     monkeypatch.setattr(cap.pi_sessions,'usage_events',lambda *a:(reads.append('usage') or events))
     monkeypatch.setattr(cap.pi_sessions,'search_events',lambda *a:(reads.append('search') or [event('scout-1',.02,now-22)]))
     monkeypatch.setattr(cap.provider_credit,'exhausted',lambda *a:None)
-    monkeypatch.setattr(cap,'_queue_chain',lambda *a:{'analista':1,'scorer':1})
+    monkeypatch.setattr(cap,'_chain',lambda *a:{'analista':1,'scorer':1})
     spent=cap.spend(world['home'],now,start,split)
     assert reads==['usage','search']
     assert spent['role_cost']==pytest.approx({'scout':.22,'analista':.1,'scorer':.05})
