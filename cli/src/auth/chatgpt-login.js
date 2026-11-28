@@ -63,7 +63,7 @@ function livePid(pid) {
   try { process.kill(pid, 0); return true; } catch (error) { return error.code !== 'ESRCH'; }
 }
 function validOwner(owner) {
-  return owner && Number.isInteger(owner.pid) && owner.pid > 0 && Number.isFinite(owner.expires);
+  return owner && Number.isInteger(owner.pid) && owner.pid > 0 && Number.isFinite(owner.expires) && owner.expires <= Date.now() + TTL;
 }
 function sameEntry(before, after) {
   return before.dev === after.dev && before.ino === after.ino && before.birthtimeMs === after.birthtimeMs;
@@ -103,7 +103,7 @@ function pruneCandidates(path) {
       const directory = fs.lstatSync(candidate);
       if (!directory.isDirectory() || directory.isSymbolicLink() || directory.mtimeMs + TTL > Date.now() || livePid(Number(match[1]))) continue;
       let alive = false;
-      for (const file of fs.readdirSync(candidate)) {
+      if (!match[1]) for (const file of fs.readdirSync(candidate)) {
         try { if (livePid(readSmall(join(candidate, file))?.pid)) alive = true; } catch { }
       }
       if (alive || !sameEntry(directory, fs.lstatSync(candidate))) continue;
