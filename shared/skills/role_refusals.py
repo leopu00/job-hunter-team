@@ -365,14 +365,22 @@ def _changed_snapshot(*, consumer='captain', **kwargs):
     digest = hashlib.sha256(json.dumps(semantic(value), sort_keys=True).encode()).hexdigest()
     if previous == digest:
         return None
+    temp = None
     try:
         cache.parent.mkdir(parents=True, exist_ok=True)
         fd, temp = tempfile.mkstemp(dir=cache.parent, prefix='.role-refusals-delivery-')
         with os.fdopen(fd, 'w') as handle:
             handle.write(digest)
         os.replace(temp, cache)
+        temp = None
     except OSError:
         pass
+    finally:
+        if temp is not None:
+            try:
+                Path(temp).unlink(missing_ok=True)
+            except OSError:
+                pass
     # Longer operational guidance is delivered only on a refusal change, never in the fixed prompt.
     if not value.get('resolved'):
         try:
