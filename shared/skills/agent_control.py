@@ -667,11 +667,12 @@ def _hour_usage(now: float | None = None) -> tuple[dict, float] | None:
     return agents, at
 
 
-def _usage(name: str, known: dict, hour: tuple[dict, float] | None) -> dict:
+def _usage(name: str, known: dict, hour: tuple[dict, float] | None, costs=None) -> dict:
     """How full the agent's context is (agent_state.py) and its tokens of the
     last hour (the bridge). Each field None when it is not known: never 0."""
     context = known.get("context") if isinstance(known.get("context"), dict) else {}
-    return {"context_pct": _number(context.get("pct")), "context_tokens": _number(context.get("tokens")),
+    from pi_cost_snapshot import agent
+    return {**agent(costs, name), "context_pct": _number(context.get("pct")), "context_tokens": _number(context.get("tokens")),
             "context_window": _number(context.get("window")), "context_at": _number(context.get("at")),
             "tokens_1h": _number(hour[0].get(name.lower())) if hour else None,
             "tokens_at": hour[1] if hour else None}
@@ -727,6 +728,8 @@ def read_list() -> dict:
     states = _agent_states()
     identities = _identities(set(live))
     hour = _hour_usage()
+    from pi_cost_snapshot import read as read_pi_cost
+    costs = read_pi_cost(jht_home())
     try:
         alone = set(agent_pause_module().paused_sessions(home=jht_home()))
     except Exception:  # noqa: BLE001 - an image without the module: nobody is paused
@@ -741,7 +744,7 @@ def read_list() -> dict:
                       "since": _number(known.get("since")), "until": _number(known.get("until")),
                       "identity": identities.get(name),
                       "paused": name in alone,
-                      "usage": _usage(name, known, hour),
+                      "usage": _usage(name, known, hour, costs),
                       "questions": _questions(known)})
     return {"ok": True, "data": {"items": items, "states": states is not None}}
 

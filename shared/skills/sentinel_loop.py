@@ -9,6 +9,7 @@ import pi_spend_cap
 import ram_guard
 import quota_wall
 import hours_close
+import scored_goal
 
 
 def _before_tick(api, run):
@@ -35,6 +36,7 @@ def _before_tick(api, run):
     api._standby_step(run.parsed)
     api._agent_pause_step()
     pi_spend_cap.step(api, run)
+    scored_goal.step(api, run)
     ram_guard.step(api, run)
     hours_close.step(api, run)
     quota_wall.step(api, run)
@@ -389,6 +391,7 @@ def _sleep_watching_the_spending(api, run):
         if left > 0:
             run.now_h = api.datetime.now().strftime("%H:%M:%S")
             pi_spend_cap.step(api, run)
+            scored_goal.step(api, run)
             ram_guard.step(api, run)
 
 

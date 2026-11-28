@@ -61,6 +61,10 @@ export type AgentQuestion = {
 export type AgentQuestions = { open: number; unread: number; items: AgentQuestion[] };
 
 export type AgentUsage = {
+  /** Already counted pi spending in the meter's window; omitted when unknown. */
+  piCostUsd?: number;
+  piCostAt?: number;
+  piCostHours?: number;
   /** 0-100, from the CLI's own window or share; null for a CLI that writes neither (Claude) */
   contextPct: number | null;
   /** the tokens of its last model call */
@@ -195,7 +199,11 @@ export function pickUsage(value: unknown): AgentUsage {
     const seconds = epoch(usage[key]);
     return seconds === null ? null : seconds * 1000;
   };
+  const usd = count(usage.piCostUsd), costAt = at("piCostAt"), hours = count(usage.piCostHours);
+  const cost = usd !== null && costAt !== null && hours !== null && hours > 0
+    ? { piCostUsd: usd, piCostAt: costAt, piCostHours: hours } : {};
   return {
+    ...cost,
     contextPct: pct !== null && pct <= 100 ? pct : null,
     contextTokens: count(usage.contextTokens),
     contextWindow: count(usage.contextWindow),

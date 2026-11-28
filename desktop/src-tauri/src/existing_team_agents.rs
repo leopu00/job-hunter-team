@@ -115,9 +115,29 @@ def hour_usage():
   if isinstance(agents,dict) and -60<=time.time()-at<=900: return agents,at
  except Exception: pass
  return None
-def usage(name,known,hour):
+def pi_costs():
+ try:
+  import os,time,datetime,stat
+  path=os.environ.get('JHT_HOME','/jht_home')+'/logs/token-meter-state.json'
+  fd=os.open(path,os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK)
+  try:
+   info=os.fstat(fd)
+   if not stat.S_ISREG(info.st_mode) or info.st_nlink!=1 or info.st_size>1048576: return None
+   with os.fdopen(fd,'r',encoding='utf-8',closefd=False) as handle: data=json.loads(handle.read(1048577))
+  finally: os.close(fd)
+  at=datetime.datetime.fromisoformat(data['updated_at']).timestamp()
+  if not -60<=time.time()-at<=900: return None
+  hours=number(data.get('window_hours'))
+  agents=data['pi']['agents']
+  if hours is None or hours<=0 or not isinstance(agents,dict): return None
+  return {'at':at,'hours':hours,'agents':{name.lower():value['cost'] for name,value in agents.items() if isinstance(name,str) and isinstance(value,dict) and number(value.get('cost')) is not None}}
+ except Exception: return None
+def usage(name,known,hour,costs):
  context=known.get('context') if isinstance(known.get('context'),dict) else {}
- return {'context_pct':number(context.get('pct')),'context_tokens':number(context.get('tokens')),'context_window':number(context.get('window')),'context_at':number(context.get('at')),'tokens_1h':number(hour[0].get(name.lower())) if hour else None,'tokens_at':hour[1] if hour else None}
+ extra={}
+ if costs is not None and name.lower() in costs['agents']:
+  extra={'pi_cost_usd':costs['agents'][name.lower()],'pi_cost_at':costs['at'],'pi_cost_hours':costs['hours']}
+ return {**extra,'context_pct':number(context.get('pct')),'context_tokens':number(context.get('tokens')),'context_window':number(context.get('window')),'context_at':number(context.get('at')),'tokens_1h':number(hour[0].get(name.lower())) if hour else None,'tokens_at':hour[1] if hour else None}
 if req.get('op')=='list':
  live=sessions()
  states=None
@@ -129,12 +149,13 @@ if req.get('op')=='list':
  except Exception: states=None
  ids=identities(set(live))
  hour=hour_usage()
+ costs=pi_costs()
  items=[]
  for name in sorted(live)[:200]:
   created,activity=live[name]
   known=states.get(name.lower()) if states is not None else None
   known=known if isinstance(known,dict) else {}
-  items.append({'name':name,'created':created,'activity':activity,'state':text(known.get('state')),'reason':text(known.get('reason')),'since':number(known.get('since')),'until':number(known.get('until')),'identity':ids.get(name),'usage':usage(name,known,hour),'questions':known.get('questions') if isinstance(known.get('questions'),dict) else None})
+  items.append({'name':name,'created':created,'activity':activity,'state':text(known.get('state')),'reason':text(known.get('reason')),'since':number(known.get('since')),'until':number(known.get('until')),'identity':ids.get(name),'usage':usage(name,known,hour,costs),'questions':known.get('questions') if isinstance(known.get('questions'),dict) else None})
  emit({'ok':True,'data':{'items':items,'states':states is not None}})
 if req.get('op')=='screen':
  name=req.get('name')
@@ -320,14 +341,26 @@ fn shape_usage(value: Option<&Value>) -> Value {
         Some(pct) if pct.is_finite() && (0.0..=100.0).contains(&pct) => json!(pct),
         _ => Value::Null,
     };
-    json!({
+    let mut shaped = json!({
         "contextPct": pct,
         "contextTokens": token_count(field("context_tokens")),
         "contextWindow": token_count(field("context_window")),
         "contextAt": epoch_number(field("context_at")),
         "tokensHour": token_count(field("tokens_1h")),
         "tokensAt": epoch_number(field("tokens_at")),
-    })
+    });
+    if let (Some(usd), Some(at), Some(hours)) = (
+        field("pi_cost_usd").and_then(Value::as_f64),
+        field("pi_cost_at").and_then(Value::as_f64),
+        field("pi_cost_hours").and_then(Value::as_f64),
+    ) {
+        if usd.is_finite() && usd >= 0.0 && at.is_finite() && at >= 0.0 && hours.is_finite() && hours > 0.0 {
+            shaped["piCostUsd"] = json!(usd);
+            shaped["piCostAt"] = json!(at);
+            shaped["piCostHours"] = json!(hours);
+        }
+    }
+    shaped
 }
 
 /// The questions an agent asked the user: at most this many per agent, and in the whole list.
@@ -768,6 +801,19 @@ mod tests {
             "tokensHour": null, "tokensAt": null});
         assert_eq!(usage(2), unknown);
         assert_eq!(usage(3), unknown);
+    }
+
+    #[test]
+    fn pi_spending_is_shaped_without_becoming_an_account_quota_or_an_unknown_zero() {
+        let shaped = shape_usage(Some(&json!({"pi_cost_usd": 0.125, "pi_cost_at": 1_760_000_000,
+            "pi_cost_hours": 5})));
+        assert_eq!(shaped["piCostUsd"], 0.125);
+        assert_eq!(shaped["piCostHours"], 5.0);
+        assert_eq!(shaped["tokensHour"], Value::Null);
+        let absent = shape_usage(Some(&json!({"pi_cost_usd": -1, "pi_cost_at": 1_760_000_000, "pi_cost_hours": 5})));
+        assert!(absent.get("piCostUsd").is_none());
+        let zero = shape_usage(Some(&json!({"pi_cost_usd": 0, "pi_cost_at": 1_760_000_000, "pi_cost_hours": 5})));
+        assert_eq!(zero["piCostUsd"], 0.0);
     }
 
     fn asked(id: &str, tipo: &str) -> Value {

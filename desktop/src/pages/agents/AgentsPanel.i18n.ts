@@ -46,6 +46,7 @@ export interface AgentsPanelText {
   barModel: string;
   barContext: string;
   barUsage: string;
+  usagePiCost: string; // {usd} {hours}: existing meter window, not a new count
   screenReading: string;
   screenAt: string; // {time}
   screenDown: string;
@@ -243,6 +244,7 @@ const it: AgentsPanelText = {
   barModel: "Modello",
   barContext: "Contesto",
   barUsage: "Consumo",
+  usagePiCost: "pi: {usd} USD · finestra di {hours} h",
   screenReading: "Leggo il terminale…",
   screenAt: "Ultime righe, lette alle {time}. Si aggiornano da sole finché il terminale è aperto.",
   screenDown: "La sessione non è accesa.",
@@ -434,6 +436,7 @@ const en: AgentsPanelText = {
   barModel: "Model",
   barContext: "Context",
   barUsage: "Usage",
+  usagePiCost: "pi: {usd} USD · {hours} h window",
   screenReading: "Reading the terminal…",
   screenAt: "Last lines, read at {time}. They refresh by themselves while the terminal is open.",
   screenDown: "The session is not up.",
@@ -624,6 +627,7 @@ const de: AgentsPanelText = {
   barModel: "Modell",
   barContext: "Kontext",
   barUsage: "Verbrauch",
+  usagePiCost: "pi: {usd} USD · {hours}-h-Fenster",
   screenReading: "Ich lese das Terminal…",
   screenAt: "Letzte Zeilen, gelesen um {time}. Sie aktualisieren sich von selbst, solange das Terminal offen ist.",
   screenDown: "Die Sitzung ist nicht aktiv.",
@@ -815,6 +819,7 @@ const es: AgentsPanelText = {
   barModel: "Modelo",
   barContext: "Contexto",
   barUsage: "Consumo",
+  usagePiCost: "pi: {usd} USD · ventana de {hours} h",
   screenReading: "Leyendo el terminal…",
   screenAt: "Últimas líneas, leídas a las {time}. Se actualizan solas mientras el terminal está abierto.",
   screenDown: "La sesión no está activa.",
@@ -1006,6 +1011,7 @@ const fr: AgentsPanelText = {
   barModel: "Modèle",
   barContext: "Contexte",
   barUsage: "Consommation",
+  usagePiCost: "pi : {usd} USD · fenêtre de {hours} h",
   screenReading: "Je lis le terminal…",
   screenAt: "Dernières lignes, lues à {time}. Elles se mettent à jour toutes seules tant que le terminal est ouvert.",
   screenDown: "La session n’est pas active.",
@@ -1197,6 +1203,7 @@ const hu: AgentsPanelText = {
   barModel: "Modell",
   barContext: "Kontextus",
   barUsage: "Fogyasztás",
+  usagePiCost: "pi: {usd} USD · {hours} órás időablak",
   screenReading: "Beolvasom a terminált…",
   screenAt: "Utolsó sorok, beolvasva: {time}. Amíg a terminál nyitva van, maguktól frissülnek.",
   screenDown: "A munkamenet nem aktív.",
@@ -1388,6 +1395,7 @@ const pt: AgentsPanelText = {
   barModel: "Modelo",
   barContext: "Contexto",
   barUsage: "Consumo",
+  usagePiCost: "pi: {usd} USD · janela de {hours} h",
   screenReading: "A ler o terminal…",
   screenAt: "Últimas linhas, lidas às {time}. Atualizam-se sozinhas enquanto o terminal estiver aberto.",
   screenDown: "A sessão não está ativa.",

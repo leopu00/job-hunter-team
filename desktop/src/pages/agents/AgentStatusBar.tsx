@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type { AgentUsage } from "../../lib/existing-team-agents";
 import type { AgentsPanelText } from "./AgentsPanel.i18n";
-import { compactCount, contextHigh, usageTooltip } from "./AgentUsage";
+import { compactCount, contextHigh, piCost, usageTooltip } from "./AgentUsage";
 
 /** Who the agent is, in pieces: the provider, the model and how hard it thinks (null where the session has none). */
 export type IdentityParts = { provider: string; model: string | null; effort: string | null };
@@ -77,6 +77,7 @@ export default function AgentStatusBar({
       </Piece>
       <Piece label={t.barUsage} testId="panel-bar-usage" title={detail}>
         <span className="tabular-nums">{hour}</span>
+        {usage && piCost(t, usage) && <span className="block tabular-nums" data-testid="bar-pi-cost">{piCost(t, usage)}</span>}
       </Piece>
     </dl>
   );

@@ -365,6 +365,14 @@ def sourcing_cap(conn=None) -> Optional[dict]:
         state = _read()
         cap = state.get("scout_cap_first_pass")
         began = _parse(state.get("burst_started_at"))
+        # Only a readable explicit goal replaces the demonstration's sourcing limit.
+        # The spending brake remains independent; malformed/unknown goals keep today's cap.
+        from scored_goal import read as read_goal
+        goal = read_goal(_path("JHT_HOME"), conn)
+        if goal["state"] == "active" and 0 <= time.time() - goal["checked_at"] <= 300:
+            return None
+        if goal["state"] in ("reached", "stalled"):
+            return {"cap": 0, "found": 0, "reached": True}
         if (state.get("phase") != PHASE_BURST or began is None or isinstance(cap, bool)
                 or not isinstance(cap, int) or cap <= 0 or _burst_window_over(state)):
             return None   # past the window the burst is over, even where nobody has written it yet (status closes it)
@@ -1025,7 +1033,9 @@ def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(description="First-run status")
     ap.add_argument("command", nargs="?", default="status",
                     choices=["status", "begin-burst", "check", "complete", "reset",
-                             "plan", "ask-plan", "plan-question-check", "mentor-due"])
+                             "plan", "ask-plan", "plan-question-check", "mentor-due",
+                             "goal", "goal-status", "goal-clear"])
+    ap.add_argument("--scored", type=int, help="goal: scored positions requested by the user")
     ap.add_argument("--reason", default="closed manually")
     ap.add_argument("--agent", choices=PLAN_ASKERS, default="capitano",
                     help="ask-plan: whose chat the card goes to (the agent the person is talking to)")
@@ -1035,7 +1045,15 @@ def main(argv: list[str]) -> int:
                     help="ask-plan, plan-question-check: seconds before the card comes back after an answer that named no plan")
     args = ap.parse_args(argv)
 
-    if args.command == "status":
+    if args.command in ("goal", "goal-status", "goal-clear"):
+        import scored_goal
+        if args.command == "goal":
+            out = scored_goal.set_goal(_path("JHT_HOME"), args.scored, time.time())
+        elif args.command == "goal-clear":
+            out = scored_goal.clear(_path("JHT_HOME"))
+        else:
+            out = scored_goal.read(_path("JHT_HOME"))
+    elif args.command == "status":
         state = status()
         out = dict(state, **plan_gap(state), **roster_gap(state))
     elif args.command == "plan":

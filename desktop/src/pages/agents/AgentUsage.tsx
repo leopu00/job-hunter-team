@@ -32,6 +32,13 @@ function pct(value: number): string {
   return String(Math.round(value));
 }
 
+/** The existing meter's dollars, never a sum with account-quota percentages. */
+export function piCost(t: AgentsPanelText, usage: AgentUsage): string | null {
+  return usage.piCostUsd !== undefined && usage.piCostHours !== undefined
+    ? fill(t.usagePiCost, { usd: new Intl.NumberFormat(appLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 4 }).format(usage.piCostUsd), hours: usage.piCostHours })
+    : null;
+}
+
 /** The two short pieces of the list's row: context, then tokens of the hour. */
 export function usageShort(t: AgentsPanelText, usage: AgentUsage): [string, string] {
   const context =
@@ -70,7 +77,7 @@ export function usageLong(t: AgentsPanelText, usage: AgentUsage): [string, strin
 export function usageTooltip(t: AgentsPanelText, usage: AgentUsage): string {
   const lines = usageLong(t, usage);
   const unknown = usage.contextPct === null || usage.tokensHour === null;
-  return [...lines, ...(usage.tokensHour !== null ? [t.usageHowCounted] : []), ...(unknown ? [t.usageUnknownWhy] : [])].join("\n");
+  return [...lines, ...(piCost(t, usage) ? [piCost(t, usage)!] : []), ...(usage.tokensHour !== null ? [t.usageHowCounted] : []), ...(unknown ? [t.usageUnknownWhy] : [])].join("\n");
 }
 
 export const contextHigh = (usage: AgentUsage) => usage.contextPct !== null && usage.contextPct >= CONTEXT_HIGH_PCT;
@@ -85,6 +92,7 @@ export function UsageShort({ t, usage }: { t: AgentsPanelText; usage: AgentUsage
         <span style={{ color: contextHigh(usage) ? "var(--color-yellow)" : undefined }}>{context}</span> ·
       </span>{" "}
       <span className="whitespace-nowrap">{hour}</span>
+      {piCost(t, usage) && <span className="block" data-testid="panel-pi-cost">{piCost(t, usage)}</span>}
     </span>
   );
 }
