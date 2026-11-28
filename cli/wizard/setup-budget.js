@@ -41,7 +41,8 @@ export const BUDGET_DAYS = Object.freeze([1, 3, 7, 14, 30]);
  *   subscriptionAsksDollars  with a subscription the plan paces the team: no question in dollars unless this is true;
  *   hoursDefault         the working hours already chosen when they are asked;
  *   dailyPace            the ceiling a day is spread over the working time of the day (no_quota_cap.pace): the team pauses a while
- *                        when it goes faster, instead of spending it all at once and waiting for the next day.
+ *                        when it goes faster, instead of spending it all at once and waiting for the next day;
+ *   periodPace           a budget for a period is spread over it from the first minute (team.budget.pace), with no question.
  */
 export const BUDGET_SETUP = Object.freeze({
   recommendedDailyUsd: Object.freeze({ openai: 10, claude: 10 }),
@@ -53,6 +54,7 @@ export const BUDGET_SETUP = Object.freeze({
   subscriptionAsksDollars: false,
   hoursDefault: 'always',
   dailyPace: true,
+  periodPace: true,
 });
 const PROVIDER_LABELS = Object.freeze({ openai: 'OpenAI', claude: 'Anthropic' });
 const canonicalProvider = (provider) => {
@@ -290,8 +292,12 @@ export function budgetPaceNote(t, { budget }) {
 }
 
 /** The question of the pace, asked after the budget when its period is over an hour: yes = team.budget.pace true. Default no. */
-export async function askPace(prompter, { t, budget }) {
-  if (!budget || budgetMinutes(budget) <= 60) return budget;
+export async function askPace(prompter, { t, budget, setup = BUDGET_SETUP }) {
+  if (!budget || budget.no_period) return budget;
+  // the spending spread over the period from the first minute, decided for every budget of the setup (JHT-T345b: a trial of
+  // 5 $ for 30 minutes spent in 9 minutes with no score): no question
+  if (setup.periodPace === true) return { ...budget, pace: true };
+  if (budgetMinutes(budget) <= 60) return budget;
   const on = await prompter.confirm({ message: t('wizard.budget.pace_ask'), initialValue: false });
   return on === true ? { ...budget, pace: true } : budget;
 }
@@ -452,6 +458,12 @@ export function budgetFromOptions(opts, { now = new Date(), timeZone = localTime
   const usd = parseUsd(opts.budgetUsd);
   if (usd === null) return { error: `${flag('usd')} must be a positive amount of dollars, for example 10 or 7.5.` };
   const given = periods.filter((k) => opts[k] !== undefined);
+  if (opts.budgetNoPeriod === true) {
+    // dollars with no end in time (JHT-T345b): only the dollars, and the ceiling a day, stop the team; no period, no pace
+    if (given.length) return { error: `${flag('no-period')} goes without a period.` };
+    const budget = { usd, no_period: true, saved_at: now.toISOString(), timezone: timeZone };
+    return { kind: 'open', budget: setBy === 'setup' ? budget : { ...budget, set_by: setBy } };
+  }
   if (given.length !== 1) {
     const list = periods.map((k) => `${flags[k]} <${k === 'budgetUntil' ? 'HH:MM' : 'n'}>`);
     return { error: `Give the period with one of ${list.slice(0, -1).join(', ')} or ${list[list.length - 1]}.` };

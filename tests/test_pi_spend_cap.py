@@ -399,8 +399,8 @@ def test_a_trial_of_5_dollars_for_30_minutes_stops_just_before_the_5_dollars(tmp
     record = flag_record(bridge)
     assert record["why"] == "budget" and record["spent"] == 4.9 and record["ceiling"] == 5.0 and record["budget_usd"] == 5.0
     assert record["resumes_at"] is None and record["ends_at"] == "2026-11-09T12:20:00+00:00"
-    assert all("BUDGET SPENT" in t and "does NOT lift by itself" in t and "jht setup" in t for t in bridge.texts())
-    assert "4.9 USD" in bridge.users[0][0] and "5 USD" in bridge.users[0][0] and "jht setup" in bridge.users[0][0]
+    assert all("BUDGET SPENT" in t and "does NOT lift by itself" in t and "jht budget set" in t for t in bridge.texts())
+    assert "4.9 USD" in bridge.users[0][0] and "5 USD" in bridge.users[0][0] and "jht budget set" in bridge.users[0][0]
 
 
 def test_the_margin_is_two_percent_of_a_larger_budget(tmp_path):
@@ -624,16 +624,23 @@ def test_the_trial_starts_at_the_first_call_of_a_worker_and_ends_30_minutes_late
     assert bridge.esc == 1
     flag = flag_record(bridge)
     assert flag["why"] == "period" and flag["starts_at"] == "2026-11-09T11:50:00+00:00"
-    assert flag["ends_at"] == "2026-11-09T12:20:00+00:00" and flag["spent"] == 0.7, "the onboarding's 0.50 counts too"
+    assert flag["ends_at"] == "2026-11-09T12:20:00+00:00" and flag["spent"] == 0.2, "the onboarding's 0.50 is not the work's (JHT-T345b)"
 
 
-def test_the_dollars_of_the_onboarding_count_and_stop_the_team_before_the_start(tmp_path):
-    onboarding_then_scout(tmp_path, [(NOON - HOUR, 4.9, 100)], [])
+def test_the_dollars_of_the_onboarding_are_not_the_works_but_the_ceiling_a_day_counts_them(tmp_path):
+    """JHT-T345b: «5 $ for 30 minutes» is 30 minutes of the team's work. 4 $ of onboarding before any Scout do not stop the
+    team on its budget of the work (only all of the budget spent before any Scout would, as a backstop); the ceiling a day counts
+    every dollar of the day, onboarding included, and stops it."""
+    onboarding_then_scout(tmp_path, [(NOON - HOUR, 4.0, 100)], [])
     bridge = Bridge(tmp_path, duration_budget(5, 30, NOON - 2 * HOUR))
     bridge.tick()
-    flag = flag_record(bridge)
-    assert bridge.esc == 1 and flag["why"] == "budget" and flag["starts_at"] is None and flag["ends_at"] is None
-    assert not start_file(tmp_path).exists()
+    assert bridge.esc == 0 and not start_file(tmp_path).exists()
+    config = {**duration_budget(5, 30, NOON - 2 * HOUR), "no_quota_cap": {"usd": 3}}
+    budget = cap.team_budget.read(config, tmp_path)
+    spent = cap.spend(tmp_path, NOON, budget["counts_from"], budget["starts"])
+    assert cap.work_cost(spent, budget) == 0.0 and spent["cost"] == 4.0
+    verdict = cap.decide(config, spent, True, NOON, budget)
+    assert verdict["action"] == "halt" and verdict["why"] != "budget", verdict
 
 
 def test_the_spending_before_the_setup_never_counts(tmp_path):
@@ -794,38 +801,35 @@ def test_the_onboarding_still_counts_against_the_budget(tmp_path):
     pi_calls(tmp_path, [(NOON - 1800, 0.02, 100)], name="s.jsonl", agent="scout-1")
     bridge = Bridge(tmp_path, duration_budget(2, 1440, saved))
     bridge.tick()
-    assert bridge.esc == 1 and flag_record(bridge)["why"] == "budget", "1.90 $ of 2 is at the margin (0.10 $): the budget, whatever the pace"
+    assert bridge.esc == 0, "1.88 $ of onboarding and 0.02 $ of work: the budget of the work has 1.98 $ left (JHT-T345b)"
 
 
 def test_the_pace_after_an_onboarding_still_pauses_a_team_that_runs_ahead(tmp_path):
-    """The same 2 $: 1.71 $ of onboarding, then the Scouts spend 0.15 $ in half an hour (0.29 $ left, a quarter ahead is
-    0.07 $ plus the half hour's share): above the pace, a pause, and the flag says the ceiling with the onboarding in it."""
+    """1.71 $ of onboarding are not the work's: the pace spreads the whole 2 $ over the period from the first Scout. Scouts that spend
+    0.60 $ in half an hour run ahead of it: a pause, and the ceiling of the flag is the pace's line alone (JHT-T345b)."""
     saved = NOON - 2 * HOUR
     pi_calls(tmp_path, [(saved + 600, 1.71, 100)], name="a.jsonl", agent="assistente")
-    pi_calls(tmp_path, [(NOON - 1800, 0.05, 100), (NOON - 900, 0.10, 100)], name="s.jsonl", agent="scout-1")
-    bridge = Bridge(tmp_path, duration_budget(2, 1440, saved))
+    pi_calls(tmp_path, [(NOON - 1800, 0.20, 100), (NOON - 900, 0.40, 100)], name="s.jsonl", agent="scout-1")
+    config = duration_budget(2, 1440, saved)
+    bridge = Bridge(tmp_path, config)
     bridge.tick()
     record = flag_record(bridge)
-    allowance = 0.29 * 1800 / 86400 + 0.25 * 0.29
-    assert record["why"] == "pace" and record["ceiling"] == round(1.71 + allowance, 6)
+    budget = cap.team_budget.read(config, tmp_path)
+    allowance = cap.team_budget.allowed(config, budget, NOON)
+    assert record["why"] == "pace" and record["ceiling"] == round(allowance, 6), (record, allowance)
 
 
-def test_an_onboarding_that_ate_more_than_half_the_budget_is_said(tmp_path):
-    """The Captain is told once, to say it to the person; the start file and the flag of a later pause carry it for the
-    status (spent_before_usd, before_work)."""
+def test_an_onboarding_is_no_longer_said_as_eaten_budget_but_the_start_file_keeps_it(tmp_path):
+    """JHT-T345b: the onboarding is not in the budget of the work, so «1.71 USD of the 2 USD went into the onboarding» would be
+    false: the Captain is not told it. The start file still keeps the figure (spent_before_usd), for the status."""
     saved = NOON - 2 * HOUR
     pi_calls(tmp_path, [(saved + 600, 1.71, 100)], name="a.jsonl", agent="assistente")
     pi_calls(tmp_path, [(NOON - 1800, 0.05, 100), (NOON - 900, 0.10, 100)], name="s.jsonl", agent="scout-1")
     bridge = Bridge(tmp_path, duration_budget(2, 1440, saved))
     state: dict = {}
     bridge.tick(state=state)
-    captain = [t for s, t in bridge.sent if s == "CAPITANO" and "ONBOARDING" in t]
-    assert len(captain) == 1 and "1.71 USD of the 2 USD" in captain[0] and "0.29 USD are left" in captain[0]
+    assert [t for s, t in bridge.sent if s == "CAPITANO" and "ONBOARDING" in t] == []
     assert json.loads(start_file(tmp_path).read_text())["spent_before_usd"] == 1.71
-    assert flag_record(bridge)["before_work"] == {"spent": 1.71, "budget_usd": 2.0}
-    bridge.clock["now"] += 60
-    bridge.tick(state=state)
-    assert len([t for s, t in bridge.sent if "ONBOARDING" in t]) == 1, "once"
 
 
 def test_the_captain_is_told_when_the_person_saves_another_budget_and_not_for_the_first(tmp_path):
@@ -1376,7 +1380,7 @@ def test_reserve_when_the_restart_does_not_fit_the_person_is_told_the_pause_last
     assert record.get("stays") is True and record["resumes_at"] is None and bridge.esc == 1, "no second ESC"
     assert len(bridge.users) == 1, "told once"
     said = bridge.users[-1][0]
-    assert "stays paused until the end of the period" in said and "22:00" in said and "jht setup" in said
+    assert "stays paused until the end of the period" in said and "22:00" in said and "jht budget set" in said
     assert "resumes by itself" not in said
     assert any("does NOT lift by itself before the period ends" in t for t in bridge.texts())
     bridge.clock["now"] = NOON + 2 * HOUR + 120
@@ -1385,7 +1389,7 @@ def test_reserve_when_the_restart_does_not_fit_the_person_is_told_the_pause_last
     # the status of the CLI reads resumes_at: none, so it says the pause lasts to the end of the period
     for language in ("it", "en", "de", "es", "fr", "hu", "pt"):
         text = json.loads((Path(__file__).resolve().parent.parent / "shared" / "locales" / (language + ".json")).read_text(encoding="utf-8"))["pi_cap.halt_pace_stays"]
-        assert text.count("%s") == 3 and "jht setup" in text
+        assert text.count("%s") == 3 and "jht budget set" in text
 
 
 SEVEN_AND_THE_CAPTAIN = ["CAPITANO", "SENTINELLA", "SCOUT-1", "SCOUT-2", "SCOUT-3", "SCORER-2", "ANALISTA-5", "ANALISTA-6", "DOTTORE", "MANTENITORE"]
@@ -1488,8 +1492,8 @@ def test_the_first_instant_of_a_new_budget_has_a_line_and_not_an_infinite_room()
     room = cap._stage_room(config, read, {"budget_cost": 0.0, "before_start": 0.0}, NOON + 60)
     assert 0 < room < 0.91, room
     assert room < cap.team_budget.allowed(config, dict(read, starts=NOON + 60, ends=NOON + 60 + 7200.0), NOON + 60) + 1e-9
-    # what was spent before counts against the same line
-    assert cap._stage_room(config, read, {"budget_cost": 0.5, "before_start": 0.0}, NOON + 60) < room
+    # what was spent before the first Scout is not the work's (JHT-T345b): the same line
+    assert cap._stage_room(config, read, {"budget_cost": 0.5, "before_start": 0.0}, NOON + 60) == room
 
 
 def test_the_scout_goes_first_even_when_its_reload_does_not_fit_and_nobody_overtakes_it():
@@ -1993,3 +1997,23 @@ def test_the_ceiling_a_day_spread_over_the_day_is_no_period_that_ends_at_midnigh
     bridge.clock["now"] = late
     bridge.tick()
     assert bridge.esc == 0 and not bridge.flag.exists(), "23:58 with 1 $ of 10: nothing to stop, and no «period over»"
+
+
+def test_a_budget_with_no_end_is_stopped_by_its_dollars_and_by_the_ceiling_a_day():
+    """JHT-T345b: «5 $ more, no time limit» is a budget with no period (`no_period`). No period and no pace: its dollars, from the
+    moment it was saved, stop the team at the total, and the ceiling a day stops it within the day as well."""
+    saved = NOON - HOUR
+    config = {"active_provider": "openai", "team": {"budget": {"usd": 5, "no_period": True, "saved_at": iso(saved)}}}
+    budget = cap.team_budget.read(config)
+    assert budget["open"] and budget["starts"] is None and budget["ends"] is None and budget["counts_from"] == saved
+    assert not cap.work_budget(budget)
+    base = {"cost": 0.0, "hour_tokens": 0, "calls": 10, "credit": None, "budget_cost": 0.0, "first_worker": None, "recent_cost": 0.0,
+            "before_start": 0.0, "restart_cost": 0.0, "restart_recent": 0.0, "since_resume": None, "reserve_open": 0.0}
+    assert cap.decide(config, dict(base, cost=3.0, budget_cost=3.0), True, NOON, budget)["action"] != "halt"
+    total = cap.decide(config, dict(base, cost=5.0, budget_cost=5.0), True, NOON, budget)
+    assert total["action"] == "halt" and total["why"] == "budget", total
+    daily = {**config, "no_quota_cap": {"usd": 2}}
+    day = cap.decide(daily, dict(base, cost=2.1, budget_cost=2.1), True, NOON, cap.team_budget.read(daily))
+    assert day["action"] == "halt" and day["why"] != "budget", day
+    # no line of a period: the stages are held only by the dollars
+    assert cap._stage_room(config, budget, dict(base, budget_cost=1.0), NOON) == float("inf")

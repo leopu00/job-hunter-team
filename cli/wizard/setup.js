@@ -406,7 +406,7 @@ async function runSetupSteps(prompter, state, { diskRefusal = diskLowRefusal } =
     askHours: () => promptWorkingHours(prompter, baseConfig.team?.working_hours),
   });
   const { kind: budgetKind, workingHours, dailyUsd } = asked;
-  // the pace (spreading the spending over the period, with pauses) is the person's to ask for: off unless they say yes
+  // the pace (spreading the spending over the period, with pauses): on for every budget of a period (BUDGET_SETUP.periodPace)
   const budget = await askPace(prompter, { t, budget: asked.budget });
   const paceNote = budgetPaceNote(t, { budget });
   // one line of what was chosen, the note of the pace when there is one, and how to change it later (JHT-T345b)

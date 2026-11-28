@@ -404,6 +404,8 @@ def spend_ceiling_eur(cfg: dict) -> Optional[float]:
     Dollars both (pi prices in dollars)."""
     budget = _setup_budget(cfg)
     if budget is not None:
+        if budget.get("open"):
+            return budget["usd"]   # dollars with no end: the whole of them may go in a day
         length = budget["duration"] if budget["duration"] is not None else budget["ends"] - budget["starts"]
         return budget["usd"] / max(1.0, length / 86400.0)
     here = str(Path(__file__).resolve().parent)
@@ -427,7 +429,8 @@ def api_key_plan(cfg: dict, prov: str) -> Optional[dict]:
     plan = {"provider": prov, "id": "api-key", "weekly_capped": False, "window_5h": False}
     budget = _setup_budget(cfg)
     if budget is not None:
-        period = ("from %s to %s" % (_stamp(budget["starts"]), _stamp(budget["ends"])) if budget["starts"] is not None
+        period = ("with no end" if budget.get("open") else
+                  "from %s to %s" % (_stamp(budget["starts"]), _stamp(budget["ends"])) if budget["starts"] is not None
                   else "for %g minutes from the first work of the team" % (budget["duration"] / 60))
         return dict(plan, tier=_API_KEY_TIER_WITH_BUDGET, label=(
             "API key, budget %g USD %s (the spending brake keeps the team to it)" % (budget["usd"], period)))

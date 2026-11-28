@@ -384,8 +384,8 @@ test('the budget in the wizard: an amount in all for a period is saved as team.b
   assert.deepEqual([budget.usd, budget.duration_minutes, budget.set_by, budget.starts_at], [15, 72 * 60, 'setup', undefined]);
   assert.equal(budget.timezone, Intl.DateTimeFormat().resolvedOptions().timeZone, 'the zone of the person goes with the budget');
   assert.ok(Date.parse(budget.saved_at) >= t0 - 1000 && Date.parse(budget.saved_at) <= Date.now());
-  assert.ok(events.some((e) => e.kind === 'note' && e.message.startsWith('The team can spend $15 in all, for 3 days from when it starts working, at any hour, then it stops by itself.') && e.message.includes('works until the budget of the period is spent')));
-  assert.equal(budget.pace, undefined, 'the pace is off unless the person says yes');
+  assert.ok(events.some((e) => e.kind === 'note' && e.message.startsWith('The team can spend $15 in all, for 3 days from when it starts working, at any hour, then it stops by itself.') && e.message.includes('spread over the time')), 'the pace is on: the note says the spending is spread');
+  assert.equal(budget.pace, true, 'the pace is on for every budget of a period, with no question (JHT-T345b)');
 });
 
 test('the budget in the wizard: a yes to the pace saves it in the budget and the note says it is spread over the time', () => {

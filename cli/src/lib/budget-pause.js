@@ -176,6 +176,9 @@ export function onboardingSpendText({ home = JHT_HOME } = {}) {
     const spent = Number(start?.spent_before_usd);
     const usd = Number(budget?.usd);
     if (!budget || !(usd > 0) || !(spent > usd / 2) || !start?.saved_at || start.saved_at !== budget.saved_at) return null;
+    // a budget of a duration counts its dollars from the first Scout (JHT-T345b): the onboarding is not in it, so «it went to the
+    // onboarding» would be false
+    if (budget.duration_minutes != null) return null;
     return later('budget.onboarding_spend', { spent: money(spent), budget: money(usd) });
   } catch {
     return null;

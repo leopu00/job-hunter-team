@@ -118,6 +118,14 @@ def read(config, home=None):
         starts, ends = started if started else (None, None)
         return {"usd": usd, "counts_from": saved, "starts": starts, "ends": ends, "duration": minutes * 60.0,
                 "saved_at": raw.get("saved_at"), "pace": raw.get("pace") is True}
+    if raw.get("no_period") is True:
+        # dollars with no end (JHT-T345b: «5 $ more, no time limit»): from the moment it was saved, no period and no pace; only
+        # the dollars stop the team (and the ceiling a day)
+        saved = _moment(raw.get("saved_at"))
+        if saved is None:
+            return None
+        return {"usd": usd, "counts_from": saved, "starts": None, "ends": None, "duration": None, "saved_at": raw.get("saved_at"),
+                "pace": False, "open": True}
     starts, ends = _moment(raw.get("starts_at")), _moment(raw.get("ends_at"))
     if starts is None or ends is None or ends <= starts:
         return None

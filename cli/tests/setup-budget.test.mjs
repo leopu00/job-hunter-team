@@ -72,19 +72,24 @@ test('with the pace asked for a budget of more than an hour says it is spaced ou
   assert.equal(budgetPaceNote(t, { budget: null }), null, 'no limit, no pace');
 });
 
-test('the pace is asked only for a period over an hour, and only a yes turns it on', async () => {
-  const { askPace } = await import('../wizard/setup-budget.js');
+test('the pace is on for every budget of a period, with no question (JHT-T345b); a budget with no end has none', async () => {
+  const { askPace, BUDGET_SETUP } = await import('../wizard/setup-budget.js');
   const t = (key) => key;
   const ask = (answer) => { const seen = []; return { seen, confirm: async (o) => { seen.push(o); return answer; } }; };
   const day = { usd: 3, duration_minutes: 24 * 60 };
   const no = ask(false);
-  assert.deepEqual(await askPace(no, { t, budget: day }), day);
-  assert.equal(no.seen[0].initialValue, false, 'the default is no');
-  assert.deepEqual(await askPace(ask(true), { t, budget: day }), { ...day, pace: true });
-  const trial = ask(true);
-  assert.deepEqual(await askPace(trial, { t, budget: { usd: 5, duration_minutes: 30 } }), { usd: 5, duration_minutes: 30 });
-  assert.equal(trial.seen.length, 0, 'a trial of 30 minutes is not asked');
+  assert.deepEqual(await askPace(no, { t, budget: day }), { ...day, pace: true });
+  assert.equal(no.seen.length, 0, 'not asked');
+  const trial = ask(false);
+  assert.deepEqual(await askPace(trial, { t, budget: { usd: 5, duration_minutes: 30 } }), { usd: 5, duration_minutes: 30, pace: true });
+  assert.equal(trial.seen.length, 0, 'a trial of 30 minutes is spread too');
+  const open = { usd: 5, no_period: true };
+  assert.deepEqual(await askPace(trial, { t, budget: open }), open);
   assert.equal(await askPace(trial, { t, budget: null }), null);
+  // the choice of before stays one switch away
+  const asked = ask(true);
+  assert.deepEqual(await askPace(asked, { t, budget: day, setup: { ...BUDGET_SETUP, periodPace: false } }), { ...day, pace: true });
+  assert.equal(asked.seen[0].initialValue, false);
 });
 
 test('--budget-pace turns the pace on in the budget of the options, and without it the budget has no pace', async () => {

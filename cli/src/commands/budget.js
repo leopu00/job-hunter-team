@@ -57,7 +57,7 @@ export function budgetState(config, start = readJson(startPath())) {
   const raw = config?.team?.budget;
   let budget = null;
   if (raw && typeof raw === 'object' && positive(raw.usd)) {
-    const minutes = Number.isFinite(Number(raw.duration_minutes)) ? Number(raw.duration_minutes) : null;
+    const minutes = raw.duration_minutes != null && Number.isFinite(Number(raw.duration_minutes)) ? Number(raw.duration_minutes) : null;
     const started = minutes !== null && start && start.saved_at === raw.saved_at ? start : null;
     budget = {
       usd: raw.usd,
@@ -66,6 +66,7 @@ export function budgetState(config, start = readJson(startPath())) {
       ends_at: minutes === null ? raw.ends_at : (started?.ends_at ?? null),
       timezone: raw.timezone ?? null,
       pace: raw.pace === true,
+      no_period: raw.no_period === true,
       set_by: raw.set_by ?? null,
       saved_at: raw.saved_at ?? raw.starts_at ?? null,
     };
@@ -111,7 +112,9 @@ export function describeState(state) {
   else {
     lines.push(say('budget.line_amount', { usd: b.usd }));
     const zone = b.timezone || localTimeZone();
-    if (b.duration_minutes !== null) {
+    if (b.no_period) {
+      lines.push(say('budget.line_no_period'));
+    } else if (b.duration_minutes !== null) {
       lines.push(say('budget.line_duration', { duration: durationText(b.duration_minutes) }));
       lines.push(b.starts_at
         ? say('budget.line_started', { starts: clockIn(b.starts_at, zone), ends: clockIn(b.ends_at, zone), zone })
@@ -119,7 +122,7 @@ export function describeState(state) {
     } else {
       lines.push(say('budget.line_until', { starts: clockIn(b.starts_at, zone), ends: clockIn(b.ends_at, zone), zone }));
     }
-    lines.push(b.pace ? say('budget.line_pace_on') : say('budget.line_pace_off'));
+    if (!b.no_period) lines.push(b.pace ? say('budget.line_pace_on') : say('budget.line_pace_off'));
   }
   const d = state.daily;
   if (!d) lines.push(say('budget.line_no_daily'));
@@ -156,7 +159,7 @@ export function applySet(config, opts, { now = new Date(), timeZone = localTimeZ
 
   const chosen = budgetFromOptions({
     budgetUsd: opts.usd, budgetMinutes: opts.minutes, budgetHours: opts.hours, budgetDays: opts.days,
-    budgetUntil: opts.until, budgetPace: pace === true,
+    budgetUntil: opts.until, budgetPace: pace === true, budgetNoPeriod: opts.noPeriod === true,
   }, { now, timeZone, setBy: 'jht budget', prefix: '--', withHours: true });
   if (chosen.error) return { error: chosen.error };
   if (chosen.budget) {
@@ -262,6 +265,7 @@ export function registerBudgetCommand(program) {
     .option('--hours <n>', say('budget.opt.hours'))
     .option('--days <n>', say('budget.opt.days'))
     .option('--until <time>', say('budget.opt.until'))
+    .option('--no-period', say('budget.opt.no_period'))
     .option('--pace <on|off>', say('budget.opt.pace'))
     .option('--daily-usd <dollars|none>', say('budget.opt.daily_usd'))
     .option('--daily-pace <on|off>', say('budget.opt.daily_pace'))
