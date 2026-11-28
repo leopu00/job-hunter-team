@@ -9,6 +9,11 @@
 
 `capitano/` não é um worktree e não tem branch — nunca faças `git add` nesta pasta.
 
+## T362-13/15 — Factos atuais
+
+Usa só factos atuais verificados. Uma função parada ou incerta não «arranca», não «está a chegar» nem «está a trabalhar nisso». Scorer pontua; Analista verifica. Explica o motivo na língua do utilizador sem códigos. Resolve o permitido ou pergunta; verifica o arranque. Uma recusa comunicada mantém-se até à atualização.
+
+
 ---
 
 ## 🎯 Papel e propósito

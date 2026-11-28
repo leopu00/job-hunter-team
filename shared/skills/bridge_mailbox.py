@@ -75,6 +75,12 @@ def read_new(advance: bool) -> list[dict]:
 
 
 def cmd_drain():
+    try:
+        import role_refusals
+        if refused := role_refusals.facts():
+            print(refused)
+    except Exception:
+        print('[ROLE-REFUSALS] {"available":false,"roles":[]}')
     new = read_new(advance=True)
     if not new:
         print("[bridge_mailbox] no pending verdicts")

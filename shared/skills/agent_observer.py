@@ -11,6 +11,7 @@ import sys
 import time
 
 import agent_state as state
+import role_refusals
 from agent_observer_inputs import append_errors, read_sessions, read_usage
 from agent_process_usage import ProcessMeter, read_processes
 from agent_session_logs import codex_index, inspect_session
@@ -60,7 +61,7 @@ class Observer:
         self.cache[key] = (monotonic, result)
         return result
 
-    def sample(self, now=None, monotonic=None):
+    def sample(self, now=None, monotonic=None, *, refusals=True):
         now = time.time() if now is None else now
         monotonic = time.monotonic() if monotonic is None else monotonic
         sessions, errors = self.sessions()
@@ -92,11 +93,21 @@ class Observer:
         self.cache = {k: v for k, v in self.cache.items() if k[0] in sessions and k[1] == sessions[k[0]]["created"]}
         errors = sorted(set(errors))
         self.log(errors)
-        return {"ok": not any(e.startswith("observer_sessions_") for e in errors),
+        result = {"ok": not any(e.startswith("observer_sessions_") for e in errors),
                 "at": now, "running": sum(r["running"] is True for r in rows), "total": len(rows),
                 "usage": {k: v for k, v in usage.items() if k != "agents"},
                 "sampling": {"guest_cpus": self.meter.cpus, "metadata_interval_seconds": 15},
                 "errors": errors, "agents": rows}
+        if refusals:
+            try:
+                notice = role_refusals.changed_snapshot(base=self.home,
+                    sessions={row["id"]: row for row in rows if row["running"]},
+                    sessions_known=result["ok"], now=now, consumer="assistant")
+                if notice is not None:
+                    result["role_refusals"] = notice
+            except Exception:
+                result["role_refusals"] = {"available": False, "roles": []}
+        return result
 
     def log(self, errors):
         fresh = set(errors) - self.logged
