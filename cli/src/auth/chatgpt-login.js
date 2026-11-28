@@ -1,6 +1,6 @@
 /** ChatGPT sign-in without the provider's terminal UI. No tokens cross the host bridge. */
 import fs from 'node:fs';
-import { join, dirname } from 'node:path';
+import { join, dirname, basename } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { createServer } from 'node:http';
 import { randomBytes } from 'node:crypto';
@@ -57,15 +57,73 @@ function validateRedirect(authorizeUrl, input) {
   return url;
 }
 
+const OWNER_FILE = /^owner(?:-[a-f0-9]{32})?\.json$/;
+function livePid(pid) {
+  if (!Number.isInteger(pid) || pid <= 0) return false;
+  try { process.kill(pid, 0); return true; } catch (error) { return error.code !== 'ESRCH'; }
+}
+function validOwner(owner) {
+  return owner && Number.isInteger(owner.pid) && owner.pid > 0 && Number.isFinite(owner.expires);
+}
+function sameEntry(before, after) {
+  return before.dev === after.dev && before.ino === after.ino && before.birthtimeMs === after.birthtimeMs;
+}
+function reapInvalidLock(path) {
+  const directory = fs.lstatSync(path);
+  if (!directory.isDirectory() || directory.isSymbolicLink() || directory.mtimeMs + TTL > Date.now()) return false;
+  const entries = fs.readdirSync(path).map((name) => ({ name, stat: fs.lstatSync(join(path, name)) }));
+  // Preserve a usable, unexpired owner even if extra metadata made the directory ambiguous.
+  for (const { name } of entries) {
+    if (!OWNER_FILE.test(name)) continue;
+    try {
+      const owner = readSmall(join(path, name));
+      if (validOwner(owner) && owner.expires > Date.now() && livePid(owner.pid)) return false;
+    } catch { }
+  }
+  if (!sameEntry(directory, fs.lstatSync(path))) return false;
+  // Only names from this snapshot are reclaimed. Published successors contain
+  // a different, unique owner name and remain nonempty, so rmdir cannot remove them.
+  for (const { name, stat } of entries) {
+    try {
+      const file = join(path, name);
+      if (sameEntry(stat, fs.lstatSync(file))) fs.rmSync(file, { recursive: true });
+    } catch (error) { if (error.code !== 'ENOENT') throw error; }
+  }
+  try { fs.rmdirSync(path); } catch { }
+  return true;
+}
+function pruneCandidates(path) {
+  const prefix = basename(path) + '.claim-';
+  for (const name of fs.readdirSync(dirname(path))) {
+    if (!name.startsWith(prefix)) continue;
+    const match = /^(?:(\d+)-)?[a-f0-9]{32}$/.exec(name.slice(prefix.length));
+    if (!match) continue;
+    const candidate = join(dirname(path), name);
+    try {
+      const directory = fs.lstatSync(candidate);
+      if (!directory.isDirectory() || directory.isSymbolicLink() || directory.mtimeMs + TTL > Date.now() || livePid(Number(match[1]))) continue;
+      let alive = false;
+      for (const file of fs.readdirSync(candidate)) {
+        try { if (livePid(readSmall(join(candidate, file))?.pid)) alive = true; } catch { }
+      }
+      if (alive || !sameEntry(directory, fs.lstatSync(candidate))) continue;
+      // Candidate names are never reused; a published candidate has moved away.
+      fs.rmSync(candidate, { recursive: true });
+    } catch { /* keep unreadable metadata rather than block a new sign-in */ }
+  }
+}
 function lockOwner(path) {
-  const files = fs.readdirSync(path).filter((file) => /^owner(?:-[a-f0-9]{32})?\.json$/.test(file));
+  const files = fs.readdirSync(path).filter((file) => OWNER_FILE.test(file));
   if (files.length !== 1) throw new Error('Invalid login lock');
-  return { file: files[0], owner: readSmall(join(path, files[0])) };
+  const owner = readSmall(join(path, files[0]));
+  if (!validOwner(owner)) throw new Error('Invalid login owner');
+  return { file: files[0], owner };
 }
 function claimLock(path, session) {
   const token = randomBytes(16).toString('hex');
   const file = `owner-${token}.json`;
-  const candidate = `${path}.claim-${token}`;
+  pruneCandidates(path);
+  const candidate = `${path}.claim-${process.pid}-${token}`;
   fs.mkdirSync(candidate, { mode: 0o700 });
   try {
     privateWrite(join(candidate, file), { token, session, pid: process.pid, expires: Date.now() + TTL });
@@ -84,6 +142,7 @@ function claimLock(path, session) {
         // An interrupted reaper can leave an empty directory. rmdir is atomic
         // and refuses a complete generation published by another process.
         if (fs.readdirSync(path).length === 0) { try { fs.rmdirSync(path); } catch { } continue; }
+        if (reapInvalidLock(path)) continue;
         throw error;
       }
       let stale = typeof snapshot.owner.expires === 'number' && snapshot.owner.expires <= Date.now();

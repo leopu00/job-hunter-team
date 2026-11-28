@@ -6,11 +6,11 @@ import { join } from 'node:path';
 import { spawn } from 'node:child_process';
 import { setTimeout as sleep } from 'node:timers/promises';
 
-test('two real reapers of the same expired generation cannot both enter login', { timeout: 20000 }, async () => {
+for (const kind of ['valid-owner', 'invalid-owner']) test(`two real reapers of the same expired ${kind} generation cannot both enter login`, { timeout: 20000 }, async () => {
   const home = fs.mkdtempSync(join(tmpdir(), 'jht-reapers-'));
   const lock = join(home, 'state/chatgpt-login.lock');
   fs.mkdirSync(lock, { recursive: true });
-  fs.writeFileSync(join(lock, 'owner.json'), JSON.stringify({ token: 'expired', pid: process.pid, expires: Date.now() - 1000 }));
+  fs.writeFileSync(join(lock, 'owner.json'), kind === 'valid-owner' ? JSON.stringify({ token: 'expired', pid: process.pid, expires: Date.now() - 1000 }) : '{broken');
   const driver = join(home, 'reaper.mjs');
   const moduleUrl = new URL('../src/auth/chatgpt-login.js', import.meta.url).href;
   fs.writeFileSync(driver, `
@@ -19,15 +19,23 @@ import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { loginChatGpt } from ${JSON.stringify(moduleUrl)};
 const home=process.env.JHT_HOME, id=process.env.REAPER_ID;
-const read=fs.readFileSync;
+const read=fs.readFileSync, rm=fs.rmSync;
+const kind=process.env.REAPER_KIND;
 let held=false;
+function barrier() {
+ held=true; fs.writeFileSync(join(home,'ready-'+id),'');
+ while (!fs.existsSync(join(home,'go-'+id))) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,10);
+}
 fs.readFileSync=function(path,...args) {
   const value=read.call(this,path,...args);
-  if (!held && String(path).startsWith(join(home,'state/chatgpt-login.lock','owner')) && JSON.parse(value).expires < Date.now()) {
-    held=true; fs.writeFileSync(join(home,'ready-'+id),'');
-    while (!fs.existsSync(join(home,'go-'+id))) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,10);
+  if (kind==='valid-owner' && !held && String(path).startsWith(join(home,'state/chatgpt-login.lock','owner')) && JSON.parse(value).expires < Date.now()) {
+    barrier();
   }
   return value;
+};
+fs.rmSync=function(path,...args) {
+ if (kind==='invalid-owner' && !held && String(path)===join(home,'state/chatgpt-login.lock','owner.json')) barrier();
+ return rm.call(this,path,...args);
 };
 const result=await loginChatGpt({method:'device_code',output(){},load:async()=>({
   oauth:{async login({signal}){
@@ -39,7 +47,7 @@ const result=await loginChatGpt({method:'device_code',output(){},load:async()=>(
 process.exitCode=result.status;
 `);
   const children = ['a', 'b'].map((id) => {
-    const child = spawn(process.execPath, [driver], { env: { ...process.env, JHT_HOME: home, REAPER_ID: id }, stdio: 'ignore' });
+    const child = spawn(process.execPath, [driver], { env: { ...process.env, JHT_HOME: home, REAPER_ID: id, REAPER_KIND: kind }, stdio: 'ignore' });
     const done = new Promise((resolve, reject) => { child.once('error', reject); child.once('exit', (code) => resolve(code)); });
     return { id, child, done };
   });
