@@ -586,6 +586,9 @@ const NOT_ERRORS: Record<string, string> = {
   context_at: "agent list read field (when the context was read)",
   tokens_1h: "agent list read field (the agent's tokens of the last hour)",
   tokens_at: "agent list read field (when the hour was counted)",
+  pi_cost_usd: "agent list read field (pi dollars already counted by the meter), never an error",
+  pi_cost_at: "agent list read field (when the pi spending snapshot was read), never an error",
+  pi_cost_hours: "agent list read field (hours in the meter's spending window), never an error",
   // The positions table's CSV export (export_file.rs): the page catches every failure of
   // `export_csv_save` and says its own sentence (page.i18n.ts, export_failed); the code
   // itself never reaches the person.
