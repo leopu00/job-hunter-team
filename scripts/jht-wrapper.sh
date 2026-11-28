@@ -357,6 +357,8 @@ export JHT_USER_TZ
 # >>> texts in the 7 languages, made from shared/locales by `python3 tests/wrapper_texts.py --write`: do not edit by hand
 jht_text_en() {
   case "$1" in
+    chatgpt_login.cleanup_failed) printf '%s' 'The ChatGPT callback relay may still be running. Stop it with: %s' ;;
+    chatgpt_login.usage) printf '%s' 'Usage: jht login chatgpt' ;;
     compose.missing) printf '%s' 'docker compose is missing: the engine answers, but the «docker compose» command does not exist (JHT needs the Compose v2 plugin). On a Mac: brew install docker-compose, then mkdir -p ~/.docker/cli-plugins && ln -sfn "$(brew --prefix)/opt/docker-compose/bin/docker-compose" ~/.docker/cli-plugins/docker-compose. On Linux: install the docker-compose-v2 package (apt) or docker-compose-plugin (dnf). Then run the command again.' ;;
     config.changed_down) printf '%s' 'config_changed_while_running: the team was started with a configuration other than the current one (changed while JHT was running, or a reinstall); stopping it.' ;;
     config.changed_other) printf '%s' 'config_changed_while_running: the team runs with a configuration other than the expected one; it is used only to stop it.' ;;
@@ -833,6 +835,8 @@ This help starts nothing and downloads nothing.' ;;
 }
 jht_text_it() {
   case "$1" in
+    chatgpt_login.cleanup_failed) printf '%s' 'Il relay del login ChatGPT potrebbe essere ancora acceso. Fermalo con: %s' ;;
+    chatgpt_login.usage) printf '%s' 'Uso: jht login chatgpt' ;;
     compose.missing) printf '%s' 'manca docker compose: il motore risponde, ma il comando «docker compose» non esiste (a JHT serve il plugin Compose v2). Su Mac: brew install docker-compose, poi mkdir -p ~/.docker/cli-plugins && ln -sfn "$(brew --prefix)/opt/docker-compose/bin/docker-compose" ~/.docker/cli-plugins/docker-compose. Su Linux: installa il pacchetto docker-compose-v2 (apt) o docker-compose-plugin (dnf). Poi rilancia il comando.' ;;
     config.changed_down) printf '%s' 'config_changed_while_running: il team era stato avviato con una configurazione diversa da quella attuale (cambiata mentre JHT era acceso, o una reinstallazione); lo fermo.' ;;
     config.changed_other) printf '%s' 'config_changed_while_running: il team gira con una configurazione diversa da quella attesa; la uso solo per fermarlo.' ;;
@@ -1309,6 +1313,8 @@ Questo aiuto non avvia niente e non scarica niente.' ;;
 }
 jht_text_hu() {
   case "$1" in
+    chatgpt_login.cleanup_failed) printf '%s' 'A ChatGPT bejelentkezési közvetítője még futhat. Állítsd le ezzel: %s' ;;
+    chatgpt_login.usage) printf '%s' 'Használat: jht login chatgpt' ;;
     compose.missing) printf '%s' 'hiányzik a docker compose: a motor válaszol, de a „docker compose” parancs nem létezik (a JHT-nak a Compose v2 bővítmény kell). Macen: brew install docker-compose, majd mkdir -p ~/.docker/cli-plugins && ln -sfn "$(brew --prefix)/opt/docker-compose/bin/docker-compose" ~/.docker/cli-plugins/docker-compose. Linuxon: telepítsd a docker-compose-v2 csomagot (apt) vagy a docker-compose-plugin csomagot (dnf). Utána futtasd újra a parancsot.' ;;
     config.changed_down) printf '%s' 'config_changed_while_running: a csapat a jelenlegitől eltérő beállításokkal indult (futás közben megváltozott, vagy újratelepítés történt); leállítom.' ;;
     config.changed_other) printf '%s' 'config_changed_while_running: a csapat a vártól eltérő beállításokkal fut; ezeket csak a leállításához használom.' ;;
@@ -1786,6 +1792,8 @@ Ez a súgó semmit nem indít el és semmit nem tölt le.' ;;
 }
 jht_text_es() {
   case "$1" in
+    chatgpt_login.cleanup_failed) printf '%s' 'El relay de acceso a ChatGPT podría seguir activo. Detenlo con: %s' ;;
+    chatgpt_login.usage) printf '%s' 'Uso: jht login chatgpt' ;;
     compose.missing) printf '%s' 'falta docker compose: el motor responde, pero el comando «docker compose» no existe (JHT necesita el plugin Compose v2). En un Mac: brew install docker-compose y luego mkdir -p ~/.docker/cli-plugins && ln -sfn "$(brew --prefix)/opt/docker-compose/bin/docker-compose" ~/.docker/cli-plugins/docker-compose. En Linux: instala el paquete docker-compose-v2 (apt) o docker-compose-plugin (dnf). Luego vuelve a ejecutar el comando.' ;;
     config.changed_down) printf '%s' 'config_changed_while_running: el equipo se arrancó con una configuración distinta de la actual (cambió mientras JHT estaba en marcha, o hubo una reinstalación); lo detengo.' ;;
     config.changed_other) printf '%s' 'config_changed_while_running: el equipo funciona con una configuración distinta de la esperada; solo la uso para detenerlo.' ;;
@@ -2266,6 +2274,8 @@ Esta ayuda no arranca nada ni descarga nada.' ;;
 }
 jht_text_de() {
   case "$1" in
+    chatgpt_login.cleanup_failed) printf '%s' 'Der ChatGPT-Anmelderelay läuft möglicherweise noch. Beende ihn mit: %s' ;;
+    chatgpt_login.usage) printf '%s' 'Verwendung: jht login chatgpt' ;;
     compose.missing) printf '%s' 'docker compose fehlt: Die Engine antwortet, aber der Befehl «docker compose» existiert nicht (JHT braucht das Compose-v2-Plugin). Auf dem Mac: brew install docker-compose, dann mkdir -p ~/.docker/cli-plugins && ln -sfn "$(brew --prefix)/opt/docker-compose/bin/docker-compose" ~/.docker/cli-plugins/docker-compose. Unter Linux: Installiere das Paket docker-compose-v2 (apt) oder docker-compose-plugin (dnf). Führe dann den Befehl erneut aus.' ;;
     config.changed_down) printf '%s' 'config_changed_while_running: Das Team wurde mit einer anderen als der aktuellen Konfiguration gestartet (sie hat sich während des Laufs geändert, oder es gab eine Neuinstallation); es wird gestoppt.' ;;
     config.changed_other) printf '%s' 'config_changed_while_running: Das Team läuft mit einer anderen als der erwarteten Konfiguration; sie wird nur zum Stoppen verwendet.' ;;
@@ -2742,6 +2752,8 @@ Diese Hilfe startet nichts und lädt nichts herunter.' ;;
 }
 jht_text_fr() {
   case "$1" in
+    chatgpt_login.cleanup_failed) printf '%s' 'Le relais de connexion à ChatGPT fonctionne peut-être encore. Arrêtez-le avec : %s' ;;
+    chatgpt_login.usage) printf '%s' 'Utilisation : jht login chatgpt' ;;
     compose.missing) printf '%s' 'docker compose est absent : le moteur répond, mais la commande « docker compose » n'\''existe pas (JHT a besoin du plugin Compose v2). Sur Mac : brew install docker-compose, puis mkdir -p ~/.docker/cli-plugins && ln -sfn "$(brew --prefix)/opt/docker-compose/bin/docker-compose" ~/.docker/cli-plugins/docker-compose. Sur Linux : installe le paquet docker-compose-v2 (apt) ou docker-compose-plugin (dnf). Puis relance la commande.' ;;
     config.changed_down) printf '%s' 'config_changed_while_running : l'\''équipe a été démarrée avec une configuration autre que l'\''actuelle (changée pendant que JHT tournait, ou réinstallation) ; je l'\''arrête.' ;;
     config.changed_other) printf '%s' 'config_changed_while_running : l'\''équipe tourne avec une configuration différente de celle attendue ; elle ne sert qu'\''à l'\''arrêter.' ;;
@@ -3218,6 +3230,8 @@ Cette aide ne démarre rien et ne télécharge rien.' ;;
 }
 jht_text_pt() {
   case "$1" in
+    chatgpt_login.cleanup_failed) printf '%s' 'O relay de início de sessão do ChatGPT pode continuar ativo. Para-o com: %s' ;;
+    chatgpt_login.usage) printf '%s' 'Uso: jht login chatgpt' ;;
     compose.missing) printf '%s' 'falta o docker compose: o motor responde, mas o comando «docker compose» não existe (o JHT precisa do plugin Compose v2). Num Mac: brew install docker-compose e depois mkdir -p ~/.docker/cli-plugins && ln -sfn "$(brew --prefix)/opt/docker-compose/bin/docker-compose" ~/.docker/cli-plugins/docker-compose. No Linux: instala o pacote docker-compose-v2 (apt) ou docker-compose-plugin (dnf). Depois corre o comando de novo.' ;;
     config.changed_down) printf '%s' 'config_changed_while_running: a equipa foi iniciada com uma configuração diferente da atual (mudou enquanto o JHT corria, ou houve uma reinstalação); vou pará-la.' ;;
     config.changed_other) printf '%s' 'config_changed_while_running: a equipa corre com uma configuração diferente da esperada; só a uso para a parar.' ;;
@@ -9051,21 +9065,39 @@ chatgpt_login_url_allowed() {
   [ "$1" != https://auth.openai.com/codex/device ] || return 0
   printf '%s\n' "$1" | LC_ALL=C grep -Eq '^https://auth\.openai\.com/oauth/authorize\?response_type=code&client_id=app_EMoamEEZ73f0CkXaXp7hrann&redirect_uri=http%3A%2F%2Flocalhost%3A1455%2Fauth%2Fcallback&scope=openid\+profile\+email\+offline_access&code_challenge=[A-Za-z0-9_-]{43}&code_challenge_method=S256&state=[a-f0-9]{32}&id_token_add_organizations=true&codex_cli_simplified_flow=true&originator=pi$'
 }
+chatgpt_relay_stop() {
+  [ -n "${CHATGPT_RELAY:-}" ] || return 0
+  local running listed inspect_rc=0 list_rc=0 command
+  docker stop --time 10 "$CHATGPT_RELAY" >/dev/null 2>&1 || true
+  running="$(docker inspect "$CHATGPT_RELAY" --format '{{.State.Running}}' 2>/dev/null)" || inspect_rc=$?
+  if [ "$inspect_rc" -eq 0 ] && [ "$running" = false ]; then CHATGPT_RELAY=''; return 0; fi
+  if [ "$inspect_rc" -ne 0 ]; then
+    listed="$(docker ps -a --format '{{.Names}}' 2>/dev/null)" || list_rc=$?
+    if [ "$list_rc" -eq 0 ] && ! printf '%s\n' "$listed" | grep -F -x -q "$CHATGPT_RELAY"; then CHATGPT_RELAY=''; return 0; fi
+  fi
+  if [ "${CONTAINER_RUNTIME:-docker}" = podman ]; then
+    command="podman --connection ${CONTAINER_CONNECTION:-jht-podman} stop --time 10 $CHATGPT_RELAY"
+  else command="docker stop --time 10 $CHATGPT_RELAY"; fi
+  warn "$(jht_say chatgpt_login.cleanup_failed "$command")"
+  return 1
+}
 chatgpt_bridge_cleanup() {
   [ -z "${CHATGPT_LOGIN_SESSION:-}" ] || docker exec "$ATTESTED_CONTAINER_ID" node "$CHATGPT_LOGIN_HELPER" --cancel "$CHATGPT_LOGIN_SESSION" >/dev/null 2>&1 || true
   [ -z "${CHATGPT_WATCH_PID:-}" ] || { kill "$CHATGPT_WATCH_PID" 2>/dev/null || true; wait "$CHATGPT_WATCH_PID" 2>/dev/null || true; }
-  [ -z "${CHATGPT_RELAY:-}" ] || docker stop --time 10 "$CHATGPT_RELAY" >/dev/null 2>&1 || true
+  chatgpt_relay_stop || true
 }
 chatgpt_relay_start() {
-  local image n
+  local image n language
+  language="$(docker exec "$ATTESTED_CONTAINER_ID" node "$CHATGPT_LOGIN_HELPER" --language 2>/dev/null)" || language=en
+  case "$language" in en|it|hu|de|es|fr|pt) ;; *) language=en ;; esac
   image="$(docker inspect "$ATTESTED_CONTAINER_ID" --format '{{.Image}}')" || return 1
-  if docker run -d --rm --pull=never --name "$CHATGPT_RELAY" --publish 127.0.0.1:1455:1455 --read-only --tmpfs /tmp:rw,noexec,nosuid,size=1m --cap-drop ALL --security-opt no-new-privileges --log-driver none --user 1001:1001 --entrypoint node "$image" "$CHATGPT_LOGIN_HELPER" --relay >/dev/null 2>&1; then
+  if docker run -d --rm --pull=never -e "JHT_LANG=$language" --name "$CHATGPT_RELAY" --publish 127.0.0.1:1455:1455 --read-only --tmpfs /tmp:rw,noexec,nosuid,size=1m --cap-drop ALL --security-opt no-new-privileges --log-driver none --user 1001:1001 --entrypoint node "$image" "$CHATGPT_LOGIN_HELPER" --relay >/dev/null 2>&1; then
     for n in 1 2 3 4 5; do
       docker exec "$CHATGPT_RELAY" node "$CHATGPT_LOGIN_HELPER" --health >/dev/null 2>&1 && return 0
       sleep 0.2
     done
   fi
-  docker stop --time 10 "$CHATGPT_RELAY" >/dev/null 2>&1 || true
+  chatgpt_relay_stop || true
   return 1
 }
 chatgpt_bridge_watch() {
@@ -9095,7 +9127,7 @@ chatgpt_bridge_watch() {
         *) [ -z "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ] || xdg-open "$url" >/dev/null 2>&1 || true ;;
       esac
     fi
-    if [ "$prepared" -eq 1 ]; then
+    if [ "$prepared" -eq 1 ] && [ -n "$CHATGPT_RELAY" ]; then
       callback="$(docker exec "$CHATGPT_RELAY" node "$CHATGPT_LOGIN_HELPER" --relay-read 2>/dev/null)" || callback=''
       case "$callback" in ''|*[!A-Za-z0-9_-]*) ;; *) printf '%s' "$callback" | docker exec -i "$ATTESTED_CONTAINER_ID" node "$CHATGPT_LOGIN_HELPER" --accept "$CHATGPT_LOGIN_SESSION" >/dev/null 2>&1 || true ;; esac
     fi
@@ -10408,7 +10440,7 @@ case "$SUB" in
     ;;
 
   login)
-    [ "${2:-}" = chatgpt ] && [ "$#" -eq 2 ] || { err 'Usage: jht login chatgpt'; exit 2; }
+    [ "${2:-}" = chatgpt ] && [ "$#" -eq 2 ] || { err "$(jht_say chatgpt_login.usage)"; exit 2; }
     require_compose_file
     require_docker
     ensure_up

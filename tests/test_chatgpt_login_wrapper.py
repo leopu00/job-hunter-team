@@ -6,6 +6,7 @@ import time
 from pathlib import Path
 
 import pytest
+from wrapper_texts import say_functions
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = (ROOT / "scripts/jht-wrapper.sh").read_text()
@@ -16,11 +17,12 @@ URL = ('https://auth.openai.com/oauth/authorize?response_type=code&client_id=app
        + '&id_token_add_organizations=true&codex_cli_simplified_flow=true&originator=pi')
 
 
-@pytest.mark.parametrize("busy,dead,probe,interrupt", [
-    (False, False, True, False), (True, False, True, False), (False, True, True, False),
-    (False, False, False, False), (False, False, True, True),
+@pytest.mark.parametrize("busy,dead,probe,interrupt,cleanup", [
+    (False, False, True, False, "stopped"), (True, False, True, False, "stopped"), (False, True, True, False, "stopped"),
+    (False, False, False, False, "stopped"), (False, False, True, True, "stopped"),
+    (False, False, True, False, "running"), (False, False, True, False, "unknown"),
 ])
-def test_lazy_core_relay_and_cleanup(tmp_path, busy, dead, probe, interrupt):
+def test_lazy_core_relay_and_cleanup(tmp_path, busy, dead, probe, interrupt, cleanup):
     if os.name == 'nt':
         pytest.skip('POSIX host bridge')
     calls = tmp_path / 'calls'
@@ -28,7 +30,9 @@ def test_lazy_core_relay_and_cleanup(tmp_path, busy, dead, probe, interrupt):
     fake.write_text('''#!/bin/sh
 printf '%s\\n' "$*" >> "$CALLS"
 case "$1" in
- inspect) printf 'sha256:synthetic-core-image\\n' ;;
+ inspect) case "$*" in *State.Running*) case "$CLEANUP" in running) printf true ;; unknown) exit 1 ;; *) printf false ;; esac ;; *) printf 'sha256:synthetic-core-image\\n' ;; esac ;;
+ ps) [ "$CLEANUP" != unknown ] ;;
+ stop) [ "$CLEANUP" = stopped ] ;;
  run) [ "$BUSY" != 1 ] || exit 125; printf 'synthetic-relay-id\\n' ;;
  exec) case "$*" in
   *--request*) [ "$PROBE" = 1 ] || exit 1; if [ -f "$MODE_SENT" ]; then printf '%s' "$AUTH_URL"; else printf probe; fi ;;
@@ -44,12 +48,14 @@ esac
     opener.write_text('#!/bin/sh\nprintf "%s\\n" "$1" >> "$OPENED"\n')
     opener.chmod(0o755)
     harness = tmp_path / 'case.sh'
-    harness.write_text(FUNCTIONS + '''
+    harness.write_text(say_functions('it') + FUNCTIONS + '''
+warn() { printf '%s\\n' "$*" >&2; }
 ATTESTED_CONTAINER_ID=attested-team
 uname() { printf Darwin; }
 chatgpt_login_url_allowed "$AUTH_URL" || exit 7
 if chatgpt_login_url_allowed "${AUTH_URL}&extra=other"; then exit 8; fi
 chatgpt_bridge_start
+trap 'chatgpt_bridge_cleanup; printf "%s" "${CHATGPT_RELAY:-}" > "$RETAINED"' EXIT
 if [ "$PROBE" = 1 ]; then
   for attempt in 1 2 3 4 5 6 7 8 9 10; do [ ! -f "$MODE_SENT" ] || break; sleep 0.5; done
   [ -f "$MODE_SENT" ] || exit 6
@@ -64,7 +70,8 @@ exit 9
     env = {**os.environ, 'PATH': str(tmp_path) + os.pathsep + os.environ['PATH'], 'CALLS': str(calls),
            'MODE_SENT': str(tmp_path / 'mode'), 'READY': str(tmp_path / 'ready'), 'BUSY': str(int(busy)),
            'INTERRUPT': str(int(interrupt)), 'PROBE': str(int(probe)), 'DEAD': str(int(dead)),
-           'AUTH_URL': URL, 'OPENED': str(tmp_path / 'opened')}
+           'AUTH_URL': URL, 'OPENED': str(tmp_path / 'opened'), 'CLEANUP': cleanup, 'RETAINED': str(tmp_path / 'retained'),
+           'CONTAINER_RUNTIME': 'podman' if cleanup == 'unknown' else 'docker', 'CONTAINER_CONNECTION': 'test-machine'}
     proc = subprocess.Popen(['bash', str(harness)], env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     try:
         if interrupt:
@@ -93,3 +100,12 @@ exit 9
         assert (tmp_path / 'opened').read_text().splitlines() == [URL], 'each URL type opens at most once'
     assert any(line.startswith('stop --time 10 jht-chatgpt-') for line in lines)
     assert any(' --cancel ' in line for line in lines)
+
+    retained = (tmp_path / 'retained').read_text()
+    if cleanup == 'stopped':
+        assert retained == ''
+    else:
+        assert retained.startswith('jht-chatgpt-')
+        assert 'Il relay del login ChatGPT potrebbe essere ancora acceso.' in err.decode()
+        command = 'podman --connection test-machine stop --time 10' if cleanup == 'unknown' else 'docker stop --time 10'
+        assert command + ' ' + retained in err.decode()

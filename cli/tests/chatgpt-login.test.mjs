@@ -123,3 +123,49 @@ test('a mistyped redirect can be corrected in the same login without a new autho
     assert.equal(result.status, 0); assert.equal(questions, 2); assert.equal(logins, 1);
   } finally { if (old === undefined) delete process.env.JHT_HOME; else process.env.JHT_HOME = old; fs.rmSync(home, { recursive: true }); }
 });
+
+test('the login uses the saved Italian choice for instructions, copy, errors and outcome', async () => {
+  const home = fs.mkdtempSync(join(tmpdir(), 'jht-signin-it-'));
+  const old = process.env.JHT_HOME, oldLang = process.env.JHT_LANG;
+  process.env.JHT_HOME = home; process.env.JHT_LANG = 'en';
+  fs.writeFileSync(join(home, 'i18n-prefs.json'), JSON.stringify({ locale: 'it' }));
+  const output = []; let questions = 0;
+  try {
+    const result = await loginChatGpt({ input: { isTTY: true }, output: (line) => output.push(line), method: 'browser',
+      question: async () => ++questions === 1 ? 'wrong' : `http://localhost:1455/auth/callback?code=synthetic&state=${'b'.repeat(32)}`,
+      load: async () => ({ oauth: { async login(i) {
+        i.notify({ type: 'device_code', verificationUri: 'https://auth.openai.com/codex/device', userCode: 'SYNTHETIC' });
+        i.notify({ type: 'auth_url', url: authorize() });
+        await i.prompt({ type: 'manual_code' }); return { type: 'oauth' };
+      } }, store: { async modify() {} } }),
+    });
+    assert.equal(result.status, 0);
+    assert.equal(output.filter((s) => s === 'Accedi a ChatGPT nel browser per usare l’abbonamento.').length, 1);
+    assert.ok(output.some((s) => s.startsWith('Copia il link: ')));
+    assert.ok(output.includes('Codice ChatGPT: SYNTHETIC'));
+    assert.ok(output.some((s) => s.startsWith('URL di reindirizzamento non valido.')));
+    assert.ok(output.includes('Accesso a ChatGPT completato.'));
+    for (const cancelled of [false, true]) {
+      const messages = [];
+      await loginChatGpt({ output: (s) => messages.push(s), load: async () => {
+        if (cancelled) process.emit('SIGINT');
+        throw new Error('provider detail must not be shown');
+      } });
+      assert.deepEqual(messages, [cancelled ? 'Accesso a ChatGPT annullato. Riprova con jht login chatgpt.' : 'Accesso a ChatGPT non riuscito. Riprova con jht login chatgpt.']);
+    }
+  } finally {
+    if (old === undefined) delete process.env.JHT_HOME; else process.env.JHT_HOME = old;
+    if (oldLang === undefined) delete process.env.JHT_LANG; else process.env.JHT_LANG = oldLang;
+    fs.rmSync(home, { recursive: true });
+  }
+});
+
+test('all seven catalogs contain every login message', () => {
+  const read = (lang) => JSON.parse(fs.readFileSync(new URL(`../../shared/locales/${lang}.json`, import.meta.url)));
+  const english = read('en');
+  const keys = Object.keys(english).filter((key) => key.startsWith('chatgpt_login.') || key.startsWith('wrapper.chatgpt_login.'));
+  for (const lang of ['en', 'it', 'hu', 'es', 'de', 'fr', 'pt']) {
+    const catalog = read(lang);
+    for (const key of keys) assert.ok(typeof catalog[key] === 'string' && catalog[key].length > 0, `${lang}: ${key}`);
+  }
+});

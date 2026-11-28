@@ -56,7 +56,7 @@ const labelOf = (provider) => PI_PROVIDER_LABEL[String(provider || '').toLowerCa
 /** After a sign-in that is there and is the right one: the provider it is for and the model the team will use. */
 export async function announcePiLogin({ prompter, tf, provider, model, path, read }) {
   if (['openai', 'codex'].includes(provider)) {
-    await prompter.note(`ChatGPT: ${model || '-'}`, 'ChatGPT');
+    await prompter.note(tf('chatgpt_login.model', model || '-'), 'ChatGPT');
     return;
   }
   const seen = typeof read === 'function' ? read(provider) : null;

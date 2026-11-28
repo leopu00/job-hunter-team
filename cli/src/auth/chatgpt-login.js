@@ -6,6 +6,7 @@ import { createServer } from 'node:http';
 import { randomBytes } from 'node:crypto';
 import { createInterface } from 'node:readline/promises';
 import { setTimeout as sleep } from 'node:timers/promises';
+import { t, tf, currentLang } from '../../wizard/i18n.js';
 import { PI_IMAGE_BIN } from '../../../shared/runtime/agent-harness.js';
 
 const TTL = 15 * 60 * 1000;
@@ -56,35 +57,56 @@ function validateRedirect(authorizeUrl, input) {
   return url;
 }
 
+function lockOwner(path) {
+  const files = fs.readdirSync(path).filter((file) => /^owner(?:-[a-f0-9]{32})?\.json$/.test(file));
+  if (files.length !== 1) throw new Error('Invalid login lock');
+  return { file: files[0], owner: readSmall(join(path, files[0])) };
+}
 function claimLock(path, session) {
   const token = randomBytes(16).toString('hex');
-  try { fs.mkdirSync(path, { mode: 0o700 }); }
-  catch (error) {
-    if (error.code !== 'EEXIST') throw error;
-    let stale = false;
-    try {
-      const owner = readSmall(join(path, 'owner.json'));
-      stale = typeof owner.expires === 'number' && owner.expires <= Date.now();
-      if (Number.isInteger(owner.pid) && owner.pid > 0) {
-        try { process.kill(owner.pid, 0); } catch (e) { if (e.code === 'ESRCH') stale = true; }
+  const file = `owner-${token}.json`;
+  const candidate = `${path}.claim-${token}`;
+  fs.mkdirSync(candidate, { mode: 0o700 });
+  try {
+    privateWrite(join(candidate, file), { token, session, pid: process.pid, expires: Date.now() + TTL });
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        // Publish a complete generation: an active directory is never empty.
+        fs.renameSync(candidate, path);
+        return token;
+      } catch (error) {
+        if (!['EEXIST', 'ENOTEMPTY', 'EPERM'].includes(error.code)) throw error;
       }
-    } catch { stale = fs.lstatSync(path).mtimeMs + TTL < Date.now(); }
-    if (!stale) throw new Error('ChatGPT sign-in is already in progress');
-    const previous = `${path}.expired-${token}`;
-    fs.renameSync(path, previous);
-    try { fs.unlinkSync(join(previous, 'owner.json')); } catch { }
-    try { fs.rmdirSync(previous); } catch { }
-    fs.mkdirSync(path, { mode: 0o700 });
+      let snapshot;
+      try { snapshot = lockOwner(path); }
+      catch (error) {
+        if (error.code === 'ENOENT') continue;
+        // An interrupted reaper can leave an empty directory. rmdir is atomic
+        // and refuses a complete generation published by another process.
+        if (fs.readdirSync(path).length === 0) { try { fs.rmdirSync(path); } catch { } continue; }
+        throw error;
+      }
+      let stale = typeof snapshot.owner.expires === 'number' && snapshot.owner.expires <= Date.now();
+      if (Number.isInteger(snapshot.owner.pid) && snapshot.owner.pid > 0) {
+        try { process.kill(snapshot.owner.pid, 0); } catch (error) { if (error.code === 'ESRCH') stale = true; }
+      }
+      if (!stale) throw new Error('ChatGPT sign-in is already in progress');
+      // This name belongs only to the generation we read. If another reaper
+      // removed it, stop: never remove its successor using a stale snapshot.
+      fs.unlinkSync(join(path, snapshot.file));
+      try { fs.rmdirSync(path); } catch { /* a successor is nonempty and remains intact */ }
+    }
+    throw new Error('ChatGPT sign-in is already in progress');
+  } finally {
+    try { fs.unlinkSync(join(candidate, file)); } catch { }
+    try { fs.rmdirSync(candidate); } catch { }
   }
-  try { privateWrite(join(path, 'owner.json'), { token, session, pid: process.pid, expires: Date.now() + TTL }); }
-  catch (error) { try { fs.rmdirSync(path); } catch { } throw error; }
-  return token;
 }
 function releaseLock(path, token) {
   try {
-    if (readSmall(join(path, 'owner.json')).token !== token) return;
-    fs.unlinkSync(join(path, 'owner.json')); fs.rmdirSync(path);
-  } catch { /* a shutdown or an already reaped lock must not hide the login result */ }
+    fs.unlinkSync(join(path, `owner-${token}.json`));
+    fs.rmdirSync(path);
+  } catch { /* never remove or hide a successor, and never mask the login result */ }
 }
 async function hostLoginMethod(session, signal) {
   if (!session) return 'device_code';
@@ -107,14 +129,14 @@ export async function startRelay({ port = 1455, host = '0.0.0.0', path = '/tmp/j
     try {
       const url = new URL(req.url, 'http://localhost:1455');
       if (req.method !== 'GET' || url.pathname !== '/auth/callback' || !url.searchParams.get('state') || (!url.searchParams.get('code') && !url.searchParams.get('error')) || req.url.length > 8192) {
-        res.writeHead(400).end('Invalid callback'); return;
+        res.writeHead(400).end(t('chatgpt_login.callback_invalid')); return;
       }
       const state = expectedState || readSmall('/tmp/jht-login-state.json');
-      if (url.searchParams.get('state') !== state) { res.writeHead(400).end('Invalid state'); return; }
-      if (fs.existsSync(path)) { res.writeHead(409).end('Callback already received'); return; }
+      if (url.searchParams.get('state') !== state) { res.writeHead(400).end(t('chatgpt_login.callback_state')); return; }
+      if (fs.existsSync(path)) { res.writeHead(409).end(t('chatgpt_login.callback_received')); return; }
       privateWrite(path, { url: url.href });
-      res.writeHead(200, { 'Content-Type': 'text/plain', 'Cache-Control': 'no-store' }).end('Return to Job Hunter Team to finish signing in.');
-    } catch { res.writeHead(400).end('Invalid callback'); }
+      res.writeHead(200, { 'Content-Type': 'text/plain', 'Cache-Control': 'no-store' }).end(t('chatgpt_login.callback_return'));
+    } catch { res.writeHead(400).end(t('chatgpt_login.callback_invalid')); }
   });
   await new Promise((resolve, reject) => { server.once('error', reject); server.listen(port, host, resolve); });
   return server;
@@ -138,7 +160,7 @@ export async function loginChatGpt({ load = loadProvider, output = console.log, 
   process.once('SIGINT', stop); process.once('SIGTERM', stop);
   const timer = setTimeout(stop, TTL);
   const cancelled = setInterval(() => { if (session && fs.existsSync(cancelPath(session))) stop(); }, 250);
-  let reader, authorizeUrl, notificationFailed = false;
+  let reader, authorizeUrl, notificationFailed = false, instructionsShown = false;
   const wasRaw = input.isRaw === true;
   try {
     if (input.isTTY && typeof input.setRawMode === 'function') input.setRawMode(false);
@@ -156,15 +178,16 @@ export async function loginChatGpt({ load = loadProvider, output = console.log, 
           const url = loginUrl(event.url || event.verificationUri);
           authorizeUrl = url;
           if (session) privateWrite(requestPath(), { session, expires: Date.now() + TTL, url });
+          if (!instructionsShown) { output(t('chatgpt_login.instructions')); instructionsShown = true; }
           output(url);
-          output(`Copy link: ${process.env.JHT_LOGIN_CLIPBOARD === 'pbcopy' ? `printf '%s' '${url.replaceAll("'", "'\\''")}' | pbcopy` : `Set-Clipboard -Value '${url.replaceAll("'", "''")}'`}`);
-          if (event.type === 'device_code') output(`ChatGPT code: ${event.userCode}`);
+          output(tf('chatgpt_login.copy_link', process.env.JHT_LOGIN_CLIPBOARD === 'pbcopy' ? `printf '%s' '${url.replaceAll("'", "'\\''")}' | pbcopy` : `Set-Clipboard -Value '${url.replaceAll("'", "''")}'`));
+          if (event.type === 'device_code') output(tf('chatgpt_login.device_code', event.userCode));
         }
         } catch { notificationFailed = true; controller.abort(); }
       },
       async prompt(prompt) {
         if (prompt.type === 'select') return method;
-        output('Complete the ChatGPT sign-in in your browser. If needed, paste the final redirect URL and press Enter.');
+        output(t('chatgpt_login.manual_hint'));
         const abort = new AbortController();
         const onAbort = () => abort.abort();
         controller.signal.addEventListener('abort', onAbort, { once: true });
@@ -186,12 +209,12 @@ export async function loginChatGpt({ load = loadProvider, output = console.log, 
             const manual = async () => {
               for (;;) {
                 abort.signal.throwIfAborted();
-                const url = await (question ? question(abort.signal) : reader.question('Redirect URL: ', { signal: abort.signal }));
+                const url = await (question ? question(abort.signal) : reader.question(t('chatgpt_login.prompt'), { signal: abort.signal }));
                 try {
                   validateRedirect(authorizeUrl, url);
                   if (session) acceptRedirect(session, url);
                   return url;
-                } catch { output('Invalid redirect URL. Paste the complete address from the ChatGPT sign-in window.'); }
+                } catch { output(t('chatgpt_login.invalid_redirect')); }
               }
             };
             waits.push(manual());
@@ -209,16 +232,16 @@ export async function loginChatGpt({ load = loadProvider, output = console.log, 
     try { credential = await oauth.login(interaction); }
     catch (error) {
       if (method !== 'device_code' || !/device code login is not enabled/.test(error.message)) throw error;
-      output('Device sign-in is unavailable. Continue with the ChatGPT browser link.');
+      output(t('chatgpt_login.device_unavailable'));
       method = 'browser';
       credential = await oauth.login(interaction);
     }
     controller.signal.throwIfAborted();
     await store.modify('openai', () => credential, { signal: controller.signal });
-    output('ChatGPT sign-in complete.');
+    output(t('chatgpt_login.success'));
     return { status: 0 };
   } catch {
-    output(controller.signal.aborted ? 'ChatGPT sign-in cancelled. Run jht login chatgpt to retry.' : 'ChatGPT sign-in failed. Run jht login chatgpt to retry.');
+    output(t(controller.signal.aborted && !notificationFailed ? 'chatgpt_login.cancelled' : 'chatgpt_login.failed'));
     return { status: controller.signal.aborted && !notificationFailed ? 130 : 1 };
   } finally {
     controller.abort();
@@ -243,7 +266,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       const stop = () => { server.closeAllConnections(); server.close(); };
       process.once('SIGTERM', stop); process.once('SIGINT', stop);
       setTimeout(stop, TTL).unref();
-    } else if (verb === '--health') {
+    } else if (verb === '--language') process.stdout.write(currentLang());
+    else if (verb === '--health') {
       if (readSmall('/tmp/jht-login-ready.json') !== true) process.exitCode = 1;
     } else if (verb === '--arm') {
       if (!/^[a-f0-9]{32}$/.test(id) || fs.existsSync('/tmp/jht-login-state.json')) throw new Error('Invalid callback state');
@@ -259,7 +283,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     }
     else if (verb === '--accept') acceptRedirect(id, Buffer.from((data || fs.readFileSync(0, 'utf8')).trim(), 'base64url').toString('utf8'));
     else if (verb === '--cancel') {
-      if (readSmall(join(stateDir(), 'chatgpt-login.lock', 'owner.json')).session === sessionId(id)) privateWrite(cancelPath(id), true);
+      if (lockOwner(join(stateDir(), 'chatgpt-login.lock')).owner.session === sessionId(id)) privateWrite(cancelPath(id), true);
     }
     else process.exitCode = 2;
   } catch { process.exitCode = 1; }
