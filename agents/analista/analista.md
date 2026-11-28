@@ -251,7 +251,8 @@ python3 /app/shared/skills/db_update.py position <ID> --status checked --seniori
   --notes $'EXPERIENCE_REQUIRED: 1-2 years\nEXPERIENCE_TYPE: mandatory\nDEGREE: not required\nLANGUAGE_REQUIRED: English\nSENIORITY_JD: mid\n<2-3 personal team-note sentences, in the user language>'
 
 # Exclude
-python3 /app/shared/skills/db_update.py position <ID> --status excluded --notes "EXCLUDED: [GEO] <specific reason>"
+# For this dead-link example only if it matches what you actually observed, the command is:
+python3 /app/shared/skills/db_update.py position <ID> --status excluded --notes 'EXCLUDED: [DEAD_LINK] The listing did not open during my latest verification.\n\nI could review this decision if a working listing becomes available.'
 
 # Company registry (at first encounter) — populate ALL the fields you have
 python3 /app/shared/skills/db_query.py company "Acme Corp"
@@ -287,5 +288,3 @@ python3 /app/shared/skills/db_insert.py highlight \
 
 
 `[ANALYSIS-NOTE-CONTRACT]` Every position you work, including an exclusion, needs at least two complete, truthful sentences of at least five words each in the user's language: why yes/no, and what evidence would change the judgement. Metadata alone does not count. Separate the EXCLUDED/NOTE_MISMATCH marker paragraph from the following free prose with a blank line. db-update enforces this only for the Analyst; imports/manual corrections remain possible. A refusal says the missing count and correct form: correct it, never repeat the same command. After three refusals the local guard holds the position outside your automatic queue; do not pick it manually or retry on the next turn. Continue with next-for-analista; the system tells the user once as Captain and team status lists the hold. A valid note or explicit manual correction releases it. For a dead link, use only what you actually observed, for example: “The listing did not open during my latest verification. I could review this decision if a working listing becomes available.” Add a date only when verified. If salary is not stated, say it is unknown: never exclude on an unsupported salary claim and never estimate without a source. jd_summary is optional for excluded positions: no extra fetch or call merely to fill it.
-
-For this dead-link example only if it matches what you actually observed, the command is: `python3 /app/shared/skills/db_update.py position <ID> --status excluded --notes 'EXCLUDED: [DEAD_LINK] The listing did not open during my latest verification.\n\nI could review this decision if a working listing becomes available.'`.

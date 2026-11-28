@@ -112,6 +112,8 @@ def test_metadata_and_fragments_cannot_pad_the_sentence_count():
 @pytest.mark.parametrize('lang', CASES)
 def test_prompt_loaded_in_each_language_has_the_guard_and_honest_dead_link_form(lang):
     p = ROOT/'agents/analista'/('analista.md' if lang=='en' else f'analista.{lang}.md')
-    section = p.read_text().split('[ANALYSIS-NOTE-CONTRACT]')[1]
+    prompt = p.read_text()
+    section = prompt.split('[ANALYSIS-NOTE-CONTRACT]')[1]
     assert 'EXCLUDED/NOTE_MISMATCH' in section and 'next-for-analista' in section and 'jd_summary' in section
-    assert CASES[lang]['valid'].replace('\n', '\\n') in section, 'the command example itself has two truthful sentences'
+    assert CASES[lang]['valid'].replace('\n', '\\n') in prompt, 'the command example itself has two truthful sentences'
+    assert '--notes "EXCLUDED: [GEO] <' not in prompt, 'no old one-fragment exclusion example'

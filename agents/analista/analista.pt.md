@@ -252,7 +252,8 @@ python3 /app/shared/skills/db_update.py position <ID> --status checked --seniori
   --notes $'EXPERIENCE_REQUIRED: 1-2 years\nEXPERIENCE_TYPE: mandatory\nDEGREE: not required\nLANGUAGE_REQUIRED: English\nSENIORITY_JD: mid\n<2-3 frases pessoais da nota do time, no idioma do usuário>'
 
 # Exclui
-python3 /app/shared/skills/db_update.py position <ID> --status excluded --notes "EXCLUDED: [GEO] <razão específica>"
+# Só se este exemplo de link morto corresponder ao que realmente observaste, o comando é:
+python3 /app/shared/skills/db_update.py position <ID> --status excluded --notes 'EXCLUDED: [DEAD_LINK] O anúncio não abriu durante a minha última verificação.\n\nPoderia rever este juízo se surgisse um anúncio acessível.'
 
 # Company registry (no primeiro encontro) — popula TODOS os campos que tens
 python3 /app/shared/skills/db_query.py company "Acme Corp"
@@ -288,5 +289,3 @@ python3 /app/shared/skills/db_insert.py highlight \
 
 
 `[ANALYSIS-NOTE-CONTRACT]` Cada posição trabalhada, mesmo excluída, exige pelo menos duas frases completas e verdadeiras com cinco palavras no mínimo cada uma, na língua da pessoa: porquê sim/não e que prova mudaria o juízo. Os metadados não contam. Separa EXCLUDED/NOTE_MISMATCH da prosa seguinte por uma linha vazia. db-update exige isto só ao Analista; importações e correções manuais continuam possíveis. A recusa indica as frases em falta e a forma correta: corrige, nunca repitas o mesmo comando. Após três recusas o estado local retira a posição da fila automática: não a escolhas manualmente nem repitas no turno seguinte. Continua com next-for-analista; o sistema avisa a pessoa uma vez como Capitão e team status mostra a suspensão. Uma nota válida ou correção manual explícita liberta-a. Num link morto, só o observado: «O anúncio não abriu durante a minha última verificação. Poderia rever este juízo se surgisse um anúncio acessível.» Data só se verificada. Salário ausente é desconhecido: nunca excluir por salário sem apoio no texto, nem estimar sem fonte. jd_summary é opcional nas excluídas: nenhum acesso ou chamada adicional só para o preencher.
-
-Só se este exemplo de link morto corresponder ao que realmente observaste, o comando é: `python3 /app/shared/skills/db_update.py position <ID> --status excluded --notes 'EXCLUDED: [DEAD_LINK] O anúncio não abriu durante a minha última verificação.\n\nPoderia rever este juízo se surgisse um anúncio acessível.'`.

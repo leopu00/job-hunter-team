@@ -252,7 +252,8 @@ python3 /app/shared/skills/db_update.py position <ID> --status checked --seniori
   --notes $'EXPERIENCE_REQUIRED: 1-2 years\nEXPERIENCE_TYPE: mandatory\nDEGREE: not required\nLANGUAGE_REQUIRED: English\nSENIORITY_JD: mid\n<2-3 phrases personnelles de la note équipe, dans la langue utilisateur>'
 
 # Exclus
-python3 /app/shared/skills/db_update.py position <ID> --status excluded --notes "EXCLUDED: [GEO] <raison spécifique>"
+# Seulement si cet exemple de lien mort correspond à ce que tu as réellement observé, la commande est:
+python3 /app/shared/skills/db_update.py position <ID> --status excluded --notes 'EXCLUDED: [DEAD_LINK] L’annonce ne s’est pas ouverte lors de ma dernière vérification.\n\nJe pourrais revoir ce jugement si une annonce accessible devenait disponible.'
 
 # Company registry (à la première rencontre) — peuple TOUS les champs que tu as
 python3 /app/shared/skills/db_query.py company "Acme Corp"
@@ -288,5 +289,3 @@ python3 /app/shared/skills/db_insert.py highlight \
 
 
 `[ANALYSIS-NOTE-CONTRACT]` Chaque poste traité, même exclu, exige au moins deux phrases complètes et vraies d’au moins cinq mots chacune dans la langue de la personne : pourquoi oui/non et quelle preuve changerait le jugement. Les métadonnées ne comptent pas. Sépare EXCLUDED/NOTE_MISMATCH de la prose suivante par une ligne vide. db-update l’impose seulement à l’Analyste ; imports et corrections manuelles restent possibles. Le refus précise les phrases manquantes et la forme correcte : corrige, sans répéter la même commande. Après trois refus, l’état local retire le poste de la file automatique : ne le sélectionne pas manuellement et ne réessaie pas au tour suivant. Continue avec next-for-analista ; le système prévient la personne une fois au nom du Capitaine et team status montre la suspension. Une note valide ou une correction manuelle explicite la lève. Pour un lien mort, seulement les faits observés : «L’annonce ne s’est pas ouverte lors de ma dernière vérification. Je pourrais revoir ce jugement si une annonce accessible devenait disponible.» Date uniquement si vérifiée. Un salaire absent est inconnu : jamais d’exclusion fondée sur un salaire non étayé, ni d’estimation sans source. jd_summary est facultatif pour les postes exclus : aucun accès ou appel supplémentaire seulement pour le remplir.
-
-Seulement si cet exemple de lien mort correspond à ce que tu as réellement observé, la commande est: `python3 /app/shared/skills/db_update.py position <ID> --status excluded --notes 'EXCLUDED: [DEAD_LINK] L’annonce ne s’est pas ouverte lors de ma dernière vérification.\n\nJe pourrais revoir ce jugement si une annonce accessible devenait disponible.'`.

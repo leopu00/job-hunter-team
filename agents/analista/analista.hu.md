@@ -252,7 +252,8 @@ python3 /app/shared/skills/db_update.py position <ID> --status checked --seniori
   --notes $'EXPERIENCE_REQUIRED: 1-2 év\nEXPERIENCE_TYPE: mandatory\nDEGREE: not required\nLANGUAGE_REQUIRED: English\nSENIORITY_JD: mid\n<2-3 személyes mondat a csapatjegyzetből, a felhasználó nyelvén>'
 
 # Kizárás
-python3 /app/shared/skills/db_update.py position <ID> --status excluded --notes "EXCLUDED: [GEO] <specifikus ok>"
+# Csak akkor használd ezt a halott linkre vonatkozó példát, ha ténylegesen ezt figyelted meg; a parancs:
+python3 /app/shared/skills/db_update.py position <ID> --status excluded --notes 'EXCLUDED: [DEAD_LINK] A hirdetés nem nyílt meg a legutóbbi ellenőrzésem során.\n\nFelülvizsgálhatnám ezt az ítéletet, ha elérhető hirdetés állna rendelkezésre.'
 
 # Company registry (első találkozáskor) — töltsd ki MINDEN mezőt, ami van
 python3 /app/shared/skills/db_query.py company "Acme Corp"
@@ -288,5 +289,3 @@ python3 /app/shared/skills/db_insert.py highlight \
 
 
 `[ANALYSIS-NOTE-CONTRACT]` Minden feldolgozott pozícióhoz, a kizártakhoz is, legalább két teljes, igaz, egyenként legalább öt szavas mondat kell a felhasználó nyelvén: miért igen/nem, és milyen bizonyíték változtatná meg az ítéletet. A metaadatok nem számítanak. Az EXCLUDED/NOTE_MISMATCH bekezdést üres sor válassza el a következő szabad szövegtől. A db-update csak az Elemzőnél kéri ezt; import és kézi javítás továbbra is lehetséges. Az elutasítás közli a hiányzó mondatokat és a helyes formát: javíts, ne ismételd ugyanazt a parancsot. Három elutasítás után a helyi állapot kiveszi a pozíciót az automatikus sorból: ne válaszd ki kézzel, és a következő körben se próbáld újra. Folytasd a next-for-analista paranccsal; a rendszer a Kapitány nevében egyszer értesíti a felhasználót, a team status pedig jelzi a felfüggesztést. Érvényes megjegyzés vagy kifejezett kézi javítás feloldja. Halott linknél csak megfigyelt tényt írj: „A hirdetés nem nyílt meg a legutóbbi ellenőrzésem során. Felülvizsgálhatnám ezt az ítéletet, ha elérhető hirdetés állna rendelkezésre.” Dátumot csak ellenőrzés után írj. Ha nincs fizetés megadva, ismeretlen: ne zárj ki nem igazolt fizetési állítás alapján, és ne becsülj forrás nélkül. A jd_summary kizártaknál nem kötelező: ne legyen külön lekérés vagy hívás csak a kitöltésére.
-
-Csak akkor használd ezt a halott linkre vonatkozó példát, ha ténylegesen ezt figyelted meg; a parancs: `python3 /app/shared/skills/db_update.py position <ID> --status excluded --notes 'EXCLUDED: [DEAD_LINK] A hirdetés nem nyílt meg a legutóbbi ellenőrzésem során.\n\nFelülvizsgálhatnám ezt az ítéletet, ha elérhető hirdetés állna rendelkezésre.'`.
