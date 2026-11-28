@@ -47,3 +47,7 @@ cli/bin/** text eol=lf
 
 # Fixture e documenti pubblicabili: non applicare conversioni EOL né diff testuali.
 *.pdf binary
+
+# Byte-size boundary fixtures are shared by CLI, Python and Rust readers.
+tests/fixtures/user-folders-boundary.json text eol=lf
+tests/fixtures/user-folders-oversize.json text eol=lf
