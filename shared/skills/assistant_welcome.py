@@ -212,6 +212,9 @@ def _folder_state() -> dict | None:
             for key in ("allegati", "critiche", "cv", "output"):
                 if key in state[field] and not _safe_folder(state[field][key]):
                     return None
+        if not any(key in state.get(field, {}) for field in ("mounted", "folders")
+                   for key in ("allegati", "critiche", "cv", "output")):
+            return None
         return state
     except FileNotFoundError:
         return {}

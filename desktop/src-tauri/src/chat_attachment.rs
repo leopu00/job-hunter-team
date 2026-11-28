@@ -92,6 +92,10 @@ fn folder_state(path: &std::path::Path) -> Result<Option<serde_json::Value>, &'s
             }
         }
     }
+    if !["mounted", "folders"].iter().any(|field|
+        ["allegati", "critiche", "cv", "output"].iter().any(|key| state.get(*field).and_then(|names| names.get(*key)).is_some())) {
+        return Err("attachments_manifest_unreadable");
+    }
     Ok(Some(state))
 }
 
@@ -810,7 +814,7 @@ mod tests {
     fn an_indeterminate_manifest_never_selects_the_legacy_folder() {
         let s = Scratch::new();
         let shared_oversize = include_bytes!("../../../tests/fixtures/user-folders-oversize.json");
-        for bytes in [br#"{"mounted":{"allegati":"Kept"},"#.as_slice(), shared_oversize.as_slice()] {
+        for bytes in [br#"{"mounted":{"allegati":"Kept"},"#.as_slice(), br#"{}"#.as_slice(), shared_oversize.as_slice()] {
             fs::write(s.0.join("user-folders.json"), bytes).unwrap();
             assert!(format!("{:?}", folder_name(&s.0, &s.user())).contains("attachments_manifest_unreadable"),
                     "the copy must stop with a mapping error instead of selecting a guessed legacy folder");

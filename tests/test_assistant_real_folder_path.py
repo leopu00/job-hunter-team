@@ -123,7 +123,7 @@ def test_a_manifest_link_or_pipe_is_not_read(monkeypatch, tmp_path):
 def test_an_indeterminate_manifest_does_not_name_an_attachments_folder(monkeypatch, tmp_path):
     mod = _load_welcome(monkeypatch, tmp_path, None, ["allegati"])
     path = tmp_path / "home" / "user-folders.json"
-    for original in [b'{"mounted":{"allegati":"Kept"},',
+    for original in [b'{"mounted":{"allegati":"Kept"},', b'{}',
                      (ROOT / "tests/fixtures/user-folders-oversize.json").read_bytes()]:
         path.write_bytes(original)
         assert mod.attachments_folder() is None, "only ENOENT is a first installation"

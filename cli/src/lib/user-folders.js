@@ -80,6 +80,7 @@ function folderState(home) {
         if (state[field][key] !== undefined && !safeFolderName(state[field][key])) throw new Error('invalid folder name');
       }
     }
+    if (!['mounted', 'folders'].some((field) => INTERNAL.some((key) => state[field]?.[key] !== undefined))) throw new Error('missing mapping');
     return state;
   } catch (error) {
     if (error.code === 'ENOENT') return {};

@@ -124,7 +124,7 @@ test('a planted link cannot redirect the manifest write or its read', { skip: pr
 test('an indeterminate manifest never publishes guessed folders or replaces the mapping', () => {
   const home = temporary(join(tmpdir(), 'jht-uf-indeterminate-'));
   const file = join(home, 'user-folders.json');
-  for (const original of [Buffer.from('{"mounted":{"allegati":"Kept"},'),
+  for (const original of [Buffer.from('{"mounted":{"allegati":"Kept"},'), Buffer.from('{}'),
     readFileSync(new URL('../../tests/fixtures/user-folders-oversize.json', import.meta.url))]) {
     writeFileSync(file, original);
     assert.equal(lib.whereFolders('macos', { home, catalog }), null, 'unreadable mapping is undetermined');
