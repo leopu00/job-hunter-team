@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
+import { stripVTControlCharacters } from 'node:util';
 import { usesUnicode, asciiSymbols, terminalTemplate } from '../src/lib/terminal-symbols.js';
 import { CHAT_COMMAND, WINDOWS_CHAT_COMMAND, setupOutro } from '../wizard/setup-outro.js';
 
@@ -85,7 +86,7 @@ test('real clack rendering through a fake console: prompts, notes, spinner, succ
       encoding: 'utf8', timeout: 10000,
     });
     assert.equal(result.status, 0, result.stderr);
-    const output = result.stdout;
+    const output = stripVTControlCharacters(result.stdout);
     assert.match(output, /Saved/);
     assert.match(output, /Cancelled/);
     if (mode === '0') {
