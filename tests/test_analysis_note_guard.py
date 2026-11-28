@@ -83,8 +83,15 @@ def test_third_bad_note_is_held_once_next_queue_advances_and_manual_fix_releases
     assert not guard.held_ids()
 
 @pytest.mark.parametrize('actor', [None, 'import', 'scorer-1', 'scout-1'])
-def test_manual_import_and_other_roles_can_write_short_notes(home, actor):
-    assert update(home, 'A short factual correction.', actor=actor).returncode == 0
+def test_manual_import_stay_free_and_other_role_permissions_are_preserved(home, actor):
+    done = update(home, 'A short factual correction.', actor=actor)
+    if actor in (None, 'import'):
+        assert done.returncode == 0, done.stderr
+    else:
+        # This synthetic command also renames the position: the old role policy
+        # must still forbid it. It is not the two-sentence Analyst restriction.
+        assert done.returncode == 13 and 'ROLE REFUSED' in done.stderr
+        assert 'ANALYSIS NOTE REJECTED' not in done.stderr
     assert guard.load() == {}
 
 @pytest.mark.parametrize('raw', ['bad', '[]', 'null', '{"1":{"refusals":"3"}}'])
