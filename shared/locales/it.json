@@ -777,6 +777,7 @@
   "auto_report.transitions_24h": "Transizioni 24h:",
   "auto_report.top_cv_ready": "Top CV ready (apply manuale):",
   "auto_report.footer": "Auto-report Capitano (ogni %d min)",
+  "analysis_note.held": "La posizione #{id} è in attesa di revisione dopo tre note di analisi incomplete. La coda automatica dell’Analista la salta finché non viene salvata una nota valida o una correzione manuale.",
   "error.missing_dep": "Dipendenza mancante: %s",
   "error.network": "Errore di rete: %s",
   "error.permission": "Permesso negato: %s",
@@ -1551,6 +1552,5 @@
   "wizard.telegram.skipped_title": "Telegram facoltativo — saltato",
   "wizard.telegram.pair_body": "Collega sempre un token appena generato: crea un bot nuovo in BotFather, oppure fai /revoke del token di uno esistente. Poi lancia questi comandi in un terminale dell'host:\n\n  jht telegram pair assistente\n  jht telegram pair capitano\n  jht telegram pair mentor\n\nOgni comando chiede il token senza mostrarlo (automazione: {\"bot_token\": ...} come JSON sullo standard input), poi mostra un codice monouso da mandare al bot dal tuo Telegram: il chat id non si scrive mai. Un token vecchio potrebbe essere già stato letto dagli agenti, anche se non compare più in ~/.jht; un token che il servizio ha già visto viene rifiutato con rotation_required.\n\nControlla il risultato con: jht telegram status",
   "wizard.telegram.pair_title": "Il collegamento di Telegram si fa sull'host",
-  "wizard.key.host_file_hint": "Un file con la chiave sul tuo computer: passalo a --api-key-file e il setup lo conserva per te.",
-  "analysis_note.held": "La posizione #{id} è in attesa di revisione dopo tre note di analisi incomplete. La coda automatica dell’Analista la salta finché non viene salvata una nota valida o una correzione manuale."
+  "wizard.key.host_file_hint": "Un file con la chiave sul tuo computer: passalo a --api-key-file e il setup lo conserva per te."
 }

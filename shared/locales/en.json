@@ -777,6 +777,7 @@
   "auto_report.transitions_24h": "Transitions 24h:",
   "auto_report.top_cv_ready": "Top CV ready (manual apply):",
   "auto_report.footer": "Auto-report Captain (every %d min)",
+  "analysis_note.held": "Position #{id} is waiting for review after three incomplete analysis notes. The automatic Analyst queue will skip it until a valid note or a manual correction is saved.",
   "error.missing_dep": "Missing dependency: %s",
   "error.network": "Network error: %s",
   "error.permission": "Permission denied: %s",
@@ -1551,6 +1552,5 @@
   "wizard.telegram.skipped_title": "Optional Telegram — skipped",
   "wizard.telegram.pair_body": "Always pair a freshly generated token: create a new bot in BotFather, or /revoke the token of an existing one. Then run these commands in a host terminal:\n\n  jht telegram pair assistente\n  jht telegram pair capitano\n  jht telegram pair mentor\n\nEach command asks for the token without echo (automation: {\"bot_token\": ...} as JSON on stdin), then shows a one-time code you send to the bot from your Telegram: the chat id is never typed. An older token may already have been read by the agents, even if it no longer appears in ~/.jht; a token the service has already seen is refused with rotation_required.\n\nCheck the result with: jht telegram status",
   "wizard.telegram.pair_title": "Telegram pairing runs on the host",
-  "wizard.key.host_file_hint": "A key file on your computer: give it to --api-key-file and setup keeps it for you.",
-  "analysis_note.held": "Position #{id} is waiting for review after three incomplete analysis notes. The automatic Analyst queue will skip it until a valid note or a manual correction is saved."
+  "wizard.key.host_file_hint": "A key file on your computer: give it to --api-key-file and setup keeps it for you."
 }

@@ -244,6 +244,9 @@ export function updatePosition(db: Database, a: Parsed, actor: string, userId: s
       const count = analysisSentenceCount(written);
       if (count < 2) {
         db.exec('ROLLBACK');
+        if (!db.prepare('SELECT 1 FROM positions WHERE id=?').get(id)) {
+          return { stdout: '', stderr: `ANALYSIS NOTE REJECTED: position ${id} not found\n`, exitCode: 1 };
+        }
         let attempts = 0;
         try {
           if (db.prepare('SELECT 1 FROM positions WHERE id=?').get(id)) {

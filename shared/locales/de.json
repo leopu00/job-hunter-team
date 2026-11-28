@@ -757,6 +757,7 @@
   "auto_report.transitions_24h": "Übergänge 24h:",
   "auto_report.top_cv_ready": "Top-CVs bereit (manuelle Bewerbung):",
   "auto_report.footer": "Auto-Report Kapitän (alle %d Min.)",
+  "analysis_note.held": "Position #{id} wartet nach drei unvollständigen Analysen auf Prüfung. Die automatische Analystenwarteschlange überspringt sie, bis eine gültige Notiz oder manuelle Korrektur gespeichert wird.",
   "error.missing_dep": "Fehlende Abhängigkeit: %s",
   "error.network": "Netzwerkfehler: %s",
   "error.permission": "Berechtigung verweigert: %s",
@@ -1551,6 +1552,5 @@
   "wizard.telegram.skipped_title": "Optionales Telegram — übersprungen",
   "wizard.telegram.pair_body": "Verbinde immer einen frisch erzeugten Token: Erstelle einen neuen Bot in BotFather oder mache /revoke für den Token eines bestehenden. Führe dann diese Befehle in einem Terminal des Hosts aus:\n\n  jht telegram pair assistente\n  jht telegram pair capitano\n  jht telegram pair mentor\n\nJeder Befehl fragt den Token ab, ohne ihn anzuzeigen (Automatisierung: {\"bot_token\": ...} als JSON auf der Standardeingabe), und zeigt dann einen Einmalcode, den du dem Bot aus deinem Telegram schickst: Die Chat-ID wird nie eingetippt. Ein älterer Token könnte von den Agenten schon gelesen worden sein, auch wenn er nicht mehr in ~/.jht steht; ein Token, den der Dienst schon gesehen hat, wird mit rotation_required abgelehnt.\n\nPrüfe das Ergebnis mit: jht telegram status",
   "wizard.telegram.pair_title": "Telegram wird auf dem Host verbunden",
-  "wizard.key.host_file_hint": "Eine Schlüsseldatei auf deinem Computer: Übergib sie mit --api-key-file; das Setup bewahrt sie für dich auf.",
-  "analysis_note.held": "Position #{id} wartet nach drei unvollständigen Analysen auf Prüfung. Die automatische Analystenwarteschlange überspringt sie, bis eine gültige Notiz oder manuelle Korrektur gespeichert wird."
+  "wizard.key.host_file_hint": "Eine Schlüsseldatei auf deinem Computer: Übergib sie mit --api-key-file; das Setup bewahrt sie für dich auf."
 }

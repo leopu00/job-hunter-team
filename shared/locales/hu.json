@@ -758,6 +758,7 @@
   "auto_report.transitions_24h": "Átmenetek 24h:",
   "auto_report.top_cv_ready": "Top önéletrajz kész (kézi jelentkezés):",
   "auto_report.footer": "Auto-jelentés Kapitány (minden %d perc)",
+  "analysis_note.held": "A(z) #{id} pozíció három hiányos elemzés után felülvizsgálatra vár. Az Elemző automatikus sora kihagyja, amíg érvényes megjegyzést vagy kézi javítást nem mentenek.",
   "error.missing_dep": "Hiányzó függőség: %s",
   "error.network": "Hálózati hiba: %s",
   "error.permission": "Hozzáférés megtagadva: %s",
@@ -1552,6 +1553,5 @@
   "wizard.telegram.skipped_title": "Opcionális Telegram — kihagyva",
   "wizard.telegram.pair_body": "Mindig frissen létrehozott tokent kapcsolj össze: hozz létre új botot a BotFatherben, vagy egy meglévő bot tokenjére adj ki /revoke parancsot. Ezután futtasd ezeket a parancsokat a gazdagép egy termináljában:\n\n  jht telegram pair assistente\n  jht telegram pair capitano\n  jht telegram pair mentor\n\nMinden parancs megjelenítés nélkül kéri a tokent (automatizálás: {\"bot_token\": ...} JSON-ként a szabványos bemeneten), majd egy egyszer használatos kódot mutat, amelyet a Telegramodból küldesz el a botnak: a chat id-t soha nem kell begépelni. Egy régebbi tokent az ügynökök már olvashattak, akkor is, ha már nem szerepel a ~/.jht mappában; a szolgáltatás által már látott tokent rotation_required hibával elutasítja.\n\nAz eredményt így ellenőrizheted: jht telegram status",
   "wizard.telegram.pair_title": "A Telegram összekapcsolása a gazdagépen történik",
-  "wizard.key.host_file_hint": "A gépeden lévő kulcsfájlt add meg a --api-key-file kapcsolóval; a setup megőrzi neked.",
-  "analysis_note.held": "A(z) #{id} pozíció három hiányos elemzés után felülvizsgálatra vár. Az Elemző automatikus sora kihagyja, amíg érvényes megjegyzést vagy kézi javítást nem mentenek."
+  "wizard.key.host_file_hint": "A gépeden lévő kulcsfájlt add meg a --api-key-file kapcsolóval; a setup megőrzi neked."
 }

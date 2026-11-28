@@ -626,7 +626,7 @@ const ANALISTA_UPDATES: string[][] = [
   ["position", "2", "--status", "checked", "--notes", "EXPERIENCE_REQUIRED: 3\\nSENIORITY_JD: mid\\n\\nThe saved listing supports this specific analysis decision. A verified change in the stated requirements could change it.", "--jd-summary", "**Backend** \\u2705\\n- builds APIs",
     "--loc-city", "Milan", "--loc-country", "Italy", "--loc-country-code", "IT", "--work-mode", "hybrid", "--salary-estimated-min", "40000",
     "--salary-estimated-max", "50000", "--salary-estimated-currency", "EUR", "--salary-estimated-source", "glassdoor", "--role-family", "Backend"],
-  ["position", "2", "--status", "excluded", "--notes", "EXCLUDED: [GEO] onsite only in Tokyo"],
+  ["position", "2", "--status", "excluded", "--notes", "EXCLUDED: [GEO] The listing requires onsite work outside the declared area. A verified remote option would allow another review."],
   ["position", "2", "--role-family", "  backend  "],
   ["position", "2", "--role-family", "Data & Analytics"],
   ["position", "2", "--role-family", "data"],
@@ -637,7 +637,7 @@ const ANALISTA_UPDATES: string[][] = [
   ["position", "3", "--is-open", "true", "--last-open-check", "2026-09-18 10:00"],
   ["position", "3", "--last-checked", "2026-09-17 09:00", "--last-open-check", "now"],
   ["position", "3", "--action", "liveness_check", "--outcome", "inconclusive", "--is-open", "false"],
-  ["position", "3", "--action", "liveness_check", "--outcome", "inconclusive", "--last-open-check", "now", "--notes", "NOTE_MISMATCH: [OPEN_UNVERIFIED]"],
+  ["position", "3", "--action", "liveness_check", "--outcome", "inconclusive", "--last-open-check", "now", "--notes", "NOTE_MISMATCH: [OPEN_UNVERIFIED] The latest check could not confirm the listing. A working official listing would allow another review."],
   ["position", "3", "--action", "liveness_check", "--outcome", "confirmed_open", "--is-open", "true", "--evidence-code", "200"],
   ["position", "3", "--action", "liveness_check", "--outcome", "confirmed_closed", "--is-open", "false", "--evidence-kind", "manual", "--evidence-url", "https://gamma.example/1"],
   ["position", "3", "--action", "liveness_check", "--is-open", "true"],
@@ -744,14 +744,14 @@ describe("db_update, as the ANALISTA runs it, against db_update.py (T14)", () =>
     for (const args of [
       ["position", "1", "--role-family", "Data"],
       ["position", "1", "--action", "geocode", "--office-geocoded", "true", "--office-lat", "45.4", "--office-lon", "9.2"],
-      ["position", "1", "--action", "liveness_check", "--outcome", "inconclusive", "--last-open-check", "now", "--notes", "NOTE_MISMATCH: [OPEN_UNVERIFIED]"],
+      ["position", "1", "--action", "liveness_check", "--outcome", "inconclusive", "--last-open-check", "now", "--notes", "NOTE_MISMATCH: [OPEN_UNVERIFIED] The latest check could not confirm the listing. A working official listing would allow another review."],
     ]) {
       expect((await call("db_update", args)).ok, args.join(" ")).toBe(true);
     }
     // A scored position is closed only on proof, the liveness check that confirmed it and its evidence.
     const before3 = fullSnapshot(ourDb);
     for (const args of [
-      ["position", "1", "--status", "excluded", "--notes", "[SCADUTO] 404"],
+      ["position", "1", "--status", "excluded", "--notes", "[SCADUTO] The last check returned an HTTP 404 response. A working official listing would allow another review."],
       ["position", "1", "--is-open", "false", "--last-open-check", "now"],
       ["position", "1", "--status", "excluded", "--action", "liveness_check", "--outcome", "confirmed_closed"],
       ["position", "1", "--status", "excluded", "--action", "liveness_check", "--outcome", "unchanged", "--evidence-code", "404"],
@@ -765,7 +765,7 @@ describe("db_update, as the ANALISTA runs it, against db_update.py (T14)", () =>
     expect(fullSnapshot(ourDb)).toEqual(before3);
     // With the proof it closes (RULE-14 care mode), and the history keeps the evidence.
     expect(
-      (await call("db_update", ["position", "1", "--status", "excluded", "--is-open", "false", "--last-open-check", "now", "--notes", "[SCADUTO] 404",
+      (await call("db_update", ["position", "1", "--status", "excluded", "--is-open", "false", "--last-open-check", "now", "--notes", "[SCADUTO] The last check returned an HTTP 404 response. A working official listing would allow another review.",
         "--action", "liveness_check", "--outcome", "confirmed_closed", "--evidence-code", "404"])).ok,
     ).toBe(true);
     expect(ourDb.prepare("SELECT status, is_open FROM positions WHERE id = 1").get()).toEqual({ status: "excluded", is_open: 0 });
@@ -773,7 +773,7 @@ describe("db_update, as the ANALISTA runs it, against db_update.py (T14)", () =>
       { action: "liveness_check", outcome: "confirmed_closed", evidence_code: 404 },
     ]);
     // A position still in analysis is excluded on judgement, no proof needed (RULE-06).
-    expect((await call("db_update", ["position", "2", "--status", "excluded", "--notes", "EXCLUDED: [GEO] onsite only in Tokyo"])).ok).toBe(true);
+    expect((await call("db_update", ["position", "2", "--status", "excluded", "--notes", "EXCLUDED: [GEO] The listing requires onsite work outside the declared area. A verified remote option would allow another review."])).ok).toBe(true);
   });
 });
 
