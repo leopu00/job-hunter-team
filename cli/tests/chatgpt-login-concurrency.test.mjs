@@ -11,6 +11,10 @@ for (const kind of ['valid-owner', 'invalid-owner']) test(`two real reapers of t
   const lock = join(home, 'state/chatgpt-login.lock');
   fs.mkdirSync(lock, { recursive: true });
   fs.writeFileSync(join(lock, 'owner.json'), kind === 'valid-owner' ? JSON.stringify({ token: 'expired', pid: process.pid, expires: Date.now() - 1000 }) : '{broken');
+  if (kind === 'invalid-owner') {
+    const old = new Date(Date.now() - 16 * 60 * 1000);
+    fs.utimesSync(lock, old, old);
+  }
   const driver = join(home, 'reaper.mjs');
   const moduleUrl = new URL('../src/auth/chatgpt-login.js', import.meta.url).href;
   fs.writeFileSync(driver, `
