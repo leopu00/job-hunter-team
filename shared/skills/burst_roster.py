@@ -38,7 +38,7 @@ from pathlib import Path
 SKILLS = Path(__file__).resolve().parent
 RECENT_S = 180  # a run this young is still starting the roster
 SPAWN_TIMEOUT_S = 150  # one start-agent.sh (it waits for the spawn lock, up to ~75 s, and starts the REPL)
-ORDER = ("scout", "scout", "analista", "scorer", "scout", "scout", "scout", "analista", "analista", "scorer")
+ORDER = ("scout", "analista", "scorer", "scout", "scout", "scout", "scout", "analista", "analista", "scorer")
 ROLES = ("scout", "analista", "scorer")
 
 
@@ -251,6 +251,19 @@ def _spawn(roles: list[str], state: dict) -> list[dict]:
         if held:   # a stop, a standby or a halt came while the workers before were starting: nobody else starts
             done.append({"role": role, "ok": False, "why": f"brake: {held}"})
             break
+        if role == "scout":
+            while not _stop_brake():
+                try:
+                    check = subprocess.run(["node", str(SKILLS.parent / "runtime/pi-harness/burst-budget.js"), "stage"],
+                                           capture_output=True, text=True, timeout=3, check=False)
+                    stage = json.loads(check.stdout)
+                except (OSError, subprocess.SubprocessError, ValueError):
+                    break  # stage I/O is fail-open; financial guard still holds
+                if stage.get("allowed"):
+                    break
+                time.sleep(min(1, max(0.05, stage.get("retry_after_s", 1))))
+            if _stop_brake():
+                break
         number = _number(role)
         if number is None:
             done.append({"role": role, "ok": False, "why": "no free number"})

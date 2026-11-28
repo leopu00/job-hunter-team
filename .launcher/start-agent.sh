@@ -945,9 +945,14 @@ esac
 _spawn_stage="lock_wait"
 _spawn_flock_started_s="$(date -u +%s)"
 _spawn_lock="${JHT_HOME:-/jht_home}/locks/start-${SESSION}.lock"
+BURST_BUDGET="/app/shared/runtime/pi-harness/burst-budget.js"
+[ -f "$BURST_BUDGET" ] || BURST_BUDGET="$DEV_TEAM_DIR/../shared/runtime/pi-harness/burst-budget.js"
+if [ "$ROLE" = scout ] && jht_timeout 3 node "$BURST_BUDGET" mode >/dev/null 2>&1 9>&-; then
+  _spawn_lock="${JHT_HOME:-/jht_home}/locks/start-SCOUT.lock"
+fi
 if command -v flock >/dev/null 2>&1; then
   mkdir -p "${JHT_HOME:-/jht_home}/locks"
-  exec 9>"${JHT_HOME:-/jht_home}/locks/start-${SESSION}.lock"
+  exec 9>"$_spawn_lock"
   if ! flock -w "$JHT_SPAWN_LOCK_WAIT_SEC" 9; then
     _spawn_stage="lock_timeout"
     _holder="$(_spawn_lock_holder "$_spawn_lock" 9>&-)"
@@ -1016,6 +1021,28 @@ fi
 if [ "$_hs_rc" -ne 1 ]; then
   echo "  ⚠ 'tmux has-session' for '$SESSION' did not answer (rc=$_hs_rc) — continuing as if the session did not exist; tmux itself will reject a duplicate."
 fi
+# T362: same measured budget as the brake; only dollar bursts share the Scout spawn lock.
+_burst_scout=0
+_spawn_stage="burst_reserve"
+case "$ROLE" in
+  scout|analista)
+    _burst_reason=0
+    _burst_out="$(jht_timeout 3 node "$BURST_BUDGET" check "$ROLE" spawn 9>&-)" || _burst_reason=$?
+    if [ "$_burst_reason" -eq 0 ] && [ "$ROLE" = scout ]; then
+      _burst_out="$(jht_timeout 3 node "$BURST_BUDGET" stage 9>&-)" || _burst_reason=$?
+    fi
+    if [ "$ROLE" = scout ] && [[ "$_burst_out" = *'"applies":true'* ]]; then
+      _burst_scout=1
+      JHT_WORKER_BRIEF="${JHT_WORKER_BRIEF:-[@capitano -> @scout-$INSTANCE] [MSG] Start the main loop. First command: python3 /app/shared/skills/scout_coord.py auto scout-$INSTANCE}"
+    fi
+    if [ "$_burst_reason" -ne 0 ]; then
+      _role_refusal_reason=burst-reserve
+      case "$_burst_out" in *snapshot-stale*) _role_refusal_reason=snapshot-stale ;; *snapshot-unavailable*) _role_refusal_reason=snapshot-unavailable ;; *burst-stage*) _role_refusal_reason=burst-stage ;; esac
+      printf '%s\n' "$_burst_out" >&2
+      exit 75
+    fi
+    ;;
+esac
 # ── Disco quasi pieno: nessun NUOVO avvio ───────────────────────────────────
 # DOPO la sonda di idempotenza (un agente gia' vivo esce 0 qui sopra, intatto) e
 # PRIMA di toccare workdir, skill e tmux. Sotto il 3% di spazio libero si rifiuta
@@ -2235,4 +2262,18 @@ case "$ROLE" in
     fi ;;
 esac
 
+# Keep the existing Scout spawn lock until the model is observed, after kickoff.
+if [ "${_burst_scout:-0}" = 1 ]; then
+  _model_ready=0
+  for _attempt in 1 2 3 4 5; do
+    _observed="$(jht_timeout 4 node "$BURST_BUDGET" stage-ok "$SESSION" 9>&-)" || _observed=""
+    if [[ "$_observed" = *'"ready":true'* ]]; then _model_ready=1; break; fi
+    sleep 1
+  done
+  if [ "$_model_ready" = 0 ]; then
+    _role_refusal_reason=model_not_ready
+    echo "Scout has no observed model state yet; start is not confirmed." >&2
+    exit 75
+  fi
+fi
 _spawn_stage="complete"
