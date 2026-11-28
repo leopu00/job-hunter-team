@@ -9073,7 +9073,16 @@ chatgpt_relay_stop() {
   if [ "$inspect_rc" -eq 0 ] && [ "$running" = false ]; then CHATGPT_RELAY=''; return 0; fi
   if [ "$inspect_rc" -ne 0 ]; then
     listed="$(docker ps -a --format '{{.Names}}' 2>/dev/null)" || list_rc=$?
-    if [ "$list_rc" -eq 0 ] && ! printf '%s\n' "$listed" | grep -F -x -q "$CHATGPT_RELAY"; then CHATGPT_RELAY=''; return 0; fi
+    if [ "$list_rc" -eq 0 ]; then
+      case "
+$listed
+" in
+        *"
+$CHATGPT_RELAY
+"*) ;; # present: keep the reference even when inspect failed
+        *) CHATGPT_RELAY=''; return 0 ;;
+      esac
+    fi
   fi
   if [ "${CONTAINER_RUNTIME:-docker}" = podman ]; then
     command="podman --connection ${CONTAINER_CONNECTION:-jht-podman} stop --time 10 $CHATGPT_RELAY"

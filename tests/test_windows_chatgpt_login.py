@@ -11,8 +11,8 @@ ROOT = Path(__file__).resolve().parent.parent
 FAKE = r'''#!/bin/sh
 printf '%s\n' "$*" >> "$FAKE_STATE/calls"
 case "$1" in
- inspect) case "$*" in *State.Running*) case "$FAKE_CLEANUP" in running) printf true ;; unknown) exit 1 ;; *) printf false ;; esac ;; *) printf 'sha256:synthetic-core-image\n' ;; esac ;;
- ps) [ "$FAKE_CLEANUP" != unknown ] ;;
+ inspect) case "$*" in *State.Running*) case "$FAKE_CLEANUP" in running) printf true ;; unknown|gone|listed) printf '%s\n' "$2" > "$FAKE_STATE/relay-ref"; exit 1 ;; *) printf false ;; esac ;; *) printf 'sha256:synthetic-core-image\n' ;; esac ;;
+ ps) [ "$FAKE_CLEANUP" != unknown ] || exit 1; if [ "$FAKE_CLEANUP" = listed ]; then cat "$FAKE_STATE/relay-ref"; fi ;;
  stop) [ "$FAKE_CLEANUP" = stopped ] ;;
  run) [ "$FAKE_BUSY" != 1 ] || exit 125; printf 'synthetic-relay-id\n' ;;
  exec) case "$*" in
@@ -71,13 +71,13 @@ try {
   if ($_.Exception.Message -ne 'synthetic login error') { throw }
 } finally { Stop-SubscriptionLoginBridge }
 if ($script:ChatGptWatcher) { throw 'observer retained' }
-if ($env:FAKE_CLEANUP -eq 'stopped') { if ($script:ChatGptRelay) { throw 'stopped relay retained' } }
+if ($env:FAKE_CLEANUP -in @('stopped','gone')) { if ($script:ChatGptRelay) { throw 'stopped relay retained' } }
 else { if (-not $script:ChatGptRelay) { throw 'running or unknown relay was forgotten' }; [Console]::Out.WriteLine('RELAY_RETAINED=' + $script:ChatGptRelay) }
 '''
 
 
 @pytest.mark.parametrize("shell", ["powershell", "pwsh"] if WINDOWS else ["pwsh"])
-@pytest.mark.parametrize("busy,dead,probe,observer_error,cleanup", [(False,False,True,False,"stopped"),(True,False,True,False,"stopped"),(False,True,True,False,"stopped"),(False,False,False,False,"stopped"),(False,False,False,True,"stopped"),(False,False,True,False,"running"),(False,False,True,False,"unknown")])
+@pytest.mark.parametrize("busy,dead,probe,observer_error,cleanup", [(False,False,True,False,"stopped"),(True,False,True,False,"stopped"),(False,True,True,False,"stopped"),(False,False,False,False,"stopped"),(False,False,False,True,"stopped"),(False,False,True,False,"running"),(False,False,True,False,"unknown"),(False,False,True,False,"gone"),(False,False,True,False,"listed")])
 def test_chatgpt_host_allowlist_and_core_relay_cleanup(tmp_path, busy, dead, probe, observer_error, cleanup, shell, monkeypatch):
     monkeypatch.setenv("JHT_TEST_SHELL", shell)
     auth_url = ('https://auth.openai.com/oauth/authorize?response_type=code&client_id=app_EMoamEEZ73f0CkXaXp7hrann'
@@ -116,7 +116,7 @@ def test_chatgpt_host_allowlist_and_core_relay_cleanup(tmp_path, busy, dead, pro
     assert any(line.startswith("stop --time 10 jht-chatgpt-") for line in calls)
     assert any(" --cancel " in line for line in calls)
 
-    if cleanup != 'stopped':
+    if cleanup not in ['stopped', 'gone']:
         assert 'Il relay del login ChatGPT potrebbe essere ancora acceso.' in done.stdout + done.stderr
         retained = next(line.split('=', 1)[1] for line in done.stdout.splitlines() if line.startswith('RELAY_RETAINED='))
         command = 'podman --connection test-machine stop --time 10' if cleanup == 'unknown' else 'docker stop --time 10'

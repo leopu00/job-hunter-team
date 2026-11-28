@@ -21,6 +21,7 @@ URL = ('https://auth.openai.com/oauth/authorize?response_type=code&client_id=app
     (False, False, True, False, "stopped"), (True, False, True, False, "stopped"), (False, True, True, False, "stopped"),
     (False, False, False, False, "stopped"), (False, False, True, True, "stopped"),
     (False, False, True, False, "running"), (False, False, True, False, "unknown"),
+    (False, False, True, False, "gone"), (False, False, True, False, "listed"),
 ])
 def test_lazy_core_relay_and_cleanup(tmp_path, busy, dead, probe, interrupt, cleanup):
     if os.name == 'nt':
@@ -30,8 +31,9 @@ def test_lazy_core_relay_and_cleanup(tmp_path, busy, dead, probe, interrupt, cle
     fake.write_text('''#!/bin/sh
 printf '%s\\n' "$*" >> "$CALLS"
 case "$1" in
- inspect) case "$*" in *State.Running*) case "$CLEANUP" in running) printf true ;; unknown) exit 1 ;; *) printf false ;; esac ;; *) printf 'sha256:synthetic-core-image\\n' ;; esac ;;
- ps) [ "$CLEANUP" != unknown ] ;;
+ inspect) case "$*" in *State.Running*) case "$CLEANUP" in running) printf true ;; unknown|gone|listed) printf '%s\\n' "$2" > "$RELAY_REF"; exit 1 ;; *) printf false ;; esac ;; *) printf 'sha256:synthetic-core-image\\n' ;; esac ;;
+ ps) [ "$CLEANUP" != unknown ] || exit 1
+     if [ "$CLEANUP" = listed ]; then cat "$RELAY_REF"; n=0; while [ "$n" -lt 8000 ]; do printf 'other-container-%s\\n' "$n"; n=$((n+1)); done; fi ;;
  stop) [ "$CLEANUP" = stopped ] ;;
  run) [ "$BUSY" != 1 ] || exit 125; printf 'synthetic-relay-id\\n' ;;
  exec) case "$*" in
@@ -70,7 +72,7 @@ exit 9
     env = {**os.environ, 'PATH': str(tmp_path) + os.pathsep + os.environ['PATH'], 'CALLS': str(calls),
            'MODE_SENT': str(tmp_path / 'mode'), 'READY': str(tmp_path / 'ready'), 'BUSY': str(int(busy)),
            'INTERRUPT': str(int(interrupt)), 'PROBE': str(int(probe)), 'DEAD': str(int(dead)),
-           'AUTH_URL': URL, 'OPENED': str(tmp_path / 'opened'), 'CLEANUP': cleanup, 'RETAINED': str(tmp_path / 'retained'),
+           'AUTH_URL': URL, 'OPENED': str(tmp_path / 'opened'), 'CLEANUP': cleanup, 'RELAY_REF': str(tmp_path / 'relay-ref'), 'RETAINED': str(tmp_path / 'retained'),
            'CONTAINER_RUNTIME': 'podman' if cleanup == 'unknown' else 'docker', 'CONTAINER_CONNECTION': 'test-machine'}
     proc = subprocess.Popen(['bash', str(harness)], env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     try:
@@ -102,7 +104,7 @@ exit 9
     assert any(' --cancel ' in line for line in lines)
 
     retained = (tmp_path / 'retained').read_text()
-    if cleanup == 'stopped':
+    if cleanup in ['stopped', 'gone']:
         assert retained == ''
     else:
         assert retained.startswith('jht-chatgpt-')
