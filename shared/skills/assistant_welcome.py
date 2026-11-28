@@ -181,36 +181,54 @@ def host_kind() -> str:
 _FOLDER_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
 
 
-def _folder_state() -> dict:
+def _safe_folder(name) -> bool:
+    return (isinstance(name, str) and _FOLDER_NAME.fullmatch(name) is not None
+            and not name.endswith(".")
+            and not re.match(r"(?i)^(con|prn|aux|nul|com[0-9]|lpt[0-9])(?:\.|$)", name))
+
+
+def _folder_state() -> dict | None:
     path = jht_home() / "user-folders.json"
     try:
         before = path.lstat()
         if not stat.S_ISREG(before.st_mode) or before.st_size > 16 * 1024:
-            return {}
+            return None
         fd = os.open(path, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0))
         try:
             opened = os.fstat(fd)
             if not stat.S_ISREG(opened.st_mode) or (before.st_ino, before.st_dev) != (opened.st_ino, opened.st_dev):
-                return {}
+                return None
             data = os.read(fd, 16 * 1024 + 1)
         finally:
             os.close(fd)
-        state = json.loads(data) if len(data) <= 16 * 1024 else {}
-        return state if isinstance(state, dict) else {}
-    except (OSError, ValueError):
+        state = json.loads(data) if len(data) <= 16 * 1024 else None
+        if not isinstance(state, dict):
+            return None
+        for field in ("mounted", "folders"):
+            if field not in state:
+                continue
+            if not isinstance(state[field], dict):
+                return None
+            for key in ("allegati", "critiche", "cv", "output"):
+                if key in state[field] and not _safe_folder(state[field][key]):
+                    return None
+        return state
+    except FileNotFoundError:
         return {}
+    except (OSError, ValueError):
+        return None
 
 
-def attachments_folder() -> str:
+def attachments_folder() -> str | None:
     """The name the attachments folder really has on the person's computer (JHT-T360): the one the wrapper mounted, else the
     name of their language when that folder is there, else `allegati`. Never a folder that is not on the disk."""
     state = _folder_state()
+    if state is None:
+        return None
     def name_from(key):
         names = state.get(key)
         name = names.get("allegati") if isinstance(names, dict) else None
-        return name if (isinstance(name, str) and _FOLDER_NAME.fullmatch(name)
-                        and not name.endswith(".")
-                        and not re.match(r"(?i)^(con|prn|aux|nul|com[0-9]|lpt[0-9])(?:\.|$)", name)) else None
+        return name if _safe_folder(name) else None
     mounted = name_from("mounted")
     if mounted:
         return mounted
@@ -226,8 +244,12 @@ def render_welcome(base: str, t) -> str:
     of the attachments folder."""
     if "{file_way}" not in base:
         return base
+    folder = attachments_folder()
+    if folder is None:
+        way = _lookup(t, "welcome.assistente_folder_undetermined")
+        return base.replace("{file_way}", way)
     way = _lookup(t, f"welcome.assistente_file_{host_kind()}") or _lookup(t, "welcome.assistente_file_unknown")
-    return base.replace("{file_way}", way).replace("{attachments}", attachments_folder())
+    return base.replace("{file_way}", way).replace("{attachments}", folder)
 
 
 def welcome_texts() -> tuple[str, str]:

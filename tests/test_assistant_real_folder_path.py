@@ -89,19 +89,22 @@ def _load_welcome(monkeypatch, tmp_path, state, folders_on_disk):
     ({"folders": {"allegati": "mellekletek"}}, ["allegati"], "allegati"),               # not renamed yet: the folder that is there
     ({"folders": {"allegati": "mellekletek"}}, ["mellekletek"], "mellekletek"),
     ({"folders": {"allegati": "mellekletek"}, "mounted": {"allegati": "mellekletek"}}, [], "mellekletek"),
-    ({"folders": {"allegati": "../out"}}, ["allegati"], "allegati"),
-    ({"mounted": {"allegati": "attachments\n"}}, ["allegati"], "allegati"),
-    ({"mounted": {"allegati": "CON"}}, ["allegati"], "allegati"),
-    ({"mounted": "broken", "folders": []}, ["allegati"], "allegati"),
-    ([], ["allegati"], "allegati"),
-    ({"mounted": {"allegati": "outside"}, "extra": "x" * 20000}, ["allegati"], "allegati"),
+    ({"folders": {"allegati": "../out"}}, ["allegati"], None),
+    ({"mounted": {"allegati": "attachments\n"}}, ["allegati"], None),
+    ({"mounted": {"allegati": "CON"}}, ["allegati"], None),
+    ({"mounted": "broken", "folders": []}, ["allegati"], None),
+    ([], ["allegati"], None),
+    ({"mounted": {"allegati": "outside"}, "extra": "x" * 20000}, ["allegati"], None),
 ])
 def test_the_welcome_names_the_folder_that_is_really_there(monkeypatch, tmp_path, state, on_disk, expected):
     mod = _load_welcome(monkeypatch, tmp_path, state, on_disk)
     monkeypatch.setattr(mod, "host_kind", lambda: "macos")
     catalog = json.loads((ROOT / "shared" / "locales" / "hu.json").read_text(encoding="utf-8"))
     text = mod.render_welcome(catalog["welcome.assistente"], lambda key: catalog.get(key))
-    assert f"Job Hunter Team/{expected}`" in text and "{attachments}" not in text
+    if expected is None:
+        assert "Job Hunter Team/" not in text and "{attachments}" not in text
+    else:
+        assert f"Job Hunter Team/{expected}`" in text and "{attachments}" not in text
 
 
 @pytest.mark.skipif(os.name == "nt", reason="the production reader runs in the Linux container")
@@ -111,10 +114,10 @@ def test_a_manifest_link_or_pipe_is_not_read(monkeypatch, tmp_path):
     other.write_text(json.dumps({"mounted": {"allegati": "outside"}}))
     cache = tmp_path / "home" / "user-folders.json"
     cache.symlink_to(other)
-    assert mod.attachments_folder() == "allegati"
+    assert mod.attachments_folder() is None
     cache.unlink()
     os.mkfifo(cache)
-    assert mod.attachments_folder() == "allegati"
+    assert mod.attachments_folder() is None
 
 
 def test_an_indeterminate_manifest_does_not_name_an_attachments_folder(monkeypatch, tmp_path):
@@ -128,3 +131,17 @@ def test_an_indeterminate_manifest_does_not_name_an_attachments_folder(monkeypat
         catalog = json.loads((ROOT / "shared/locales/en.json").read_text())
         text = mod.render_welcome(catalog["welcome.assistente"], lambda key: catalog.get(key))
         assert "Job Hunter Team/" not in text and "{attachments}" not in text
+
+
+def test_the_common_manifest_at_exactly_16_kib_is_accepted(monkeypatch, tmp_path):
+    mod = _load_welcome(monkeypatch, tmp_path, None, ["allegati"])
+    (tmp_path / "home/user-folders.json").write_bytes((ROOT / "tests/fixtures/user-folders-boundary.json").read_bytes())
+    assert mod.attachments_folder() == "attachments"
+
+
+def test_a_regular_manifest_read_error_does_not_select_a_legacy_folder(monkeypatch, tmp_path):
+    mod = _load_welcome(monkeypatch, tmp_path, {"mounted": {"allegati": "Kept"}}, ["allegati"])
+    def denied(*args, **kwargs):
+        raise PermissionError("synthetic permission denial")
+    monkeypatch.setattr(mod.os, "open", denied)
+    assert mod.attachments_folder() is None

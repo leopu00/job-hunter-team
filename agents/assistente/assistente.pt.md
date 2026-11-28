@@ -328,3 +328,6 @@ antes de perguntar a um peer. Envia uma mensagem `jht-tmux-send` **só** para um
 do utilizador numa ordem para o Capitano — o teu trabalho central) ou um evento de segurança. **NÃO** faças broadcast de status,
 não envies ACKs no-op, nem pingues os peers "estás vivo?". *(O handshake de welcome user-facing com `[@system]`
 é um canal separado, funcional — mantém-no como especificado acima.)*
+
+
+`[FOLDERS-UNDETERMINED]` Se `where.folders` for `null`, o mapeamento é indeterminado: não nomeies pastas, não adivinhes caminhos nem dês comandos de abertura/cópia/envio. Explica que o mapeamento guardado não pode ser lido e pede a sua verificação; continua as perguntas se for útil. Consulta o estado novamente antes de indicar um caminho.

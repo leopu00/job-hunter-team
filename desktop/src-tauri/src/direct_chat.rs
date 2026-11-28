@@ -3528,7 +3528,7 @@ fn attach_target(
     }
     let home = person_home().ok_or_else(|| failure("attach_platform"))?;
     let user_dir = home.join("Documents").join("Job Hunter Team");
-    let folder_name = crate::chat_attachment::folder_name(&home.join(".jht"), &user_dir);
+    let folder_name = crate::chat_attachment::folder_name(&home.join(".jht"), &user_dir).map_err(failure)?;
     Ok(AttachTarget {
         wrapper: connection.local_wrapper.clone().ok_or_else(|| failure("runtime_missing"))?,
         runtime: connection.local_runtime.clone().ok_or_else(|| failure("runtime_missing"))?,

@@ -2,7 +2,7 @@
 // container the paths stay the internal ones. The Assistente never names a folder that is not on the disk.
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync, rmSync, symlinkSync, lstatSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync, rmSync, symlinkSync, lstatSync, chmodSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 
@@ -74,12 +74,12 @@ test('inside the container the name the wrapper mounted wins, and a rewrite of t
   const user = temporary(join(tmpdir(), 'jht-uf-user3-'));
   writeFileSync(join(home, 'i18n-prefs.json'), JSON.stringify({ locale: 'hu' }));
   mkdirSync(join(user, 'allegati'));                                // inside the container the internal name is what is there
-  writeFileSync(join(home, 'user-folders.json'), JSON.stringify({ mounted: { allegati: 'mellekletek', cv: '../x' } }));
+  writeFileSync(join(home, 'user-folders.json'), JSON.stringify({ mounted: { allegati: 'mellekletek', cv: 'cv' } }));
   const seen = lib.whereFolders('macos', { env: {}, home, userDir: user, catalog });
   assert.equal(seen.allegati.name, 'mellekletek');
   assert.equal(seen.cv.name, 'cv', 'an unsafe mounted name is ignored');
   lib.writeUserFolders({ env: {}, home, catalog });
-  assert.deepEqual(JSON.parse(readFileSync(join(home, 'user-folders.json'), 'utf8')).mounted, { allegati: 'mellekletek' });
+  assert.deepEqual(JSON.parse(readFileSync(join(home, 'user-folders.json'), 'utf8')).mounted, { allegati: 'mellekletek', cv: 'cv' });
 });
 
 test('setup saves the names for each chosen language without changing other catalog entries', async () => {
@@ -113,11 +113,11 @@ test('a planted link cannot redirect the manifest write or its read', { skip: pr
   writeFileSync(target, original);
   symlinkSync(target, join(home, 'user-folders.json'));
   symlinkSync(target, join(home, `.user-folders.${process.pid}.tmp`));
-  assert.deepEqual(lib.mountedFolders(home), {});
-  lib.writeUserFolders({ env: { JHT_LANG: 'en' }, home, catalog });
+  assert.throws(() => lib.mountedFolders(home));
+  assert.equal(lib.whereFolders('macos', { home, catalog }), null);
+  assert.throws(() => lib.writeUserFolders({ env: { JHT_LANG: 'en' }, home, catalog }));
   assert.equal(readFileSync(target, 'utf8'), original);
-  assert.equal(lstatSync(join(home, 'user-folders.json')).isSymbolicLink(), false);
-  assert.equal(JSON.parse(readFileSync(join(home, 'user-folders.json'), 'utf8')).folders.allegati, 'attachments');
+  assert.equal(lstatSync(join(home, 'user-folders.json')).isSymbolicLink(), true);
 });
 
 
@@ -131,4 +131,24 @@ test('an indeterminate manifest never publishes guessed folders or replaces the 
     assert.throws(() => lib.writeUserFolders({ home, catalog }), 'must preserve the original mapping');
     assert.deepEqual(readFileSync(file), original, 'mounted evidence must survive');
   }
+});
+
+
+test('the common manifest at exactly 16 KiB is accepted', () => {
+  const home = temporary(join(tmpdir(), 'jht-uf-boundary-'));
+  writeFileSync(join(home, 'user-folders.json'), readFileSync(new URL('../../tests/fixtures/user-folders-boundary.json', import.meta.url)));
+  assert.equal(lib.whereFolders('macos', { home, catalog }).allegati.name, 'attachments');
+});
+
+test('a regular unreadable mounted manifest is preserved', { skip: process.platform === 'win32' || process.getuid?.() === 0 }, () => {
+  const home = temporary(join(tmpdir(), 'jht-uf-denied-'));
+  const file = join(home, 'user-folders.json');
+  const original = JSON.stringify({ mounted: { allegati: 'Kept' } });
+  writeFileSync(file, original);
+  chmodSync(file, 0);
+  try {
+    assert.equal(lib.whereFolders('macos', { home, catalog }), null);
+    assert.throws(() => lib.writeUserFolders({ home, catalog }));
+  } finally { chmodSync(file, 0o600); }
+  assert.equal(readFileSync(file, 'utf8'), original);
 });

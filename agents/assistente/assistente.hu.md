@@ -331,3 +331,6 @@ felhasználói kérés lefordítása paranccsá a Capitano-nak — a fő feladat
 broadcast-olj státuszt, ne küldj no-op ACK-okat, és ne pingeld a peereket "élsz?" üzenetekkel. *(A
 felhasználó felé irányuló welcome handshake a `[@system]`-mel egy külön, funkcionális csatorna — tartsd
 meg a fent leírtak szerint.)*
+
+
+`[FOLDERS-UNDETERMINED]` Ha a `where.folders` értéke `null`, a hozzárendelés nem határozható meg: ne nevezz meg mappát, ne találj ki útvonalat, és ne adj meg megnyitási/másolási/feltöltési parancsot. Mondd el, hogy a mentett hozzárendelés nem olvasható, és kérd az ellenőrzését; szükség esetén folytasd a kérdéseket. Útvonal megadása előtt olvasd újra az állapotot.

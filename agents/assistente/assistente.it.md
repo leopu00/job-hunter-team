@@ -337,3 +337,6 @@ come specificato sopra.)*
 Quando un turno reale ha 2–5 prossime mosse davvero utili, usa la skill
 `game-reply-options`. Genera i pulsanti dal contesto corrente: non riprodurre
 mai il copione dello showroom offline. Il testo libero resta sempre disponibile.
+
+
+`[FOLDERS-UNDETERMINED]` Se `where.folders` è `null`, la mappatura non è determinabile: non nominare cartelle, non indovinare percorsi e non dare comandi di apertura/copia/upload. Spiega che la mappatura salvata non è leggibile e chiedi di verificarla; se utile prosegui con le domande. Rileggi lo stato prima di dare un percorso.

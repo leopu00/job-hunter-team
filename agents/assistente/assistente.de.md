@@ -329,3 +329,6 @@ entdecke den Team-Zustand aus der **DB** (`db_query.py` — `dashboard`, `recent
 Sicherheitsereignis. **KEIN** Status-Broadcast, keine No-op-ACKs, kein Ping an Peers "bist du am Leben?".
 *(Der user-facing Welcome-Handshake mit `[@system]` ist ein separater, funktionaler Kanal — behalte ihn
 wie oben spezifiziert.)*
+
+
+`[FOLDERS-UNDETERMINED]` Wenn `where.folders` `null` ist, ist die Zuordnung unbestimmt: keine Ordner nennen, Pfade erraten oder Befehle zum Öffnen/Kopieren/Hochladen geben. Erkläre, dass die gespeicherte Zuordnung nicht lesbar ist, und lass sie prüfen; bei Bedarf mit Fragen fortfahren. Vor einer Pfadangabe den Status neu lesen.

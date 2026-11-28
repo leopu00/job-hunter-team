@@ -18,6 +18,7 @@ import { fileURLToPath } from 'node:url';
 import { JHT_HOME, JHT_USER_DIR } from '../jht-paths.js';
 import { resolveLanguage } from './texts.js';
 
+export const MANIFEST_MAX_BYTES = 16 * 1024;
 export const INTERNAL = Object.freeze(['allegati', 'critiche', 'cv', 'output']);
 const SAFE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/;
 const RESERVED = /^(con|prn|aux|nul|com[0-9]|lpt[0-9])(?:\.|$)/i;
@@ -68,8 +69,26 @@ export function onDisk(folders, userDir, exists = existsSync) {
  * The names the wrapper really mounted (it writes «mounted» in user-folders.json after it bound each folder of the person's disk
  * on its internal path): inside the container the disk names cannot be seen, so this is what they are.
  */
+function folderState(home) {
+  try {
+    const state = JSON.parse(readRegularFileText(join(home, 'user-folders.json'), { maxBytes: MANIFEST_MAX_BYTES }));
+    if (!state || typeof state !== 'object' || Array.isArray(state)) throw new Error('invalid manifest');
+    for (const field of ['mounted', 'folders']) {
+      if (state[field] === undefined) continue;
+      if (!state[field] || typeof state[field] !== 'object' || Array.isArray(state[field])) throw new Error('invalid mapping');
+      for (const key of INTERNAL) {
+        if (state[field][key] !== undefined && !safeFolderName(state[field][key])) throw new Error('invalid folder name');
+      }
+    }
+    return state;
+  } catch (error) {
+    if (error.code === 'ENOENT') return {};
+    throw Object.assign(new Error('folder mapping is undetermined'), { code: 'FOLDERS_UNDETERMINED' });
+  }
+}
+
 export function mountedFolders(home = JHT_HOME) {
-  const mounted = readJson(join(home, 'user-folders.json'))?.mounted ?? {};
+  const mounted = folderState(home).mounted ?? {};
   return Object.fromEntries(INTERNAL.filter((key) => safeFolderName(mounted[key])).map((key) => [key, mounted[key]]));
 }
 
@@ -98,8 +117,13 @@ export function hostPath(name, hostOs) {
  * The Assistente names the folders only from here.
  */
 export function whereFolders(hostOs, { hostType = 'local', env = process.env, home = JHT_HOME, userDir = JHT_USER_DIR, exists = existsSync, catalog } = {}) {
-  const names = { ...onDisk(userFolders({ env, home, catalog }), userDir, exists), ...mountedFolders(home) };
-  return Object.fromEntries(INTERNAL.map((key) => [key, { name: names[key], path: hostPath(names[key], hostOs), open: openCommand(names[key], hostOs, hostType) }]));
+  try {
+    const names = { ...onDisk(userFolders({ env, home, catalog }), userDir, exists), ...mountedFolders(home) };
+    return Object.fromEntries(INTERNAL.map((key) => [key, { name: names[key], path: hostPath(names[key], hostOs), open: openCommand(names[key], hostOs, hostType) }]));
+  } catch (error) {
+    if (error.code === 'FOLDERS_UNDETERMINED') return null;
+    throw error;
+  }
 }
 
 /**

@@ -328,3 +328,6 @@ avant d'interroger un peer. Envoie un message `jht-tmux-send` **uniquement** pou
 utilisateur en ordre pour le Capitano — ton cœur de métier) ou un événement de sécurité. **NE fais PAS** de broadcast de status,
 n'envoie pas d'ACK no-op, et ne ping pas les peers "tu es vivant ?". *(Le handshake de welcome user-facing avec `[@system]`
 est un canal séparé, fonctionnel — garde-le tel que spécifié ci-dessus.)*
+
+
+`[FOLDERS-UNDETERMINED]` Si `where.folders` vaut `null`, la correspondance est indéterminée : ne nomme aucun dossier, ne devine aucun chemin et ne donne aucune commande d’ouverture/copie/envoi. Explique que la correspondance enregistrée est illisible et demande sa vérification ; poursuis les questions si utile. Relis l’état avant de donner un chemin.

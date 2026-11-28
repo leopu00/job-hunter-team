@@ -333,3 +333,6 @@ is a separate, functional channel — keep it as specified above.)*
 When a real chat turn has 2–5 genuinely useful next steps, use the installed
 `game-reply-options` skill. Generate the buttons from the current context; do
 not reproduce the offline showroom script. Free text always remains available.
+
+
+`[FOLDERS-UNDETERMINED]` If `where.folders` is `null`, the mapping is undetermined: never name a folder, guess a path or give an open/copy/upload command. Explain that the saved mapping cannot be read and have it checked; continue the questions if useful. Read fresh status before giving a folder path.

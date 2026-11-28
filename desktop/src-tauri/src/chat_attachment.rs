@@ -37,21 +37,21 @@ fn safe_folder_name(name: &str) -> bool {
 
 /// Names are resolved by the CLI from the shared catalog. Prefer the wrapper's
 /// actual mount; before migration keep the old folder when it is still there.
-pub(crate) fn folder_name(home: &std::path::Path, user_dir: &std::path::Path) -> String {
-    let state = folder_state(&home.join("user-folders.json")).unwrap_or_default();
+pub(crate) fn folder_name(home: &std::path::Path, user_dir: &std::path::Path) -> Result<String, &'static str> {
+    let state = folder_state(&home.join("user-folders.json"))?.unwrap_or_default();
     let valid = |key: &str| state.get(key).and_then(|v| v.get(FOLDER))
         .and_then(|v| v.as_str()).filter(|name| safe_folder_name(name));
-    if let Some(mounted) = valid("mounted") { return mounted.to_owned(); }
+    if let Some(mounted) = valid("mounted") { return Ok(mounted.to_owned()); }
     if let Some(wanted) = valid("folders") {
         if user_dir.join(wanted).is_dir() || !user_dir.join(FOLDER).exists() {
-            return wanted.to_owned();
+            return Ok(wanted.to_owned());
         }
     }
-    FOLDER.to_owned()
+    Ok(FOLDER.to_owned())
 }
 
 /// The shared manifest is data, never a link, pipe, device or unbounded input.
-fn folder_state(path: &std::path::Path) -> Option<serde_json::Value> {
+fn folder_state(path: &std::path::Path) -> Result<Option<serde_json::Value>, &'static str> {
     use std::io::Read;
     const MAX_STATE: u64 = 16 * 1024;
     let mut options = std::fs::OpenOptions::new();
@@ -64,19 +64,35 @@ fn folder_state(path: &std::path::Path) -> Option<serde_json::Value> {
         use std::os::windows::fs::OpenOptionsExt;
         options.custom_flags(windows_sys::Win32::Storage::FileSystem::FILE_FLAG_OPEN_REPARSE_POINT);
     }
-    let file = options.open(path).ok()?;
-    let metadata = file.metadata().ok()?;
-    if !metadata.is_file() || metadata.len() > MAX_STATE { return None; }
+    let file = match options.open(path) {
+        Ok(file) => file,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(None),
+        Err(_) => return Err("attachments_manifest_unreadable"),
+    };
+    let metadata = file.metadata().map_err(|_| "attachments_manifest_unreadable")?;
+    if !metadata.is_file() || metadata.len() > MAX_STATE { return Err("attachments_manifest_unreadable"); }
     #[cfg(windows)] {
         use std::os::windows::fs::MetadataExt;
         if metadata.file_attributes() & windows_sys::Win32::Storage::FileSystem::FILE_ATTRIBUTE_REPARSE_POINT != 0 {
-            return None;
+            return Err("attachments_manifest_unreadable");
         }
     }
     let mut bytes = Vec::new();
-    file.take(MAX_STATE + 1).read_to_end(&mut bytes).ok()?;
-    if bytes.len() as u64 > MAX_STATE { return None; }
-    serde_json::from_slice(&bytes).ok()
+    file.take(MAX_STATE + 1).read_to_end(&mut bytes).map_err(|_| "attachments_manifest_unreadable")?;
+    if bytes.len() as u64 > MAX_STATE { return Err("attachments_manifest_unreadable"); }
+    let state: serde_json::Value = serde_json::from_slice(&bytes).map_err(|_| "attachments_manifest_unreadable")?;
+    if !state.is_object() { return Err("attachments_manifest_unreadable"); }
+    for field in ["mounted", "folders"] {
+        if let Some(names) = state.get(field) {
+            if !names.is_object() { return Err("attachments_manifest_unreadable"); }
+            for key in ["allegati", "critiche", "cv", "output"] {
+                if let Some(value) = names.get(key) {
+                    if !value.as_str().is_some_and(safe_folder_name) { return Err("attachments_manifest_unreadable"); }
+                }
+            }
+        }
+    }
+    Ok(Some(state))
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -738,19 +754,19 @@ mod tests {
             let wanted = names[FOLDER].as_str().unwrap();
             assert!(safe_folder_name(wanted), "{lang}");
             fs::write(s.0.join("user-folders.json"), serde_json::json!({"mounted": {(FOLDER): wanted}}).to_string()).unwrap();
-            assert_eq!(folder_name(&s.0, &s.user()), wanted);
+            assert_eq!(folder_name(&s.0, &s.user()).unwrap(), wanted);
         }
     }
 
     #[test]
-    fn old_folders_are_kept_and_unsafe_manifest_names_are_ignored() {
+    fn old_folders_are_kept_and_unsafe_manifest_names_are_indeterminate() {
         let s = Scratch::new();
         fs::create_dir(s.user().join(FOLDER)).unwrap();
         fs::write(s.0.join("user-folders.json"), r#"{"folders":{"allegati":"attachments"}}"#).unwrap();
-        assert_eq!(folder_name(&s.0, &s.user()), FOLDER);
+        assert_eq!(folder_name(&s.0, &s.user()).unwrap(), FOLDER);
         for name in ["../outside", "CON", "aux.txt", "name.", "attachments\n"] {
             fs::write(s.0.join("user-folders.json"), serde_json::json!({"mounted": {(FOLDER): name}}).to_string()).unwrap();
-            assert_eq!(folder_name(&s.0, &s.user()), FOLDER);
+            assert_eq!(folder_name(&s.0, &s.user()).unwrap_err(), "attachments_manifest_unreadable");
         }
     }
 
@@ -772,22 +788,22 @@ mod tests {
         fs::write(s.0.join("user-folders.json"), serde_json::json!({
             "mounted": {(FOLDER): "attachments"}, "extra": "x".repeat(20000)
         }).to_string()).unwrap();
-        assert_eq!(folder_name(&s.0, &s.user()), FOLDER);
+        assert_eq!(folder_name(&s.0, &s.user()).unwrap_err(), "attachments_manifest_unreadable");
     }
 
     #[cfg(unix)]
     #[test]
-    fn a_manifest_link_or_pipe_is_ignored_without_reading_it() {
+    fn a_manifest_link_or_pipe_is_indeterminate_without_reading_it() {
         let s = Scratch::new();
         let target = s.put("other.json", br#"{"mounted":{"allegati":"outside"}}"#);
         let path = s.0.join("user-folders.json");
         symlink(&target, &path).unwrap();
-        assert_eq!(folder_name(&s.0, &s.user()), FOLDER);
+        assert_eq!(folder_name(&s.0, &s.user()).unwrap_err(), "attachments_manifest_unreadable");
         fs::remove_file(&path).unwrap();
         let path_c = std::ffi::CString::new(path.to_str().unwrap()).unwrap();
         // SAFETY: this creates a pipe only inside the owned temporary test directory.
         assert_eq!(unsafe { libc::mkfifo(path_c.as_ptr(), 0o600) }, 0);
-        assert_eq!(folder_name(&s.0, &s.user()), FOLDER);
+        assert_eq!(folder_name(&s.0, &s.user()).unwrap_err(), "attachments_manifest_unreadable");
     }
 
     #[test]
@@ -799,6 +815,27 @@ mod tests {
             assert!(format!("{:?}", folder_name(&s.0, &s.user())).contains("attachments_manifest_unreadable"),
                     "the copy must stop with a mapping error instead of selecting a guessed legacy folder");
         }
+    }
+
+    #[test]
+    fn the_common_manifest_at_exactly_16_kib_is_accepted() {
+        let s = Scratch::new();
+        fs::write(s.0.join("user-folders.json"), include_bytes!("../../../tests/fixtures/user-folders-boundary.json")).unwrap();
+        assert_eq!(folder_name(&s.0, &s.user()).unwrap(), "attachments");
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_regular_unreadable_manifest_does_not_select_the_legacy_folder() {
+        use std::os::unix::fs::PermissionsExt;
+        // SAFETY: geteuid only reads the effective identity of this test process.
+        if unsafe { libc::geteuid() } == 0 { return; }
+        let s = Scratch::new();
+        let file = s.put("user-folders.json", br#"{"mounted":{"allegati":"Kept"}}"#);
+        fs::set_permissions(&file, fs::Permissions::from_mode(0)).unwrap();
+        let result = folder_name(&s.0, &s.user());
+        fs::set_permissions(&file, fs::Permissions::from_mode(0o600)).unwrap();
+        assert_eq!(result.unwrap_err(), "attachments_manifest_unreadable");
     }
 
     /// A folder of its own for one test, removed at the end (that folder only).
