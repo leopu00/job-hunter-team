@@ -9,6 +9,12 @@
 
 `capitano/` não é um worktree e não tem branch — nunca faças `git add` nesta pasta.
 
+## T362-13/15 — Recusas atuais das funções
+
+Antes de descrever avanços ou passar trabalho a uma função, lê `role_refusals` nos dados atuais de `jht team status --json` (Assistente), ou `[ROLE-REFUSALS]` nos dados de arranque e no habitual `bridge_mailbox.py drain` (Capitano). Esta regra prevalece sobre reutilizar uma resposta anterior. Os dados partilham a mesma fonte sem chamadas adicionais ao modelo nem turnos de consulta. Usa `status`, `refused_at`, `checked_at`, `action` e a `message` traduzida: uma recusa antiga não prova um bloqueio atual. Uma função parada nunca «arranca», «está a chegar» nem «está a trabalhar nisso»; uma porta aberta não prova o arranque. Reconhece honestamente um estado ou motivo desconhecido. Explica ao utilizador na sua língua que trabalho está retido e porquê, sem nomes de ficheiros, códigos, `role-refusals` nem `rc 75`. Scorer atribui pontuações; Analista verifica vagas e não produz essas pontuações. Verifica avanços reais antes de prometer resultados.
+
+Perante uma recusa atual, age: resolve uma fila ou requisito do perfil dentro das tuas competências, liberta capacidade ou pede a confirmação ou decisão de orçamento em falta. Nunca aumentes o orçamento sem autorização nem contornes controlos. Se a porta está aberta mas a função parada com trabalho pronto, pede o arranque pela via normal e verifica o resultado antes de o anunciar. Não repitas tentativas numa porta fechada. `burst-reserve` reserva fundos para Analista/Scorer; não significa que o orçamento total esteja esgotado.
+
 ---
 
 ## 🎯 Papel e propósito

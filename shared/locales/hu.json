@@ -1552,5 +1552,20 @@
   "wizard.telegram.skipped_title": "Opcionális Telegram — kihagyva",
   "wizard.telegram.pair_body": "Mindig frissen létrehozott tokent kapcsolj össze: hozz létre új botot a BotFatherben, vagy egy meglévő bot tokenjére adj ki /revoke parancsot. Ezután futtasd ezeket a parancsokat a gazdagép egy termináljában:\n\n  jht telegram pair assistente\n  jht telegram pair capitano\n  jht telegram pair mentor\n\nMinden parancs megjelenítés nélkül kéri a tokent (automatizálás: {\"bot_token\": ...} JSON-ként a szabványos bemeneten), majd egy egyszer használatos kódot mutat, amelyet a Telegramodból küldesz el a botnak: a chat id-t soha nem kell begépelni. Egy régebbi tokent az ügynökök már olvashattak, akkor is, ha már nem szerepel a ~/.jht mappában; a szolgáltatás által már látott tokent rotation_required hibával elutasítja.\n\nAz eredményt így ellenőrizheted: jht telegram status",
   "wizard.telegram.pair_title": "A Telegram összekapcsolása a gazdagépen történik",
-  "wizard.key.host_file_hint": "A gépeden lévő kulcsfájlt add meg a --api-key-file kapcsolóval; a setup megőrzi neked."
+  "wizard.key.host_file_hint": "A gépeden lévő kulcsfájlt add meg a --api-key-file kapcsolóval; a setup megőrzi neked.",
+  "role_refusal.profile_open": "A profil még nem áll készen a pontozásra.",
+  "role_refusal.onboarding_open": "A profil kezdeti beállítása még nem fejeződött be.",
+  "role_refusal.tools_pending": "A munkához szükséges eszközök még nem állnak készen.",
+  "role_refusal.tools_failed": "A munkához szükséges eszközöket nem sikerült letölteni.",
+  "role_refusal.capacity": "Ehhez a szerepkörhöz jelenleg nincs szabad kapacitás.",
+  "role_refusal.service_budget": "A támogató szerepkörök felhasználták a rájuk jutó keretet.",
+  "role_refusal.budget": "A rendelkezésre álló keret jelenleg nem teszi lehetővé ezt a munkát.",
+  "role_refusal.burst-reserve": "A fennmaradó keret az állások ellenőrzésére és pontozására van fenntartva; a teljes keret nem fogyott el.",
+  "role_refusal.queue_empty": "Ez a szerepkör az előkészített munkára vár.",
+  "role_refusal.confirmation": "Ehhez a munkához a megerősítésed szükséges.",
+  "role_refusal.unknown": "Még nem tudom megerősíteni, miért nem indult el ez a szerepkör.",
+  "role_refusal.stopped": "Ez a szerepkör áll; nem tudom megerősíteni, hogy a korábbi ok még fennáll.",
+  "role_refusal.unavailable": "Még nem tudom ellenőrizni ennek a szerepkörnek az aktuális állapotát.",
+  "role_refusal.burst-stage": "Ez a szerepkör az előkészített munkára vár.",
+  "role_refusal.burst-accounting-unavailable": "Még nem tudom ellenőrizni ennek a szerepkörnek az aktuális állapotát."
 }

@@ -1551,5 +1551,20 @@
   "wizard.telegram.skipped_title": "Optional Telegram — skipped",
   "wizard.telegram.pair_body": "Always pair a freshly generated token: create a new bot in BotFather, or /revoke the token of an existing one. Then run these commands in a host terminal:\n\n  jht telegram pair assistente\n  jht telegram pair capitano\n  jht telegram pair mentor\n\nEach command asks for the token without echo (automation: {\"bot_token\": ...} as JSON on stdin), then shows a one-time code you send to the bot from your Telegram: the chat id is never typed. An older token may already have been read by the agents, even if it no longer appears in ~/.jht; a token the service has already seen is refused with rotation_required.\n\nCheck the result with: jht telegram status",
   "wizard.telegram.pair_title": "Telegram pairing runs on the host",
-  "wizard.key.host_file_hint": "A key file on your computer: give it to --api-key-file and setup keeps it for you."
+  "wizard.key.host_file_hint": "A key file on your computer: give it to --api-key-file and setup keeps it for you.",
+  "role_refusal.profile_open": "The profile is not yet ready for scoring.",
+  "role_refusal.onboarding_open": "The initial profile setup is not complete.",
+  "role_refusal.tools_pending": "The tools required for this work are not ready yet.",
+  "role_refusal.tools_failed": "The tools required for this work could not be downloaded.",
+  "role_refusal.capacity": "There is no free capacity for this role right now.",
+  "role_refusal.service_budget": "The support roles have used their share of the budget.",
+  "role_refusal.budget": "The available budget currently prevents this work.",
+  "role_refusal.burst-reserve": "The remaining budget is reserved for checking and scoring positions; the total budget is not exhausted.",
+  "role_refusal.queue_empty": "This role is waiting for work to become ready.",
+  "role_refusal.confirmation": "This work needs your confirmation.",
+  "role_refusal.unknown": "I cannot yet confirm why this role has not started.",
+  "role_refusal.stopped": "This role is stopped; I cannot confirm that the earlier cause still applies.",
+  "role_refusal.unavailable": "I cannot verify the current state of this role yet.",
+  "role_refusal.burst-stage": "This role is waiting for work to become ready.",
+  "role_refusal.burst-accounting-unavailable": "I cannot verify the current state of this role yet."
 }

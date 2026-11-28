@@ -11,6 +11,7 @@ import sys
 import time
 
 import agent_state as state
+import role_refusals
 from agent_observer_inputs import append_errors, read_sessions, read_usage
 from agent_process_usage import ProcessMeter, read_processes
 from agent_session_logs import codex_index, inspect_session
@@ -96,7 +97,9 @@ class Observer:
                 "at": now, "running": sum(r["running"] is True for r in rows), "total": len(rows),
                 "usage": {k: v for k, v in usage.items() if k != "agents"},
                 "sampling": {"guest_cpus": self.meter.cpus, "metadata_interval_seconds": 15},
-                "errors": errors, "agents": rows}
+                "errors": errors, "agents": rows,
+                "role_refusals": role_refusals.snapshot(base=self.home, sessions=sessions,
+                    sessions_known=not any(e.startswith("observer_sessions_") for e in errors), now=now)}
 
     def log(self, errors):
         fresh = set(errors) - self.logged

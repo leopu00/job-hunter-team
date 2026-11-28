@@ -131,6 +131,9 @@ def briefing() -> str:
     lines = ["BOOT FACTS gathered by the system just now — do NOT run these commands again, the answers are here:",
              f"- onboarding: {(gate or {}).get('reason', 'unknown')}",
              "- " + first_run_line(gate)]
+    import role_refusals
+    if refused := role_refusals.facts():
+        lines.append(refused)
     if tools := tools_line(gate):
         lines.append("- " + tools)
     for label, argv in (("diary handoff", ("captain_diary.py", "handoff")), ("standing orders", ("team_directives.py", "active"))):

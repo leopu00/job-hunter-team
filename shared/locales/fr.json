@@ -1551,5 +1551,20 @@
   "wizard.telegram.skipped_title": "Telegram facultatif — ignoré",
   "wizard.telegram.pair_body": "Connecte toujours un token tout juste généré : crée un nouveau bot dans BotFather, ou fais /revoke du token d'un bot existant. Puis lance ces commandes dans un terminal de l'hôte :\n\n  jht telegram pair assistente\n  jht telegram pair capitano\n  jht telegram pair mentor\n\nChaque commande demande le token sans l'afficher (automatisation : {\"bot_token\": ...} en JSON sur l'entrée standard), puis affiche un code à usage unique à envoyer au bot depuis ton Telegram : le chat id ne se tape jamais. Un ancien token a peut-être déjà été lu par les agents, même s'il n'apparaît plus dans ~/.jht ; un token que le service a déjà vu est refusé avec rotation_required.\n\nVérifie le résultat avec : jht telegram status",
   "wizard.telegram.pair_title": "Telegram se connecte sur l'hôte",
-  "wizard.key.host_file_hint": "Un fichier avec la clé sur ton ordinateur : passe-le à --api-key-file et le setup le garde pour toi."
+  "wizard.key.host_file_hint": "Un fichier avec la clé sur ton ordinateur : passe-le à --api-key-file et le setup le garde pour toi.",
+  "role_refusal.profile_open": "Le profil n’est pas encore prêt pour attribuer les notes.",
+  "role_refusal.onboarding_open": "La préparation initiale du profil n’est pas terminée.",
+  "role_refusal.tools_pending": "Les outils nécessaires à ce travail ne sont pas encore prêts.",
+  "role_refusal.tools_failed": "Les outils nécessaires à ce travail n’ont pas pu être téléchargés.",
+  "role_refusal.capacity": "Il n’y a pas de capacité libre pour ce rôle pour le moment.",
+  "role_refusal.service_budget": "Les rôles de soutien ont utilisé leur part du budget.",
+  "role_refusal.budget": "Le budget disponible empêche ce travail pour le moment.",
+  "role_refusal.burst-reserve": "Le budget restant est réservé à la vérification et à la notation des offres ; le budget total n’est pas épuisé.",
+  "role_refusal.queue_empty": "Ce rôle attend que du travail soit prêt.",
+  "role_refusal.confirmation": "Ce travail nécessite ta confirmation.",
+  "role_refusal.unknown": "Je ne peux pas encore confirmer pourquoi ce rôle n’a pas démarré.",
+  "role_refusal.stopped": "Ce rôle est arrêté ; je ne peux pas confirmer que la cause précédente soit encore valable.",
+  "role_refusal.unavailable": "Je ne peux pas encore vérifier l’état actuel de ce rôle.",
+  "role_refusal.burst-stage": "Ce rôle attend que du travail soit prêt.",
+  "role_refusal.burst-accounting-unavailable": "Je ne peux pas encore vérifier l’état actuel de ce rôle."
 }
