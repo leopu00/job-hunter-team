@@ -68,11 +68,10 @@ while true; do
   if [ ! -f "$SKILL" ]; then
     log "ERROR: skill not found at $SKILL — retrying in $LOOP_INTERVAL_SEC s"
   else
-    out=$(python3 "$SKILL" send 2>&1) && rc=0 || rc=$?
+    out=$(timeout --kill-after=5s "${AUTO_REPORT_TIMEOUT_SEC:-120}" python3 "$SKILL" send 2>&1) && rc=0 || rc=$?
     if [ "$rc" -eq 0 ]; then
-      # Non logga ogni 5 min "skip" per non riempire il file. Logga
-      # solo quando ha effettivamente inviato.
-      if echo "$out" | grep -Eq "auto-report (sent|inviato)"; then
+      # Retain diagnostic skips as well as deliveries; expected idle skips stay quiet.
+      if echo "$out" | grep -Eq "auto-report (sent|inviato)|unreadable|invalid|unavailable"; then
         log "$out"
       fi
     else

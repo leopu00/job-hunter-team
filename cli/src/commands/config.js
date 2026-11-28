@@ -84,30 +84,23 @@ async function handleSet(keyPath, value) {
     return;
   }
 
-  // Keep the live panorama settings within the same bounds as the schema and reader.
-  if (keyPath === 'team.auto_report' || keyPath.startsWith('team.auto_report.')) {
-    let candidate;
-    try { candidate = JSON.parse(value); } catch { candidate = undefined; }
-    const valid = (v) => v && typeof v === 'object' && !Array.isArray(v)
-      && Object.keys(v).every((key) => ['enabled', 'interval_min'].includes(key))
-      && (v.enabled === undefined || typeof v.enabled === 'boolean')
-      && (v.interval_min === undefined || Number.isInteger(v.interval_min) && v.interval_min >= 5 && v.interval_min <= 10080);
-    const good = keyPath === 'team.auto_report' ? valid(candidate)
-      : keyPath === 'team.auto_report.enabled' ? typeof candidate === 'boolean'
-        : keyPath === 'team.auto_report.interval_min' && Number.isInteger(candidate) && candidate >= 5 && candidate <= 10080;
-    if (!good) {
-      console.error(say('config.auto_report_invalid'));
-      process.exitCode = 1;
-      return;
-    }
-  }
-
   let config = await loadConfig();
   if (!config) {
     config = {};
   }
 
   setNestedValue(config, keyPath, value);
+  // Validate what will be saved, including writes replacing the parent object.
+  const raw = config?.team?.auto_report;
+  const valid = raw === undefined || (raw !== null && typeof raw === 'object' && !Array.isArray(raw)
+    && Object.keys(raw).every((key) => ['enabled', 'interval_min'].includes(key))
+    && (raw.enabled === undefined || typeof raw.enabled === 'boolean')
+    && (raw.interval_min === undefined || Number.isInteger(raw.interval_min) && raw.interval_min >= 5 && raw.interval_min <= 10080));
+  if (!valid) {
+    console.error(say('config.auto_report_invalid'));
+    process.exitCode = 1;
+    return;
+  }
   await saveConfig(config);
   console.log(`${keyPath} = ${JSON.stringify(getNestedValue(config, keyPath))}`);
 }

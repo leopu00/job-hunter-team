@@ -22,7 +22,7 @@ def report(tmp_path, monkeypatch):
     import agent_pause
     import team_roster
     monkeypatch.setattr(standby, 'is_active', lambda **_: False)
-    monkeypatch.setattr(working_hours, 'is_within_working_hours', lambda: True)
+    monkeypatch.setattr(working_hours, 'is_within_working_hours', lambda **_: True)
     monkeypatch.setattr(agent_pause, 'is_paused', lambda *_, **__: False)
     monkeypatch.setattr(team_roster, 'is_contained', lambda *_: False)
     monkeypatch.setattr(module, '_count_tmux_sessions', lambda: (2, ['ASSISTENTE', 'ANALISTA-1']))
@@ -84,11 +84,13 @@ def test_canonical_brakes_while_sessions_remain_open(report, monkeypatch, reason
     module, sent = report
     import standby, working_hours, agent_pause, team_roster
     if reason == 'standby':
-        monkeypatch.setattr(standby, 'is_active', lambda **_: True)
+        standby.flag_path(home=module.JHT_HOME).write_text(json.dumps({'wake_on': {'weekly_below': 50}}))
     elif reason == 'hours':
-        monkeypatch.setattr(working_hours, 'is_within_working_hours', lambda: False)
+        monkeypatch.setattr(working_hours, 'is_within_working_hours', lambda **_: False)
     elif reason == 'individual':
-        monkeypatch.setattr(agent_pause, 'is_paused', lambda *_, **__: True)
+        path = agent_pause.marker_path('ANALISTA-1', home=module.JHT_HOME)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps({'until': (module._now() + agent_pause.MAX_PAUSE / 2).isoformat()}))
     else:
         monkeypatch.setattr(team_roster, 'is_contained', lambda *_: True)
     assert module.send() == 0
@@ -117,12 +119,13 @@ def test_disable_and_interval_changes_take_effect_without_restart(report, monkey
 @pytest.mark.parametrize('raw', ['bad', '[]', 'null', '{"team":[]}',
                                  '{"team":{"auto_report":{"interval_min":0}}}',
                                  '{"team":{"auto_report":{"enabled":"false"}}}'])
-def test_bad_config_uses_default_and_loop_survives(report, raw):
+def test_bad_config_suppresses_notification_and_loop_survives(report, raw):
     module, sent = report
     (module.JHT_HOME / 'jht.config.json').write_text(raw)
-    assert module.settings() == {'enabled': True, 'interval_min': 120}
+    assert module.settings()['enabled'] is False
+    assert module.settings()['error']
     assert module.send() == 0
-    assert len(sent) == 1
+    assert not sent
 
 
 @pytest.mark.parametrize('raw', ['bad', '[]', 'null', '{"ts":100000000000}',

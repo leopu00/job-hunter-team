@@ -45,7 +45,9 @@ import sys
 import time
 import tempfile
 import re
-from contextlib import closing
+import stat
+import fcntl
+from contextlib import closing, contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -81,41 +83,145 @@ except ValueError:
 
 
 def settings() -> dict:
-    """Reload on every attempt: malformed/unreadable configuration uses defaults."""
+    """Missing preferences use defaults; uncertain consent suppresses routine sends."""
     defaults = {"enabled": True, "interval_min": MIN_INTERVAL_MIN}
     try:
         config = read_json(JHT_HOME / "jht.config.json")
-        raw = config.get("team", {}).get("auto_report", {})
+    except FileNotFoundError:
+        return defaults
+    except Exception:
+        return {**defaults, "enabled": False, "error": "configuration unreadable"}
+    try:
+        if not isinstance(config, dict):
+            raise ValueError()
+        team = config.get("team", {})
+        if not isinstance(team, dict):
+            raise ValueError()
+        raw = team.get("auto_report", {})
+        if not isinstance(raw, dict):
+            raise ValueError()
         enabled = raw.get("enabled", True)
         minutes = raw.get("interval_min", MIN_INTERVAL_MIN)
-        if not isinstance(enabled, bool) or type(minutes) is not int or not MIN_INTERVAL <= minutes <= MAX_INTERVAL:
-            return defaults
+        if (set(raw) - {"enabled", "interval_min"} or not isinstance(enabled, bool)
+                or type(minutes) is not int or not MIN_INTERVAL <= minutes <= MAX_INTERVAL):
+            raise ValueError()
         return {"enabled": enabled, "interval_min": minutes}
     except Exception:
-        # read_plain also rejects links, pipes and oversized files.
-        return defaults
+        return {**defaults, "enabled": False, "error": "configuration invalid"}
+
+
+def _marker(path: Path):
+    """One bounded, nonblocking read. Missing is distinct from unsafe or invalid."""
+    try:
+        data = read_json(path, max_size=65536)
+    except FileNotFoundError:
+        return None
+    if not isinstance(data, dict):
+        raise ValueError("invalid marker")
+    return data
 
 
 def team_blocked(sessions: list[str]) -> bool:
-    """Session presence alone is not activity: respect the team's canonical brakes."""
+    """Establish activity from bounded marker reads, never fall-open helper errors."""
     try:
         import standby
         import working_hours
         import agent_pause
         import team_roster
-        if standby.is_active(home=JHT_HOME):
-            return True
+        data = _marker(standby.flag_path(home=JHT_HOME))
+        if data is not None:
+            until = standby._parse_ts(data.get("until"))
+            wake = standby._parse_wake_on(data.get("wake_on"))
+            if until is None and wake is None:
+                raise ValueError("invalid standby")
+            if until is None or _now() < until:
+                return True
         for name in (".team-halted.flag", ".daily-halt.flag", ".weekly-halt.flag",
                      "logs/daily-halt.flag", "logs/weekly-halt.flag"):
-            if (JHT_HOME / name).exists():
+            # lstat also sees dangling links; presence alone is a brake.
+            try:
+                (JHT_HOME / name).lstat()
                 return True
-        if not working_hours.is_within_working_hours():
+            except FileNotFoundError:
+                pass
+        try:
+            config = read_json(JHT_HOME / "jht.config.json")
+        except FileNotFoundError:
+            config = {}
+        if not isinstance(config, dict) or not isinstance(config.get("team", {}), dict):
+            raise ValueError("invalid schedule configuration")
+        if not working_hours.is_within_working_hours(config=config):
             return True
         workers = [name for name in sessions if re.fullmatch(r"(?:SCOUT|ANALISTA|SCORER|SCRITTORE|CRITICO|CLOSER)(?:-[0-9]+)?", name)]
-        return not any(not agent_pause.is_paused(name, home=JHT_HOME)
-                       and not team_roster.is_contained(name) for name in workers)
+        available = False
+        for name in workers:
+            data = _marker(agent_pause.marker_path(name, home=JHT_HOME))
+            if data is not None:
+                until = agent_pause._parse_ts(data.get("until"))
+                if until is None or until > _now() + agent_pause.MAX_PAUSE + agent_pause.READ_SLACK:
+                    raise ValueError("invalid pause")
+                if _now() < until:
+                    continue
+            if not team_roster.is_contained(name):
+                available = True
+        return not available
     except Exception:
-        return True  # a routine notification may wait until activity can be established
+        print("skip: activity markers or schedule unreadable/invalid")
+        return True
+
+
+LOCK_LEASE_SEC = 180
+
+
+@contextmanager
+def _send_lock():
+    """Serialize the complete decision/delivery/ack; expired crash leases recover.
+
+    The inode stays in place. flock excludes even a slow live holder past its
+    lease; the recorded expiry bounds recovery after a process dies.
+    """
+    STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
+    path = STATE_PATH.with_suffix(".lock")
+    fd = None
+    held = False
+    leased = False
+    try:
+        fd = os.open(path, os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW | os.O_NONBLOCK, 0o600)
+        info = os.fstat(fd)
+        if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or info.st_size > 4096:
+            raise ValueError("unsafe lock")
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        held = True
+        raw = os.read(fd, 4097)
+        expiry = json.loads(raw)["expires"] if raw else 0
+        if type(expiry) not in (float, int) or not 0 <= expiry < float("inf"):
+            raise ValueError("invalid lease")
+        if expiry > time.time():
+            raise ValueError("unexpired lease")
+        def write_expiry(value):
+            os.lseek(fd, 0, os.SEEK_SET)
+            os.ftruncate(fd, 0)
+            os.write(fd, json.dumps({"expires": value}).encode())
+            os.fsync(fd)
+        write_expiry(time.time() + LOCK_LEASE_SEC)
+        leased = True
+    except (OSError, ValueError, KeyError, TypeError):
+        print("skip: notification lock busy or unavailable")
+        if held:
+            fcntl.flock(fd, fcntl.LOCK_UN)
+        if fd is not None:
+            os.close(fd)
+        yield False
+        return
+    try:
+        yield True
+    finally:
+        try:
+            if leased:
+                write_expiry(0)
+        finally:
+            fcntl.flock(fd, fcntl.LOCK_UN)
+            os.close(fd)
 
 
 def snapshot(pipeline: dict) -> dict:
@@ -450,7 +556,17 @@ def send_to_telegram(text: str, photo: Path | None, dry_run: bool = False) -> bo
 
 
 def send(force: bool = False, dry_run: bool = False) -> int:
+    with _send_lock() as acquired:
+        if not acquired:
+            return 0
+        return _send_locked(force=force, dry_run=dry_run)
+
+
+def _send_locked(force: bool = False, dry_run: bool = False) -> int:
     options = settings()
+    if options.get("error"):
+        print("skip: " + options["error"])
+        return 0
     if not options["enabled"]:
         print("skip: disabled")
         return 0
