@@ -54,5 +54,6 @@ it('loads the note contract in seven actual Analyst prompts',async()=>{
   const prompt=await loadRolePrompt({appRoot,role:'analista',locale});
   expect(prompt.identity).toContain('[ANALYSIS-NOTE-CONTRACT]');
   expect(prompt.identity).toContain('next-for-analista');
+  expect(prompt.identity).toContain(cases[locale]!.valid.replaceAll('\n','\\n'));
  }
 });
