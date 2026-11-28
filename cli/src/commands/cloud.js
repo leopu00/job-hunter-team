@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import pc from 'picocolors';
 import { Help } from 'commander';
 import { say } from '../lib/texts.js';
-import * as clack from '@clack/prompts';
+import clack from '../lib/clack-ui.js';
 import { JHT_HOME, JHT_DB_PATH } from '../jht-paths.js';
 
 // The closed set of the level of precision of a place (JHT-T04): the CHECK of positions.location_precision,

@@ -12,8 +12,9 @@ is used by humans, by the native Godot app, and by AI agents driving JHT
 On Windows, an unrecognized console uses plain symbols and omits emoji. Windows
 Terminal keeps Unicode symbols. Font support cannot be detected directly: set
 `$env:JHT_UNICODE = '0'` for ASCII or `$env:JHT_UNICODE = '1'` for Unicode before
-running `jht setup` or another CLI command. The setting affects terminal output;
-redirected output and `--json` keep their original contents.
+running `jht setup` or another CLI command. The setting affects UI decoration,
+including help transported without a TTY. Values, paths, artifact contents and
+machine output keep their original contents. Accented letters are preserved.
 
 ## Layout
 

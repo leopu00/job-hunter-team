@@ -4,8 +4,8 @@
  * Wrapper su @clack/prompts + picocolors per UI terminale.
  */
 
-import '../src/lib/terminal-init.js';
-import {
+import clack from '../src/lib/clack-ui.js';
+const {
   cancel,
   confirm,
   intro,
@@ -18,12 +18,11 @@ import {
   text,
   note,
   log,
-} from '@clack/prompts';
+} = clack;
 import pc from 'picocolors';
 import { WizardCancelledError } from './prompts.js';
 import { t } from './i18n.js';
 import { wrapNote } from './note-width.js';
-import { installTerminalSymbols } from '../src/lib/terminal-symbols.js';
 
 /** «Yes» / «No» in the person's language: clack's own are English. */
 export function answerWord(key) {
@@ -45,7 +44,6 @@ function guardCancel(value) {
  * @returns {import('./prompts.js').WizardPrompter}
  */
 export function createClackPrompter() {
-  installTerminalSymbols();
   return {
     intro: async (title) => {
       intro(pc.bold(title));

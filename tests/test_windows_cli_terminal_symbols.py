@@ -56,12 +56,13 @@ def test_every_node_cli_exec_and_the_console_chat_preserve_the_terminal_metadata
     assert "$JhtTerminalEnv = @(Get-JhtTerminalEnv)" in WRAPPER
 
 
-def test_the_final_chat_command_reloads_the_persisted_path_in_the_same_powershell(tmp_path):
+def test_the_final_chat_command_adds_the_persisted_path_and_keeps_session_entries(tmp_path):
     source = (ROOT / "cli/wizard/setup-outro.js").read_text(encoding="utf-8")
     command = re.search(r'WINDOWS_CHAT_COMMAND = "(.*?)";', source).group(1)
     body = """
-$expected = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User')
-$env:Path = 'synthetic-stale-path'
+$sessionPath = 'synthetic-venv-path;synthetic-tools-path'
+$expected = $sessionPath + ';' + [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User')
+$env:Path = $sessionPath
 function jht { $script:seen = $env:Path; $script:words = $args -join ' ' }
 """ + command + """
 if ($script:seen -cne $expected) { throw 'PATH was not refreshed before chat' }

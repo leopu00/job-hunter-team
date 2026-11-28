@@ -29,20 +29,14 @@ export function asciiSymbols(value) {
     .replace(/[\ufe0e\ufe0f\u200d]|\p{Emoji_Modifier}/gu, '');
 }
 
-const installed = new WeakSet();
-
-/** Only terminal presentation is changed. Pipes, files, buffers and JSON stay intact.
- * Install before clack renders so frames, spinner, cancellation and custom text agree.
+/** Catalog templates only, BEFORE interpolation. Never pass data or rendered output here.
+ * Explicit ASCII also works over the wrapper's non-TTY help transport.
  */
-export function installTerminalSymbols({ env = process.env, platform = env.JHT_TERMINAL_PLATFORM || process.platform,
-  streams = [process.stdout, process.stderr], argv = process.argv } = {}) {
-  if (usesUnicode(env, platform) || argv.some((arg) => /^--json(?:=|$)/.test(arg))) return;
-  for (const stream of streams) {
-    if (!stream.isTTY || installed.has(stream)) continue;
-    const write = stream.write;
-    stream.write = function (chunk, ...args) {
-      return write.call(this, typeof chunk === 'string' ? asciiSymbols(chunk) : chunk, ...args);
-    };
-    installed.add(stream);
-  }
+export function usesAsciiPresentation(env = process.env, argv = process.argv, stream = process.stdout) {
+  return !usesUnicode(env) && !argv.some((arg) => /^--json(?:=|$)/.test(arg)) &&
+    (env.JHT_UNICODE === '0' || Boolean(stream?.isTTY));
+}
+
+export function terminalTemplate(template, env = process.env, argv = process.argv) {
+  return usesAsciiPresentation(env, argv) ? asciiSymbols(template) : template;
 }

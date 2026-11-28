@@ -21,6 +21,7 @@ import es from './texts/es.js';
 import fr from './texts/fr.js';
 import hu from './texts/hu.js';
 import pt from './texts/pt.js';
+import { terminalTemplate } from './terminal-symbols.js';
 
 const CATALOGS = { en, it, de, es, fr, hu, pt };
 /** The languages that have only some of the texts: the screens they cover, whole; English for the rest. */
@@ -61,7 +62,7 @@ export function textLanguage(env = process.env, home = JHT_HOME) {
 /** A text by its key, with `{name}` replaced from `vars`. A key no catalog has is returned as it is (and a test fails on it). */
 export function say(key, vars = {}, language = textLanguage()) {
   const catalog = CATALOGS[language] ?? en;
-  const template = catalog[key] ?? en[key] ?? key;
+  const template = terminalTemplate(catalog[key] ?? en[key] ?? key);
   return template.replace(/\{(\w+)\}/g, (whole, name) => (name in vars ? String(vars[name]) : whole));
 }
 

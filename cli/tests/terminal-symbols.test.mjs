@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
-import { usesUnicode, asciiSymbols, installTerminalSymbols } from '../src/lib/terminal-symbols.js';
+import { usesUnicode, asciiSymbols, terminalTemplate } from '../src/lib/terminal-symbols.js';
 import { CHAT_COMMAND, WINDOWS_CHAT_COMMAND, setupOutro } from '../wizard/setup-outro.js';
 
 test('unknown Windows consoles default to ASCII, recognized terminals keep Unicode, either can be forced', () => {
@@ -29,42 +29,35 @@ test('ASCII decoration keeps accented translations and ANSI controls', () => {
   assert.equal(asciiSymbols('—–◐◑◒◓'), '--****');
 });
 
-function sink(isTTY = true) {
-  return { isTTY, chunks: [], write(chunk, ...args) { this.chunks.push([chunk, ...args]); return false; } };
-}
-
-test('TTY writes preserve callbacks, backpressure, buffers and install only once; pipes and JSON remain untouched', () => {
-  const tty = sink(), pipe = sink(false);
-  const options = { env: { JHT_UNICODE: '0' }, streams: [tty, pipe], argv: [] };
-  installTerminalSymbols(options);
-  const write = tty.write;
-  installTerminalSymbols(options);
-  assert.equal(tty.write, write);
-  const callback = () => {};
-  assert.equal(tty.write('✓', 'utf8', callback), false);
-  assert.deepEqual(tty.chunks[0], ['[x]', 'utf8', callback]);
-  const buffer = Buffer.from('✓');
-  tty.write(buffer);
-  assert.equal(tty.chunks[1][0], buffer);
-  pipe.write('✓');
-  assert.equal(pipe.chunks[0][0], '✓');
-  for (const argv of [['--json'], ['status', '--json=true']]) {
-    const json = sink();
-    installTerminalSymbols({ ...options, streams: [json], argv });
-    json.write('{"label":"✓"}');
-    assert.equal(json.chunks[0][0], '{"label":"✓"}');
+test('ASCII changes only catalog templates, without installing stream hooks', async () => {
+  const write = process.stdout.write;
+  const { say } = await import('../src/lib/texts.js');
+  const { tf, tfIn } = await import('../wizard/i18n.js');
+  const { statusLine, table, stripAnsi } = await import('../src/lib/ui.js');
+  const before = process.env.JHT_UNICODE;
+  process.env.JHT_UNICODE = '0';
+  try {
+    const data = 'CV—2026-📅.pdf ✓ ♾️';
+    assert.equal(terminalTemplate('✓ Caffè'), '[x] Caffè');
+    assert.equal(terminalTemplate('✓ Caffè', { JHT_UNICODE: '0' }, ['--json']), '✓ Caffè');
+    assert.ok(say('error.help_command', { path: data }, 'en').includes(data));
+    assert.ok(tf('wizard.release.not_offered', data).includes(data));
+    assert.ok(tfIn('it', 'wizard.release.not_offered', data).includes(data));
+    assert.equal(stripAnsi(statusLine('ok', data)), `  + ${data}`);
+    const tabular = stripAnsi(table([{ label: 'File' }], [[data]]));
+    assert.ok(tabular.includes(data));
+    assert.doesNotMatch(tabular, /─/u);
+    assert.equal(process.stdout.write, write);
+  } finally {
+    if (before === undefined) delete process.env.JHT_UNICODE;
+    else process.env.JHT_UNICODE = before;
   }
-  const unicode = sink();
-  installTerminalSymbols({ ...options, env: { JHT_UNICODE: '1' }, streams: [unicode] });
-  unicode.write('✓ 📅');
-  assert.equal(unicode.chunks[0][0], '✓ 📅');
 });
 
 test('real clack rendering through a fake console: prompts, notes, spinner, success and cancellation', () => {
   const script = `
     import { PassThrough } from 'node:stream';
     import { syncBuiltinESMExports } from 'node:module';
-    import { installTerminalSymbols } from './src/lib/terminal-symbols.js';
     Object.defineProperty(process, 'platform', { value: process.env.TEST_CONSOLE_PLATFORM });
     const input = new PassThrough(); input.isTTY = true; input.setRawMode = () => {};
     Object.defineProperty(process, 'stdin', { value: input });
@@ -73,22 +66,22 @@ test('real clack rendering through a fake console: prompts, notes, spinner, succ
     Object.defineProperty(process.stdout, 'columns', { value: 80 });
     Object.defineProperty(process.stdout, 'rows', { value: 24 });
     await import('./src/lib/terminal-init.js');
-    installTerminalSymbols({ argv: [] });
     const { createClackPrompter } = await import('./wizard/clack-prompter.js');
-    const { cancel } = await import('@clack/prompts');
+    const { default: ui } = await import('./src/lib/clack-ui.js');
+    const { t } = await import('./wizard/i18n.js');
     const p = createClackPrompter();
     await p.intro('Setup');
-    await p.note('Budget ⏱️ 🌙 📅 ✏️ ♾️', 'Choices');
-    const select = p.select({ message: 'Budget', options: [{ value: 'daily', label: '📅 Daily' }] });
+    await p.note(t('wizard.budget.none'), 'Choices');
+    const select = p.select({ message: 'Budget', options: [{ value: 'daily', label: t('wizard.workhours.night') }] });
     setTimeout(() => input.write('\\r'), 30);
     if (await select !== 'daily') throw new Error('selection changed');
     const spin = p.progress('Working');
     await new Promise(resolve => setTimeout(resolve, 100)); spin.stop('Ready');
-    await p.success('✓ Saved'); await p.outro('Done'); cancel('Cancelled');
+    await p.success('Saved'); await p.outro('Done'); ui.cancel('Cancelled');
   `;
   for (const platform of ['win32', 'darwin']) for (const mode of ['0', '1']) {
     const result = spawnSync(process.execPath, ['--input-type=module', '-e', script], {
-      cwd: new URL('../', import.meta.url), env: { ...process.env, TEST_CONSOLE_PLATFORM: platform, JHT_UNICODE: mode },
+      cwd: new URL('../', import.meta.url), env: { ...process.env, TEST_CONSOLE_PLATFORM: platform, JHT_UNICODE: mode, JHT_LANG: 'en' },
       encoding: 'utf8', timeout: 10000,
     });
     assert.equal(result.status, 0, result.stderr);
@@ -99,11 +92,50 @@ test('real clack rendering through a fake console: prompts, notes, spinner, succ
       assert.doesNotMatch(output, /[^\x00-\x7f]/u);
       assert.match(output, /\[x\] Saved/);
     } else {
-      assert.match(output, /📅/u);
-      assert.match(output, /✓ Saved/u);
+      assert.match(output, /🌙/u);
+      assert.match(output, /Saved/u);
       assert.match(output, /│/u, 'forced Unicode also reaches clack framing');
     }
   }
+});
+
+test('ASCII prompt decoration preserves Unicode labels, typed paths, values and cancellation; passwords stay hidden', () => {
+  const script = `
+    import assert from 'node:assert/strict';
+    import { PassThrough } from 'node:stream';
+    import { syncBuiltinESMExports } from 'node:module';
+    const input = new PassThrough(); input.isTTY = true; input.setRawMode = () => {};
+    Object.defineProperty(process, 'stdin', { value: input }); syncBuiltinESMExports();
+    Object.defineProperty(process.stdout, 'isTTY', { value: true });
+    const { createClackPrompter } = await import('./wizard/clack-prompter.js');
+    const p = createClackPrompter();
+    const path = 'CV—2026-📅.pdf', value = 'Caffè ✓ — ♾️';
+    await p.note(path, value);
+    const text = p.text({ message: 'Path' });
+    setTimeout(() => input.write(path + '\\x1b[D'.repeat(5) + '\\x1b[C'.repeat(5) + '\\r'), 30);
+    assert.equal(await text, path);
+    const select = p.select({ message: value, options: [{ value, label: path, hint: value }] });
+    setTimeout(() => input.write('\\r'), 30); assert.equal(await select, value);
+    const multi = p.multiselect({ message: 'Files', options: [{ value, label: path }] });
+    setTimeout(() => input.write(' \\r'), 30); assert.deepEqual(await multi, [value]);
+    const confirm = p.confirm({ message: 'Keep', active: value });
+    setTimeout(() => input.write('\\r'), 30); assert.equal(await confirm, true);
+    const secret = p.password({ message: 'Secret' });
+    setTimeout(() => input.write('test-input\\r'), 30);
+    assert.equal(await secret, 'test-input');
+    const cancelled = p.text({ message: 'Cancel' });
+    setTimeout(() => input.write('\\x03'), 30);
+    await assert.rejects(cancelled, { name: 'WizardCancelledError' });
+  `;
+  const result = spawnSync(process.execPath, ['--input-type=module', '-e', script], {
+    cwd: new URL('../', import.meta.url), encoding: 'utf8', timeout: 10000,
+    env: { ...process.env, JHT_UNICODE: '0', JHT_LANG: 'en' },
+  });
+  assert.equal(result.status, 0, result.stderr);
+  assert.ok(result.stdout.includes('CV—2026-📅.pdf'));
+  assert.ok(result.stdout.includes('Caffè ✓ — ♾️'));
+  assert.ok(!result.stdout.includes('test-input'));
+  assert.doesNotMatch(result.stdout, /\ufffd/u, 'moving the cursor must not split an emoji');
 });
 
 test('all final setup messages in every language offer a PATH reload before chat on Windows', () => {

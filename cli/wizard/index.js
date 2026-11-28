@@ -5,7 +5,7 @@
  */
 
 import '../src/lib/terminal-init.js';
-import { cancel } from '@clack/prompts';
+import clack from '../src/lib/clack-ui.js';
 import pc from 'picocolors';
 import { createClackPrompter } from './clack-prompter.js';
 import { WizardCancelledError } from './prompts.js';
@@ -34,7 +34,7 @@ process.on('SIGINT', () => {
   sigintHandled = true;
   restoreTerminal();
   process.stdout.write('\n');
-  cancel(pc.red(t('wizard.cli.interrupted')));
+  clack.cancel(pc.red(t('wizard.cli.interrupted')));
   process.exit(1);
 });
 
