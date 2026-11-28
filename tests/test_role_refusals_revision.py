@@ -300,3 +300,20 @@ def test_r4_worker_keeps_its_deadline_without_a_supervising_reader(home):
     result=subprocess.run([sys.executable,str(SCRIPT),'_worker'],input=json.dumps(payload),
                           text=True,capture_output=True,start_new_session=True,timeout=2)
     assert result.returncode!=0 and time.monotonic()-started<2
+
+
+def test_r6_silent_system_boot_cannot_consume_the_captains_refusal(home, monkeypatch, capsys):
+    import captain_boot
+    import bridge_mailbox
+    (home/'profile').mkdir()
+    (home/'profile/ready.flag').touch()
+    assert r.update('scorer','profile_open',base=home)
+    monkeypatch.setattr(captain_boot,'_json',lambda *_:None)
+    monkeypatch.setattr(captain_boot,'_run',lambda *_:None)
+    monkeypatch.setenv('JHT_CAPTAIN_BOOT_SILENT','1')
+    assert '[ROLE-REFUSALS]' not in captain_boot.briefing()
+    assert not (home/'state/role-refusals-delivered-captain.json').exists()
+    monkeypatch.delenv('JHT_CAPTAIN_BOOT_SILENT')
+    monkeypatch.setattr(bridge_mailbox,'read_new',lambda **_:[])
+    bridge_mailbox.cmd_drain()
+    assert '[ROLE-REFUSALS]' in capsys.readouterr().out
