@@ -66,7 +66,9 @@ def test_third_bad_note_is_held_once_next_queue_advances_and_manual_fix_releases
     calls = []
     monkeypatch.setattr(guard, 'notify', lambda pid: calls.append(pid))
     # The same guard the CLI calls: notification is code, never a model turn.
-    for _ in range(3): guard.refuse(None, 1, 0)
+    for _ in range(3): result = guard.refuse(None, 1, 0)
+    assert 'do not send another message or retry this position' in result
+    assert 'Continue with next-for-analista' in result
     assert calls == [1]
     guard.refuse(None, 1, 0)
     assert calls == [1]

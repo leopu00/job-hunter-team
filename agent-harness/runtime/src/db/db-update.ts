@@ -171,7 +171,7 @@ export function noteHome(db: Database): string {
 }
 function noteRefusal(id: number, count: number, attempts: number): string {
   return `ANALYSIS NOTE REJECTED: position ${id} has ${count}/2 complete sentences of at least 5 words (metadata does not count). Write two truthful sentences in the user language: why yes/no, then what evidence would change the judgement. Form: EXCLUDED: [CATEGORY] <specific factual reason>. \n\n<What would change the judgement>. Do not invent facts, dates or salary estimates. Attempt ${attempts}/3. ` +
-    (attempts >= 3 ? 'HELD: this position is out of the automatic Analyst queue; tell the Captain once for review. A valid note or an explicit manual note correction releases it.' : 'Correct the note before retrying; after three refusals it is held for review, not retried in a loop.');
+    (attempts >= 3 ? 'HELD: this position is out of the automatic Analyst queue. The system handles the one Captain notice; do not send another message or retry this position. Continue with next-for-analista. A valid note or an explicit manual note correction releases it.' : 'Correct the note before retrying; after three refusals it is held for review, not retried in a loop.');
 }
 function heldNotice(db: Database, id: number): void {
   try {

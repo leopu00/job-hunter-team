@@ -137,6 +137,7 @@ def refusal_message(position_id, count, attempts):
             'evidence would change the judgement. Form: EXCLUDED: [CATEGORY] <specific factual reason>. '
             '\n\n<What would change the judgement>. Do not invent facts, dates or salary estimates. '
             f'Attempt {attempts}/3. ' +
-            ('HELD: this position is out of the automatic Analyst queue; tell the Captain once for review. '
+            ('HELD: this position is out of the automatic Analyst queue. The system handles the one Captain notice; '
+             'do not send another message or retry this position. Continue with next-for-analista. '
              'A valid note or an explicit manual note correction releases it.' if attempts >= LIMIT else
              'Correct the note before retrying; after three refusals it is held for review, not retried in a loop.'))
