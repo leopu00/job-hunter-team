@@ -264,6 +264,7 @@ export default {
   'team.next_agents': 'Guarda come va con: jht agents',
   'help.group_other': 'Altro',
   'budget.paused_budget': 'La squadra è in pausa: ha speso {spent} $ del suo budget di {budget} $. Per andare avanti metti un nuovo budget con: jht budget set',
+  "budget.paused_brake_error": "La squadra è in pausa: il freno della spesa per un momento non è riuscito a leggere i suoi limiti. Riparte da sola appena li rilegge.",
   'budget.paused_period': 'La squadra è in pausa: il periodo del suo budget è finito alle {end} (spesi {spent} $ di {budget} $). Per andare avanti metti un nuovo budget con: jht budget set',
   'budget.paused_pace': 'La squadra è in pausa per distribuire il budget sul periodo (spesi {spent} $, previsti finora {ceiling} $): riprende da sola alle {at}.',
   'budget.paused_pace_late': 'La squadra è in pausa per distribuire il budget sul periodo (spesi {spent} $, previsti finora {ceiling} $) e non riprende prima della fine del periodo, alle {end}. Per andare avanti metti un nuovo budget con: jht budget set',

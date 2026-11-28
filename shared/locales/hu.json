@@ -1422,6 +1422,7 @@
   "quota_mode.budget_open": "%s USD, határidő nélkül (csak a dollárok állítják meg a csapatot)",
   "quota_mode.also_declared": "Ehhez a kulcshoz ez is meg van adva: %s.",
   "pi_cap.halt_eur": "⛔ A csapat szünetel: ma %s összeget költött, és elérte az általad megadott napi költési korlátot (%s). Nem vész el semmi. A munka holnap folytatódik, vagy amint megemeled a korlátot.",
+  "pi_cap.halt_brake_error": "⛔ A csapat szünetel: a költségfék egy pillanatig nem tudta olvasni a határait. Semmi sem vész el: magától újraindul, amint újra olvassa őket.",
   "pi_cap.halt_tokens": "⛔ A csapat szünetel: az elmúlt órában %s tokent használt, és elérte az általad megadott óránkénti korlátot (%s óránként). Nem vész el semmi. A munka akkor folytatódik, ha az óránkénti szám a korlát alá esik, vagy amint megemeled.",
   "pi_cap.halt_credit": "⛔ A csapat szünetel: %s jelzi, hogy a fiókod egyenlege elfogyott. Semmi sem vész el. Töltsd fel a fiókot a szolgáltatónál: a munka magától folytatódik, amint egy hívás ismét átmegy.",
   "ram_guard.user_notice": "⚠️ A számítógép memóriája majdnem megtelt (%s GiB szabad %s-ból), ezért %s munkást leállítottunk a védelme érdekében. Semmi nem vész el: a keresés kevesebb munkással folytatódik, amíg a memória vissza nem tér.",

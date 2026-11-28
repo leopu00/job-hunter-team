@@ -159,7 +159,7 @@ export function applySet(config, opts, { now = new Date(), timeZone = localTimeZ
 
   const chosen = budgetFromOptions({
     budgetUsd: opts.usd, budgetMinutes: opts.minutes, budgetHours: opts.hours, budgetDays: opts.days,
-    budgetUntil: opts.until, budgetPace: pace === true, budgetNoPeriod: opts.noPeriod === true,
+    budgetUntil: opts.until, budgetPace: pace === true, budgetNoPeriod: opts.period === false || opts.noPeriod === true,
   }, { now, timeZone, setBy: 'jht budget', prefix: '--', withHours: true });
   if (chosen.error) return { error: chosen.error };
   if (chosen.budget) {

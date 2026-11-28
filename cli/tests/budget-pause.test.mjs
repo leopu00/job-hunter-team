@@ -188,3 +188,9 @@ test('the pause of the pace of the ceiling a day is said, though the config has 
   writeFileSync(join(root, 'jht.config.json'), JSON.stringify({ version: 1, no_quota_cap: { usd: 10, pace: true } }));
   assert.equal(budgetPause({ home: root }).why, 'pace');
 });
+
+test('a stop of the brake that could not read its limits is said as such, whatever the config holds (JHT-T345b)', () => {
+  const root = home(cap({ why: 'brake_error' }));
+  writeFileSync(join(root, 'jht.config.json'), JSON.stringify({ version: 1 }));
+  assert.match(show(awaitedModule.budgetPauseText({ home: root }), 'en'), /could not read its limits/);
+});

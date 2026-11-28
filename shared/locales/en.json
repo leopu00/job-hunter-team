@@ -1441,6 +1441,7 @@
   "quota_mode.budget_open": "%s USD, with no end in time (only the dollars stop the team)",
   "quota_mode.also_declared": "Also declared for this key: %s.",
   "pi_cap.halt_eur": "⛔ The team is paused: it has spent %s today and reached the daily spending limit you set (%s). Nothing is lost. Work resumes tomorrow, or as soon as you raise the limit.",
+  "pi_cap.halt_brake_error": "⛔ The team is paused: the spending brake could not read its limits for a moment. Nothing is lost: it starts again by itself as soon as it reads them.",
   "pi_cap.halt_tokens": "⛔ The team is paused: it used %s tokens in the last hour and reached the hourly limit you set (%s per hour). Nothing is lost. Work resumes when the hourly count falls below it, or as soon as you raise the limit.",
   "pi_cap.halt_credit": "⛔ The team is paused: %s says the credit of your account is gone. Nothing is lost. Top up the account with the provider: work resumes by itself when a call goes through again.",
   "ram_guard.user_notice": "⚠️ The computer's memory was nearly full (%s GiB free of %s), so %s of the workers were stopped to protect it. Nothing is lost: the search goes on with fewer workers until the memory is back.",

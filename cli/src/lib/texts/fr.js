@@ -14,6 +14,7 @@ export default {
   "team.done": "Équipe démarrée : {n} démarrés en {s} s",
   "team.next_agents": "Voyez où elle en est avec : jht agents",
   "budget.paused_budget": "L'équipe est en pause : elle a dépensé ${spent} de son budget de ${budget}. Pour continuer, fixez un nouveau budget avec : jht budget set",
+  "budget.paused_brake_error": "L'équipe est en pause : le frein des dépenses n'a pas pu lire ses limites un instant. Elle repart toute seule dès qu'il les relit.",
   "budget.paused_period": "L'équipe est en pause : la période de son budget s'est terminée à {end} (${spent} sur ${budget} dépensés). Pour continuer, fixez un nouveau budget avec : jht budget set",
   "budget.paused_pace": "L'équipe est en pause pour répartir son budget sur la période (${spent} dépensés, ${ceiling} prévus jusqu'ici) : elle reprend d'elle-même à {at}.",
   "budget.paused_pace_late": "L'équipe est en pause pour répartir son budget sur la période (${spent} dépensés, ${ceiling} prévus jusqu'ici) et ne reprend pas avant la fin de la période, à {end}. Pour continuer, fixez un nouveau budget avec : jht budget set",

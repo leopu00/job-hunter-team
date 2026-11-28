@@ -311,7 +311,10 @@ def _worked_until(intervals, moment):
 def lead(budget, total):
     """What the pace allows ahead: one working hour of the budget, or FIRST_BURST_SHARE of it when more, so the first burst
     of a small budget (2 $ over a day: one hour is 0.08 $) can still search."""
-    return max(budget["usd"] * LEAD_SECONDS / total, FIRST_BURST_SHARE * budget["usd"])
+    # one hour ahead is the whole of a trial of half an hour: a short budget of a duration (the setup's) gets a quarter of its worked
+    # time ahead, so the pace spreads it too (JHT-T345b)
+    ahead = min(LEAD_SECONDS, total / 4.0) if budget.get("duration") else LEAD_SECONDS
+    return max(budget["usd"] * ahead / total, FIRST_BURST_SHARE * budget["usd"])
 
 
 def allowed(config, budget, now):

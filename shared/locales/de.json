@@ -1421,6 +1421,7 @@
   "quota_mode.budget_open": "%s USD, ohne Ende (nur die Dollar halten das Team an)",
   "quota_mode.also_declared": "Für diesen Schlüssel außerdem angegeben: %s.",
   "pi_cap.halt_eur": "⛔ Das Team ist pausiert: Es hat heute %s ausgegeben und das von dir gesetzte Tageslimit erreicht (%s). Es geht nichts verloren. Die Arbeit läuft morgen weiter, oder sobald du das Limit erhöhst.",
+  "pi_cap.halt_brake_error": "⛔ Das Team pausiert: Die Ausgabenbremse konnte ihre Grenzen kurz nicht lesen. Nichts geht verloren: Es startet von selbst wieder, sobald sie sie liest.",
   "pi_cap.halt_tokens": "⛔ Das Team ist pausiert: Es hat in der letzten Stunde %s Tokens verbraucht und das von dir gesetzte Stundenlimit erreicht (%s pro Stunde). Es geht nichts verloren. Die Arbeit läuft weiter, wenn die Stundenzahl darunter fällt, oder sobald du das Limit erhöhst.",
   "pi_cap.halt_credit": "⛔ Das Team ist pausiert: %s meldet, dass das Guthaben deines Kontos aufgebraucht ist. Es geht nichts verloren. Lade das Konto beim Anbieter auf: Die Arbeit läuft von selbst weiter, sobald wieder ein Aufruf durchgeht.",
   "ram_guard.user_notice": "⚠️ Der Arbeitsspeicher des Computers war fast voll (%s GiB frei von %s), deshalb wurden %s der Arbeiter zum Schutz angehalten. Nichts geht verloren: Die Suche läuft mit weniger Arbeitern weiter, bis der Speicher wieder frei ist.",

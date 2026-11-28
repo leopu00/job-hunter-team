@@ -198,8 +198,8 @@ def work_cost(spent, budget):
     """What the budget has spent: for a budget of the work, from the first Scout (nothing before it); else since its start."""
     used = float(spent.get("budget_cost") or 0.0)
     if work_budget(budget):
-        if budget.get("starts") is None:
-            return 0.0
+        if budget.get("starts") is None and spent.get("first_worker") is None:
+            return 0.0   # no Scout has worked yet: nothing of the work spent (a start not read is found again from the first Scout)
         return round(max(0.0, used - float(spent.get("before_start") or 0.0)), 6)
     return used
 
@@ -749,6 +749,8 @@ def user_text(verdict, spent, config=None, now=None):
         return i18n.tf("pi_cap.halt_stop_at", "%s USD" % _money(verdict["spent"]), "%s USD" % _money(verdict["ceiling"]))
     if verdict["why"] == "eur":
         return i18n.tf("pi_cap.halt_eur", "%s USD" % _money(verdict["spent"]), "%s USD" % _money(verdict["ceiling"]))
+    if verdict["why"] == "brake_error":
+        return i18n.t("pi_cap.halt_brake_error")
     return i18n.tf("pi_cap.halt_tokens", "%d" % verdict["spent"], "%d" % verdict["ceiling"])
 
 
@@ -811,6 +813,11 @@ def captain_text(verdict, spent, burst=None, config=None, now=None):
     if verdict["why"] in ("budget", "period", "pace"):
         head, what, lift = _budget_captain_text(verdict, config, now)
         raise_it = "a new budget (jht budget set)"
+    elif verdict["why"] == "brake_error":
+        head = "SPENDING BRAKE CANNOT READ ITS LIMITS"
+        what = "the configuration or the spending could not be read, so the budget and the ceiling a day cannot be judged"
+        lift = "It lifts by itself at the first look that reads them again."
+        raise_it = "nothing"
     else:
         head = "SPENDING CEILING REACHED"
         what = ("%s USD today against a ceiling of %s USD%s" % (_money(verdict["spent"]), _money(verdict["ceiling"]),
@@ -1337,7 +1344,8 @@ def step(api, run, notify_user=None):
             except Exception as error:  # noqa: BLE001
                 print("[bridge V6] WARN pi spend cap budget notice: %s" % error)
         spent = spend(home, now, budget["counts_from"] if budget else None, budget["starts"] if budget else None)
-        if budget is not None and budget["starts"] is None and spent["first_worker"] is not None:
+        # only a budget of a duration has a period to start: one with no end (no_period) or with dates has none (JHT-T345b)
+        if budget is not None and budget["starts"] is None and budget.get("duration") and spent["first_worker"] is not None:
             budget = _start(home, budget, spent["first_worker"], run, api, spent.get("before_start") or 0.0)
         day = datetime.fromtimestamp(now).strftime("%Y-%m-%d")
         stop = read_stop_at(home)
@@ -1372,7 +1380,7 @@ def step(api, run, notify_user=None):
             elif mine and verdict["why"] == "pace":
                 _resume_moved(api, run, verdict, spent, day, notify_user, config, now, flag)
         elif mine and (budget is not None or run.state.get("no_quota_declared")
-                       or (flag.get("pi_spend_cap") or {}).get("why") == "stop_at") and not _held_by_the_budget(flag, budget):
+                       or (flag.get("pi_spend_cap") or {}).get("why") in ("stop_at", "brake_error")) and not _held_by_the_budget(flag, budget):
             # Lifted only by a tick that looked: without a budget and before the no-quota mode is declared (the first tick
             # of a bridge started again) the ceilings were not read, and «nothing to stop» is not «back under».
             _resume(api, run, day, notify_user, ctx)
@@ -1389,6 +1397,51 @@ def step(api, run, notify_user=None):
                 done["warn"] = True
     except Exception as error:  # noqa: BLE001 - a brake that fails to read must not stop the Sentinella
         print("[bridge V6] WARN pi spend cap: %s" % error)
+        _fallback(api, run, notify_user)
+
+
+def _fallback(api, run, notify_user=None):
+    """A look that failed half way (JHT-T345b): the total of the budget and the ceilings a day are judged all the same, on the plainest
+    reading (every dollar since the budget was saved; the day's dollars), and a halt they ask for is raised. A failure here too stops
+    the team: a brake that cannot judge its ceilings never leaves the team running past them."""
+    try:
+        notify_user = notify_user or quota_data._notify_user
+        now = api.time.time()
+        home = api._path("JHT_HOME")
+        config = api._read_config_json()
+        budget = team_budget.read(config, home)
+        spent = spend(home, now, budget["counts_from"] if budget else None, None)
+        verdict = {"action": "none"}
+        total = float(spent.get("budget_cost") or 0.0)
+        if budget is not None and total >= budget["usd"] - team_budget.margin(budget["usd"]):
+            verdict = {"action": "halt", "why": "budget", "spent": total, "usd": budget["usd"], "ceiling": budget["usd"],
+                       "starts": budget.get("starts"), "ends": budget.get("ends"), "counts_from": budget["counts_from"], "resumes": None}
+        else:
+            verdict = _ceilings_verdict(config, spent, bool(run.state.get("no_quota_declared")))
+        if verdict["action"] == "halt" and not api._daily_halt_active():
+            day = datetime.fromtimestamp(now).strftime("%Y-%m-%d")
+            _halt(api, run, verdict, spent, day, notify_user, config, now)
+    except Exception as error:  # noqa: BLE001
+        print("[bridge V6] ERROR pi spend cap: the ceilings could not be judged (%s): the team is stopped" % error)
+        try:
+            if not api._daily_halt_active():
+                _halt(api, run, {"action": "halt", "why": "brake_error", "spent": 0.0, "ceiling": 0.0}, {"cost": 0.0, "calls": 0},
+                      datetime.fromtimestamp(api.time.time()).strftime("%Y-%m-%d"), notify_user or quota_data._notify_user,
+                      None, api.time.time())
+        except Exception as again:  # noqa: BLE001
+            print("[bridge V6] ERROR pi spend cap: the stop could not be raised either (%s)" % again)
+
+
+def _ceilings_verdict(config, spent, no_quota_mode):
+    """The ceilings a day (no_quota_cap: dollars, tokens an hour) alone, as decide applies them in the no-quota mode."""
+    if not no_quota_mode:
+        return {"action": "none"}
+    eur, tokens = ceilings(config)
+    if eur is not None and spent["cost"] >= eur:
+        return {"action": "halt", "why": "eur", "spent": spent["cost"], "ceiling": eur}
+    if tokens is not None and spent["hour_tokens"] >= tokens:
+        return {"action": "halt", "why": "tokens", "spent": spent["hour_tokens"], "ceiling": tokens}
+    return {"action": "none"}
 
 
 # --- the Captain's tool: the measured spending and the stop he commits to (JHT-T349) -------------------------------------

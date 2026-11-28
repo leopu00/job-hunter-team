@@ -256,11 +256,31 @@ def test_a_burn_intent_in_force_overrides_the_ceiling(tmp_path, capsys):
 
 # --- it never stops the tick, and it is on the tick ---------------------------------------------------------------
 
-def test_an_unreadable_config_or_home_is_a_warning_and_the_tick_goes_on(tmp_path, capsys):
+def test_an_unreadable_config_stops_the_team_until_a_look_reads_it_again(tmp_path, capsys):
+    """JHT-T345b: a brake that cannot judge the budget and the ceilings a day never leaves the team running past them. It stops it,
+    with a reason of its own, and the first look that reads them again lifts that stop."""
     bridge = Bridge(tmp_path, {})
+    read = bridge.api._read_config_json
     bridge.api._read_config_json = lambda: (_ for _ in ()).throw(OSError("unreadable"))
+    state: dict = {}
+    bridge.tick(state=state)
+    out = capsys.readouterr().out
+    assert "WARN pi spend cap" in out and "could not be judged" in out and bridge.esc == 1
+    assert flag_record(bridge)["why"] == "brake_error"
+    bridge.api._read_config_json = read
+    bridge.clock["now"] += 60
+    bridge.tick(state=state)
+    assert not bridge.flag.exists(), "read again: the stop of the brake is lifted"
+
+
+def test_a_look_that_fails_half_way_still_judges_the_budget_and_the_ceiling_a_day(tmp_path, monkeypatch):
+    """A step that raises after the config is read (here the start of the period) does not skip the verdict: the plain reading of
+    the total and of the ceiling a day stops the team."""
+    pi_calls(tmp_path, [(NOON - 600, 5.2, 100)], agent="scout-1")
+    bridge = Bridge(tmp_path, duration_budget(5, 30, NOON - HOUR))
+    monkeypatch.setattr(cap, "_start", lambda *a, **k: (_ for _ in ()).throw(RuntimeError("broken step")))
     bridge.tick()
-    assert "WARN pi spend cap" in capsys.readouterr().out and bridge.esc == 0
+    assert bridge.esc == 1 and flag_record(bridge)["why"] == "budget"
 
 
 def test_a_notice_that_does_not_go_is_retried_on_the_next_tick(tmp_path):
@@ -2017,3 +2037,47 @@ def test_a_budget_with_no_end_is_stopped_by_its_dollars_and_by_the_ceiling_a_day
     assert day["action"] == "halt" and day["why"] != "budget", day
     # no line of a period: the stages are held only by the dollars
     assert cap._stage_room(config, budget, dict(base, budget_cost=1.0), NOON) == float("inf")
+
+
+@pytest.mark.parametrize("shape", ["duration", "no_period", "dates"])
+def test_every_form_of_budget_stops_at_its_total_through_a_real_tick_after_a_scout(tmp_path, shape):
+    """JHT-T345b (P1 of the review): a budget with no end and a first Scout made every tick raise (the start of a period that has
+    none), so neither the total nor the ceiling a day was judged. Through Bridge.tick, with a Scout's calls, for every form."""
+    saved = NOON - 2 * HOUR
+    config = {"duration": duration_budget(5, 600, saved, pace=False),
+              "no_period": {"team": {"budget": {"usd": 5, "no_period": True, "saved_at": iso(saved), "set_by": "jht budget"}}},
+              "dates": budget(5, saved, NOON + 10 * HOUR, pace=False)}[shape]
+    pi_calls(tmp_path, [(NOON - 1800, 2.0, 100), (NOON - 600, 3.1, 100)], agent="scout-1")
+    bridge = Bridge(tmp_path, config)
+    bridge.tick()
+    assert bridge.esc == 1 and flag_record(bridge)["why"] == "budget", (shape, flag_record(bridge))
+
+
+def test_a_budget_with_no_end_and_a_scout_is_stopped_by_the_ceiling_a_day_through_a_real_tick(tmp_path):
+    saved = NOON - 2 * HOUR
+    config = {"team": {"budget": {"usd": 50, "no_period": True, "saved_at": iso(saved)}}, "no_quota_cap": {"usd": 2}}
+    pi_calls(tmp_path, [(NOON - 600, 2.5, 100)], agent="scout-1")
+    bridge = Bridge(tmp_path, config)
+    state = {"pi_spend_cap": {}, "no_quota_declared": True}
+    bridge.tick(state=state)
+    assert bridge.esc == 1 and flag_record(bridge)["why"] != "budget", flag_record(bridge)
+
+
+def test_a_short_budget_of_the_setup_is_spread_over_its_minutes(tmp_path):
+    """JHT-T345b (P2 of the review): one hour ahead was the whole of a trial of 30 minutes, so the pace let it all go at once. Its
+    lead is now a quarter of the period (or a quarter of the budget): at its first minute the line is far under 5 $."""
+    config = duration_budget(5, 30, NOON - HOUR)
+    b = cap.team_budget.read(config)
+    b = dict(b, starts=NOON, ends=NOON + 1800)
+    assert cap.team_budget.allowed(config, b, NOON + 60) < 1.6
+    assert cap.team_budget.allowed(config, b, NOON + 1500) > cap.team_budget.allowed(config, b, NOON + 600)
+
+
+def test_the_figure_of_the_report_is_never_zero_when_the_scouts_spent_and_the_start_file_is_missing(tmp_path):
+    """JHT-T345b (P2 of the review): with no start file the report said 0 USD although a Scout had spent; the start is found again
+    from the first Scout, as the brake does."""
+    pi_calls(tmp_path, [(NOON - 600, 1.5, 100)], agent="scout-1")
+    config = duration_budget(5, 600, NOON - HOUR)
+    b = cap.team_budget.read(config, tmp_path)
+    spent = cap.spend(tmp_path, NOON, b["counts_from"], b["starts"])
+    assert b["starts"] is None and cap.work_cost(spent, b) == 1.5

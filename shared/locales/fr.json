@@ -1421,6 +1421,7 @@
   "quota_mode.budget_open": "%s USD, sans échéance (seuls les dollars arrêtent l'équipe)",
   "quota_mode.also_declared": "Déclaré aussi pour cette clé : %s.",
   "pi_cap.halt_eur": "⛔ L'équipe est en pause : elle a dépensé %s aujourd'hui et a atteint la limite de dépense quotidienne que tu as choisie (%s). Rien n'est perdu. Le travail reprend demain, ou dès que tu relèves la limite.",
+  "pi_cap.halt_brake_error": "⛔ L'équipe est en pause : le frein des dépenses n'a pas pu lire ses limites un instant. Rien n'est perdu : elle repart toute seule dès qu'il les relit.",
   "pi_cap.halt_tokens": "⛔ L'équipe est en pause : elle a utilisé %s tokens dans la dernière heure et a atteint la limite horaire que tu as choisie (%s par heure). Rien n'est perdu. Le travail reprend quand le compte horaire repasse en dessous, ou dès que tu relèves la limite.",
   "pi_cap.halt_credit": "⛔ L'équipe est en pause : %s indique que le crédit de ton compte est épuisé. Rien n'est perdu. Recharge le compte chez le fournisseur : le travail reprend tout seul quand un appel repasse.",
   "ram_guard.user_notice": "⚠️ La mémoire de l'ordinateur était presque pleine (%s GiB libres sur %s), donc %s des travailleurs ont été arrêtés pour la protéger. Rien n'est perdu : la recherche continue avec moins de travailleurs jusqu'au retour de la mémoire.",

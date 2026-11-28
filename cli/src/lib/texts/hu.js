@@ -14,6 +14,7 @@ export default {
   "team.done": "A csapat fut: {n} elindítva {s} mp alatt",
   "team.next_agents": "Nézd meg, hogy halad: jht agents",
   "budget.paused_budget": "A csapat szünetel: ${spent} összeget költött el a ${budget} keretéből. A folytatáshoz adj meg új keretet: jht budget set",
+  "budget.paused_brake_error": "A csapat szünetel: a költségfék egy pillanatig nem tudta olvasni a határait. Magától újraindul, amint újra olvassa őket.",
   "budget.paused_period": "A csapat szünetel: a keretének időszaka {end} órakor véget ért (${spent} elköltve ${budget} összegből). A folytatáshoz adj meg új keretet: jht budget set",
   "budget.paused_pace": "A csapat szünetel, hogy a keretét elossza az időszakra (${spent} elköltve, eddig ${ceiling} tervezett): {at} órakor magától folytatja.",
   "budget.paused_pace_late": "A csapat szünetel, hogy a keretét elossza az időszakra (${spent} elköltve, eddig ${ceiling} tervezett), és nem folytatja az időszak vége, {end} előtt. A folytatáshoz adj meg új keretet: jht budget set",

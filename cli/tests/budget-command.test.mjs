@@ -107,6 +107,16 @@ test('the command: set, show in the language of the person, --json, clear; a wro
   assert.match(jht(b, []).out, /^No budget/);
 });
 
+test('the command: --no-period saves a budget with no end in time, said with no period (JHT-T345b)', () => {
+  const b = box();
+  const set = jht(b, ['set', '--usd', '5', '--no-period']);
+  assert.equal(set.status, 0, set.out);
+  const saved = JSON.parse(readFileSync(join(b.home, 'jht.config.json'), 'utf8')).team.budget;
+  assert.deepEqual([saved.usd, saved.no_period, saved.duration_minutes, saved.set_by], [5, true, undefined, 'jht budget']);
+  assert.match(set.out, /Period: none, the budget has no end in time/);
+  assert.equal(jht(b, ['set', '--usd', '5', '--no-period', '--minutes', '30']).status, 1, 'no period and a period: refused');
+});
+
 test('with no configuration the command says to run the setup', () => {
   const root = mkdtempSync(join(tmpdir(), 'jht-budget-none-'));
   const r = jht({ root, home: join(root, '.jht') }, []);

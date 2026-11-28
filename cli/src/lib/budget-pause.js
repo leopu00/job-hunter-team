@@ -10,7 +10,7 @@ import { join } from 'node:path';
 import { JHT_HOME } from '../jht-paths.js';
 import { later } from './texts.js';
 
-const WHYS = new Set(['budget', 'period', 'pace', 'stop_at']);
+const WHYS = new Set(['budget', 'period', 'pace', 'stop_at', 'brake_error']);
 const money = (value) => (Number.isFinite(Number(value)) ? Number(value).toFixed(2) : '?');
 
 /** The zone the person chose for the budget (the one every time the CLI says is written in). */
@@ -51,6 +51,7 @@ function staleForTheSavedBudget(home, flagPath, cap) {
     // a pause of a budget when the config has no budget any more (a setup that chose a ceiling per day, `jht budget clear`):
     // the brake lifts it at its next tick, and it is not the person's budget to talk about (JHT-T345b)
     const dailyPace = config?.no_quota_cap?.pace === true && cap?.why === 'pace';
+    if (cap?.why === 'brake_error') return false;   // the brake could not read its limits: said whatever the config holds
     if (cap?.why !== 'stop_at' && !dailyPace && config && typeof config === 'object' && !config.team?.budget) return true;
     const saved = Date.parse(config?.team?.budget?.saved_at);
     if (!Number.isFinite(saved)) return false;
@@ -84,6 +85,7 @@ export function budgetPauseText(options = {}) {
   if (pause.why === 'budget') return later('budget.paused_budget', vars);
   if (pause.why === 'stop_at') return later('budget.paused_stop_at', vars);
   if (pause.why === 'period') return later('budget.paused_period', vars);
+  if (pause.why === 'brake_error') return later('budget.paused_brake_error', vars);
   const at = whenOf(pause.resumesAt, now, zone);
   return at ? later('budget.paused_pace', { ...vars, at }) : later('budget.paused_pace_late', vars);
 }
