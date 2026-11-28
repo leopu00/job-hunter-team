@@ -25,7 +25,7 @@ UNLOCK = {'profile_open': 'profile_ready', 'onboarding_open': 'onboarding_done',
           'capacity': 'seat_available', 'service_budget': 'budget_reset',
           'budget': 'budget_reset', 'burst-reserve': 'downstream_work',
           'queue_empty': 'queue_ready', 'confirmation': 'user_confirmation', 'unknown': 'verification'}
-MAX_AGE = 900  # after this, recheck the gate; never reuse the old cause as current
+MAX_AGE = 900  # mark old notices; every report rechecks the current gate regardless
 MAX_BYTES = 16384
 
 
@@ -82,7 +82,11 @@ def update(role: str, reason: str | None, *, base: Path | None = None,
                 rows.pop(role, None)
             else:
                 code = reason if reason in UNLOCK else 'unknown'
-                rows[role] = {'reason': code, 'at': time.time() if now is None else now,
+                moment = time.time() if now is None else now
+                for stamp in (moment, until):
+                    if stamp is not None and (type(stamp) not in (int, float) or not math.isfinite(stamp) or stamp < 0):
+                        return False
+                rows[role] = {'reason': code, 'at': moment,
                               'until': until, 'expected_unlock': UNLOCK[code]}
             fd, temp = tempfile.mkstemp(prefix='.role-refusals-', dir=directory)
             with os.fdopen(fd, 'w', encoding='utf-8') as handle:
@@ -129,7 +133,9 @@ def recheck(role: str, reason: str) -> str | bool | None:
 
 def _text(key: str) -> str:
     # Use the same locale resolution as the launcher, including i18n-prefs.
-    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+    shared = str(Path(__file__).resolve().parent.parent)
+    if shared not in sys.path:
+        sys.path.insert(0, shared)
     from i18n import t
     return t('role_refusal.' + key)
 

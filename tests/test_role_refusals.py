@@ -252,3 +252,10 @@ def test_changed_tools_cause_replaces_the_historical_failure(home, monkeypatch):
     row, = snap(home)['roles']
     assert row['status'] == 'blocked' and row['reason'] == 'tools_pending'
     assert 'could not be downloaded' not in row['message']
+
+
+@pytest.mark.parametrize('until', (-1, float('inf'), float('nan')))
+def test_invalid_expiry_cannot_poison_existing_private_state(home, until):
+    assert refusals.update('scorer', 'profile_open', base=home)
+    assert not refusals.update('scout', 'tools_pending', base=home, until=until)
+    assert snap(home)['roles'][0]['reason'] == 'profile_open'
