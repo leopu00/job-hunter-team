@@ -139,6 +139,8 @@ _spawn_lock_holder() {
 
 ROLE_REFUSALS_HELPER="/app/shared/skills/role_refusals.py"
 [ -f "$ROLE_REFUSALS_HELPER" ] || ROLE_REFUSALS_HELPER="$DEV_TEAM_DIR/../shared/skills/role_refusals.py"
+CAPTAIN_BOOT_HELPER="/app/shared/skills/captain_boot.py"
+[ -f "$CAPTAIN_BOOT_HELPER" ] || CAPTAIN_BOOT_HELPER="$DEV_TEAM_DIR/../shared/skills/captain_boot.py"
 
 _role_refusal_unavailable() {
   local marker_dir="${JHT_HOME:-/jht_home}/logs/role-refusals-unavailable"
@@ -2194,7 +2196,7 @@ _welcome_kickoff() {
   )
   fi
   if [ "$role" = "capitano" ]; then  # i fatti di avvio gia' letti (captain_boot.py): niente chiamate del modello per rileggerli
-    msg="$msg"$'\n\n'"$(timeout 60 python3 /app/shared/skills/captain_boot.py 2>/dev/null || true)"
+    msg="$msg"$'\n\n'"$(jht_timeout 60 python3 "$CAPTAIN_BOOT_HELPER" 2>/dev/null || true)"
   fi
   # Marcatore d'avvio: il flag conta solo se piu' recente di questo file.
   welcome_boot_marker="${welcome_log%.log}.boot"
@@ -2228,7 +2230,7 @@ fi
 # runs (captain_boot.py opens the first run and starts the roster when none of it is alive), and the Captain works on the
 # messages that come to it.
 if [ "$ROLE" = "capitano" ] && [ -f "${JHT_HOME:-/jht_home}/profile/capitano-welcomed.flag" ]; then
-  JHT_CAPTAIN_BOOT_SILENT=1 timeout 60 python3 /app/shared/skills/captain_boot.py >/dev/null 2>&1 || true
+  JHT_CAPTAIN_BOOT_SILENT=1 jht_timeout 60 python3 "$CAPTAIN_BOOT_HELPER" >/dev/null 2>&1 || true
   printf '[%s] capitano-welcomed.flag present: no welcome message, nothing left for it to do\n' "$(date +%H:%M:%S)" \
     >"$(jht_daemon_log "welcome-watchdog-capitano.log")" 2>/dev/null || true
 elif [ "$ROLE" = "capitano" ]; then
