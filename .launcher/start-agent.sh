@@ -2311,5 +2311,6 @@ if [ "${_burst_scout:-0}" = 1 ]; then
     echo "Scout has no observed model state yet; start is not confirmed." >&2
     exit 75
   fi
+  jht_timeout 3 python3 "$ROLE_REFUSALS_HELPER" clear "$ROLE" 9>&- >/dev/null 2>&1 || _role_refusal_unavailable
 fi
 _spawn_stage="complete"
