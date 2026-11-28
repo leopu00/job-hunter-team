@@ -121,11 +121,40 @@ def _marker(path: Path):
     return data
 
 
+def _working_hours(config: dict) -> bool:
+    """Validate the bounded configuration before using the pure schedule predicate."""
+    import working_hours
+    from zoneinfo import ZoneInfo
+    team = config.get("team", {})
+    if not isinstance(team, dict):
+        raise ValueError("invalid team")
+    if "working_hours" in team:
+        hours = team["working_hours"]
+        if not isinstance(hours, dict) or not isinstance(hours.get("windows", []), list):
+            raise ValueError("invalid hours")
+        ZoneInfo(hours.get("timezone", "UTC"))
+        seen = set()
+        for window in hours.get("windows", []):
+            if not isinstance(window, dict):
+                raise ValueError("invalid window")
+            days = window.get("days")
+            if (not isinstance(days, list) or not days
+                    or any(not isinstance(day, str) or day not in working_hours._WEEKDAY_INDEX or day in seen for day in days)):
+                raise ValueError("invalid days")
+            seen.update(days)
+            for key in ("start", "end"):
+                if not isinstance(window.get(key), str) or not re.fullmatch(r"(?:[01][0-9]|2[0-3]):[0-5][0-9]", window[key]):
+                    raise ValueError("invalid clock")
+            start, end = [int(window[key][:2]) * 60 + int(window[key][3:]) for key in ("start", "end")]
+            if (end - start) % 1440 < 240:
+                raise ValueError("invalid window length")
+    return working_hours.is_within_working_hours(config=config)
+
+
 def team_blocked(sessions: list[str]) -> bool:
     """Establish activity from bounded marker reads, never fall-open helper errors."""
     try:
         import standby
-        import working_hours
         import agent_pause
         import team_roster
         data = _marker(standby.flag_path(home=JHT_HOME))
@@ -150,20 +179,43 @@ def team_blocked(sessions: list[str]) -> bool:
             config = {}
         if not isinstance(config, dict) or not isinstance(config.get("team", {}), dict):
             raise ValueError("invalid schedule configuration")
-        if not working_hours.is_within_working_hours(config=config):
+        if not _working_hours(config):
             return True
         workers = [name for name in sessions if re.fullmatch(r"(?:SCOUT|ANALISTA|SCORER|SCRITTORE|CRITICO|CLOSER)(?:-[0-9]+)?", name)]
+        try:
+            roster = _marker(JHT_HOME / "logs" / "team-roster.json")
+            agents = {} if roster is None else roster["agents"]
+            if not isinstance(agents, dict):
+                raise ValueError("invalid roster")
+        except Exception:
+            agents = None  # no worker can be verified from an unreadable roster
         available = False
         for name in workers:
-            data = _marker(agent_pause.marker_path(name, home=JHT_HOME))
-            if data is not None:
-                until = agent_pause._parse_ts(data.get("until"))
-                if until is None or until > _now() + agent_pause.MAX_PAUSE + agent_pause.READ_SLACK:
-                    raise ValueError("invalid pause")
-                if _now() < until:
+            try:
+                data = _marker(agent_pause.marker_path(name, home=JHT_HOME))
+                if data is not None:
+                    until = agent_pause._parse_ts(data.get("until"))
+                    if until is None or until > _now() + agent_pause.MAX_PAUSE + agent_pause.READ_SLACK:
+                        raise ValueError("invalid pause")
+                    if _now() < until:
+                        continue
+                marker = team_roster.containment_marker(name, JHT_HOME / "logs" / "team-roster.json")
+                try:
+                    marker.lstat()
                     continue
-            if not team_roster.is_contained(name):
-                available = True
+                except FileNotFoundError:
+                    pass
+                if agents is None:
+                    raise ValueError("unreadable roster")
+                entry = agents.get(name, {})
+                if not isinstance(entry, dict):
+                    raise ValueError("invalid roster entry")
+                if name in agents and entry.get("status") not in {"active", "retired", "stopped", "contained"}:
+                    raise ValueError("invalid roster status")
+                if entry.get("status") != "contained":
+                    available = True
+            except Exception:
+                print("skip worker: pause or roster unreadable/invalid")
         return not available
     except Exception:
         print("skip: activity markers or schedule unreadable/invalid")
@@ -175,10 +227,9 @@ LOCK_LEASE_SEC = 180
 
 @contextmanager
 def _send_lock():
-    """Serialize the complete decision/delivery/ack; expired crash leases recover.
+    """Serialize decision/delivery/ack. A free flock recovers any stale lease.
 
-    The inode stays in place. flock excludes even a slow live holder past its
-    lease; the recorded expiry bounds recovery after a process dies.
+    The inode stays in place; lease bytes are diagnostic, never lock authority.
     """
     STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
     path = STATE_PATH.with_suffix(".lock")
@@ -188,20 +239,16 @@ def _send_lock():
     try:
         fd = os.open(path, os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW | os.O_NONBLOCK, 0o600)
         info = os.fstat(fd)
-        if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or info.st_size > 4096:
+        if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
             raise ValueError("unsafe lock")
         fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
         held = True
-        raw = os.read(fd, 4097)
-        expiry = json.loads(raw)["expires"] if raw else 0
-        if type(expiry) not in (float, int) or not 0 <= expiry < float("inf"):
-            raise ValueError("invalid lease")
-        if expiry > time.time():
-            raise ValueError("unexpired lease")
         def write_expiry(value):
             os.lseek(fd, 0, os.SEEK_SET)
             os.ftruncate(fd, 0)
-            os.write(fd, json.dumps({"expires": value}).encode())
+            payload = json.dumps({"expires": value}).encode()
+            if os.write(fd, payload) != len(payload):
+                raise OSError("short lease write")
             os.fsync(fd)
         write_expiry(time.time() + LOCK_LEASE_SEC)
         leased = True
@@ -260,6 +307,11 @@ def _save_last(d: dict) -> None:
             f.flush()
             os.fsync(f.fileno())
         tmp.replace(STATE_PATH)
+        directory = os.open(STATE_PATH.parent, os.O_RDONLY | os.O_DIRECTORY)
+        try:
+            os.fsync(directory)
+        finally:
+            os.close(directory)
     finally:
         tmp.unlink(missing_ok=True)
 
@@ -572,9 +624,11 @@ def _send_locked(force: bool = False, dry_run: bool = False) -> int:
         return 0
     tmux_n, sessions = _count_tmux_sessions()
     if team_blocked(sessions):
-        print("skip: team stopped or paused")
+        print("skip: no verified working team")
         return 0
     last = _load_last()
+    if last.get("status") == "in_flight":
+        print("delivery outcome unavailable: prior snapshot will not be retried")
     last_ts = last.get("ts", 0)
     if type(last_ts) not in (int, float) or not 0 <= last_ts <= time.time():
         last_ts = 0
@@ -599,12 +653,18 @@ def _send_locked(force: bool = False, dry_run: bool = False) -> int:
     png_ok = build_png(pipeline, bridge, PNG_OUT)
     photo = PNG_OUT if png_ok else None
 
+    attempt = {"ts": now_ts, "snapshot": current, "text_chars": len(text),
+               "png_path": str(PNG_OUT) if png_ok else "", "iso": _now().isoformat(),
+               "status": "in_flight"}
+    if not dry_run:
+        _save_last(attempt)  # reserve before the external side effect, including timeout/death
     sent = send_to_telegram(text, photo, dry_run=dry_run)
-    if sent and not dry_run:
-        _save_last({"ts": now_ts, "snapshot": current, "text_chars": len(text),
-                    "png_path": str(PNG_OUT) if png_ok else "",
-                    "iso": _now().isoformat()})
-        print(f"auto-report sent (text {len(text)} chars + photo={'yes' if photo else 'no'})")
+    if not dry_run:
+        if sent:
+            _save_last({**attempt, "status": "sent"})
+            print(f"auto-report sent (text {len(text)} chars + photo={'yes' if photo else 'no'})")
+        else:
+            print("delivery outcome unavailable: snapshot will not be retried")
     return 0 if sent else 4
 
 

@@ -92,7 +92,9 @@ def test_canonical_brakes_while_sessions_remain_open(report, monkeypatch, reason
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps({'until': (module._now() + agent_pause.MAX_PAUSE / 2).isoformat()}))
     else:
-        monkeypatch.setattr(team_roster, 'is_contained', lambda *_: True)
+        path = team_roster.containment_marker('ANALISTA-1', module.JHT_HOME / 'logs/team-roster.json')
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.touch()
     assert module.send() == 0
     assert not sent
 
@@ -141,16 +143,15 @@ def test_lost_summary_sends_once_and_repairs(report, raw):
     assert len(sent) == 1
 
 
-def test_failed_delivery_and_preview_do_not_acknowledge(report, monkeypatch):
+def test_preview_does_not_reserve_and_failed_delivery_is_not_retried(report, monkeypatch):
     module, sent = report
-    monkeypatch.setattr(module, 'send_to_telegram', lambda *_, **__: False)
-    assert module.send() == 4
-    assert not module.STATE_PATH.exists()
-    monkeypatch.setattr(module, 'send_to_telegram', lambda *_, **__: True)
     assert module.send(dry_run=True) == 0
     assert not module.STATE_PATH.exists()
-    assert module.send() == 0
-    assert module.STATE_PATH.exists()
+    monkeypatch.setattr(module, 'send_to_telegram', lambda *_, **__: False)
+    assert module.send() == 4
+    assert module._load_last()['status'] == 'in_flight'
+    monkeypatch.setattr(module, 'send_to_telegram', lambda *_, **__: pytest.fail('uncertain delivery must not repeat'))
+    assert module.send(force=True) == 0
 
 
 def test_unavailable_db_does_not_acknowledge_false_empty_snapshot(report):

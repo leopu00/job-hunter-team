@@ -110,7 +110,7 @@ def test_unreadable_input_is_diagnostic_and_silent(report, monkeypatch, capsys, 
     assert 'unreadable' in capsys.readouterr().out
 
 
-@pytest.mark.parametrize('kind', ['fifo', 'link', 'hardlink', 'large', 'invalid', 'unexpired'])
+@pytest.mark.parametrize('kind', ['fifo', 'link', 'hardlink'])
 def test_unsafe_or_live_lock_suppresses_delivery(report, kind):
     module, sent = report
     module.STATE_PATH.parent.mkdir()
@@ -123,9 +123,6 @@ def test_unsafe_or_live_lock_suppresses_delivery(report, kind):
         other = path.parent / 'other'
         other.write_text('{}')
         os.link(other, path)
-    else:
-        path.write_text('x' * 5000 if kind == 'large' else 'bad' if kind == 'invalid'
-                        else json.dumps({'expires': module.time.time() + 180}))
     assert module.send() == 0
     assert not sent
 
@@ -186,3 +183,107 @@ print('blocked')
                             capture_output=True, text=True, timeout=3)
     assert result.returncode == 0, result.stderr
     assert 'blocked' in result.stdout
+
+
+@pytest.mark.parametrize('order', ['first', 'last'])
+@pytest.mark.parametrize('kind', ['invalid', 'fifo'])
+def test_bad_pause_excludes_only_that_worker(report, monkeypatch, order, kind):
+    module, sent = report
+    import agent_pause
+    bad, healthy = 'ANALISTA-1', 'SCOUT-1'
+    sessions = [bad, healthy] if order == 'first' else [healthy, bad]
+    monkeypatch.setattr(module, '_count_tmux_sessions', lambda: (2, sessions))
+    path = agent_pause.marker_path(bad, home=module.JHT_HOME)
+    path.parent.mkdir(parents=True)
+    if kind == 'fifo':
+        os.mkfifo(path)
+    else:
+        path.write_text('bad')
+    assert module.send() == 0
+    assert len(sent) == 1
+
+
+@pytest.mark.parametrize('raw', ['bad', '{"expires":', '{}', '{"expires":999999999999}', 'x' * 5000])
+def test_free_flock_recovers_any_lease_contents(report, raw):
+    module, sent = report
+    module.STATE_PATH.parent.mkdir()
+    module.STATE_PATH.with_suffix('.lock').write_text(raw)
+    assert module.send() == 0
+    assert len(sent) == 1
+    assert module._load_last()['status'] == 'sent'
+
+
+def test_reservation_is_durable_before_sender(report, monkeypatch):
+    module, _ = report
+    def deliver(*args, **kwargs):
+        saved = module._load_last()
+        assert saved['status'] == 'in_flight'
+        assert saved['snapshot']['positions'] == {'new': 1}
+        return True
+    monkeypatch.setattr(module, 'send_to_telegram', deliver)
+    assert module.send() == 0
+    assert module._load_last()['status'] == 'sent'
+
+
+def test_reservation_failure_prevents_external_delivery(report, monkeypatch):
+    module, sent = report
+    def fail(_):
+        raise OSError('fixture')
+    monkeypatch.setattr(module, '_save_last', fail)
+    with pytest.raises(OSError):
+        module.send()
+    assert not sent
+
+
+def test_timeout_after_delivery_does_not_repeat_unconfirmed_snapshot(report, capsys):
+    module, sent = report
+    program = '''
+import importlib.util, sys, time
+from pathlib import Path
+spec = importlib.util.spec_from_file_location('report_interrupted', sys.argv[1])
+m = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(m)
+m._count_tmux_sessions = lambda: (1, ['ANALISTA-1'])
+m._read_bridge_state = lambda: {}
+m.build_png = lambda *_: False
+def delivered(*args, **kwargs):
+    assert m._load_last()['status'] == 'in_flight'
+    Path(sys.argv[2]).write_text('one delivery')
+    time.sleep(30)
+    return True
+m.send_to_telegram = delivered
+m.send()
+'''
+    delivery = module.JHT_HOME / 'delivery.txt'
+    with pytest.raises(subprocess.TimeoutExpired):
+        subprocess.run([sys.executable, '-c', program, str(ROOT / 'shared/skills/auto_report.py'), str(delivery)],
+                       capture_output=True, text=True, timeout=2)
+    assert delivery.read_text() == 'one delivery'
+    assert module._load_last()['status'] == 'in_flight'
+    assert module.send(force=True) == 0
+    assert not sent
+    assert 'outcome unavailable' in capsys.readouterr().out
+
+
+@pytest.mark.parametrize('kind', ['fifo', 'invalid', 'shape', 'contained'])
+def test_roster_is_read_by_bounded_report_reader(report, kind):
+    module, sent = report
+    path = module.JHT_HOME / 'logs/team-roster.json'
+    path.parent.mkdir()
+    if kind == 'fifo':
+        os.mkfifo(path)
+    else:
+        path.write_text('bad' if kind == 'invalid' else json.dumps(
+            {'agents': []} if kind == 'shape' else {'agents': {'ANALISTA-1': {'status': 'contained'}}}))
+    assert module.send() == 0
+    assert not sent
+
+
+@pytest.mark.parametrize('hours', [None, [], {'windows': False}, {'timezone': 'Invalid/Zone'},
+    {'windows': [{'days': ['mon'], 'start': 'bad', 'end': '18:00'}]},
+    {'windows': [{'days': ['unknown'], 'start': '09:00', 'end': '18:00'}]}])
+def test_invalid_schedule_is_not_24_7(report, hours):
+    module, sent = report
+    (module.JHT_HOME / 'jht.config.json').write_text(json.dumps({'team': {'working_hours': hours}}))
+    assert module.send() == 0
+    assert not sent
