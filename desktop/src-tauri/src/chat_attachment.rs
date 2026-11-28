@@ -790,6 +790,17 @@ mod tests {
         assert_eq!(folder_name(&s.0, &s.user()), FOLDER);
     }
 
+    #[test]
+    fn an_indeterminate_manifest_never_selects_the_legacy_folder() {
+        let s = Scratch::new();
+        let shared_oversize = include_bytes!("../../../tests/fixtures/user-folders-oversize.json");
+        for bytes in [br#"{"mounted":{"allegati":"Kept"},"#.as_slice(), shared_oversize.as_slice()] {
+            fs::write(s.0.join("user-folders.json"), bytes).unwrap();
+            assert!(format!("{:?}", folder_name(&s.0, &s.user())).contains("attachments_manifest_unreadable"),
+                    "the copy must stop with a mapping error instead of selecting a guessed legacy folder");
+        }
+    }
+
     /// A folder of its own for one test, removed at the end (that folder only).
     struct Scratch(PathBuf);
 

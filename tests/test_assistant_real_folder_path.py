@@ -115,3 +115,16 @@ def test_a_manifest_link_or_pipe_is_not_read(monkeypatch, tmp_path):
     cache.unlink()
     os.mkfifo(cache)
     assert mod.attachments_folder() == "allegati"
+
+
+def test_an_indeterminate_manifest_does_not_name_an_attachments_folder(monkeypatch, tmp_path):
+    mod = _load_welcome(monkeypatch, tmp_path, None, ["allegati"])
+    path = tmp_path / "home" / "user-folders.json"
+    for original in [b'{"mounted":{"allegati":"Kept"},',
+                     (ROOT / "tests/fixtures/user-folders-oversize.json").read_bytes()]:
+        path.write_bytes(original)
+        assert mod.attachments_folder() is None, "only ENOENT is a first installation"
+        monkeypatch.setattr(mod, "host_kind", lambda: "macos")
+        catalog = json.loads((ROOT / "shared/locales/en.json").read_text())
+        text = mod.render_welcome(catalog["welcome.assistente"], lambda key: catalog.get(key))
+        assert "Job Hunter Team/" not in text and "{attachments}" not in text

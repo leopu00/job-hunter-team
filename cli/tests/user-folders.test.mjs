@@ -119,3 +119,16 @@ test('a planted link cannot redirect the manifest write or its read', { skip: pr
   assert.equal(lstatSync(join(home, 'user-folders.json')).isSymbolicLink(), false);
   assert.equal(JSON.parse(readFileSync(join(home, 'user-folders.json'), 'utf8')).folders.allegati, 'attachments');
 });
+
+
+test('an indeterminate manifest never publishes guessed folders or replaces the mapping', () => {
+  const home = temporary(join(tmpdir(), 'jht-uf-indeterminate-'));
+  const file = join(home, 'user-folders.json');
+  for (const original of [Buffer.from('{"mounted":{"allegati":"Kept"},'),
+    readFileSync(new URL('../../tests/fixtures/user-folders-oversize.json', import.meta.url))]) {
+    writeFileSync(file, original);
+    assert.equal(lib.whereFolders('macos', { home, catalog }), null, 'unreadable mapping is undetermined');
+    assert.throws(() => lib.writeUserFolders({ home, catalog }), 'must preserve the original mapping');
+    assert.deepEqual(readFileSync(file), original, 'mounted evidence must survive');
+  }
+});
