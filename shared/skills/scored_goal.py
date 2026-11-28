@@ -62,6 +62,7 @@ def read(home, conn=None):
     try:
         if (not isinstance(data, dict) or not _integer(data.get("target")) or data["target"] < 1
                 or not _integer(data.get("baseline")) or not _integer(data.get("last_count"))
+                or data["last_count"] < data["baseline"]
                 or not all(_number(data.get(k)) for k in ("set_at", "checked_at", "idle_seconds"))
                 or not isinstance(data.get("was_running"), bool)
                 or data.get("state") not in ("active", "reached", "stalled")):
@@ -84,15 +85,16 @@ def set_goal(home, target, now):
         count = _count(home)
         try:
             first = read_json(Path(home) / "state/first-run.json", max_size=65536)
+            baseline = first["scored_at_start"]
         except FileNotFoundError:
-            first = {}
-        baseline = first.get("scored_at_start", count)
+            baseline = count
         if not _integer(baseline) or baseline > count:
             raise ValueError("first-run baseline is unknown")
         _write(home, {"target": target, "baseline": baseline, "last_count": count,
                       "set_at": now, "checked_at": now, "idle_seconds": 0,
                       "was_running": False, "state": "active"})
-        return dict(read(home), ok=True)
+        result = read(home)
+        return dict(result, ok=result["state"] in ("active", "reached", "stalled"))
     except Exception as error:
         return {"ok": False, "state": "unknown", "reason": type(error).__name__}
 
@@ -118,6 +120,24 @@ def advance(home, now, running):
     return goal
 
 
+def keep_paused(api):
+    """Hold finished goals before any ordinary wake; an expired technical pause is renewed without model calls."""
+    try:
+        goal = read(api._path("JHT_HOME"))
+        if goal["state"] not in ("reached", "stalled", "unknown"):
+            return
+        import standby
+        pause = standby.status()
+        renew = pause.get("requested_by") == "scored_goal" and pause.get("state") == "expired"
+        stop = goal["state"] in ("reached", "stalled") and pause.get("active") is False
+        if renew or stop:
+            standby.enter(reason="scored goal awaiting a decision", by="scored_goal", mode=standby.MODE_PAUSE, manual=True)
+            if stop and not renew:
+                api._esc_all_sessions()
+    except Exception as error:
+        print("[bridge V6] WARN scored goal pause: %s" % type(error).__name__)
+
+
 def step(api, run):
     """Stop first, then notify through the existing deterministic delivery path. Spending stops always win."""
     try:
@@ -135,7 +155,7 @@ def step(api, run):
             return
         flag = read_json(api._path("DAILY_HALT_FLAG"), max_size=65536) if api._daily_halt_active() else {}
         stopped = goal["state"] in ("reached", "stalled")
-        if stopped and not flag and not paused:
+        if stopped and not paused:
             standby.enter(reason="scored goal: " + goal["state"], by="scored_goal",
                           mode=standby.MODE_PAUSE, manual=True)
             api._esc_all_sessions()

@@ -66,8 +66,9 @@ def test_corrupt_goal_or_unreadable_database_keeps_the_cap_and_never_claims_zero
     assert not (home / "jobs.db").exists(), "read-only count never creates an empty database"
 
 
-def test_unreadable_first_run_does_not_write_a_goal(home):
-    (home / "state/first-run.json").write_text("{")
+@pytest.mark.parametrize("record", ["{", "{}", "[]", '{"scored_at_start": null}'])
+def test_unreadable_first_run_does_not_write_a_goal(home, record):
+    (home / "state/first-run.json").write_text(record)
     assert not scored_goal.set_goal(home, 30, time.time())["ok"]
     assert not (home / scored_goal.FILE).exists()
 
@@ -104,6 +105,25 @@ def test_goal_cli_is_real_and_clear_restores_original_cap(home, capsys):
     assert json.loads(capsys.readouterr().out)["target"] == 30
     assert first_run.main(["goal-clear"]) == 0
     assert first_run.sourcing_cap()["cap"] == 50
+
+
+def test_expiring_goal_pause_cannot_wake_a_stalled_team_or_wake_on_an_unreadable_goal(home, monkeypatch):
+    import standby
+    calls = []
+    at = time.time()
+    scored_goal.set_goal(home, 1, at)
+    add(home, 1)
+    monkeypatch.setattr(standby, "status", lambda: {"state": "expired", "requested_by": "scored_goal"})
+    monkeypatch.setattr(standby, "enter", lambda **kwargs: calls.append(kwargs))
+    api = SimpleNamespace(_path=lambda key: home)
+    scored_goal.keep_paused(api)
+    assert len(calls) == 1 and calls[0]["manual"] is True
+    (home / scored_goal.FILE).write_text("{")
+    scored_goal.keep_paused(api)
+    assert len(calls) == 2
+    scored_goal.clear(home)
+    scored_goal.keep_paused(api)
+    assert len(calls) == 2, "explicitly clearing the goal stops renewal, without waking the team here"
 
 
 def test_goal_stops_through_existing_pause_gate_before_any_notice(home, monkeypatch):

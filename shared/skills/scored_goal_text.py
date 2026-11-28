@@ -1,6 +1,4 @@
 """The deterministic goal-stop notice, in the seven product languages."""
-import sys
-from pathlib import Path
 
 TEXT = {
     "en": ("{done} scored positions of {target}; {spent} spent. The team is paused. ", "The goal is reached.", "No new score in 30 active minutes. How would you like to continue?", "The spending brake stopped the team before the goal.", "unknown"),
@@ -14,9 +12,8 @@ TEXT = {
 
 
 def sentence(config, goal, usd):
-    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-    import i18n
-    language = i18n._resolve_lang()
+    from quota_data import shared_i18n
+    language = shared_i18n()._resolve_lang()
     head, reached, stalled, budget, unknown = TEXT.get(language, TEXT["en"])
     money = unknown if usd is None else ("%.2f USD" % usd)
     if language != "en":

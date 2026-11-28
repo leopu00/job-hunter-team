@@ -33,6 +33,7 @@ def _before_tick(api, run):
                 run.now_h, run.work_phase, run._bi.get("remaining_min")
             )
         )
+    scored_goal.keep_paused(api)
     api._standby_step(run.parsed)
     api._agent_pause_step()
     pi_spend_cap.step(api, run)
@@ -390,6 +391,7 @@ def _sleep_watching_the_spending(api, run):
         left -= step
         if left > 0:
             run.now_h = api.datetime.now().strftime("%H:%M:%S")
+            scored_goal.keep_paused(api)
             pi_spend_cap.step(api, run)
             scored_goal.step(api, run)
             ram_guard.step(api, run)
