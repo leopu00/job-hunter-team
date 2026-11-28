@@ -37,3 +37,31 @@ test('config accepts live panorama preferences and refuses invalid values withou
     assert.equal(JSON.parse(readFileSync(file)).team.keep, 'unchanged');
   } finally { rmSync(home, { recursive: true, force: true }); }
 });
+
+test('config validates the complete resulting panorama object before saving parent writes', () => {
+  const home = mkdtempSync(join(tmpdir(), 'jht-panorama-parent-'));
+  const file = join(home, 'jht.config.json');
+  try {
+    writeFileSync(file, JSON.stringify({ language: 'en', team: { auto_report: { enabled: false } } }));
+    const run = (key, value) => spawnSync(process.execPath, [entry, 'config', 'set', '--', key, value], {
+      env: { ...process.env, JHT_HOME: home, JHT_LANG: 'en' }, encoding: 'utf8', timeout: 15000,
+    });
+    for (const [key, value] of [
+      ['team', '{"auto_report":{"interval_min":0}}'],
+      ['team', '{"auto_report":{"extra":true}}'],
+      ['team', '{"auto_report":null}'],
+      ['team.auto_report.enabled.extra', 'true'],
+    ]) {
+      const before = readFileSync(file, 'utf8');
+      assert.equal(run(key, value).status, 1, `${key}: ${value}`);
+      assert.equal(readFileSync(file, 'utf8'), before);
+    }
+    assert.equal(run('team', '{"auto_report":{"enabled":false,"interval_min":5}}').status, 0);
+    assert.deepEqual(JSON.parse(readFileSync(file)).team.auto_report, { enabled: false, interval_min: 5 });
+    writeFileSync(file, '{"team":{"auto_report":{"enabled":false,"interval_min":0}}}');
+    const before = readFileSync(file, 'utf8');
+    assert.equal(run('team.auto_report.enabled', 'true').status, 1);
+    assert.equal(readFileSync(file, 'utf8'), before);
+    assert.equal(run('team.auto_report.interval_min', '5').status, 0);
+  } finally { rmSync(home, { recursive: true, force: true }); }
+});
