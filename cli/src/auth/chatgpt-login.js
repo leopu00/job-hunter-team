@@ -126,6 +126,8 @@ async function hostLoginMethod(session, signal) {
 /** Relay uses only Node's standard library, including in the core image; no Pi, mounts or credentials. */
 export async function startRelay({ port = 1455, host = '0.0.0.0', path = '/tmp/jht-login-callback.json', expectedState } = {}) {
   const server = createServer((req, res) => {
+    res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+    res.setHeader('Cache-Control', 'no-store');
     try {
       const url = new URL(req.url, 'http://localhost:1455');
       if (req.method !== 'GET' || url.pathname !== '/auth/callback' || !url.searchParams.get('state') || (!url.searchParams.get('code') && !url.searchParams.get('error')) || req.url.length > 8192) {
@@ -135,7 +137,7 @@ export async function startRelay({ port = 1455, host = '0.0.0.0', path = '/tmp/j
       if (url.searchParams.get('state') !== state) { res.writeHead(400).end(t('chatgpt_login.callback_state')); return; }
       if (fs.existsSync(path)) { res.writeHead(409).end(t('chatgpt_login.callback_received')); return; }
       privateWrite(path, { url: url.href });
-      res.writeHead(200, { 'Content-Type': 'text/plain', 'Cache-Control': 'no-store' }).end(t('chatgpt_login.callback_return'));
+      res.writeHead(200).end(t('chatgpt_login.callback_return'));
     } catch { res.writeHead(400).end(t('chatgpt_login.callback_invalid')); }
   });
   await new Promise((resolve, reject) => { server.once('error', reject); server.listen(port, host, resolve); });

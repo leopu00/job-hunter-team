@@ -145,6 +145,12 @@ test('the login uses the saved Italian choice for instructions, copy, errors and
     assert.ok(output.includes('Codice ChatGPT: SYNTHETIC'));
     assert.ok(output.some((s) => s.startsWith('URL di reindirizzamento non valido.')));
     assert.ok(output.includes('Accesso a ChatGPT completato.'));
+    const relay = await startRelay({ host: '127.0.0.1', port: 0, path: join(home, 'callback.json'), expectedState: 'b'.repeat(32) });
+    try {
+      const response = await fetch(`http://127.0.0.1:${relay.address().port}/auth/callback?code=synthetic&state=${'b'.repeat(32)}`);
+      assert.match(response.headers.get('content-type'), /charset=utf-8/);
+      assert.equal(await response.text(), 'Torna a Job Hunter Team per completare l’accesso.');
+    } finally { relay.closeAllConnections(); await new Promise((resolve) => relay.close(resolve)); }
     for (const cancelled of [false, true]) {
       const messages = [];
       await loginChatGpt({ output: (s) => messages.push(s), load: async () => {
