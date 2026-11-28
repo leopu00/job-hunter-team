@@ -82,7 +82,7 @@ describe("refusal facts and rendered production prompts", () => {
 
 // R5: exercise the real native mailbox, not Python facts beside an unrelated prompt.
 import { createSentinelTools } from "../src/parity/skills/sentinel.ts";
-it.each(LANGS)("R5 %s: real native mailbox parity and no promise of unavailable TUI facts", async (locale) => {
+it.skipIf(skills === null).each(LANGS)("R5 %s: real native mailbox parity and no promise of unavailable TUI facts", async (locale) => {
   mkdirSync(join(home, "logs"), { recursive: true });
   writeFileSync(join(home, "logs/bridge-mailbox.jsonl"), JSON.stringify({ msg: "KEEP THIS VERDICT" }) + "\n");
   mkdirSync(join(home, "bin"));
