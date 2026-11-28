@@ -50,6 +50,9 @@ test('config validates the complete resulting panorama object before saving pare
       ['team', '{"auto_report":{"interval_min":0}}'],
       ['team', '{"auto_report":{"extra":true}}'],
       ['team', '{"auto_report":null}'],
+      ['team', 'null'],
+      ['team', '[]'],
+      ['team', 'false'],
       ['team.auto_report.enabled.extra', 'true'],
     ]) {
       const before = readFileSync(file, 'utf8');

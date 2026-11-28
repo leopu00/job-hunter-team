@@ -91,11 +91,13 @@ async function handleSet(keyPath, value) {
 
   setNestedValue(config, keyPath, value);
   // Validate what will be saved, including writes replacing the parent object.
+  const object = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+  const teamValid = config.team === undefined || object(config.team);
   const raw = config?.team?.auto_report;
-  const valid = raw === undefined || (raw !== null && typeof raw === 'object' && !Array.isArray(raw)
+  const valid = object(config) && teamValid && (raw === undefined || (raw !== null && typeof raw === 'object' && !Array.isArray(raw)
     && Object.keys(raw).every((key) => ['enabled', 'interval_min'].includes(key))
     && (raw.enabled === undefined || typeof raw.enabled === 'boolean')
-    && (raw.interval_min === undefined || Number.isInteger(raw.interval_min) && raw.interval_min >= 5 && raw.interval_min <= 10080));
+    && (raw.interval_min === undefined || Number.isInteger(raw.interval_min) && raw.interval_min >= 5 && raw.interval_min <= 10080)));
   if (!valid) {
     console.error(say('config.auto_report_invalid'));
     process.exitCode = 1;
