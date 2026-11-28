@@ -23,6 +23,7 @@ exit 0 always.
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -131,12 +132,15 @@ def briefing() -> str:
     lines = ["BOOT FACTS gathered by the system just now — do NOT run these commands again, the answers are here:",
              f"- onboarding: {(gate or {}).get('reason', 'unknown')}",
              "- " + first_run_line(gate)]
-    try:
-        import role_refusals
-        if refused := role_refusals.facts():
-            lines.append(refused)
-    except Exception:
-        lines.append('[ROLE-REFUSALS] {"available":false,"roles":[]}')
+    # The system-only restart gathers/starts the roster but discards this stdout.
+    # It must not acknowledge facts the Captain has never received.
+    if os.environ.get("JHT_CAPTAIN_BOOT_SILENT") != "1":
+        try:
+            import role_refusals
+            if refused := role_refusals.facts():
+                lines.append(refused)
+        except Exception:
+            lines.append('[ROLE-REFUSALS] {"available":false,"roles":[]}')
     if tools := tools_line(gate):
         lines.append("- " + tools)
     for label, argv in (("diary handoff", ("captain_diary.py", "handoff")), ("standing orders", ("team_directives.py", "active"))):

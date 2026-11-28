@@ -2228,7 +2228,7 @@ fi
 # runs (captain_boot.py opens the first run and starts the roster when none of it is alive), and the Captain works on the
 # messages that come to it.
 if [ "$ROLE" = "capitano" ] && [ -f "${JHT_HOME:-/jht_home}/profile/capitano-welcomed.flag" ]; then
-  timeout 60 python3 /app/shared/skills/captain_boot.py >/dev/null 2>&1 || true
+  JHT_CAPTAIN_BOOT_SILENT=1 timeout 60 python3 /app/shared/skills/captain_boot.py >/dev/null 2>&1 || true
   printf '[%s] capitano-welcomed.flag present: no welcome message, nothing left for it to do\n' "$(date +%H:%M:%S)" \
     >"$(jht_daemon_log "welcome-watchdog-capitano.log")" 2>/dev/null || true
 elif [ "$ROLE" = "capitano" ]; then
