@@ -14,7 +14,7 @@ import { pythonSkillsOfThisTree, runPython } from "./helpers/python-skills.ts";
 
 const REPO = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
 const skills = pythonSkillsOfThisTree();
-const LANGS = ["en", "it", "hu", "es", "de", "fr", "pt"];
+const LANGS = ["en", "it", "hu", "es", "de", "fr", "pt"] as const;
 // Words the actual prompt must prohibit for a stopped role, in each language.
 const promises: Record<string, string[]> = {
   en: ["starting", "on its way", "working on it"],
