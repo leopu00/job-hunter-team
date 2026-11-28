@@ -122,6 +122,12 @@ def recheck(role: str, reason: str) -> str | bool | None:
                 return False
             state = tools_tier.read_state()
             return 'tools_failed' if (state or {}).get('state') == 'failed' else 'tools_pending'
+        if role == 'closer' and reason == 'confirmation':
+            import apply_gate
+            answer = apply_gate.consent_verdict()
+            if answer.allowed:
+                return False
+            return True if answer.reason in ('consent_absent', 'consent_disabled') else None
         if reason == 'capacity':
             import spawn_gate
             answer = spawn_gate.decide(role, spawn_gate.live_workers(), spawn_gate.host_cap(), spawn_gate.queues())

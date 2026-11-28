@@ -130,8 +130,8 @@ def test_a_busy_writer_does_not_block_a_spawn(home):
         assert not refusals.update('scorer', 'profile_open', base=home)
 
 
-@pytest.mark.parametrize('rc', (75, 1, 0))
-def test_real_launcher_exit_handler_records_only_refusal_and_keeps_exit_code(home, rc):
+@pytest.mark.parametrize('rc, reason, recorded', ((75, '', True), (75, 'profile_open', True), (1, '', False), (1, 'confirmation', True), (0, '', False)))
+def test_real_launcher_exit_handler_records_only_refusal_and_keeps_exit_code(home, rc, reason, recorded):
     source = (ROOT / '.launcher/start-agent.sh').read_text()
     handler = source.split('_spawn_on_exit() {', 1)[1].split('\n}\ntrap _spawn_on_exit EXIT', 1)[0]
     # Redirect just the notice command. Everything in the EXIT handler is production source.
@@ -139,7 +139,7 @@ def test_real_launcher_exit_handler_records_only_refusal_and_keeps_exit_code(hom
 ROLE=scorer
 SESSION=SCORER-1
 _spawn_stage=role_validation
-_role_refusal_reason=profile_open
+_role_refusal_reason={shlex.quote(reason)}
 _spawn_started_s=$(date +%s)
 _spawn_flock_wait_s=0
 JHT_SPAWN_SOURCE=test
@@ -154,9 +154,9 @@ exit {rc}
     done = subprocess.run(['bash', '-c', shell], capture_output=True, text=True, timeout=10)
     assert done.returncode == rc, done.stderr
     path = home / 'state' / 'role-refusals.json'
-    assert path.exists() is (rc == 75)
-    if rc == 75:
-        assert json.loads(path.read_text())['roles']['scorer']['reason'] == 'profile_open'
+    assert path.exists() is recorded
+    if recorded:
+        assert json.loads(path.read_text())['roles']['scorer']['reason'] == (reason or 'unknown')
     assert json.loads((home / 'trace.jsonl').read_text())['rc'] == rc
 
 
@@ -259,3 +259,14 @@ def test_invalid_expiry_cannot_poison_existing_private_state(home, until):
     assert refusals.update('scorer', 'profile_open', base=home)
     assert not refusals.update('scout', 'tools_pending', base=home, until=until)
     assert snap(home)['roles'][0]['reason'] == 'profile_open'
+
+
+def test_missing_closer_consent_is_a_refusal_and_is_rechecked(home):
+    config = home / 'jht.config.json'
+    config.write_text(json.dumps({'applications': {'auto_apply': {'enabled': False}}}))
+    refusals.update('closer', 'confirmation', base=home)
+    row, = snap(home)['roles']
+    assert row['status'] == 'blocked' and row['reason'] == 'confirmation'
+    config.write_text(json.dumps({'applications': {'auto_apply': {'enabled': True}}}))
+    row, = snap(home)['roles']
+    assert row['status'] == 'stopped' and row['action'] == 'start_or_ask'

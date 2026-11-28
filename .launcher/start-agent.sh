@@ -143,7 +143,7 @@ _spawn_on_exit() {
   trap - EXIT
   # T362 13/15: only a refused start writes this private, per-role notice.
   # Fixed reason codes only; never capture stderr or the user's text.
-  if [ "$rc" -eq 75 ]; then
+  if [ "$rc" -eq 75 ] || { [ "$rc" -ne 0 ] && [ -n "${_role_refusal_reason:-}" ]; }; then
     timeout 3 python3 /app/shared/skills/role_refusals.py record "$ROLE" "${_role_refusal_reason:-unknown}" >/dev/null 2>&1 || true
   fi
   # Un solo handler EXIT deve coordinare anche eventuali cleanup aggiunti da
@@ -797,11 +797,13 @@ if [ "$ROLE" = "closer" ]; then
   APPLY_GATE="/app/shared/skills/apply_gate.py"
   [ -f "$APPLY_GATE" ] || APPLY_GATE="$DEV_TEAM_DIR/../shared/skills/apply_gate.py"
   if ! command -v python3 >/dev/null 2>&1 || [ ! -f "$APPLY_GATE" ]; then
+    _role_refusal_reason=unknown
     echo "Refusing to start closer: the apply gate is not available, and an" >&2
     echo "  application gate that cannot answer answers no." >&2
     exit 1
   fi
   if ! python3 "$APPLY_GATE" consent; then
+    _role_refusal_reason=confirmation
     echo "Refusing to start closer: the user has not consented to auto-apply." >&2
     echo "  Set applications.auto_apply.enabled = true in jht.config.json." >&2
     exit 1
@@ -812,6 +814,7 @@ if [ "$ROLE" = "closer" ]; then
   # lettera allo stesso recruiter. Con un tetto di poche candidature al giorno
   # una seconda istanza non compra niente e rischia tutto.
   if [ -n "$INSTANCE" ] && [ "$INSTANCE" != "1" ]; then
+    _role_refusal_reason=unknown
     echo "Refusing to start closer $INSTANCE: the CLOSER runs as a single instance (CLOSER-1)," >&2
     echo "  two of them could submit the same application twice." >&2
     exit 1
