@@ -252,8 +252,8 @@ try {
   $RawBaseOverride = 'https://clean-start.invalid/revision'
   $Branch = 'clean-start-fixture'
   $TestChannel = $false
-  $RuntimeImage = 'ghcr.io/leopu00/jht@sha256:bc3598c2881eaf33a7829d29f4f8c52f29994fe648ec6b37c2df743edebacd02'
-  $RuntimeImageDigest = 'sha256:bc3598c2881eaf33a7829d29f4f8c52f29994fe648ec6b37c2df743edebacd02'
+  $RuntimeImage = 'ghcr.io/leopu00/jht@sha256:1015e0ef3703553dd59f2d067591ee92e6b86e8136545db13a4a37ed67905261'
+  $RuntimeImageDigest = 'sha256:1015e0ef3703553dd59f2d067591ee92e6b86e8136545db13a4a37ed67905261'
   $DryRun = $false
   $env:USERPROFILE = $cleanProfile
   $env:JHT_USER_DIR_HOST = $cleanUserData
