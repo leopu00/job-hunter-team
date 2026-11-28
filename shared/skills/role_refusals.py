@@ -101,8 +101,8 @@ def update(role: str, reason: str | None, *, base: Path | None = None,
                 pass
 
 
-def recheck(role: str, reason: str) -> bool | None:
-    """True = still held, False = gate open; None = this cause cannot be verified."""
+def recheck(role: str, reason: str) -> str | bool | None:
+    """Current reason (or True), False = gate open, None = cannot verify."""
     try:
         if role == 'scorer' and reason == 'profile_open':
             import captain_gate
@@ -111,10 +111,13 @@ def recheck(role: str, reason: str) -> bool | None:
         if role in ('capitano', 'sentinella') and reason in ('onboarding_open', 'tools_pending', 'tools_failed'):
             import captain_gate
             answer = captain_gate.check()
-            return None if answer.get('reason') == 'unknown' else not answer['captain_due']
+            return None if answer.get('reason') == 'unknown' else (answer['reason'] if not answer['captain_due'] else False)
         if reason in ('tools_pending', 'tools_failed'):
             import tools_tier
-            return tools_tier.image_tier() == 'core' and role in tools_tier.ROLES_NEEDING_TOOLS
+            if tools_tier.image_tier() != 'core' or role not in tools_tier.ROLES_NEEDING_TOOLS:
+                return False
+            state = tools_tier.read_state()
+            return 'tools_failed' if (state or {}).get('state') == 'failed' else 'tools_pending'
         if reason == 'capacity':
             import spawn_gate
             answer = spawn_gate.decide(role, spawn_gate.live_workers(), spawn_gate.host_cap(), spawn_gate.queues())
@@ -156,12 +159,12 @@ def snapshot(*, base: Path | None = None, sessions: dict | None = None,
         current = verify(role, row['reason']) if sessions_known else None
         expired = row.get('until') is not None and row['until'] <= now
         # Freshness of the journal alone never proves that the cause still holds.
-        held = current is True and not expired and age >= 0
+        held = (current is True or isinstance(current, str) and current in UNLOCK) and not expired and age >= 0
         status = 'blocked' if held else ('stopped' if sessions_known else 'unknown')
-        cause = row['reason'] if held else 'unknown'
+        cause = (current if isinstance(current, str) else row['reason']) if held else 'unknown'
         action = 'resolve' if held else ('start_or_ask' if current is False and sessions_known else 'verify')
         rows.append({'role': role, 'status': status, 'refused_at': row['at'], 'checked_at': now,
-                     'reason': cause, 'expected_unlock': UNLOCK[row['reason']], 'action': action,
+                     'reason': cause, 'expected_unlock': UNLOCK[cause if held else row['reason']], 'action': action,
                      **({'last_reason': row['reason'], 'last_message': _text(row['reason'])} if not held else {}),
                      'stale': age > MAX_AGE or expired or age < 0,
                      'message': _text(cause if held else ('stopped' if sessions_known else 'unavailable'))})

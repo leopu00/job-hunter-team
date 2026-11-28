@@ -242,3 +242,13 @@ def test_team_status_observer_carries_the_refusal_without_reading_tmux_twice(hom
     assert calls == ['read']
     row, = result['role_refusals']['roles']
     assert row['role'] == 'scorer' and row['reason'] == 'profile_open'
+
+
+def test_changed_tools_cause_replaces_the_historical_failure(home, monkeypatch):
+    monkeypatch.setenv('JHT_IMAGE_TIER', 'core')
+    refusals.update('scout', 'tools_failed', base=home)
+    # A retry is now under way: the old failure must not be stated as current.
+    (home / 'state' / 'tools.json').write_text(json.dumps({'schema': 1, 'state': 'pulling'}))
+    row, = snap(home)['roles']
+    assert row['status'] == 'blocked' and row['reason'] == 'tools_pending'
+    assert 'could not be downloaded' not in row['message']
