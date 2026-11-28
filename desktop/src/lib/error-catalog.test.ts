@@ -354,6 +354,7 @@ const NOT_ERRORS: Record<string, string> = {
   attachment_is_link: "refusal or reason of the chat's paperclip, said by the chat page next to the composer",
   attachment_not_file: "refusal or reason of the chat's paperclip, said by the chat page next to the composer",
   attachments_folder_unsafe: "refusal or reason of the chat's paperclip, said by the chat page next to the composer",
+  attachments_manifest_unreadable: "paperclip mapping refusal, localized in direct-chat.i18n.ts and shown next to the composer before any copy",
   attachments_folder_full: "refusal or reason of the chat's paperclip, said by the chat page next to the composer",
   attachment_save_failed: "refusal or reason of the chat's paperclip, said by the chat page next to the composer",
   attachment_not_shared: "refusal or reason of the chat's paperclip, said by the chat page next to the composer",

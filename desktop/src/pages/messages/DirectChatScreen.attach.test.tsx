@@ -161,16 +161,20 @@ describe("the paperclip in the Assistant's chat", () => {
     expect(attach).not.toHaveBeenCalled();
   });
 
-  it("says why a file was not attached, in words, and never the code or a path", async () => {
-    const attach: Attach = vi.fn(async () => { throw { code: "attachment_too_big" }; });
+  it.each([
+    ["attachment_too_big", "The file is over 10 MB."],
+    ["attachments_manifest_unreadable", "The saved attachments-folder mapping could not be read. Nothing was copied. Have the mapping checked before trying again."],
+  ])("says why a file was not attached, in words, and never the code or a path (%s)", async (code, message) => {
+    const attach: Attach = vi.fn(async () => { throw { code }; });
     await ready(client(attach, on));
     const button = await screen.findByTestId("direct-chat-attach");
     await waitFor(() => expect(button).toBeEnabled());
     fireEvent.click(button);
     const note = await screen.findByTestId("direct-chat-attach-note");
-    expect(note).toHaveTextContent("The file is over 10 MB.");
+    expect(note).toHaveTextContent(message);
     expect(note).toHaveAttribute("role", "alert");
-    expect(note.textContent).not.toMatch(/attachment_too_big|\//);
+    expect(note.textContent).not.toContain(code);
+    expect(note.textContent).not.toMatch(/\//);
   });
 
   it("says a generic failure for a code it does not know", async () => {
