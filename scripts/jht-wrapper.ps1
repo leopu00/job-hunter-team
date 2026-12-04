@@ -8085,14 +8085,17 @@ function Test-SubscriptionLoginUrl {
   return ($Url -ceq 'https://auth.openai.com/codex/device' -or $Url -cmatch '^https://auth\.openai\.com/oauth/authorize\?response_type=code&client_id=app_EMoamEEZ73f0CkXaXp7hrann&redirect_uri=http%3A%2F%2Flocalhost%3A1455%2Fauth%2Fcallback&scope=openid\+profile\+email\+offline_access&code_challenge=[A-Za-z0-9_-]{43}&code_challenge_method=S256&state=[a-f0-9]{32}&id_token_add_organizations=true&codex_cli_simplified_flow=true&originator=pi\z')
 }
 
+# Every engine call below is given an empty standard input of its own. The observer runs in a background job, whose own
+# standard input is the channel to this process: under Windows PowerShell 5.1 a program started there inherits it, and one
+# that looks at its input when it starts (a POSIX shell behind the engine's name does) waits on that channel and never runs.
 function Stop-SubscriptionRelay {
   param([string]$Relay, [string]$Engine = 'docker', [string]$Runtime = 'docker', [string]$Connection = 'jht-podman', [string]$Text)
-  & { $ErrorActionPreference = 'Continue'; & $Engine stop --time 10 $Relay 2>$null | Out-Null }
-  $running = ((& { $ErrorActionPreference = 'Continue'; & $Engine inspect $Relay --format '{{.State.Running}}' 2>$null }) -join '').Trim()
+  & { $ErrorActionPreference = 'Continue'; @() | & $Engine stop --time 10 $Relay 2>$null | Out-Null }
+  $running = ((& { $ErrorActionPreference = 'Continue'; @() | & $Engine inspect $Relay --format '{{.State.Running}}' 2>$null }) -join '').Trim()
   $inspectCode = $LASTEXITCODE
   if ($inspectCode -eq 0 -and $running -ceq 'false') { return $true }
   if ($inspectCode -ne 0) {
-    $listed = @(& { $ErrorActionPreference = 'Continue'; & $Engine ps -a --format '{{.Names}}' 2>$null })
+    $listed = @(& { $ErrorActionPreference = 'Continue'; @() | & $Engine ps -a --format '{{.Names}}' 2>$null })
     if ($LASTEXITCODE -eq 0 -and $listed -cnotcontains $Relay) { return $true }
   }
   $command = if ($Runtime -ceq 'podman') { "podman --connection $Connection stop --time 10 $Relay" } else { "docker stop --time 10 $Relay" }
@@ -8132,24 +8135,24 @@ function Start-SubscriptionLoginBridge {
       $OutputEncoding = New-Object System.Text.UTF8Encoding($false)
       $prepared = $false; $openedAuth = $false; $openedDevice = $false
       while ($true) {
-        $url = ((& $Engine exec $Team node $Helper --request $Session 2>$null) -join '').Trim()
+        $url = ((@() | & $Engine exec $Team node $Helper --request $Session 2>$null) -join '').Trim()
         if ($url -ceq 'probe' -and -not $prepared) {
           $prepared = $true; $method = 'device_code'
-          $language = ((& $Engine exec $Team node $Helper --language 2>$null) -join '').Trim()
+          $language = ((@() | & $Engine exec $Team node $Helper --language 2>$null) -join '').Trim()
           if ($language -cnotmatch '^(en|it|hu|de|es|fr|pt)\z') { $language = 'en' }
-          $image = ((& $Engine inspect $Team --format '{{.Image}}' 2>$null) -join '').Trim()
+          $image = ((@() | & $Engine inspect $Team --format '{{.Image}}' 2>$null) -join '').Trim()
           if ($LASTEXITCODE -eq 0 -and $image) {
-            & $Engine run -d --rm --pull=never -e "JHT_LANG=$language" --name $Relay --publish '127.0.0.1:1455:1455' --read-only --tmpfs '/tmp:rw,noexec,nosuid,size=1m' --cap-drop ALL --security-opt no-new-privileges --log-driver none --user '1001:1001' --entrypoint node $image $Helper --relay 2>$null | Out-Null
+            @() | & $Engine run -d --rm --pull=never -e "JHT_LANG=$language" --name $Relay --publish '127.0.0.1:1455:1455' --read-only --tmpfs '/tmp:rw,noexec,nosuid,size=1m' --cap-drop ALL --security-opt no-new-privileges --log-driver none --user '1001:1001' --entrypoint node $image $Helper --relay 2>$null | Out-Null
             if ($LASTEXITCODE -eq 0) {
               foreach ($attempt in 1..5) {
-                & $Engine exec $Relay node $Helper --health 2>$null | Out-Null
+                @() | & $Engine exec $Relay node $Helper --health 2>$null | Out-Null
                 if ($LASTEXITCODE -eq 0) { $method = 'browser'; break }
                 Start-Sleep -Milliseconds 200
               }
             }
           }
           if ($method -ceq 'device_code') { $null = Stop-SubscriptionRelay -Relay $Relay -Engine $Engine -Runtime $Runtime -Connection $Connection -Text $CleanupText }
-          & $Engine exec $Team node $Helper --mode $Session $method 2>$null | Out-Null
+          @() | & $Engine exec $Team node $Helper --mode $Session $method 2>$null | Out-Null
         }
         $openUrl = $false
         if (Test-SubscriptionLoginUrl $url) {
@@ -8158,12 +8161,12 @@ function Start-SubscriptionLoginBridge {
           } elseif (-not $openedAuth) {
             $openedAuth = $true; $openUrl = $true
             $state = (($url -split '&state=')[1] -split '&')[0]
-            & $Engine exec $Relay node $Helper --arm $state 2>$null | Out-Null
+            @() | & $Engine exec $Relay node $Helper --arm $state 2>$null | Out-Null
           }
         }
         if ($openUrl) { try { Start-Process -FilePath $url -ErrorAction Stop | Out-Null } catch { } }
         if ($prepared) {
-          $callback = ((& $Engine exec $Relay node $Helper --relay-read 2>$null) -join '').Trim()
+          $callback = ((@() | & $Engine exec $Relay node $Helper --relay-read 2>$null) -join '').Trim()
           if ($callback -cmatch '^[A-Za-z0-9_-]+\z') { $callback | & $Engine exec -i $Team node $Helper --accept $Session 2>$null | Out-Null }
         }
         Start-Sleep -Milliseconds 500
