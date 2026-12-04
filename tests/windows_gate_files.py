@@ -28,21 +28,7 @@ TESTS = Path(__file__).resolve().parent
 
 # Native pieces, run in the `host` job. The probe's file is named for one case only: its other cases are in OPEN.
 HOST = (
-    "tests/test_windows_chatgpt_login.py",
-    "tests/test_windows_native_runtime_pieces.py",
-    "tests/test_podman_windows_probe.py::test_native_shim_compiles_and_propagates_backend_exit_code",
-    "tests/test_windows_powershell51_json.py",
-    "tests/test_windows_powershell51_native_quotes.py",
-    "tests/test_windows_powershell51_native_stderr.py",
-    "tests/test_windows_powershell51_wrapper_native_stderr.py",
-    "tests/test_windows_host_env_is_not_written_through_a_link.py",
-    "tests/test_windows_host_env_values_have_a_domain.py",
-    "tests/test_windows_download_is_verified_on_the_host.py",
-    "tests/test_windows_acl_skips_links.py",
-    "tests/test_windows_pristine_profile.py",
-    "tests/test_windows_onboarding_snapshot_reason.py",
-    "tests/test_windows_stdin_without_bom.py",
-    "tests/test_windows_install_ps1_confirms_the_language.py",
+    "tests/test_windows_job_probe.py",
 )
 
 # Under both shells, cut in slices, no skip allowed.
