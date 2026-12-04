@@ -166,7 +166,8 @@ def test_wrapper_setup_reload_does_not_execute_new_host_env(tmp_path):
         "  info) exit 0 ;;\n"
         "  compose) case \" $* \" in *\" ps -q jht \"*) printf 'aaaaaaaaaaaa\\n' ;; esac ;;\n"
         "  inspect) [ \"$2:$3:$4\" = --type:container:aaaaaaaaaaaa ] && printf 'true jht\\n' ;;\n"
-        "  exec) printf '%s\\n' \"$*\" > \"$JHT_TEST_DOCKER_LOG\" ;;\n"
+        # the calls of the ChatGPT sign-in observer (its own tests) are not the setup this case reads
+        "  exec) case \"$*\" in *chatgpt-login.js*) ;; *) printf '%s\\n' \"$*\" > \"$JHT_TEST_DOCKER_LOG\" ;; esac ;;\n"
         "  *) exit 0 ;;\n"
         "esac\n",
         encoding="utf-8",

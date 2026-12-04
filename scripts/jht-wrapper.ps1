@@ -146,6 +146,9 @@ function Format-JhtText {
 function Get-JhtTextTable {
   param([string]$Lang, [string]$Key)
   switch -CaseSensitive ("$Lang`:$Key") {
+    'en:chatgpt_login.attestation_failed' { return 'Cannot verify the team container for ChatGPT sign-in.' }
+    'en:chatgpt_login.cleanup_failed' { return 'The ChatGPT callback relay may still be running. Stop it with: %s' }
+    'en:chatgpt_login.usage' { return 'Usage: jht login chatgpt' }
     'en:container.starting' { return 'Container ''%s'' is not running, starting it...' }
     'en:doctor.host_config_none' { return 'no configuration yet: ''jht setup''' }
     'en:doctor.host_config_ok' { return 'configuration present' }
@@ -398,6 +401,9 @@ function Get-JhtTextTable {
     'en:tools.waiting' { return 'The Scouts'' tools are here: the team moves onto them by itself once the onboarding is closed.' }
     'en:uninstall.usage' { return 'usage: jht uninstall --confirm [--purge]' }
     'en:up.done' { return 'Job Hunter Team started.' }
+    'it:chatgpt_login.attestation_failed' { return ('Non posso verificare il container del team per l' + [char]0x2019 + 'accesso a ChatGPT.') }
+    'it:chatgpt_login.cleanup_failed' { return 'Il relay del login ChatGPT potrebbe essere ancora acceso. Fermalo con: %s' }
+    'it:chatgpt_login.usage' { return 'Uso: jht login chatgpt' }
     'it:container.starting' { return 'Container ''%s'' non attivo, lo avvio...' }
     'it:doctor.host_config_none' { return 'ancora nessuna configurazione: ''jht setup''' }
     'it:doctor.host_config_ok' { return 'configurazione presente' }
@@ -650,6 +656,9 @@ function Get-JhtTextTable {
     'it:tools.waiting' { return 'Gli strumenti degli Scout sono arrivati: la squadra ci passa da sola quando l''onboarding e'' chiuso.' }
     'it:uninstall.usage' { return 'uso: jht uninstall --confirm [--purge]' }
     'it:up.done' { return 'Job Hunter Team avviato.' }
+    'hu:chatgpt_login.attestation_failed' { return ('A ChatGPT-bejelentkez' + [char]0x00E9 + 'shez nem ellen' + [char]0x0151 + 'rizhet' + [char]0x0151 + ' a csapat kont' + [char]0x00E9 + 'nere.') }
+    'hu:chatgpt_login.cleanup_failed' { return ('A ChatGPT bejelentkez' + [char]0x00E9 + 'si k' + [char]0x00F6 + 'zvet' + [char]0x00ED + 't' + [char]0x0151 + 'je m' + [char]0x00E9 + 'g futhat. ' + [char]0x00C1 + 'll' + [char]0x00ED + 'tsd le ezzel: %s') }
+    'hu:chatgpt_login.usage' { return ('Haszn' + [char]0x00E1 + 'lat: jht login chatgpt') }
     'hu:container.starting' { return ('A(z) ''%s'' kont' + [char]0x00E9 + 'ner nem fut, elind' + [char]0x00ED + 'tom...') }
     'hu:doctor.host_config_none' { return ('m' + [char]0x00E9 + 'g nincs be' + [char]0x00E1 + 'll' + [char]0x00ED + 't' + [char]0x00E1 + 's: ''jht setup''') }
     'hu:doctor.host_config_ok' { return ('a be' + [char]0x00E1 + 'll' + [char]0x00ED + 't' + [char]0x00E1 + 's megvan') }
@@ -902,6 +911,9 @@ function Get-JhtTextTable {
     'hu:tools.waiting' { return ('A felder' + [char]0x00ED + 't' + [char]0x0151 + 'k (Scout) eszk' + [char]0x00F6 + 'zei meg' + [char]0x00E9 + 'rkeztek: a csapat mag' + [char]0x00E1 + 't' + [char]0x00F3 + 'l ' + [char]0x00E1 + 'tv' + [char]0x00E1 + 'lt r' + [char]0x00E1 + 'juk, amint a bevezet' + [char]0x00E9 + 's lez' + [char]0x00E1 + 'rult.') }
     'hu:uninstall.usage' { return ('haszn' + [char]0x00E1 + 'lat: jht uninstall --confirm [--purge]') }
     'hu:up.done' { return 'A Job Hunter Team elindult.' }
+    'es:chatgpt_login.attestation_failed' { return 'No se puede verificar el contenedor del equipo para acceder a ChatGPT.' }
+    'es:chatgpt_login.cleanup_failed' { return ('El relay de acceso a ChatGPT podr' + [char]0x00ED + 'a seguir activo. Detenlo con: %s') }
+    'es:chatgpt_login.usage' { return 'Uso: jht login chatgpt' }
     'es:container.starting' { return ('El contenedor ''%s'' no est' + [char]0x00E1 + ' en marcha, lo arranco...') }
     'es:doctor.host_config_none' { return ('todav' + [char]0x00ED + 'a no hay configuraci' + [char]0x00F3 + 'n: ''jht setup''') }
     'es:doctor.host_config_ok' { return ('configuraci' + [char]0x00F3 + 'n presente') }
@@ -1154,6 +1166,9 @@ function Get-JhtTextTable {
     'es:tools.waiting' { return ('Las herramientas de los Scout ya est' + [char]0x00E1 + 'n aqu' + [char]0x00ED + ': el equipo pasa a ellas solo cuando el onboarding est' + [char]0x00E9 + ' cerrado.') }
     'es:uninstall.usage' { return 'uso: jht uninstall --confirm [--purge]' }
     'es:up.done' { return 'Job Hunter Team arrancado.' }
+    'de:chatgpt_login.attestation_failed' { return ('Der Team-Container f' + [char]0x00FC + 'r die ChatGPT-Anmeldung kann nicht gepr' + [char]0x00FC + 'ft werden.') }
+    'de:chatgpt_login.cleanup_failed' { return ('Der ChatGPT-Anmelderelay l' + [char]0x00E4 + 'uft m' + [char]0x00F6 + 'glicherweise noch. Beende ihn mit: %s') }
+    'de:chatgpt_login.usage' { return 'Verwendung: jht login chatgpt' }
     'de:container.starting' { return ('Container ''%s'' l' + [char]0x00E4 + 'uft nicht, starte ihn...') }
     'de:doctor.host_config_none' { return 'noch keine Konfiguration: ''jht setup''' }
     'de:doctor.host_config_ok' { return 'Konfiguration vorhanden' }
@@ -1406,6 +1421,9 @@ function Get-JhtTextTable {
     'de:tools.waiting' { return 'Die Werkzeuge der Scouts sind da: Das Team wechselt von selbst darauf, sobald das Onboarding abgeschlossen ist.' }
     'de:uninstall.usage' { return 'Verwendung: jht uninstall --confirm [--purge]' }
     'de:up.done' { return 'Job Hunter Team gestartet.' }
+    'fr:chatgpt_login.attestation_failed' { return ('Impossible de v' + [char]0x00E9 + 'rifier le conteneur de l' + [char]0x2019 + [char]0x00E9 + 'quipe pour la connexion ' + [char]0x00E0 + ' ChatGPT.') }
+    'fr:chatgpt_login.cleanup_failed' { return ('Le relais de connexion ' + [char]0x00E0 + ' ChatGPT fonctionne peut-' + [char]0x00EA + 'tre encore. Arr' + [char]0x00EA + 'tez-le avec : %s') }
+    'fr:chatgpt_login.usage' { return 'Utilisation : jht login chatgpt' }
     'fr:container.starting' { return ('Le conteneur ''%s'' n''est pas actif, je le d' + [char]0x00E9 + 'marre...') }
     'fr:doctor.host_config_none' { return 'pas encore de configuration : ''jht setup''' }
     'fr:doctor.host_config_ok' { return ('configuration pr' + [char]0x00E9 + 'sente') }
@@ -1658,6 +1676,9 @@ function Get-JhtTextTable {
     'fr:tools.waiting' { return ('Les outils des Scout sont l' + [char]0x00E0 + ' : l''' + [char]0x00E9 + 'quipe passe dessus toute seule d' + [char]0x00E8 + 's que l''onboarding est termin' + [char]0x00E9 + '.') }
     'fr:uninstall.usage' { return 'usage : jht uninstall --confirm [--purge]' }
     'fr:up.done' { return ('Job Hunter Team d' + [char]0x00E9 + 'marr' + [char]0x00E9 + '.') }
+    'pt:chatgpt_login.attestation_failed' { return ('N' + [char]0x00E3 + 'o foi poss' + [char]0x00ED + 'vel verificar o contentor da equipa para iniciar sess' + [char]0x00E3 + 'o no ChatGPT.') }
+    'pt:chatgpt_login.cleanup_failed' { return ('O relay de in' + [char]0x00ED + 'cio de sess' + [char]0x00E3 + 'o do ChatGPT pode continuar ativo. Para-o com: %s') }
+    'pt:chatgpt_login.usage' { return 'Uso: jht login chatgpt' }
     'pt:container.starting' { return ('O contentor ''%s'' n' + [char]0x00E3 + 'o est' + [char]0x00E1 + ' a correr, vou inici' + [char]0x00E1 + '-lo...') }
     'pt:doctor.host_config_none' { return ('ainda sem configura' + [char]0x00E7 + [char]0x00E3 + 'o: ''jht setup''') }
     'pt:doctor.host_config_ok' { return ('configura' + [char]0x00E7 + [char]0x00E3 + 'o presente') }
@@ -8058,6 +8079,103 @@ Register-JhtRunningCommand $Sub $Rest
 # Il contrario - Ensure-Up in cima al default - faceva si' che un semplice
 # `jht --help` scaricasse l'immagine (~300 MB) e creasse container e volumi,
 # cioe' il primo comando di chi non ha ancora deciso se installare (P-07).
+# This observer publishes no port until the CLI asks for a ChatGPT sign-in.
+function Test-SubscriptionLoginUrl {
+  param([string]$Url)
+  return ($Url -ceq 'https://auth.openai.com/codex/device' -or $Url -cmatch '^https://auth\.openai\.com/oauth/authorize\?response_type=code&client_id=app_EMoamEEZ73f0CkXaXp7hrann&redirect_uri=http%3A%2F%2Flocalhost%3A1455%2Fauth%2Fcallback&scope=openid\+profile\+email\+offline_access&code_challenge=[A-Za-z0-9_-]{43}&code_challenge_method=S256&state=[a-f0-9]{32}&id_token_add_organizations=true&codex_cli_simplified_flow=true&originator=pi\z')
+}
+
+function Stop-SubscriptionRelay {
+  param([string]$Relay, [string]$Engine = 'docker', [string]$Runtime = 'docker', [string]$Connection = 'jht-podman', [string]$Text)
+  & { $ErrorActionPreference = 'Continue'; & $Engine stop --time 10 $Relay 2>$null | Out-Null }
+  $running = ((& { $ErrorActionPreference = 'Continue'; & $Engine inspect $Relay --format '{{.State.Running}}' 2>$null }) -join '').Trim()
+  $inspectCode = $LASTEXITCODE
+  if ($inspectCode -eq 0 -and $running -ceq 'false') { return $true }
+  if ($inspectCode -ne 0) {
+    $listed = @(& { $ErrorActionPreference = 'Continue'; & $Engine ps -a --format '{{.Names}}' 2>$null })
+    if ($LASTEXITCODE -eq 0 -and $listed -cnotcontains $Relay) { return $true }
+  }
+  $command = if ($Runtime -ceq 'podman') { "podman --connection $Connection stop --time 10 $Relay" } else { "docker stop --time 10 $Relay" }
+  Write-Warning ($Text.Replace('%s', $command))
+  return $false
+}
+
+function Stop-SubscriptionLoginBridge {
+  if ($script:ChatGptSession -and $script:ChatGptTeam) {
+    & { $ErrorActionPreference = 'Continue'; & docker exec $script:ChatGptTeam node $script:ChatGptHelper --cancel $script:ChatGptSession 2>$null | Out-Null }
+  }
+  if ($script:ChatGptWatcher) {
+    Stop-Job $script:ChatGptWatcher -ErrorAction SilentlyContinue
+    Remove-Job $script:ChatGptWatcher -ErrorAction SilentlyContinue
+    $script:ChatGptWatcher = $null
+  }
+  if ($script:ChatGptRelay) {
+    $connection = if ($env:CONTAINER_CONNECTION) { $env:CONTAINER_CONNECTION } else { 'jht-podman' }
+    if (Stop-SubscriptionRelay -Relay $script:ChatGptRelay -Runtime $ContainerRuntime -Connection $connection -Text (Get-JhtText 'chatgpt_login.cleanup_failed')) { $script:ChatGptRelay = $null }
+  }
+}
+
+function Start-SubscriptionLoginBridge {
+  $script:ChatGptHelper = '/app/cli/src/auth/chatgpt-login.js'
+  $script:ChatGptSession = [Guid]::NewGuid().ToString('N')
+  $script:ChatGptRelay = 'jht-chatgpt-' + $script:ChatGptSession
+  $script:ChatGptEnv = @()
+  try {
+    $script:ChatGptTeam = Get-RunningComposeServiceId 'jht'
+    if (-not $script:ChatGptTeam -or $script:ChatGptTeam -cnotmatch '^[0-9a-f]{12,64}\z') { return }
+    $dockerPath = (Get-Command docker -CommandType Application -ErrorAction Stop | Select-Object -First 1).Source
+    $script:ChatGptWatcher = Start-Job -ArgumentList $dockerPath, $script:ChatGptTeam, $script:ChatGptHelper, $script:ChatGptSession, $script:ChatGptRelay, (${function:Test-SubscriptionLoginUrl}.ToString()), (${function:Stop-SubscriptionRelay}.ToString()), (Get-JhtText 'chatgpt_login.cleanup_failed'), $ContainerRuntime, $env:CONTAINER_CONNECTION -ScriptBlock {
+      param($Engine, $Team, $Helper, $Session, $Relay, $UrlCheck, $StopBody, $CleanupText, $Runtime, $Connection)
+      Set-Item Function:Test-SubscriptionLoginUrl ([ScriptBlock]::Create($UrlCheck))
+      Set-Item Function:Stop-SubscriptionRelay ([ScriptBlock]::Create($StopBody))
+      $ErrorActionPreference = 'Continue'
+      $OutputEncoding = New-Object System.Text.UTF8Encoding($false)
+      $prepared = $false; $openedAuth = $false; $openedDevice = $false
+      while ($true) {
+        $url = ((& $Engine exec $Team node $Helper --request $Session 2>$null) -join '').Trim()
+        if ($url -ceq 'probe' -and -not $prepared) {
+          $prepared = $true; $method = 'device_code'
+          $language = ((& $Engine exec $Team node $Helper --language 2>$null) -join '').Trim()
+          if ($language -cnotmatch '^(en|it|hu|de|es|fr|pt)\z') { $language = 'en' }
+          $image = ((& $Engine inspect $Team --format '{{.Image}}' 2>$null) -join '').Trim()
+          if ($LASTEXITCODE -eq 0 -and $image) {
+            & $Engine run -d --rm --pull=never -e "JHT_LANG=$language" --name $Relay --publish '127.0.0.1:1455:1455' --read-only --tmpfs '/tmp:rw,noexec,nosuid,size=1m' --cap-drop ALL --security-opt no-new-privileges --log-driver none --user '1001:1001' --entrypoint node $image $Helper --relay 2>$null | Out-Null
+            if ($LASTEXITCODE -eq 0) {
+              foreach ($attempt in 1..5) {
+                & $Engine exec $Relay node $Helper --health 2>$null | Out-Null
+                if ($LASTEXITCODE -eq 0) { $method = 'browser'; break }
+                Start-Sleep -Milliseconds 200
+              }
+            }
+          }
+          if ($method -ceq 'device_code') { $null = Stop-SubscriptionRelay -Relay $Relay -Engine $Engine -Runtime $Runtime -Connection $Connection -Text $CleanupText }
+          & $Engine exec $Team node $Helper --mode $Session $method 2>$null | Out-Null
+        }
+        $openUrl = $false
+        if (Test-SubscriptionLoginUrl $url) {
+          if ($url -ceq 'https://auth.openai.com/codex/device') {
+            if (-not $openedDevice) { $openedDevice = $true; $openUrl = $true }
+          } elseif (-not $openedAuth) {
+            $openedAuth = $true; $openUrl = $true
+            $state = (($url -split '&state=')[1] -split '&')[0]
+            & $Engine exec $Relay node $Helper --arm $state 2>$null | Out-Null
+          }
+        }
+        if ($openUrl) { try { Start-Process -FilePath $url -ErrorAction Stop | Out-Null } catch { } }
+        if ($prepared) {
+          $callback = ((& $Engine exec $Relay node $Helper --relay-read 2>$null) -join '').Trim()
+          if ($callback -cmatch '^[A-Za-z0-9_-]+\z') { $callback | & $Engine exec -i $Team node $Helper --accept $Session 2>$null | Out-Null }
+        }
+        Start-Sleep -Milliseconds 500
+      }
+    }
+    $script:ChatGptEnv = @('-e', "JHT_CHATGPT_LOGIN_SESSION=$script:ChatGptSession", '-e', 'JHT_CHATGPT_LOGIN_METHOD=bridge')
+  } catch {
+    # The CLI defaults to device_code: observer errors never block an API-key or headless setup.
+    $script:ChatGptEnv = @()
+  }
+}
+
 switch ($Sub) {
   { $_ -in @('-h', '--help', '') } {
     Invoke-HelpWithoutDocker '--help'
@@ -8381,6 +8499,21 @@ switch ($Sub) {
     break
   }
 
+  'login' {
+    if ($Rest.Count -ne 1 -or $Rest[0] -cne 'chatgpt') { throw (Get-JhtText 'chatgpt_login.usage') }
+    Require-ComposeFile
+    Require-Docker
+    Ensure-Up
+    try {
+      Start-SubscriptionLoginBridge
+      if (-not $script:ChatGptTeam) { throw (Get-JhtText 'chatgpt_login.attestation_failed') }
+      $terminalEnv = if (Get-Variable JhtTerminalEnv -ErrorAction SilentlyContinue) { $JhtTerminalEnv } else { @() }
+      & { $ErrorActionPreference = 'Continue'; & docker exec @ExecFlags @terminalEnv @ChatGptEnv $script:ChatGptTeam node $NodeEntry login chatgpt }
+      $loginCode = $LASTEXITCODE
+    } finally { Stop-SubscriptionLoginBridge }
+    exit $loginCode
+  }
+
   # Setup: skip host-setup (non esiste su Windows), delega tutto al wizard
   # Node nel container che leggera' JHT_HOST_TYPE dall'env passato.
   'setup' {
@@ -8404,18 +8537,24 @@ switch ($Sub) {
       $value = [string][Environment]::GetEnvironmentVariable($name)
       if ($canCheck -and $value -and (Test-HostEnvValue -Name $name -Value $value)) { $setupEnv += @('-e', "$name=$value") }
     }
-    if ($null -ne $keyPlan.Key) {
-      # -i only: a pipe is not a terminal. No byte-order mark goes in front of the key (Invoke-NativeWithStdin).
-      try {
-        [string[]]$setupArgs = $keyPlan.Args
-        Invoke-NativeWithStdin { $keyPlan.Key | & docker exec -i @setupEnv $Container node $NodeEntry 'setup' @setupArgs }
-        if ($LASTEXITCODE -eq 0) { Write-Host (Format-JhtText 'line.the_setup_keeps_the_key' ($keyPlan.File)) }
-      } finally {
-        $keyPlan.Key = $null
+    try {
+      Start-SubscriptionLoginBridge
+      $setupEnv += $ChatGptEnv
+      if ($null -ne $keyPlan.Key) {
+        # -i only: a pipe is not a terminal. No byte-order mark goes in front of the key (Invoke-NativeWithStdin).
+        try {
+          [string[]]$setupArgs = $keyPlan.Args
+          Invoke-NativeWithStdin { $keyPlan.Key | & docker exec -i @setupEnv $Container node $NodeEntry 'setup' @setupArgs }
+          if ($LASTEXITCODE -eq 0) { Write-Host (Format-JhtText 'line.the_setup_keeps_the_key' ($keyPlan.File)) }
+        } finally {
+          $keyPlan.Key = $null
+        }
+      } else {
+        & { $ErrorActionPreference = 'Continue'; & docker exec @ExecFlags @setupEnv $Container node $NodeEntry 'setup' @Rest }
       }
-    } else {
-      & { $ErrorActionPreference = 'Continue'; & docker exec @ExecFlags @setupEnv $Container node $NodeEntry 'setup' @Rest }
-    }
+      $setupCode = $LASTEXITCODE
+    } finally { $keyPlan.Key = $null; Stop-SubscriptionLoginBridge }
+    $global:LASTEXITCODE = $setupCode
     if (Test-JhtSetupWizardArgs $Rest) { Remove-JhtSetupOpenFlag }
     break
   }

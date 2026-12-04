@@ -108,7 +108,8 @@ def test_redirected_oauth_never_requests_a_tty():
     assert "$ExecFlags = @('-i')" in flags
     assert "$ExecFlags = @('-it')" in flags
     oauth = text[text.index("# OAuth login:") : text.index("# Setup:", text.index("# OAuth login:"))]
-    assert oauth.count("docker exec @ExecFlags") == 3
+    # three provider logins and the one-command ChatGPT sign-in, which sits between them and the setup
+    assert oauth.count("docker exec @ExecFlags") == 4
     assert "docker exec -it" not in oauth
 
 
