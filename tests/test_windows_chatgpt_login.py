@@ -70,7 +70,11 @@ try {
     $mode = [IO.File]::ReadAllText((Join-Path $env:FAKE_STATE 'mode'))
     if (($env:FAKE_BUSY -eq '1' -or $env:FAKE_DEAD -eq '1') -and $mode -notmatch ' device_code$') { throw 'no device fallback' }
     if ($env:FAKE_BUSY -ne '1' -and $env:FAKE_DEAD -ne '1' -and $mode -notmatch ' browser$') { throw 'no browser flow' }
-    Start-Sleep -Milliseconds 1800
+    # the observer opens the page on its next round: waited for, not given a fixed time a loaded machine may exceed
+    $deadline = [DateTime]::UtcNow.AddSeconds(20)
+    while (-not (Test-Path $env:OPENED) -and [DateTime]::UtcNow -lt $deadline) { Start-Sleep -Milliseconds 100 }
+    Trace 'page-opened'
+    Start-Sleep -Milliseconds 300
   } else { Start-Sleep -Milliseconds 1800 }
   throw 'synthetic login error'
 } catch {
