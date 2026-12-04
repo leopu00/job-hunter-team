@@ -616,6 +616,9 @@ function Remove-JhtSetupOpenFlag { }
 function Write-JhtToolsNotice { param([switch]$Kick) }
 # the timezone question of a setup on a terminal (its own tests): not what this case is about
 function Resolve-JhtUserTimezone { param([string[]]$SetupArgs) }
+# the host observer of the ChatGPT sign-in (its own tests: test_windows_chatgpt_login.py): not what this case is about
+function Start-SubscriptionLoginBridge { $script:ChatGptEnv = @() }
+function Stop-SubscriptionLoginBridge { }
 $Sub = 'setup'; $Rest = @('--x', 'value with spaces')
 $ExecFlags = @('-i'); $Container = 'jht'; $NodeEntry = '/app/cli/bin/jht.js'
 $dispatch = @($ast.FindAll({ param($n)
