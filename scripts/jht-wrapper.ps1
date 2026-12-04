@@ -8517,8 +8517,7 @@ switch ($Sub) {
     try {
       Start-SubscriptionLoginBridge
       if (-not $script:ChatGptTeam) { throw (Get-JhtText 'chatgpt_login.attestation_failed') }
-      $terminalEnv = if (Get-Variable JhtTerminalEnv -ErrorAction SilentlyContinue) { $JhtTerminalEnv } else { @() }
-      & { $ErrorActionPreference = 'Continue'; & docker exec @ExecFlags @terminalEnv @ChatGptEnv $script:ChatGptTeam node $NodeEntry login chatgpt }
+      & { $ErrorActionPreference = 'Continue'; & docker exec @ExecFlags @JhtTerminalEnv @ChatGptEnv $script:ChatGptTeam node $NodeEntry login chatgpt }
       $loginCode = $LASTEXITCODE
     } finally { Stop-SubscriptionLoginBridge }
     exit $loginCode
