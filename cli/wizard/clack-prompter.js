@@ -4,7 +4,8 @@
  * Wrapper su @clack/prompts + picocolors per UI terminale.
  */
 
-import {
+import clack from '../src/lib/clack-ui.js';
+const {
   cancel,
   confirm,
   intro,
@@ -17,7 +18,7 @@ import {
   text,
   note,
   log,
-} from '@clack/prompts';
+} = clack;
 import pc from 'picocolors';
 import { WizardCancelledError } from './prompts.js';
 import { t } from './i18n.js';

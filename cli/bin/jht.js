@@ -29,6 +29,7 @@
  */
 
 import { installWarningFilter } from '../src/lib/quiet-warnings.js';
+import '../src/lib/terminal-init.js';
 installWarningFilter();
 
 /** Argomenti senza opzioni: `['cloud', 'daemon']` per `jht cloud daemon -v`. */

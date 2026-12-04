@@ -12,6 +12,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { terminalTemplate } from '../src/lib/terminal-symbols.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -87,7 +88,7 @@ export function t(key) {
   const lang = resolveLang();
   const cat = loadCatalog(lang);
   const v = cat[key];
-  if (typeof v === 'string') return v;
+  if (typeof v === 'string') return terminalTemplate(v);
   return key;
 }
 
@@ -111,7 +112,7 @@ export function tf(key, ...args) {
  */
 export function tfIn(lang, key, ...args) {
   const cat = loadCatalog(VALID_LANGS.has(lang) ? lang : resolveLang());
-  let template = typeof cat[key] === 'string' ? cat[key] : key;
+  let template = typeof cat[key] === 'string' ? terminalTemplate(cat[key]) : key;
   for (const a of args) {
     template = template.replace(/%[ds]/, String(a));
   }

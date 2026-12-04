@@ -1,7 +1,7 @@
 import { rm, access, readdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { homedir } from 'node:os'
-import * as clack from '@clack/prompts'
+import clack from '../lib/clack-ui.js'
 import pc from 'picocolors'
 import { JHT_HOME } from '../jht-paths.js';
 import { isInteractive } from './_colors.js'

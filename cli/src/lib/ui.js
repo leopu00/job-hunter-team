@@ -15,12 +15,13 @@
  * cannot draw them. The text of a screen is not here: it comes from the command (and, later, from the language).
  */
 import { c } from '../commands/_colors.js';
+import { usesAsciiPresentation } from './terminal-symbols.js';
 
 const MARKS = { ok: '✓', warn: '!', fail: '✗', info: '·', arrow: '→', ellipsis: '…' };
 const ASCII_MARKS = { ok: '+', warn: '!', fail: 'x', info: '-', arrow: '->', ellipsis: '...' };
 
 export function marks() {
-  return process.env.JHT_ASCII === '1' ? ASCII_MARKS : MARKS;
+  return process.env.JHT_ASCII === '1' || usesAsciiPresentation() ? ASCII_MARKS : MARKS;
 }
 
 const ANSI = /\u001b\[[0-9;?]*[A-Za-z]/g;
@@ -55,7 +56,7 @@ export function padEnd(text, width) {
 }
 
 export function title(text, detail) {
-  return ['', `  ${c.bold(text)}${detail ? c.gray(` · ${detail}`) : ''}`, ''].join('\n');
+  return ['', `  ${c.bold(text)}${detail ? c.gray(` ${marks().info} ${detail}`) : ''}`, ''].join('\n');
 }
 
 /** Words to lines of at most `max` columns (a word longer than that stays whole). */
@@ -129,7 +130,8 @@ export function table(columns, rows, { width = terminalWidth(), indent = 2, gap 
   const line = (cells) =>
     `${' '.repeat(indent)}${cells.map((cell, k) => (k === cells.length - 1 ? truncate(cell ?? '', widths[k]) : padEnd(truncate(cell ?? '', widths[k]), widths[k]))).join(' '.repeat(gap))}`.trimEnd();
   const pick = (r) => keep.map((i) => r[i] ?? '');
-  const rule = `${' '.repeat(indent)}${widths.map((w) => '─'.repeat(w)).join(' '.repeat(gap))}`;
+  const ruleChar = process.env.JHT_ASCII === '1' || usesAsciiPresentation() ? '-' : '─';
+  const rule = `${' '.repeat(indent)}${widths.map((w) => ruleChar.repeat(w)).join(' '.repeat(gap))}`;
   return [line(cols.map((col) => c.gray(col.label))), c.gray(rule), ...rows.map((r) => line(pick(r)))].join('\n');
 }
 
