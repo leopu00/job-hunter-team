@@ -1,5 +1,6 @@
 """Host browser allowlist and relay lifecycle in both native PowerShell engines."""
 import os
+import re
 import subprocess
 from pathlib import Path
 
@@ -10,6 +11,7 @@ from windows_native_fakes import ENGINE_CHECK, WINDOWS, assert_engine, install_f
 ROOT = Path(__file__).resolve().parent.parent
 FAKE = r'''#!/bin/sh
 printf '%s\n' "$*" >> "$FAKE_STATE/calls"
+[ -z "${BASH_VERSION:-}" ] || printf '%(%T)T fake %s\n' -1 "$*" >> "$FAKE_STATE/trace"
 case "$1" in
  inspect) case "$*" in *State.Running*) case "$FAKE_CLEANUP" in running) printf true ;; unknown|gone|listed) printf '%s\n' "$2" > "$FAKE_STATE/relay-ref"; exit 1 ;; *) printf false ;; esac ;; *) printf 'sha256:synthetic-core-image\n' ;; esac ;;
  ps) [ "$FAKE_CLEANUP" != unknown ] || exit 1; if [ "$FAKE_CLEANUP" = listed ]; then cat "$FAKE_STATE/relay-ref"; fi ;;
@@ -26,6 +28,8 @@ esac
 '''
 HARNESS = r'''
 $ErrorActionPreference = 'Stop'
+function Trace { param($Step) [IO.File]::AppendAllText((Join-Path $env:FAKE_STATE 'trace'), ([DateTime]::Now.ToString('HH:mm:ss.fff') + ' harness ' + $Step + [Environment]::NewLine)) }
+Trace 'begin'
 $tokens = $null; $errors = $null
 $ast = [System.Management.Automation.Language.Parser]::ParseFile($env:JHT_UNDER_TEST, [ref]$tokens, [ref]$errors)
 if ($errors.Count) { throw "parse: $($errors[0])" }
@@ -50,7 +54,9 @@ $Container = 'untrusted-name-must-not-be-used'
 $ContainerRuntime = if ($env:FAKE_CLEANUP -eq 'unknown') { 'podman' } else { 'docker' }
 $env:CONTAINER_CONNECTION = 'test-machine'
 try {
+  Trace 'bridge-start'
   Start-SubscriptionLoginBridge
+  Trace 'bridge-started'
   if ($env:FAKE_OBSERVER_ERROR -eq '1') {
     if ($script:ChatGptEnv.Count) { throw 'observer failure did not fall back' }
   } elseif ($env:FAKE_PROBE -eq '1') {
@@ -69,7 +75,7 @@ try {
   throw 'synthetic login error'
 } catch {
   if ($_.Exception.Message -ne 'synthetic login error') { throw }
-} finally { Stop-SubscriptionLoginBridge }
+} finally { Trace 'bridge-stop'; Stop-SubscriptionLoginBridge; Trace 'bridge-stopped' }
 if ($script:ChatGptWatcher) { throw 'observer retained' }
 if ($env:FAKE_CLEANUP -in @('stopped','gone')) { if ($script:ChatGptRelay) { throw 'stopped relay retained' } }
 else { if (-not $script:ChatGptRelay) { throw 'running or unknown relay was forgotten' }; [Console]::Out.WriteLine('RELAY_RETAINED=' + $script:ChatGptRelay) }
@@ -97,9 +103,26 @@ def test_chatgpt_host_allowlist_and_core_relay_cleanup(tmp_path, busy, dead, pro
            "FAKE_BUSY": str(int(busy)), "FAKE_DEAD": str(int(dead)), "FAKE_PROBE": str(int(probe)),
            "FAKE_CLEANUP": cleanup, "FAKE_OBSERVER_ERROR": str(int(observer_error)), "AUTH_URL": auth_url, "OPENED": str(tmp_path / "opened"), "JHT_ENGINE_FILE": str(engine),
            "JHT_UNDER_TEST": str(ROOT / "scripts/jht-wrapper.ps1")}
-    done = subprocess.run([*powershell_argv(), "-File", str(harness)], env=env, capture_output=True, text=True, timeout=60)
+    # Output goes to files, not pipes: a process the case leaves behind then cannot keep the test waiting on a pipe, and on a
+    # timeout the whole tree is ended and the trace of the steps (the harness's and the fake's, with their times) is shown.
+    out_path, err_path = tmp_path / "stdout.txt", tmp_path / "stderr.txt"
+    with open(out_path, "w", encoding="utf-8") as out, open(err_path, "w", encoding="utf-8") as err:
+        process = subprocess.Popen([*powershell_argv(), "-File", str(harness)], env=env, stdin=subprocess.DEVNULL, stdout=out, stderr=err)
+        try:
+            process.wait(timeout=90)
+        except subprocess.TimeoutExpired:
+            if WINDOWS:
+                subprocess.run(["taskkill", "/F", "/T", "/PID", str(process.pid)], capture_output=True, timeout=30)
+            else:
+                process.kill()
+            process.wait(timeout=30)
+            trace = (state / "trace").read_text(encoding="utf-8", errors="replace") if (state / "trace").exists() else "no trace"
+            pytest.fail("the case did not end in 90 s. Trace:\n" + trace)
+    done = subprocess.CompletedProcess(process.args, process.returncode, out_path.read_text(encoding="utf-8", errors="replace"),
+                                       err_path.read_text(encoding="utf-8", errors="replace"))
+    trace = (state / "trace").read_text(encoding="utf-8", errors="replace") if (state / "trace").exists() else "no trace"
     assert_engine(engine, done.stderr)
-    assert done.returncode == 0, done.stdout + done.stderr
+    assert done.returncode == 0, done.stdout + done.stderr + "\nTrace:\n" + trace
     calls = (state / "calls").read_text().splitlines()
     launches = [line for line in calls if line.startswith("run ")]
     if not probe:
@@ -117,7 +140,10 @@ def test_chatgpt_host_allowlist_and_core_relay_cleanup(tmp_path, busy, dead, pro
     assert any(" --cancel " in line for line in calls)
 
     if cleanup not in ['stopped', 'gone']:
-        assert 'Il relay del login ChatGPT potrebbe essere ancora acceso.' in done.stdout + done.stderr
+        # Windows PowerShell 5.1 wraps a warning at the width of its output when that is not a console: the words are
+        # compared with any run of blanks as one space.
+        said = re.sub(r"\s+", " ", done.stdout + done.stderr)
+        assert 'Il relay del login ChatGPT potrebbe essere ancora acceso.' in said
         retained = next(line.split('=', 1)[1] for line in done.stdout.splitlines() if line.startswith('RELAY_RETAINED='))
         command = 'podman --connection test-machine stop --time 10' if cleanup == 'unknown' else 'docker stop --time 10'
-        assert command + ' ' + retained in done.stdout + done.stderr
+        assert command + ' ' + retained in said
