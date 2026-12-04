@@ -14,6 +14,7 @@
     "test": "node --test \"tests/*.test.mjs\""
   },
   "dependencies": {
+    "@clack/core": "0.5.0",
     "@clack/prompts": "^0.11.0",
     "@supabase/supabase-js": "^2.108.2",
     "commander": "^13.1.0",
