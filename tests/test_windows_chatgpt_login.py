@@ -53,6 +53,15 @@ function Start-Job {
 $Container = 'untrusted-name-must-not-be-used'
 $ContainerRuntime = if ($env:FAKE_CLEANUP -eq 'unknown') { 'podman' } else { 'docker' }
 $env:CONTAINER_CONNECTION = 'test-machine'
+# Under Windows PowerShell 5.1 the first program a background job starts in a profile Windows has never used took 19.6 s
+# on the hosted runner, and 0.2 s from the second job on (measured with a probe; PowerShell 7 does not show it). Every
+# case has a profile of its own, so one job pays that wait here: it is the machine's, not the bridge's, and is not timed.
+if ($env:OS -eq 'Windows_NT') {
+  $warm = Microsoft.PowerShell.Core\Start-Job -ArgumentList $env:ComSpec -ScriptBlock { param($c) & $c /c exit 0 }
+  $null = Wait-Job $warm -Timeout 180
+  Remove-Job $warm -Force -ErrorAction SilentlyContinue
+  Trace 'first-job-done'
+}
 try {
   Trace 'bridge-start'
   Start-SubscriptionLoginBridge
@@ -113,7 +122,7 @@ def test_chatgpt_host_allowlist_and_core_relay_cleanup(tmp_path, busy, dead, pro
     with open(out_path, "w", encoding="utf-8") as out, open(err_path, "w", encoding="utf-8") as err:
         process = subprocess.Popen([*powershell_argv(), "-File", str(harness)], env=env, stdin=subprocess.DEVNULL, stdout=out, stderr=err)
         try:
-            process.wait(timeout=90)
+            process.wait(timeout=300)
         except subprocess.TimeoutExpired:
             if WINDOWS:
                 subprocess.run(["taskkill", "/F", "/T", "/PID", str(process.pid)], capture_output=True, timeout=30)
@@ -121,7 +130,7 @@ def test_chatgpt_host_allowlist_and_core_relay_cleanup(tmp_path, busy, dead, pro
                 process.kill()
             process.wait(timeout=30)
             trace = (state / "trace").read_text(encoding="utf-8", errors="replace") if (state / "trace").exists() else "no trace"
-            pytest.fail("the case did not end in 90 s. Trace:\n" + trace)
+            pytest.fail("the case did not end in 300 s. Trace:\n" + trace)
     done = subprocess.CompletedProcess(process.args, process.returncode, out_path.read_text(encoding="utf-8", errors="replace"),
                                        err_path.read_text(encoding="utf-8", errors="replace"))
     trace = (state / "trace").read_text(encoding="utf-8", errors="replace") if (state / "trace").exists() else "no trace"
