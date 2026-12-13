@@ -25,7 +25,8 @@ test('a key the provider refuses: the provider, the reason and the command that 
   assert.match(text, / assistente is blocked: GLM \(Z\.ai\) rejected the API key \(wrong, expired or revoked\)\./);
   assert.match(text, /jht setup --non-interactive --provider glm --harness pi --api-key-file <file>/);
   assert.match(text, /--api-key-stdin/);
-  assert.match(text, /jht team stop, jht team start/);
+  // `jht team stop` alone leaves the Assistente on, with the old key
+  assert.match(text, /jht team stop, jht team stop assistente, jht team start/);
 });
 
 test('the same words on every system: nothing in the line depends on the host', () => {
