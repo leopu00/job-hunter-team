@@ -13,18 +13,23 @@ function json(file) {
 }
 function applies(home) {
   const c = json(path.join(home, "jht.config.json")), b = c.team?.budget;
-  return c.providers?.[c.active_provider]?.auth_method === "api_key" && typeof b?.usd === "number" && b.usd > 0 &&
-    json(path.join(home, "state/first-run.json")).phase === "burst" ? c : null;
+  if (c.providers?.[c.active_provider]?.auth_method !== "api_key" || typeof b?.usd !== "number" || !(b.usd > 0)) return null;
+  let run;
+  // No first run on record is not a burst; a file that is there and cannot be read still waits.
+  try { run = json(path.join(home, "state/first-run.json")); } catch (e) { if (e.code === "ENOENT") return null; throw e; }
+  return run.phase === "burst" ? c : null;
 }
 function key(c) { const b = c.team.budget; return [b.usd, b.saved_at || b.starts_at, b.duration_minutes || b.ends_at]; }
 function number(x) { if (typeof x !== "number" || !Number.isFinite(x) || x < 0) throw Error("invalid number"); return x; }
 function decide(d, role, active, calls, policy = {}) {
   const usd = number(d.usd);
   const cost = r => Math.max(FALLBACK, number(d.last[r] ?? FALLBACK));
+  // A queue the brake could not count is held as waiting work: the share stays reserved, and nobody waits on the count.
+  const waiting = r => d.queues[r] == null ? 1 : number(d.queues[r]);
   let reserve = 0;
   for (const r of ["analista", "scorer"]) {
     if (r === role) continue;
-    const needed = number(d.queues[r]) > 0 || (r === "scorer" && d.queues.analista > 0);
+    const needed = waiting(r) > 0 || (r === "scorer" && waiting("analista") > 0);
     const share = number(policy[r + "_share"] ?? SHARE);
     if (share >= 1) throw Error("invalid share");
     reserve += needed ? Math.max(0, usd * share - number(d.paid[r] ?? 0)) : Math.min(cost(r), usd * 0.1);

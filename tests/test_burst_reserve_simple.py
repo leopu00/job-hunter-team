@@ -302,3 +302,33 @@ def test_real_launcher_keeps_original_per_session_lock_outside_dollar_mode(world
     assert result.returncode==1 and 'REACHED_DISK_GUARD' in result.stdout,result.stderr
     assert (world['home']/'locks/start-SCOUT-2.lock').exists()
     assert not (world['home']/'locks/start-SCOUT.lock').exists()
+
+
+def test_a_queue_the_brake_could_not_count_keeps_its_share_instead_of_stopping_the_role(world):
+    data = world['snapshot']['pipeline']
+    data.update(spent=0, paid={}, queues={'analista': None, 'scorer': None})
+    result = policy(data)
+    assert result['allowed'] and result['reserve'] == pytest.approx(2.5)
+    save(world)
+    answer = node('process.stdout.write(JSON.stringify(require(process.argv[1]).check("scout")));')
+    assert answer['allowed'] and 'retry' not in answer
+
+
+def test_no_first_run_on_record_is_not_a_burst_and_an_unreadable_one_still_waits(world):
+    run = world['home'] / 'state/first-run.json'
+    run.unlink()
+    code = 'const m=require(process.argv[1]);process.stdout.write(JSON.stringify([m.check("scout"),m.stage("stage")]));'
+    assert node(code) == [{'allowed': True}, {'allowed': True}]
+    run.write_text('{')
+    assert node(code)[0] == {'allowed': False, 'retry': True, 'reason': 'snapshot-unavailable'}
+
+
+def test_an_error_inside_the_gate_never_breaks_the_request_of_the_agent(world):
+    code = '''(async()=>{const fs=require('node:fs'),h={};require(process.argv[2])({on:(n,f)=>h[n]=f});
+const real=fs.lstatSync;let thrown=0;
+const ctx={get abort(){thrown++;throw Error('host context failed');}};
+fs.writeFileSync(process.env.JHT_HOME+'/logs/daily-halt.flag',JSON.stringify({reason:'pi_spend_cap'}));
+const answer=await h.before_provider_request({},ctx);
+process.stdout.write(JSON.stringify({thrown,answer:answer===undefined}));})().catch(e=>{console.error(e);process.exitCode=1;});'''
+    (world['home'] / 'logs').mkdir()
+    assert node(code, GATE, timeout=5) == {'thrown': 1, 'answer': True}

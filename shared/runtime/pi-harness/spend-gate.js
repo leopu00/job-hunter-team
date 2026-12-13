@@ -202,28 +202,32 @@ module.exports = function spendGate(pi) {
   pi.on("agent_end", () => { ended = Date.now() / 1000; });
   pi.on("session_shutdown", () => { shutdown = true; });
   pi.on("before_provider_request", async (_event, ctx) => {
-    const role = agentName().split("-")[0];
-    let stop = false, previousReason = "";
-    while (!shutdown) {
-      if (paused() || standby() || queued()) { stop = true; break; }
-      const d = reserve.check(role, calls + 1, ended);
-      const wait = d.retry || !d.allowed || (d.near && d.at <= ended);
-      if (!wait) {
-        if (d.allowed) {
-          if (paused() || standby() || queued()) { stop = true; break; }
-          if (d.at) calls = d.calls;
-          break;
+    try {
+      const role = agentName().split("-")[0];
+      let stop = false, previousReason = "";
+      while (!shutdown) {
+        if (paused() || standby() || queued()) { stop = true; break; }
+        const d = reserve.check(role, calls + 1, ended);
+        const wait = d.retry || !d.allowed || (d.near && d.at <= ended);
+        if (!wait) {
+          if (d.allowed) {
+            if (paused() || standby() || queued()) { stop = true; break; }
+            if (d.at) calls = d.calls;
+            break;
+          }
+          stop = true;
         }
-        stop = true;
+        if (d.reason !== previousReason) logLine({ event: "burst_wait", reason: d.reason });
+        previousReason = d.reason;
+        if (stop) break;
+        await new Promise(resolve => setTimeout(resolve, 500));
       }
-      if (d.reason !== previousReason) logLine({ event: "burst_wait", reason: d.reason });
-      previousReason = d.reason;
-      if (stop) break;
-      await new Promise(resolve => setTimeout(resolve, 500));
-    }
-    if ((stop || shutdown) && typeof ctx?.abort === "function") {
-      logLine({ event: "request_stopped" });
-      ctx.abort();
+      if ((stop || shutdown) && typeof ctx?.abort === "function") {
+        logLine({ event: "request_stopped" });
+        ctx.abort();
+      }
+    } catch (_error) {
+      /* never break the request of the agent */
     }
     return undefined;
   });
