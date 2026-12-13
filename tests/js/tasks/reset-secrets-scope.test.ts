@@ -30,14 +30,14 @@ function homeWithProfile() {
   return home;
 }
 
-function reset(home: string, scope: string, deps?: string) {
+function reset(home: string, scope: string, deps?: string, extra: Record<string, string> = {}) {
   return spawnSync(
     process.execPath,
     ["--input-type=module", "-e",
       "import { Command } from 'commander'; import { registerResetCommand } from './src/commands/reset.js'; " +
       "const p = new Command(); registerResetCommand(p); " +
       `await p.parseAsync(['node','jht','reset','--scope','${scope}','--non-interactive','--confirm-reset']);`],
-    { cwd: CLI, encoding: "utf-8", env: { ...process.env, JHT_HOME: home, ...(deps ? { JHT_DEPS_PREFIX: deps } : {}) } },
+    { cwd: CLI, encoding: "utf-8", env: { ...process.env, JHT_LANG: "en", JHT_HOME: home, ...(deps ? { JHT_DEPS_PREFIX: deps } : {}), ...extra } },
   );
 }
 
@@ -118,6 +118,98 @@ describe("jht reset e secrets/linkedin-profile", () => {
     } finally {
       fs.rmSync(home, { recursive: true, force: true });
       fs.rmSync(deps, { recursive: true, force: true });
+    }
+  });
+});
+
+const asUser = process.platform === "win32" || process.getuid?.() === 0 ? it.skip : it; // root writes where the bits say no
+
+describe("what is said is what happened", () => {
+  // in the container the folder is the mount /jht_home, under a root the team cannot write: it can be emptied, never removed
+  asUser("full empties a folder that cannot be removed itself, and keeps it", () => {
+    const parent = fs.mkdtempSync(path.join(os.tmpdir(), "jht-reset-mount-"));
+    const home = path.join(parent, "jht_home");
+    fs.renameSync(homeWithProfile(), home);
+    fs.chmodSync(parent, 0o555);
+    try {
+      const run = reset(home, "full");
+      expect(run.stdout + run.stderr).toContain("Reset finished");
+      expect(run.status).toBe(0);
+      expect(fs.readdirSync(home)).toEqual([]);
+    } finally {
+      fs.chmodSync(parent, 0o755);
+      fs.rmSync(parent, { recursive: true, force: true });
+    }
+  });
+
+  for (const scope of ["creds", "full"]) {
+    asUser(`${scope}: a file that resists is named, the rest goes, and the exit is an error, never the 20 of the wrapper`, () => {
+      const home = homeWithProfile();
+      const locked = path.join(home, "secrets", "linkedin-profile");
+      fs.chmodSync(locked, 0o500);
+      try {
+        const run = reset(home, scope, undefined, { JHT_HOST_RESET_PROTOCOL: "1" });
+        const out = run.stdout + run.stderr;
+        expect(run.status).toBe(1);
+        expect(out).toContain("NOT deleted: ~/.jht/secrets/");
+        expect(out).toContain("The saved mail password, the Telegram tokens and the logins of the portals were NOT deleted either");
+        expect(out).toContain("Reset not finished");
+        expect(out).not.toContain("Reset finished");
+        expect(out).not.toContain("Deleted: ~/.jht/secrets/");
+        expect(fs.existsSync(path.join(locked, "Cookies"))).toBe(true);
+        expect(fs.existsSync(path.join(home, "jht.config.json"))).toBe(false);
+        expect(fs.existsSync(path.join(home, "credentials"))).toBe(false);
+      } finally {
+        fs.chmodSync(locked, 0o700);
+        fs.rmSync(home, { recursive: true, force: true });
+      }
+    });
+  }
+
+  it("the question and the result are in the person's language, also after the file that says which is gone", () => {
+    const home = homeWithProfile();
+    fs.writeFileSync(path.join(home, "i18n-prefs.json"), JSON.stringify({ locale: "it" }));
+    try {
+      const run = reset(home, "full");
+      expect(run.stdout + run.stderr).toContain("tutto quello che c'è in ~/.jht verrà cancellato per sempre");
+      expect(run.stdout + run.stderr).toContain("Reset finito");
+    } finally {
+      fs.rmSync(home, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("the sign-in of the AI provider", () => {
+  const signin = fs.readFileSync(path.resolve(__dirname, "../../../shared/skills/provider_signin.py"), "utf-8");
+  const closed = signin.slice(signin.indexOf("CREDENTIAL_FILES: dict"), signin.indexOf("# The names the config may hold"));
+  const files = [...closed.matchAll(/"(\.[\w./-]+)"/g)].map((m) => m[1]);
+
+  it("the list of the reset is the one of provider_signin.py", async () => {
+    const { PROVIDER_SIGNIN_FILES } = await import("../../../cli/src/commands/reset.js");
+    expect(files.length).toBeGreaterThan(10);
+    expect([...PROVIDER_SIGNIN_FILES].sort()).toEqual([...files].sort());
+  });
+
+  it("creds removes it, names it, and leaves the rest of those folders", () => {
+    const home = homeWithProfile();
+    for (const file of files) {
+      fs.mkdirSync(path.dirname(path.join(home, file)), { recursive: true });
+      fs.writeFileSync(path.join(home, file), "synthetic");
+    }
+    fs.mkdirSync(path.join(home, ".pi", "agent", "sessions"), { recursive: true });
+    fs.writeFileSync(path.join(home, ".pi", "agent", "sessions", "keep.jsonl"), "{}");
+    fs.writeFileSync(path.join(home, "cloud.json"), "{}");
+    try {
+      const run = reset(home, "creds");
+      expect(run.status).toBe(0);
+      for (const file of files) expect(fs.existsSync(path.join(home, file)), file).toBe(false);
+      expect(run.stdout).toContain("Deleted: ~/.jht/.pi/agent/auth.json");
+      expect(fs.existsSync(path.join(home, ".pi", "agent", "sessions", "keep.jsonl"))).toBe(true);
+      // the one credential it leaves is said, with the command that removes it
+      expect(fs.existsSync(path.join(home, "cloud.json"))).toBe(true);
+      expect(run.stdout).toContain("jht cloud disable");
+    } finally {
+      fs.rmSync(home, { recursive: true, force: true });
     }
   });
 });

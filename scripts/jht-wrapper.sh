@@ -6416,12 +6416,14 @@ remove_broker_reset_data() {
 }
 
 reset_command() {
+  local code=0
   ensure_up
+  # `|| code=$?`, never a bare call: the confirmed reset IS a non-zero exit, and under `set -e` a bare call ends the
+  # wrapper there, with the files gone and the mail password still in its volume.
   docker exec $EXEC_FLAGS \
     -e JHT_HOST_TYPE="$JHT_HOST_TYPE" \
     -e JHT_HOST_RESET_PROTOCOL=1 \
-    "$ATTESTED_CONTAINER_ID" node "$NODE_ENTRY" reset "$@"
-  local code=$?
+    "$ATTESTED_CONTAINER_ID" node "$NODE_ENTRY" reset "$@" || code=$?
   [ "$code" -eq "$HOST_RESET_CONFIRMED_EXIT" ] || return "$code"
   remove_broker_reset_data
 }
