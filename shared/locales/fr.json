@@ -1564,6 +1564,7 @@
   "chatgpt_login.device_unavailable": "La connexion par code d’appareil est indisponible. Continuez avec le lien ChatGPT dans le navigateur.",
   "chatgpt_login.success": "Connexion à ChatGPT terminée.",
   "chatgpt_login.cancelled": "Connexion à ChatGPT annulée. Réessayez avec jht login chatgpt.",
+  "chatgpt_login.pi_not_loaded": "La connexion à ChatGPT ne peut pas démarrer : une partie de Pi, le programme qui fait tourner les agents, ne se charge pas dans cette version de JHT. Mettez à jour avec jht upgrade, puis relancez jht login chatgpt. Le détail est dans ~/.jht/logs/chatgpt-login.log.",
   "chatgpt_login.failed": "Échec de la connexion à ChatGPT. Réessayez avec jht login chatgpt.",
   "chatgpt_login.model": "Modèle : %s",
   "chatgpt_login.next_step": "Connectez-vous ensuite à ChatGPT : jht login chatgpt.",
