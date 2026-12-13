@@ -10,7 +10,7 @@ if __package__ == "shared.skills":
 
 try:
     from apply_flow_constants import (
-        _optional_module, _linkedin_module,
+        _optional_module,
     )
     from apply_flow_ashby import (
         AshbyRecipe,
@@ -23,7 +23,7 @@ try:
     )
 except ImportError:  # package-style import outside the CLI
     from shared.skills.apply_flow_constants import (
-        _optional_module, _linkedin_module,
+        _optional_module,
     )
     from shared.skills.apply_flow_ashby import (
         AshbyRecipe,
@@ -37,9 +37,6 @@ except ImportError:  # package-style import outside the CLI
 
 
 def _recipe_class(platform: str):
-    if platform == "linkedin":
-        module = _linkedin_module()
-        return module.LinkedInEasyApplyRecipe if module is not None else None
     if platform == "generic":
         # A company's own careers form (the fullstack team's apply_generic).
         module = _optional_module("apply_generic")

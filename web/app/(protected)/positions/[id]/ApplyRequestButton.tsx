@@ -7,7 +7,10 @@ import { createPortal } from "react-dom";
 import { useLocale } from "@/lib/use-locale";
 import { makeT } from "@/lib/i18n-dict";
 import { useReadOnlyActions } from "@/lib/read-only-actions";
-import type { ApplyRequestState } from "@/lib/apply-request-rule";
+import {
+  LINKEDIN_READY_REASON,
+  type ApplyRequestState,
+} from "@/lib/apply-request-rule";
 import { WEB_DAILY_CAP, queuedTomorrowAt } from "@/lib/apply-web-cap";
 import { canReauth, currentUserId, startReauth } from "@/lib/reauth";
 import { takeReauthIntent, type ReauthTake } from "@/lib/reauth-intent";
@@ -196,9 +199,21 @@ export function refusalText(t: Translate, error: string | null): string | null {
   return null;
 }
 
+/** On LinkedIn JHT never sends: the same button, with the words of who prepares and who applies. */
+const LINKEDIN_WORDS = new Set([
+  "title",
+  "available_desc",
+  "authorise",
+  "confirm_title",
+  "confirm_body",
+  "confirm_yes",
+  "authorised_desc",
+]);
+
 export function ApplyRequestView({
   state,
-  t,
+  t: words,
+  linkedin = false,
   busy = false,
   error = null,
   confirming = false,
@@ -214,6 +229,8 @@ export function ApplyRequestView({
   portal?: (dialog: ReactNode) => ReactNode;
   state: ApplyRequestState;
   t: Translate;
+  /** The posting is on LinkedIn: the person applies by hand. */
+  linkedin?: boolean;
   busy?: boolean;
   error?: string | null;
   confirming?: boolean;
@@ -232,6 +249,8 @@ export function ApplyRequestView({
   onDismiss?: () => void;
   onWithdraw?: () => void;
 }) {
+  const t: Translate = (key) =>
+    words(linkedin && LINKEDIN_WORDS.has(key) ? `linkedin_${key}` : key);
   const readOnly = useReadOnlyActions();
   // L'autorizzazione può restare spenta da sola (con la scrittura del resto della pagina accesa).
   const blocked = readOnly.readOnly;
@@ -282,6 +301,12 @@ export function ApplyRequestView({
       accent = "var(--color-blue)";
       break;
     case "stopped":
+      if (linkedin && state.reason === LINKEDIN_READY_REASON) {
+        description = t("linkedin_ready_desc");
+        accent = "var(--color-green)";
+        actions.push(button(t("withdraw"), onWithdraw, "quiet", "withdraw"));
+        break;
+      }
       description = t("stopped_desc");
       accent = "var(--color-yellow)";
       detail = (
@@ -441,12 +466,15 @@ export function ApplyRequestView({
 export function ApplyRequestButton({
   legacyId,
   state,
+  linkedin = false,
   twoStep: twoStepProp = false,
   authorisedBy = null,
   webSentAt = [],
 }: {
   legacyId: number;
   state: ApplyRequestState;
+  /** The posting is on LinkedIn: JHT prepares, the person applies. */
+  linkedin?: boolean;
   /** Chi ha acceso il flag (`apply_requested_by`): il tetto giornaliero vale per il sito. */
   authorisedBy?: string | null;
   /** Gli istanti delle candidature automatiche partite di recente per autorizzazione del sito. */
@@ -645,6 +673,7 @@ export function ApplyRequestButton({
     <ApplyRequestView
       state={state}
       t={t}
+      linkedin={linkedin}
       busy={sending || isPending}
       error={error}
       queuedTomorrow={queuedTomorrow}

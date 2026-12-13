@@ -18,37 +18,41 @@ from typing import Any, Mapping
 try:
     from apply_flow_constants import (
         LOG, EMAIL_CHANNEL_STATE, MAX_INFERRED_REFUSALS, _CV_REASON,
-        _optional_module, _linkedin_module,
+        _optional_module,
     )
     from apply_flow_errors import (
-        BlockedHuman, FlowDeferred,
+        BlockedHuman,
     )
     from apply_flow_page import (
-        mailto_application_href, is_linkedin_job, _secrets_hidden,
+        mailto_application_href, is_linkedin_address, _secrets_hidden,
     )
     from apply_flow_models import (
         FlowCheckpoint, FlowResult,
     )
+    from apply_flow_defaults import _resolve_db_path
     from apply_flow_recipes import (
-        _linkedin_module, _optional_module,
+        _optional_module,
     )
+    import linkedin_manual
 except ImportError:  # package-style import outside the CLI
     from shared.skills.apply_flow_constants import (
         LOG, EMAIL_CHANNEL_STATE, MAX_INFERRED_REFUSALS, _CV_REASON,
-        _optional_module, _linkedin_module,
+        _optional_module,
     )
     from shared.skills.apply_flow_errors import (
-        BlockedHuman, FlowDeferred,
+        BlockedHuman,
     )
     from shared.skills.apply_flow_page import (
-        mailto_application_href, is_linkedin_job, _secrets_hidden,
+        mailto_application_href, is_linkedin_address, _secrets_hidden,
     )
     from shared.skills.apply_flow_models import (
         FlowCheckpoint, FlowResult,
     )
+    from shared.skills.apply_flow_defaults import _resolve_db_path
     from shared.skills.apply_flow_recipes import (
-        _linkedin_module, _optional_module,
+        _optional_module,
     )
+    from shared.skills import linkedin_manual
 
 
 class FlowStopMixin:
@@ -114,7 +118,8 @@ class FlowStopMixin:
             # the site stops (DIGEST_REASONS) were deferred.  A form question
             # never gets here; it is sent only by the CLOSER's explicit ask.
             try:
-                notices.defer(self.position_id, blocked.reason, self.url)
+                sheet = {"sheet": self._manual_sheet} if getattr(self, "_manual_sheet", "") else {}
+                notices.defer(self.position_id, blocked.reason, self.url, **sheet)
                 return FlowResult("blocked_human", checkpoint.state, blocked.reason)
             except Exception as exc:
                 LOG.error("stop summary unavailable, notifying now: %s", type(exc).__name__)
@@ -334,60 +339,36 @@ class FlowStopMixin:
             )
         return None
 
-    def _linkedin_pause(self, checkpoint: FlowCheckpoint) -> FlowResult | None:
-        """The pause between LinkedIn applications, before any browser opens.
+    def _linkedin_stop(self, checkpoint: FlowCheckpoint, mode: str) -> FlowResult | None:
+        """A vacancy on LinkedIn stops here, before any browser, whatever was authorised (linkedin_manual.py).
 
-        Inside the recipe alone, a throttled run still opened LinkedIn with the
-        account at every turn of the queue, only to be told to wait.  The
-        checkpoint is not touched: nothing happened to the application.  A run
-        after submit_started is recovery, never throttled (its own click just
-        started the pause).
+        The same checks as for a form come first, so what the person gets is ready: the CV, then the facts almost
+        every form asks for. An old run that had already clicked Submit keeps its unknown outcome.
         """
-        if checkpoint.submit_started or not is_linkedin_job(self.url):
+        if not is_linkedin_address(self._queue_url):
             return None
-        module = _linkedin_module()
-        if module is None:
-            return None
-        try:
-            module.LinkedInSession(
-                jht_home=self._jht_home(), db_path=self.db_path, position_id=self.position_id
-            ).assert_interval()
-        except FlowDeferred as deferred:
-            LOG.warning("[apply-flow] DENY %s", deferred.reason)
-            return FlowResult("denied", checkpoint.state, deferred.reason)
-        return None
-
-    def _linkedin_profile_stop(self, checkpoint: FlowCheckpoint) -> FlowResult | None:
-        """Which browser a LinkedIn vacancy opens in, decided before it opens.
-
-        The user's hand-made sign-in (profile) when there is one.  A profile
-        whose session expired stops for the user to sign in by hand again,
-        never a sign-in with Google by the CLOSER; the credentials file, when
-        the user has one, is still the fallback.  A profile another browser
-        holds is a denial the queue retries.
-        """
-        self._linkedin_profile = None
-        if not is_linkedin_job(getattr(self, "_queue_url", "") or self.url):
-            return None
-        module = _linkedin_module()
-        if module is None:
-            return None
-        home = self._jht_home()
-        state = module.profile_state(home)
-        if state == "absent":
-            return None
-        if state == "busy":
-            LOG.warning("[apply-flow] DENY linkedin_profile_busy")
-            return FlowResult("denied", checkpoint.state, "linkedin_profile_busy")
-        if state == "expired" and not module._private_file(module._home_path(home, module.CREDENTIALS_FILE)):
-            return self._block(
-                checkpoint,
-                BlockedHuman(
-                    "linkedin_session_expired",
-                    "The LinkedIn session the user signed in to by hand has expired: "
-                    "sign in again by hand (linkedin_apply.py login --interactive)",
-                    "detect",
-                ),
-            )
-        self._linkedin_profile = module.profile_dir(home)
-        return None
+        if checkpoint.submit_started:
+            if checkpoint.receipt or (checkpoint.handoff_url and not is_linkedin_address(checkpoint.handoff_url)):
+                return None  # only reads or records what a run of before already sent, on the company's site
+            return self._block(checkpoint, BlockedHuman(
+                "submit_outcome_unknown", "A previous process started submit but left no receipt; it will not be clicked again",
+                "submit",
+            ))
+        if checkpoint.answer_request:
+            # A question of the old LinkedIn form: no form is filled any more.
+            self._supersede_request_rows(self._request_schema(checkpoint.answer_request)[0])
+            self._close_answer_request(checkpoint)
+        waiting = self._cv_layout_stop(checkpoint)
+        if waiting is None and mode != "dry_run":
+            waiting = self._essentials_stop(checkpoint, mode)
+        if waiting is not None:
+            return waiting
+        if mode != "dry_run":
+            try:
+                self._manual_sheet = linkedin_manual.write_sheet(
+                    position_id=self.position_id, url=self._queue_url, profile=self.profile, cv_path=self.cv_path,
+                    db_path=Path(_resolve_db_path(self.db_path)),
+                ).name
+            except Exception as exc:
+                LOG.error("the sheet to apply by hand could not be written: %s", type(exc).__name__)
+        return self._block(checkpoint, BlockedHuman(linkedin_manual.REASON, linkedin_manual.DETAIL, "detect"))

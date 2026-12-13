@@ -46,7 +46,7 @@ from typing import Any, Callable, Iterator, Mapping
 if __name__ == "__main__" or __package__ == "shared.skills":
     # Run as a script, this module is `__main__`; a package import has another
     # qualified name. The recipes that live in
-    # their own modules (`linkedin_apply`) import it as `apply_flow`: without
+    # their own modules (`workday_apply`) import it as `apply_flow`: without
     # this line they would get a second copy whose BlockedHuman the flow
     # below never catches.
     sys.modules.setdefault("apply_flow", sys.modules[__name__])
@@ -55,12 +55,12 @@ if __name__ == "__main__" or __package__ == "shared.skills":
 try:
     from apply_flow_constants import (
         LOG, CHECKPOINT_VERSION, SUPPORTED_PLATFORMS, GREENHOUSE_HOSTS,
-        LEVER_HOSTS, LINKEDIN_HOSTS, _LINKEDIN_COUNTRY_HOST, STEP_ORDER,
+        LEVER_HOSTS, LINKEDIN_HOSTS, STEP_ORDER,
         EMAIL_CHANNEL_STATE, CONTACT_FORM_CHANNEL, RECEIPT_CHANNELS, RETRY_LATER_EXIT,
         _MAILTO_CONTROLS_JS, _MAILTO_APPLY_LABEL, _VACANCY_CLOSED_PATTERNS, _NOTICE_CONDITION,
         _NOTICE_DATE_AFTER, _CORE_PATH_FACTS, ANSWER_ORIGINS, _REFUSED_ANSWER_REASONS,
         MAX_INFERRED_REFUSALS, _CV_REASON, _OPTIONAL_IMPORT_ERRORS, _utc_now,
-        _parse_utc, _file_sha256, _optional_module, _linkedin_module,
+        _parse_utc, _file_sha256, _optional_module,
         detect_ats, application_answers, profile_facts, apply_vocabulary,
         page_failure, location_choice, _NOUNS_EN, _NOUNS_IT,
         _NOUNS_DE, _NOUNS_FR, _NOUNS_ES, _NOUNS_PT,
@@ -73,7 +73,7 @@ try:
     from apply_flow_page import (
         _resolve_headless, _normalise_label, _safe_label, _exact_form_text,
         _control_option_labels, vacancy_closed_evidence, vacancy_redirected_away, mailto_application_href,
-        linkedin_vacancy_host, _any_linkedin_host, is_linkedin_job, linkedin_job_url,
+        is_linkedin_address,
         _fill_secret, _secrets_hidden,
     )
     from apply_flow_profile import (
@@ -92,7 +92,7 @@ try:
         AshbyRecipe,
     )
     from apply_flow_recipes import (
-        _linkedin_module, _optional_module, _recipe_class,
+        _optional_module, _recipe_class,
     )
     from apply_flow_greenhouse import (
         GreenhouseRecipe,
@@ -106,12 +106,12 @@ try:
 except ImportError:  # package-style import outside the CLI
     from shared.skills.apply_flow_constants import (
         LOG, CHECKPOINT_VERSION, SUPPORTED_PLATFORMS, GREENHOUSE_HOSTS,
-        LEVER_HOSTS, LINKEDIN_HOSTS, _LINKEDIN_COUNTRY_HOST, STEP_ORDER,
+        LEVER_HOSTS, LINKEDIN_HOSTS, STEP_ORDER,
         EMAIL_CHANNEL_STATE, CONTACT_FORM_CHANNEL, RECEIPT_CHANNELS, RETRY_LATER_EXIT,
         _MAILTO_CONTROLS_JS, _MAILTO_APPLY_LABEL, _VACANCY_CLOSED_PATTERNS, _NOTICE_CONDITION,
         _NOTICE_DATE_AFTER, _CORE_PATH_FACTS, ANSWER_ORIGINS, _REFUSED_ANSWER_REASONS,
         MAX_INFERRED_REFUSALS, _CV_REASON, _OPTIONAL_IMPORT_ERRORS, _utc_now,
-        _parse_utc, _file_sha256, _optional_module, _linkedin_module,
+        _parse_utc, _file_sha256, _optional_module,
         detect_ats, application_answers, profile_facts, apply_vocabulary,
         page_failure, location_choice, _NOUNS_EN, _NOUNS_IT,
         _NOUNS_DE, _NOUNS_FR, _NOUNS_ES, _NOUNS_PT,
@@ -124,7 +124,7 @@ except ImportError:  # package-style import outside the CLI
     from shared.skills.apply_flow_page import (
         _resolve_headless, _normalise_label, _safe_label, _exact_form_text,
         _control_option_labels, vacancy_closed_evidence, vacancy_redirected_away, mailto_application_href,
-        linkedin_vacancy_host, _any_linkedin_host, is_linkedin_job, linkedin_job_url,
+        is_linkedin_address,
         _fill_secret, _secrets_hidden,
     )
     from shared.skills.apply_flow_profile import (
@@ -143,7 +143,7 @@ except ImportError:  # package-style import outside the CLI
         AshbyRecipe,
     )
     from shared.skills.apply_flow_recipes import (
-        _linkedin_module, _optional_module, _recipe_class,
+        _optional_module, _recipe_class,
     )
     from shared.skills.apply_flow_greenhouse import (
         GreenhouseRecipe,

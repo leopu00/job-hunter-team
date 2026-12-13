@@ -508,3 +508,67 @@ describe("il bottone", () => {
     expect(html({ state: { kind: "hidden" } })).toBe("");
   });
 });
+
+describe("a position on LinkedIn: JHT prepares, the person applies", () => {
+  const LANGS = ["it", "en", "hu", "es", "de", "fr", "pt"] as const;
+  const view = (
+    state: unknown,
+    lang: (typeof LANGS)[number],
+    linkedin: boolean,
+    confirming = false,
+  ) =>
+    renderToStaticMarkup(
+      React.createElement(button.ApplyRequestView, {
+        state,
+        t: makeT(T, lang),
+        linkedin,
+        confirming,
+      }),
+    )
+      .replaceAll("&#x27;", "'")
+      .replaceAll("&quot;", '"');
+
+  it("knows every LinkedIn address, the short links too", () => {
+    for (const url of [
+      "https://www.linkedin.com/jobs/view/1",
+      "http://es.linkedin.com/jobs/view/1",
+      "www.linkedin.com/jobs/view/1",
+      "https://LinkedIn.com./x",
+      "https://lnkd.in/abc",
+    ])
+      expect(rule.isLinkedInAddress(url), url).toBe(true);
+    for (const url of [
+      "https://notlinkedin.com/1",
+      "https://linkedin.com.example.com/",
+      "https://jobs.lever.co/x?from=linkedin.com",
+      "",
+      null,
+    ])
+      expect(rule.isLinkedInAddress(url), String(url)).toBe(false);
+  });
+
+  it.each(LANGS)("never promises a send (%s)", (lang) => {
+    const open = view({ kind: "available" }, lang, true, true);
+    for (const key of ["available_desc", "confirm_body", "confirm_yes"] as const) {
+      expect(open).toContain(T[`linkedin_${key}`][lang]);
+      expect(open).not.toContain(T[key][lang]);
+    }
+    expect(view({ kind: "available" }, lang, false, true)).toContain(
+      T.confirm_body[lang],
+    );
+    expect(view({ kind: "authorised", at: null }, lang, true)).toContain(
+      T.linkedin_authorised_desc[lang],
+    );
+  });
+
+  it("says the material is ready instead of a technical reason", () => {
+    const ready = view(
+      { kind: "stopped", reason: rule.LINKEDIN_READY_REASON, messageId: null },
+      "en",
+      true,
+    );
+    expect(ready).toContain(T.linkedin_ready_desc.en);
+    expect(ready).not.toContain(rule.LINKEDIN_READY_REASON);
+    expect(ready).not.toContain('data-action="reauthorise"');
+  });
+});

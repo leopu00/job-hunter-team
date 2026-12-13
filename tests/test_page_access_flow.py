@@ -24,15 +24,11 @@ import apply_flow as apply_flow_module  # noqa: E402
 import page_failure  # noqa: E402
 from apply_flow import FlowCheckpoint  # noqa: E402
 from test_apply_flow import ASHBY_URL, GateVerdict, ashby_form, build_flow, cv_path, page  # noqa: E402,F401
-from test_linkedin_apply_flow import (  # noqa: E402
-    JOB,
-    LEVER_APPLY,
-    Site,
-    build_flow as build_linkedin_flow,
-    home,  # noqa: F401
-)
+from test_linkedin_manual_apply import LEVER_APPLY, build as build_company_flow, home  # noqa: E402,F401
 
 CHALLENGE = """<!DOCTYPE html><title>Checking your browser...</title><noscript><p>Javascript required</p></noscript>"""
+COMPANY = "https://careers.example.com/jobs/1"
+COMPANY_PAGE = f'<html><body><h1>Test Role</h1><a href="{LEVER_APPLY}">Apply now</a></body></html>'
 GONE = "<html><body><h1>This job is no longer available</h1></body></html>"
 
 
@@ -284,20 +280,19 @@ def test_submit_recovery_never_retries_headed(page, tmp_path: Path, cv_path: Pat
 
 
 def test_a_walled_handoff_destination_is_classified_too(page, home: Path, cv_path: Path, monkeypatch):
-    site = Site(offsite=True)
-    site.install(page)
+    page.route(COMPANY, lambda route: route.fulfill(status=200, content_type="text/html", body=COMPANY_PAGE))
     page.route(
         LEVER_APPLY,
         lambda route: route.fulfill(status=403, content_type="text/html", body=CHALLENGE),
     )
-    flow = build_linkedin_flow(home, cv_path)
+    flow = build_company_flow(home, COMPANY)
     flow.headed_available = lambda: False
 
     result = flow.run(page=page, navigate=True)
 
     assert (result.status, result.reason) == ("blocked_human", "bot_protection")
     saved = json.loads((home / ".cache" / "apply-flow" / "71.json").read_text())
-    assert (saved["url"], saved["handoff_url"], saved["http_status"]) == (JOB, LEVER_APPLY, 403)
+    assert (saved["url"], saved["handoff_url"], saved["http_status"]) == (COMPANY, LEVER_APPLY, 403)
 
 
 def test_a_headed_try_after_a_handoff_starts_again_from_the_queue_url(home: Path, cv_path: Path, monkeypatch):
@@ -306,12 +301,12 @@ def test_a_headed_try_after_a_handoff_starts_again_from_the_queue_url(home: Path
         browser = runtime.chromium.launch(headless=True)
         hidden, visible = browser.new_page(), browser.new_page()
         for current in (hidden, visible):
-            Site(offsite=True).install(current)
+            current.route(COMPANY, lambda route: route.fulfill(status=200, content_type="text/html", body=COMPANY_PAGE))
             current.route(
                 LEVER_APPLY,
                 lambda route: route.fulfill(status=403, content_type="text/html", body=CHALLENGE),
             )
-        flow = build_linkedin_flow(home, cv_path)
+        flow = build_company_flow(home, COMPANY)
         flow.headed_available = lambda: True
         launches = managed(flow, monkeypatch, {True: hidden, False: visible})
 

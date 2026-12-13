@@ -15,7 +15,7 @@ python3 /app/shared/skills/apply_flow.py \
   --cv "$CV"
 ```
 
-Gib diesem Befehl ein Timeout von mindestens **10 Minuten**: eine LinkedIn-Anmeldung kann im Browser bis zu 5 Minuten auf den Bestätigungscode warten, den die Person auf Telegram schickt, und ein Befehl, der währenddessen beendet wird, lässt die Code-Anfrage verfallen.
+Gib diesem Befehl ein Timeout von mindestens **10 Minuten**: ein Portal kann mitten in der Bewerbung nach einem Bestätigungscode fragen, und der Browser wartet bis zu 5 Minuten darauf; ein Befehl, der währenddessen beendet wird, lässt die Code-Anfrage verfallen.
 
 `PID`, `URL` und `CV` kommen aus dem letzten Lesen von `apply_gate.py queue`
 (Skill `apply-authorization`), nie aus dem Gedächtnis.
@@ -35,7 +35,7 @@ detect → fill → upload_cv → screening → review → submit → applied
   `submit_outcome_unknown`.
 - Das Tor wird beim Start **und** direkt vor dem Klick geprüft. Ein Flag, das
   während des Ausfüllens widerrufen wurde, stoppt das Absenden.
-- Heute drei vollständige Rezepte: **Ashby**, **Greenhouse** (nur seine drei öffentlichen Hosts, `job-boards.greenhouse.io`, `job-boards.eu.greenhouse.io`, `boards.greenhouse.io`, über HTTPS; die Seite wird nach jedem Schritt erneut geprüft) und **Lever** (nur `jobs.lever.co` und `jobs.eu.lever.co`, über HTTPS, genauso erneut geprüft). LinkedIn: „auf der Firmenwebsite bewerben“ geht auf dieser Website mit ihrem Rezept weiter; Easy Apply meldet sich mit dem Konto des Benutzers an (Sitzung bleibt, Bestätigungscode über Telegram) und füllt den Dialog aus. Jede andere Plattform blockiert für einen Menschen.
+- Heute drei vollständige Rezepte: **Ashby**, **Greenhouse** (nur seine drei öffentlichen Hosts, `job-boards.greenhouse.io`, `job-boards.eu.greenhouse.io`, `boards.greenhouse.io`, über HTTPS; die Seite wird nach jedem Schritt erneut geprüft) und **Lever** (nur `jobs.lever.co` und `jobs.eu.lever.co`, über HTTPS, genauso erneut geprüft). **Auf LinkedIn wird nie etwas gesendet**: der Code öffnet dort keinen Browser, auch nicht mit der Freigabe des Benutzers (`linkedin_manual_apply`). Jede andere Plattform blockiert für einen Menschen.
 
 ## Der Beleg
 
@@ -84,16 +84,11 @@ Der Flow stoppt bei allem, was er nicht mit Sicherheit tun kann:
 | `ats_unsupported` / `ats_conflict` / `ashby_dom_unrecognised` / `greenhouse_dom_unrecognised` / `ashby_form_missing` / `ashby_apply_ambiguous` / `greenhouse_form_missing` / `greenhouse_form_ambiguous` / `lever_dom_unrecognised` / `lever_form_missing` / `lever_apply_ambiguous` / `lever_form_ambiguous` / `generic_dom_unrecognised` | noch kein Rezept für diese Seite, oder das Formular ist nicht das, das das Rezept kennt |
 | `greenhouse_redirect_untrusted` | die Greenhouse-Seite hat während des Flows ihre drei vertrauenswürdigen Hosts verlassen |
 | `lever_redirect_untrusted` | die Lever-Seite hat während des Flows `jobs.lever.co` / `jobs.eu.lever.co` verlassen |
-| `linkedin_dom_unrecognised` / `linkedin_form_missing` / `linkedin_form_ambiguous` / `linkedin_step_unrecognised` / `linkedin_apply_control_missing` / `linkedin_apply_ambiguous` / `linkedin_session_unavailable` / `linkedin_login_unrecognised` | die LinkedIn-Stelle oder ihr Easy-Apply-Dialog ist nicht der, den das Rezept kennt |
-| `linkedin_credentials_missing` | `$JHT_HOME/credentials/linkedin.json` (`email`, `password`) fehlt, ist keine reguläre 0600-Datei dieses Benutzers oder ist leer: der Benutzer legt sie mit dem Zugangsdaten-Skript an. Nie im Chat nach dem Passwort fragen |
-| `linkedin_session_expired` | die LinkedIn-Sitzung, die die Person von Hand angelegt hat (`linkedin_apply.py login --interactive`, z. B. mit Google), ist abgelaufen oder wird von LinkedIn nicht mehr akzeptiert: die Person meldet sich erneut von Hand an und autorisiert die Position dann erneut. Versuche nie selbst eine Google-Anmeldung |
+| `linkedin_manual_apply` | die Stelle ist auf LinkedIn, wo JHT sich nie bewirbt (die Regeln dort verbieten automatisierte Aktivitäten). Der Flow hat `linkedin-<id>.txt` neben den Lebenslauf geschrieben (Link, Dateien, Antworten, Schritte), und die Zusammenfassung der Runde bittet den Benutzer, sich von Hand zu bewerben und dann «Ich habe mich beworben» zu drücken. Für dich bleibt nichts zu tun: öffne die Seite nicht, such keinen anderen Weg, schreib kein `applied` |
 | `workday_dom_unrecognised` / `workday_apply_start_unrecognised` / `workday_apply_flow_missing` / `workday_apply_control_missing` / `workday_account_form_unrecognised` | die Workday-Anzeige, ihr Dialog "Start Your Application" oder ihr Kontoformular ist nicht das, welches das Rezept kennt |
 | `account_email_missing` / `account_email_in_use` / `account_exists` / `account_credentials_unsafe` / `account_secret_unhidden` / `workday_account_refused` / `workday_account_not_accepted` / `workday_terms_not_accepted` / `workday_account_verification_required` | das Kandidatenkonto auf dem Portal des Arbeitgebers: das Profil hat keine E-Mail, das Portal sagt, diese E-Mail habe schon ein Konto (der CLOSER setzt nie ein Passwort zurück), ein Konto ist bereits gespeichert, seine Datei ist keine private 0600-Datei dieses Users, ein Passwortfeld ließ sich vor einem Screenshot nicht verbergen, oder das Portal hat das Konto abgelehnt, blieb auf dem Kontoschritt, nahm das Bedingungsfeld nicht an oder will die E-Mail bestätigt. Angehakt wird nur das Bedingungsfeld des Kontoschritts |
 | `workday_step_unsupported` | die Workday-Bewerbung ist über den Kontoschritt hinaus und der CLOSER füllt die folgenden Schritte noch nicht aus: es wurde nichts gesendet |
-| `linkedin_login_failed` | LinkedIn hat die Anmeldung zweimal abgelehnt: kein neuer Versuch, bis der Benutzer neue Zugangsdaten schreibt |
-| `linkedin_login_code_missing` / `linkedin_login_code_undelivered` | der LinkedIn-Bestätigungscode wurde auf Telegram angefragt und kam nicht rechtzeitig (oder die Anfrage erreichte Telegram nicht, oder LinkedIn nahm den Code nicht an — das zählt nie als fehlgeschlagene Anmeldung): ein neuer Lauf fragt nach einem neuen Code |
-| `linkedin_challenge` | LinkedIn zeigt ein Captcha oder eine Sicherheitsprüfung: der Benutzer löst sie auf dem Live-Bildschirm und autorisiert die Stelle erneut |
-| `linkedin_redirect_untrusted` / `application_redirect_untrusted` | die LinkedIn-Seite hat LinkedIn (`www.linkedin.com` oder eine Länderseite wie `es.linkedin.com`) verlassen, oder die angegebene Firmenadresse ist keine HTTPS-Seite außerhalb von LinkedIn (oder eine zweite Übergabe) |
+| `application_redirect_untrusted` | die Bewerbungsseite hat ihre Website verlassen, oder die angegebene Adresse ist keine HTTPS-Seite einer bekannten Plattform (oder es ist eine Übergabe zu viel) |
 | `oracle_ce_step_unrecognised` / `oracle_ce_dom_unrecognised` / `oracle_ce_code_field_missing` | die Bewerberseite von Oracle Recruiting Cloud zeigt einen Schritt, den das Rezept nicht kennt (der Stopp benennt ihn), oder der Code-Bildschirm hat kein Feld für den Code: dort wurde nichts eingetippt |
 | `oracle_ce_honeypot_filled` | das versteckte Anti-Bot-Feld der Oracle-Seite kam bereits ausgefüllt an: von dieser Seite wird nichts eingetippt und nichts abgeschickt |
 | `oracle_ce_code_unavailable` | Oracle verlangt den Einmalcode (6 Ziffern), den es der Kandidatin oder dem Kandidaten per E-Mail schickt, und er war nicht rechtzeitig zu bekommen: die Bewerbung ging nicht raus |
@@ -103,8 +98,6 @@ Der Flow stoppt bei allem, was er nicht mit Sicherheit tun kann:
 | `icims_honeypot_filled` | das versteckte Anti-Bot-Feld der Portalseite kam bereits ausgefüllt an: von dieser Seite wird nichts eingetippt und nichts abgeschickt |
 | `icims_dry_run_identity` | **zurückgestellt, nicht blockiert**: ein Trockenlauf tippt die E-Mail-Adresse nicht bei iCIMS ein — das Portal würde ein Konto anlegen, das niemand wollte. Das macht der echte Lauf |
 | `account_email_in_use` / `account_credentials_unsafe` / `account_exists` / `account_email_missing` / `account_secret_unhidden` | das Bewerberkonto eines Portals, das eines verlangt: das Portal kennt die E-Mail-Adresse bereits und es ist kein Passwort gespeichert (der CLOSER setzt nie eines zurück), die Zugangsdatei ist keine private Datei dieser Benutzerin bzw. dieses Benutzers, oder das Passwort konnte vor einem Screenshot nicht verborgen werden. Das Passwort lebt nur in `$JHT_HOME/credentials/ats-accounts/`, nie in einem Chat, einem Log oder einer Bestätigung |
-| `linkedin_follow_not_cleared` | das Kästchen „Unternehmen folgen“ ließ sich vor Submit nicht abwählen: nichts wird gesendet |
-| `linkedin_throttled` / `linkedin_login_retry` / `linkedin_interval_invalid` / `linkedin_dry_run_signed_out` / `linkedin_profile_busy` | **abgelehnt, nicht blockiert**: LinkedIn-Bewerbungen werden zeitlich verteilt (`linkedin_min_interval_minutes`, Standard 20), die Anmeldung schlug einmal fehl und der nächste Lauf versucht es noch einmal, oder diese Einstellung ist keine ganze Minutenzahl. Die Warteschlange versucht es selbst erneut Ein Probelauf meldet sich nie an: ohne gespeicherte LinkedIn-Sitzung wird er als `linkedin_dry_run_signed_out` abgelehnt. Ein anderer Browser hält das von Hand angelegte LinkedIn-Profil (`linkedin_profile_busy`): eine manuelle Anmeldung läuft. |
 | `mailto_ambiguous` / `mailto_invalid` / `application_form_ambiguous` / `application_field_outside_form` / `submit_outside_form` | zwei verschiedene mailto-Bewerbungsadressen, oder das Bewerbungsformular, seine Felder oder sein Absende-Button lassen sich nicht einem einzigen Formular zuordnen (Newsletter, Footer und Demo-Formulare gehören nie dazu) |
 | `form_error` / `field_invalid` / `submit_unavailable` | das Formular meldet einen Fehler, ein Feldformat wird abgelehnt, oder der Absende-Button fehlt oder ist deaktiviert |
 | `url_refused` / `checkpoint_invalid` | die Bewerbungs-URL hat die Prüfung auf öffentliche Adressen nicht bestanden, oder der gespeicherte Checkpoint ist unlesbar |
@@ -145,10 +138,10 @@ Ein Bewerben-Button, der zu einem bekannten ATS führt, übergibt die Stelle an
 dieses Rezept.
 
 **Eine Zusammenfassung pro Runde.** Kein Stopp wird einzeln gemeldet: jeder `blocked_human`,
-der keine Formularfrage ist (Seiten wie `ats_unsupported`, `ats_conflict`, `linkedin_easy_apply`, `application_form_embedded`, `page_not_found`, `bot_protection`, `page_temporarily_unavailable`; LinkedIn, Lebenslauf, geschlossene Stellen, unklare
+der keine Formularfrage ist (Seiten wie `ats_unsupported`, `ats_conflict`, `linkedin_manual_apply`, `application_form_embedded`, `page_not_found`, `bot_protection`, `page_temporarily_unavailable`; LinkedIn, Lebenslauf, geschlossene Stellen, unklare
 Ergebnisse, Stopps des E-Mail-Kanals), wartet auf die EINE Nachricht, die du in STEP 6 mit
 `python3 /app/shared/skills/closer_notices.py flush` sendest. Sofort gesendet werden nur eine
-Frage, die du ausdrücklich stellst, die wesentlichen Angaben und ein LinkedIn-Bestätigungscode.
+Frage, die du ausdrücklich stellst, die wesentlichen Angaben und ein Bestätigungscode eines Portals.
 Jede Meldung erreicht den User in der Sprache seines Profils.
 
 ## Eine Bewerbung danach prüfen

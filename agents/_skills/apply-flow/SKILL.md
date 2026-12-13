@@ -14,7 +14,7 @@ python3 /app/shared/skills/apply_flow.py \
   --cv "$CV"
 ```
 
-Give this command a timeout of at least **10 minutes**: a LinkedIn sign-in can wait up to 5 minutes in the browser for the verification code the user sends on Telegram, and a command killed while it waits leaves the code request to expire.
+Give this command a timeout of at least **10 minutes**: a portal can ask for a verification code in the middle of the application, and the browser waits for it for up to 5 minutes; a command killed while it waits leaves the code request to expire.
 
 `PID`, `URL` and `CV` come from the latest `apply_gate.py queue` read (skill
 `apply-authorization`), never from memory.
@@ -34,7 +34,7 @@ detect → fill → upload_cv → screening → review → submit → applied
   `submit_outcome_unknown`.
 - The gate is checked at start **and** immediately before the click. A flag
   revoked while the form was being filled stops the submission.
-- Three complete recipes today: **Ashby**, **Greenhouse** (only its three public hosts, `job-boards.greenhouse.io`, `job-boards.eu.greenhouse.io`, `boards.greenhouse.io`, over HTTPS; the page is re-checked after every step) and **Lever** (only `jobs.lever.co` and `jobs.eu.lever.co`, over HTTPS, re-checked the same way). LinkedIn: "apply on company website" continues on that site with its recipe; Easy Apply signs in with the user's account (session kept, verification code on Telegram) and walks the dialog. Any other platform blocks for a human.
+- Three complete recipes today: **Ashby**, **Greenhouse** (only its three public hosts, `job-boards.greenhouse.io`, `job-boards.eu.greenhouse.io`, `boards.greenhouse.io`, over HTTPS; the page is re-checked after every step) and **Lever** (only `jobs.lever.co` and `jobs.eu.lever.co`, over HTTPS, re-checked the same way). **On LinkedIn nothing is ever sent**: the code opens no browser there, not even with the user's authorisation (`linkedin_manual_apply`). Any other platform blocks for a human.
 
 ## The receipt
 
@@ -83,16 +83,11 @@ The flow stops on anything it cannot do with certainty:
 | `ats_unsupported` / `ats_conflict` / `ashby_dom_unrecognised` / `greenhouse_dom_unrecognised` / `ashby_form_missing` / `ashby_apply_ambiguous` / `greenhouse_form_missing` / `greenhouse_form_ambiguous` / `lever_dom_unrecognised` / `lever_form_missing` / `lever_apply_ambiguous` / `lever_form_ambiguous` / `generic_dom_unrecognised` | no recipe for this page yet, or the form is not the one the recipe knows |
 | `greenhouse_redirect_untrusted` | the Greenhouse page left its three trusted hosts during the flow |
 | `lever_redirect_untrusted` | the Lever page left `jobs.lever.co` / `jobs.eu.lever.co` during the flow |
-| `linkedin_dom_unrecognised` / `linkedin_form_missing` / `linkedin_form_ambiguous` / `linkedin_step_unrecognised` / `linkedin_apply_control_missing` / `linkedin_apply_ambiguous` / `linkedin_session_unavailable` / `linkedin_login_unrecognised` | the LinkedIn vacancy or its Easy Apply dialog is not the one the recipe knows |
-| `linkedin_credentials_missing` | `$JHT_HOME/credentials/linkedin.json` (`email`, `password`) is missing, not a regular 0600 file of this user, or empty: the user creates it with the credentials script. Never ask for the password in a chat |
-| `linkedin_session_expired` | the LinkedIn session the user made by hand (`linkedin_apply.py login --interactive`, e.g. signed in with Google) expired or LinkedIn no longer accepts it: the user signs in by hand again, then authorises the position again. Never try a Google sign-in yourself |
+| `linkedin_manual_apply` | the vacancy is on LinkedIn, where JHT never applies (its terms forbid automated activity). The flow wrote `linkedin-<id>.txt` next to the CV (link, files, answers, steps), and the round's summary asks the user to apply by hand and then press «I applied myself». Nothing is left for you: do not open the page, do not look for another way, do not write `applied` |
 | `workday_dom_unrecognised` / `workday_apply_start_unrecognised` / `workday_apply_flow_missing` / `workday_apply_control_missing` / `workday_account_form_unrecognised` | the Workday posting, its "Start Your Application" dialog or its account form is not the one the recipe knows |
 | `account_email_missing` / `account_email_in_use` / `account_exists` / `account_credentials_unsafe` / `account_secret_unhidden` / `workday_account_refused` / `workday_account_not_accepted` / `workday_terms_not_accepted` / `workday_account_verification_required` | the candidate account on the employer's portal: the profile has no email, the portal says that email already has an account (the CLOSER never resets a password), an account is already saved, its file is not a private 0600 file of this user, a password field could not be hidden before a screenshot, or the portal refused the account, stayed on its account step, would not take the terms box, or wants the email verified. Only the account step's terms box is ever ticked |
 | `workday_step_unsupported` | the Workday application passed its account step and the CLOSER does not fill the steps after it yet: nothing was sent |
-| `linkedin_login_failed` | LinkedIn refused the sign-in twice: nothing is tried again until the user writes new credentials |
-| `linkedin_login_code_missing` / `linkedin_login_code_undelivered` | the LinkedIn verification code was asked on Telegram and did not arrive in time (or the request did not reach Telegram, or LinkedIn did not accept the code — this never counts as a failed sign-in): a new run asks for a new code |
-| `linkedin_challenge` | LinkedIn shows a captcha or security check: the user solves it on the live screen, then authorises the position again |
-| `linkedin_redirect_untrusted` / `application_redirect_untrusted` | the LinkedIn page left LinkedIn (`www.linkedin.com` or a country page such as `es.linkedin.com`), or the company address it gives is not an HTTPS page outside LinkedIn (or a second handoff) |
+| `application_redirect_untrusted` | the application page left its site, or the address it gives is not an HTTPS page of a known platform (or it is one handoff too many) |
 | `oracle_ce_step_unrecognised` / `oracle_ce_dom_unrecognised` / `oracle_ce_code_field_missing` | the Oracle Recruiting Cloud candidate site shows a step the recipe does not know (the stop names it), or the code screen has no field to type the code in: nothing was typed there |
 | `oracle_ce_honeypot_filled` | the hidden anti-bot field of the Oracle page arrived already filled in: from that page nothing is typed and nothing is sent |
 | `oracle_ce_code_unavailable` | Oracle asks for the one-time code (6 digits) it emails the candidate and it could not be had in time: the application did not go out |
@@ -102,8 +97,6 @@ The flow stops on anything it cannot do with certainty:
 | `icims_honeypot_filled` | the hidden anti-bot field of the portal page arrived already filled in: nothing is typed and nothing is sent from that page |
 | `icims_dry_run_identity` | **deferred, not blocked**: a dry run does not type the candidate's email on iCIMS — the portal would start a candidate account nobody asked for. The real run does it |
 | `account_email_in_use` / `account_credentials_unsafe` / `account_exists` / `account_email_missing` / `account_secret_unhidden` | the candidate account of a portal that obliges one: the portal knows the email and no password is saved for it (the CLOSER never resets one), the saved credentials file is not a private file of this user, or the password could not be hidden before a screenshot. The password lives only in `$JHT_HOME/credentials/ats-accounts/`, never in a chat, a log or a receipt |
-| `linkedin_follow_not_cleared` | the "follow the company" box could not be cleared before Submit: nothing is sent |
-| `linkedin_throttled` / `linkedin_login_retry` / `linkedin_interval_invalid` / `linkedin_dry_run_signed_out` / `linkedin_profile_busy` | **denied, not blocked**: LinkedIn applications are spaced out (`linkedin_min_interval_minutes`, default 20), the sign-in failed once and the next run tries once more, or that setting is not a whole number of minutes. The queue retries by itself A dry run never signs in: without a saved LinkedIn session it is denied as `linkedin_dry_run_signed_out`. Another browser holds the hand-made LinkedIn profile (`linkedin_profile_busy`): a manual sign-in is in progress. |
 | `mailto_ambiguous` / `mailto_invalid` / `application_form_ambiguous` / `application_field_outside_form` / `submit_outside_form` | two different mailto application addresses, or the application form, its fields or its submit button cannot be pinned to one single form (newsletter, footer, demo forms are never part of it) |
 | `form_error` / `field_invalid` / `submit_unavailable` | the form reports an error, a field format is rejected, or the submit button is missing or disabled |
 | `url_refused` / `checkpoint_invalid` | the application URL failed the public-address guard, or the saved checkpoint is unreadable |
@@ -142,10 +135,10 @@ URL) the result is `submit_outcome_unknown`, never a second click. An Apply
 control that leads to a known ATS hands the position to that recipe.
 
 **One summary per round.** No stop is notified on its own: every `blocked_human`
-that is not a form question (site stops such as `ats_unsupported`, `ats_conflict`, `linkedin_easy_apply`, `application_form_embedded`, `page_not_found`, `bot_protection`, `page_temporarily_unavailable`; LinkedIn, CV, closed vacancies, unknown
+that is not a form question (site stops such as `ats_unsupported`, `ats_conflict`, `linkedin_manual_apply`, `application_form_embedded`, `page_not_found`, `bot_protection`, `page_temporarily_unavailable`; LinkedIn, CV, closed vacancies, unknown
 outcomes, email stops) waits for the ONE message you send at STEP 6 with
 `python3 /app/shared/skills/closer_notices.py flush`. Only a question you ask
-explicitly, the essential facts and a LinkedIn verification code are sent at once.
+explicitly, the essential facts and a portal's verification code are sent at once.
 Every notice reaches the user in the language of their profile.
 
 ## Checking an application afterwards

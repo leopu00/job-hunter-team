@@ -21,7 +21,7 @@ try:
         FlowError, BlockedHuman,
     )
     from apply_flow_page import (
-        vacancy_closed_evidence, vacancy_redirected_away, linkedin_vacancy_host,
+        vacancy_closed_evidence, vacancy_redirected_away,
     )
     from apply_flow_profile import (
         _answer_sources,
@@ -44,7 +44,7 @@ except ImportError:  # package-style import outside the CLI
         FlowError, BlockedHuman,
     )
     from shared.skills.apply_flow_page import (
-        vacancy_closed_evidence, vacancy_redirected_away, linkedin_vacancy_host,
+        vacancy_closed_evidence, vacancy_redirected_away,
     )
     from shared.skills.apply_flow_profile import (
         _answer_sources,
@@ -183,7 +183,7 @@ class FlowPageMixin:
     ) -> None:
         try: from apply_flow_engine import ApplicationFlow
         except ImportError: from shared.skills.apply_flow_engine import ApplicationFlow
-        if platform not in {"greenhouse", "lever", "linkedin", "generic"}:
+        if platform not in {"greenhouse", "lever", "generic"}:
             return
         if allow_injected_blank and page.url == "about:blank":
             return
@@ -199,21 +199,6 @@ class FlowPageMixin:
                 raise BlockedHuman(
                     "application_redirect_untrusted",
                     "The company application page left the company's site during the flow",
-                    step,
-                )
-            return
-        if platform == "linkedin":
-            try:
-                parsed = urllib.parse.urlsplit(page.url)
-                trusted = parsed.scheme == "https" and parsed.port in {None, 443} and linkedin_vacancy_host(
-                    parsed.hostname or ""
-                )
-            except ValueError:
-                trusted = False
-            if not trusted:
-                raise BlockedHuman(
-                    "linkedin_redirect_untrusted",
-                    "The LinkedIn page left LinkedIn during the flow",
                     step,
                 )
             return

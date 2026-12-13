@@ -43,7 +43,7 @@ except ImportError:  # pragma: no cover - package-style import outside the CLI
 LOG = logging.getLogger("jht.apply_flow")
 CHECKPOINT_VERSION = 1
 SUPPORTED_PLATFORMS = frozenset(
-    {"ashby", "greenhouse", "lever", "linkedin", "generic", "workday", "oracle_ce", "icims"}
+    {"ashby", "greenhouse", "lever", "generic", "workday", "oracle_ce", "icims"}
 )
 GREENHOUSE_HOSTS = frozenset(
     {
@@ -55,9 +55,8 @@ GREENHOUSE_HOSTS = frozenset(
 # Lever's US and EU public boards.  Separate instances: a confirmation on one
 # never proves a submit made on the other.
 LEVER_HOSTS = frozenset({"jobs.lever.co", "jobs.eu.lever.co"})
-LINKEDIN_HOSTS = frozenset({"www.linkedin.com", "linkedin.com"})
-# The country pages the Scout's links also use (es.linkedin.com, nl.linkedin.com).
-_LINKEDIN_COUNTRY_HOST = re.compile(r"^[a-z]{2}\.linkedin\.com$")
+# No recipe for these, ever: JHT does not apply on LinkedIn (linkedin_manual.py). lnkd.in is its link shortener.
+LINKEDIN_HOSTS = ("linkedin.com", "lnkd.in")
 STEP_ORDER = ("detect", "fill", "upload_cv", "screening", "review", "submit")
 EMAIL_CHANNEL_STATE = "email_channel"
 # A company contact form is the application channel (1800): no file field, so
@@ -235,18 +234,6 @@ def _file_sha256(path: Path) -> str:
 
 # Why an optional module could not be imported: logged, never a silent downgrade.
 _OPTIONAL_IMPORT_ERRORS: dict[str, str] = {}
-
-
-def _linkedin_module():
-    """`linkedin_apply`, imported only for a LinkedIn position; None when it is absent."""
-    try:
-        import linkedin_apply
-    except ImportError:
-        try:
-            from shared.skills import linkedin_apply
-        except ImportError:
-            return None
-    return linkedin_apply
 
 
 def _optional_module(name: str):

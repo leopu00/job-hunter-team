@@ -2,6 +2,9 @@
 
 > Stato: **design approvato dall'operatore il 2026-09-12**, nessuna riga di
 > implementazione scritta. Vault padre: [`2026-08-03-local-vault-design.md`](2026-08-03-local-vault-design.md).
+> **Dicembre 2026: niente invio su LinkedIn.** I suoi termini vietano bot e automazioni e il rischio è l'account
+> dell'utente. Per un annuncio LinkedIn il CLOSER prepara il materiale e la persona invia a mano
+> (`shared/skills/linkedin_manual.py`); le parti di questo documento su Easy Apply non valgono più.
 > Threat model: [`SECURITY.md`](../../../SECURITY.md).
 > Misure di questo documento: prese il 2026-09-12 su una VPS viva e sull'albero
 > di `master`, non lette da un altro documento.
@@ -197,7 +200,7 @@ dato» (§6). Una capacità di invio che arriva prima di loro non va mergiata.
 | 2 | `ats_detect` + **una** ricetta: **Greenhouse o Lever** | form più regolari: si collauda la macchina senza combattere Workday né i ToS di LinkedIn |
 | 3 | CLOSER + `apply_receipt` + `blocked_human` + rate policy, **un solo blocco con la capacità di inviare** | il flag invia da solo: le difese non possono arrivare dopo. Si collauda con `mode: dry_run` su una ricetta nuova, ma si consegna capace di inviare |
 | 4 | primo invio vero su una posizione flaggata dall'operatore | |
-| 5 | LinkedIn Easy Apply + Workday | i due più ostici, con la macchina già collaudata |
+| 5 | ~~LinkedIn Easy Apply~~ (tolto, dicembre 2026) + Workday | i due più ostici, con la macchina già collaudata |
 | 6 | layer MCP di accessibilità (albero a11y invece di HTML/screenshot) + noVNC per il login su VPS | miglioramenti, non prerequisiti |
 
 ## 9. Rischi e non-goal

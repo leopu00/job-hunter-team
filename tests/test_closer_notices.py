@@ -128,7 +128,7 @@ def test_every_known_reason_has_why_and_action_in_english():
 
 
 SITE_REASONS = (
-    "ats_unsupported", "ats_conflict", "linkedin_easy_apply", "application_form_embedded",
+    "ats_unsupported", "ats_conflict", "linkedin_manual_apply", "application_form_embedded",
     "page_not_found", "bot_protection", "page_temporarily_unavailable",
     "generic_form_missing",  # 2071, 1798: the recipe's own reason, no longer wrapped as ats_unsupported
 )
@@ -173,7 +173,7 @@ def test_many_site_stops_become_one_message(home, monkeypatch):
     _set_lang(home, "it")
     sent = Recorder()
     monkeypatch.setattr(notices, "_default_notifier", sent)
-    notices.defer(1817, "linkedin_easy_apply", "https://www.linkedin.com/jobs/view/1")
+    notices.defer(1817, "linkedin_manual_apply", "https://www.linkedin.com/jobs/view/1")
     notices.defer(1845, "ats_unsupported", "https://jobs.example.com/1")
     notices.defer(1866, "application_form_embedded", "https://careers.example.com/2")
     assert sent.calls == []
@@ -182,7 +182,7 @@ def test_many_site_stops_become_one_message(home, monkeypatch):
     message = sent.calls[0]["message"]
     assert message.startswith("Giro del CLOSER: 3 candidature ferme")
     assert "#1817 (Synthetic Data Engineer presso Example Corp)" in message
-    assert "candidatura semplificata di LinkedIn" in message
+    assert "non invia mai candidature su LinkedIn" in message
     assert message.count("\n- ") == 3
     assert notices.flush(sent)["status"] == "empty"
 
@@ -261,7 +261,7 @@ def test_the_real_notify_tool_accepts_the_summary(home, tmp_path, monkeypatch):
     # Patch 20 (14/09): jht-notify-user refused a source id without its action
     # and payload (exit 1), and every flush failed behind a fake notifier.
     db_path, telegram = _real_notify_box(tmp_path, monkeypatch)
-    notices.defer(1817, "linkedin_credentials_missing", "https://www.linkedin.com/jobs/view/1")
+    notices.defer(1817, "linkedin_manual_apply", "https://www.linkedin.com/jobs/view/1")
     notices.defer(1845, "ats_unsupported", "https://b.example.com")
 
     result = notices.flush()
@@ -343,24 +343,13 @@ def test_summary_is_capped(home):
 
 
 @pytest.mark.parametrize("lang", LANGS)
-def test_an_expired_linkedin_session_has_its_own_words(lang):
-    # 35ddb27f3: the hand-made session expired; the default text
-    # would not say to sign in again in the CLOSER's browser.
-    catalog = _catalog(lang)
-    assert "linkedin_session_expired" in notices.KNOWN_REASONS
-    for part in ("why", "action"):
-        assert catalog[f"closer.reason.linkedin_session_expired.{part}"] != catalog[f"closer.reason.default.{part}"]
-
-
-@pytest.mark.parametrize("lang", LANGS)
 def test_every_summary_line_says_what_to_do(home, lang):
-    # 14/09 live: 6 of 8 stops were linkedin_credentials_missing; the "why"
-    # alone left the user without the one thing to do (create the sign-in).
+    # 14/09 live: the "why" alone left the user without the one thing to do.
     _set_lang(home, lang)
     catalog = _catalog(lang)
-    message = notices.summary_message([{"position_id": 1817, "reason": "linkedin_credentials_missing", "host": ""}])
-    assert catalog["closer.reason.linkedin_credentials_missing.why"] in message
-    assert catalog["closer.reason.linkedin_credentials_missing.action"] in message
+    message = notices.summary_message([{"position_id": 1817, "reason": "linkedin_manual_apply", "host": ""}])
+    assert catalog["closer.reason.linkedin_manual_apply.why"] in message
+    assert catalog["closer.reason.linkedin_manual_apply.action"] in message
 
 
 @pytest.mark.parametrize("lang", LANGS)

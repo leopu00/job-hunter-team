@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 ENTRY = ROOT / "shared" / "skills" / "apply_flow.py"
 
 CHECK_RECIPE_EXCEPTIONS = """
-for name in ("apply_generic", "linkedin_apply", "workday_apply", "oracle_ce_apply", "icims_apply"):
+for name in ("apply_generic", "workday_apply", "oracle_ce_apply", "icims_apply"):
     recipe = importlib.import_module(name)
     assert recipe.BlockedHuman is flow.BlockedHuman, name
     try:

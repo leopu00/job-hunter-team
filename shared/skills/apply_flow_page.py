@@ -19,14 +19,14 @@ from typing import Any, Mapping
 try:
     from apply_flow_errors import BlockedHuman
     from apply_flow_constants import (
-        LOG, LINKEDIN_HOSTS, _LINKEDIN_COUNTRY_HOST, _MAILTO_CONTROLS_JS,
+        LOG, LINKEDIN_HOSTS, _MAILTO_CONTROLS_JS,
         _MAILTO_APPLY_LABEL, _VACANCY_CLOSED_PATTERNS, _NOTICE_CONDITION, _NOTICE_DATE_AFTER,
         _optional_module, application_answers,
     )
 except ImportError:  # package-style import outside the CLI
     from shared.skills.apply_flow_errors import BlockedHuman
     from shared.skills.apply_flow_constants import (
-        LOG, LINKEDIN_HOSTS, _LINKEDIN_COUNTRY_HOST, _MAILTO_CONTROLS_JS,
+        LOG, LINKEDIN_HOSTS, _MAILTO_CONTROLS_JS,
         _MAILTO_APPLY_LABEL, _VACANCY_CLOSED_PATTERNS, _NOTICE_CONDITION, _NOTICE_DATE_AFTER,
         _optional_module, application_answers,
     )
@@ -175,50 +175,15 @@ def _control_option_labels(controls) -> list[str]:
     return values
 
 
-def linkedin_vacancy_host(host: str) -> bool:
-    """www.linkedin.com, linkedin.com or a two-letter country page such as es.linkedin.com."""
-    host = str(host or "").casefold().rstrip(".")
-    return host in LINKEDIN_HOSTS or bool(_LINKEDIN_COUNTRY_HOST.match(host))
-
-
-def _any_linkedin_host(host: str) -> bool:
-    host = str(host or "").casefold().rstrip(".")
-    return host == "linkedin.com" or host.endswith(".linkedin.com")
-
-
-def is_linkedin_job(url: str) -> bool:
-    """A LinkedIn vacancy page (`/jobs/…`) over HTTPS, on www or a country page."""
+def is_linkedin_address(url: Any) -> bool:
+    """Any address on LinkedIn (a country page, a list, a short link), with or without its scheme."""
+    raw = str(url or "").strip()
     try:
-        parsed = urllib.parse.urlsplit(str(url or "").strip())
-        port = parsed.port
+        host = urllib.parse.urlsplit(raw if "://" in raw else f"//{raw}").hostname or ""
     except ValueError:
         return False
-    return (
-        parsed.scheme == "https"
-        and port in {None, 443}
-        and linkedin_vacancy_host(parsed.hostname or "")
-        and parsed.path.startswith("/jobs/")
-    )
-
-
-def linkedin_job_url(url: str) -> str:
-    """The address the flow opens for a LinkedIn vacancy: https://www.linkedin.com/jobs/view/<id>/.
-
-    A country page (es.linkedin.com) or a slug with the id at its end is the
-    same vacancy; www is where the sign-in, the session cookies and the
-    English controls the recipe knows live.  Anything else is returned as it is.
-    """
-    if not is_linkedin_job(url):
-        return url
-    parts = urllib.parse.urlsplit(str(url).strip())
-    found = re.fullmatch(r"/jobs/view/(?:[^/]*-)?(\d{6,})/?", parts.path)
-    if found:
-        return f"https://www.linkedin.com/jobs/view/{found.group(1)}/"
-    # A vacancy selected inside a list (/jobs/collections/…, /jobs/search/…).
-    current = urllib.parse.parse_qs(parts.query).get("currentJobId", [])
-    if len(current) == 1 and re.fullmatch(r"\d{6,}", current[0]):
-        return f"https://www.linkedin.com/jobs/view/{current[0]}/"
-    return url
+    host = host.casefold().rstrip(".")
+    return any(host == known or host.endswith("." + known) for known in LINKEDIN_HOSTS)
 
 
 def _fill_secret(control: Any, value: str) -> None:

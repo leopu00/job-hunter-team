@@ -9,12 +9,10 @@ try:
     from apply_flow_constants import EMAIL_CHANNEL_STATE, page_failure
     from apply_flow_errors import BlockedHuman, FlowError
     from apply_flow_models import FlowCheckpoint, FlowResult, Receipt, _DeniedVerdict
-    from apply_flow_page import linkedin_job_url
 except ImportError:
     from shared.skills.apply_flow_constants import EMAIL_CHANNEL_STATE, page_failure
     from shared.skills.apply_flow_errors import BlockedHuman, FlowError
     from shared.skills.apply_flow_models import FlowCheckpoint, FlowResult, Receipt, _DeniedVerdict
-    from shared.skills.apply_flow_page import linkedin_job_url
 
 
 class FlowPreflightMixin:
@@ -25,8 +23,7 @@ class FlowPreflightMixin:
             )
             # A multi-step recipe saves its step on the checkpoint of this run.
             self._live_checkpoint = checkpoint
-            # A LinkedIn vacancy is opened on www (see linkedin_job_url).
-            self.url = linkedin_job_url(queue_url)
+            self.url = queue_url
         except FlowError as exc:
             checkpoint = FlowCheckpoint.new(self.position_id, queue_url)
             return self._block(
@@ -132,12 +129,3 @@ class FlowPreflightMixin:
             receipt = Receipt.from_dict(checkpoint.receipt)
             if receipt.is_valid():
                 return self._record(checkpoint, receipt)
-
-        # After the answers and the CV, right before the browser: a pending
-        # question stays visible to the CLOSER during the pause.
-        throttled = self._linkedin_pause(checkpoint)
-        if throttled is not None:
-            return throttled
-        profile_stop = self._linkedin_profile_stop(checkpoint)
-        if profile_stop is not None:
-            return profile_stop

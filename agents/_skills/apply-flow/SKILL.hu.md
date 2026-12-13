@@ -15,7 +15,7 @@ python3 /app/shared/skills/apply_flow.py \
   --cv "$CV"
 ```
 
-Adj ennek a parancsnak legalább **10 perces** időkorlátot: a LinkedIn-bejelentkezés akár 5 percig is várhat a böngészőben az ellenőrző kódra, amelyet a felhasználó Telegramon küld, és a várakozás közben leállított parancs hagyja lejárni a kódkérést.
+Adj ennek a parancsnak legalább **10 perces** időkorlátot: egy portál a jelentkezés közepén ellenőrző kódot kérhet, és a böngésző akár 5 percig is vár rá; a várakozás közben leállított parancs hagyja lejárni a kódkérést.
 
 A `PID`, `URL` és `CV` az `apply_gate.py queue` legutóbbi olvasásából jön (skill
 `apply-authorization`), soha nem a memóriából.
@@ -35,7 +35,7 @@ detect → fill → upload_cv → screening → review → submit → applied
   blokkol.
 - A kapu induláskor **és** közvetlenül a kattintás előtt is ellenőrződik. Egy flag,
   amelyet az űrlap kitöltése közben vontak vissza, leállítja a beküldést.
-- Ma három teljes recept van: **Ashby**, **Greenhouse** (csak a három nyilvános hostja, `job-boards.greenhouse.io`, `job-boards.eu.greenhouse.io`, `boards.greenhouse.io`, HTTPS-en; az oldalt minden lépés után újra ellenőrzi) és **Lever** (csak `jobs.lever.co` és `jobs.eu.lever.co`, HTTPS-en, ugyanígy újraellenőrizve). LinkedIn: a „jelentkezés a cég oldalán” azon az oldalon folytatódik a saját receptjével; az Easy Apply a felhasználó fiókjával jelentkezik be (a munkamenet megmarad, ellenőrző kód Telegramon) és kitölti az ablakot. Minden más platform emberre vár.
+- Ma három teljes recept van: **Ashby**, **Greenhouse** (csak a három nyilvános hostja, `job-boards.greenhouse.io`, `job-boards.eu.greenhouse.io`, `boards.greenhouse.io`, HTTPS-en; az oldalt minden lépés után újra ellenőrzi) és **Lever** (csak `jobs.lever.co` és `jobs.eu.lever.co`, HTTPS-en, ugyanígy újraellenőrizve). **A LinkedInen soha semmi nem megy el**: a kód ott nem nyit böngészőt, a felhasználó engedélyével sem (`linkedin_manual_apply`). Minden más platform emberre vár.
 
 ## A nyugta
 
@@ -84,16 +84,11 @@ A folyamat megáll mindennél, amit nem tud biztosan elvégezni:
 | `ats_unsupported` / `ats_conflict` / `ashby_dom_unrecognised` / `greenhouse_dom_unrecognised` / `ashby_form_missing` / `ashby_apply_ambiguous` / `greenhouse_form_missing` / `greenhouse_form_ambiguous` / `lever_dom_unrecognised` / `lever_form_missing` / `lever_apply_ambiguous` / `lever_form_ambiguous` / `generic_dom_unrecognised` | ehhez az oldalhoz még nincs recept, vagy az űrlap nem az, amelyet a recept ismer |
 | `greenhouse_redirect_untrusted` | a folyamat közben a Greenhouse oldal kilépett a három megbízható hostjából |
 | `lever_redirect_untrusted` | a folyamat közben a Lever oldal kilépett a `jobs.lever.co` / `jobs.eu.lever.co` hostokból |
-| `linkedin_dom_unrecognised` / `linkedin_form_missing` / `linkedin_form_ambiguous` / `linkedin_step_unrecognised` / `linkedin_apply_control_missing` / `linkedin_apply_ambiguous` / `linkedin_session_unavailable` / `linkedin_login_unrecognised` | a LinkedIn-hirdetés vagy az Easy Apply ablaka nem az, amit a recept ismer |
-| `linkedin_credentials_missing` | a `$JHT_HOME/credentials/linkedin.json` (`email`, `password`) hiányzik, nem ennek a felhasználónak a 0600-as rendes fájlja, vagy üres: a felhasználó a hitelesítő szkripttel hozza létre. Jelszót chatben soha ne kérj |
-| `linkedin_session_expired` | a felhasználó által kézzel létrehozott LinkedIn-munkamenet (`linkedin_apply.py login --interactive`, pl. Google-lel) lejárt, vagy a LinkedIn már nem fogadja el: a felhasználó újra kézzel bejelentkezik, majd újra engedélyezi a pozíciót. Soha ne próbálj te Google-bejelentkezést |
+| `linkedin_manual_apply` | a hirdetés a LinkedInen van, ahol a JHT soha nem jelentkezik (a szabályai tiltják az automatizált tevékenységet). A folyamat az önéletrajz mellé írta a `linkedin-<id>.txt` fájlt (link, fájlok, válaszok, lépések), és a kör összefoglalója arra kéri a felhasználót, hogy kézzel jelentkezzen, majd nyomja meg a „Jelentkeztem” gombot. Neked nincs több teendőd: ne nyisd meg az oldalt, ne keress más utat, ne írj `applied` állapotot |
 | `workday_dom_unrecognised` / `workday_apply_start_unrecognised` / `workday_apply_flow_missing` / `workday_apply_control_missing` / `workday_account_form_unrecognised` | a Workday-hirdetés, a "Start Your Application" ablaka vagy a fiókűrlapja nem az, amit a recept ismer |
 | `account_email_missing` / `account_email_in_use` / `account_exists` / `account_credentials_unsafe` / `account_secret_unhidden` / `workday_account_refused` / `workday_account_not_accepted` / `workday_terms_not_accepted` / `workday_account_verification_required` | a jelölt fiókja a munkáltató portálján: a profilnak nincs e-mailje, a portál szerint ahhoz az e-mailhez már tartozik fiók (a CLOSER sosem állít vissza jelszót), már van mentett fiók, a fájlja nem ennek a felhasználónak a privát 0600-as fájlja, egy jelszómezőt nem sikerült elrejteni egy képernyőkép előtt, vagy a portál elutasította a fiókot, a fióklépésen maradt, nem fogadta el a feltételek négyzetét, vagy e-mail-ellenőrzést kér. Csak a fióklépés feltételek-négyzetét pipáljuk be |
 | `workday_step_unsupported` | a Workday-jelentkezés túljutott a fióklépésen, és a CLOSER a következő lépéseket még nem tölti ki: semmi sem ment el |
-| `linkedin_login_failed` | a LinkedIn kétszer elutasította a bejelentkezést: nincs új próbálkozás, amíg a felhasználó új hitelesítő adatokat nem ír |
-| `linkedin_login_code_missing` / `linkedin_login_code_undelivered` | a LinkedIn ellenőrző kódját Telegramon kértük, és nem érkezett meg időben (vagy a kérés nem jutott el Telegramra, vagy a LinkedIn nem fogadta el a kódot — ez sosem számít sikertelen bejelentkezésnek): egy új kör új kódot kér |
-| `linkedin_challenge` | a LinkedIn captchát vagy biztonsági ellenőrzést mutat: a felhasználó megoldja az élő képernyőn, majd újra engedélyezi a pozíciót |
-| `linkedin_redirect_untrusted` / `application_redirect_untrusted` | a LinkedIn-oldal elhagyta a LinkedInt (`www.linkedin.com` vagy egy országoldal, pl. `es.linkedin.com`), vagy a megadott céges cím nem LinkedInen kívüli HTTPS-oldal (vagy második átadás) |
+| `application_redirect_untrusted` | a jelentkezési oldal elhagyta a saját webhelyét, vagy a megadott cím nem egy ismert platform HTTPS-oldala (vagy eggyel több az átadás) |
 | `oracle_ce_step_unrecognised` / `oracle_ce_dom_unrecognised` / `oracle_ce_code_field_missing` | az Oracle Recruiting Cloud jelöltoldala olyan lépést mutat, amelyet a recept nem ismer (a leállás megnevezi), vagy a kódképernyőn nincs mező a kód beírására: oda semmi nem lett beírva |
 | `oracle_ce_honeypot_filled` | az Oracle-oldal rejtett bot-csapda mezője már kitöltve érkezett: arról az oldalról semmit nem írunk be és nem küldünk el |
 | `oracle_ce_code_unavailable` | az Oracle az e-mailben küldött egyszeri kódot (6 számjegy) kéri, és időben nem sikerült megszerezni: a jelentkezés nem ment ki |
@@ -103,8 +98,6 @@ A folyamat megáll mindennél, amit nem tud biztosan elvégezni:
 | `icims_honeypot_filled` | a portáloldal rejtett bot-csapda mezője már kitöltve érkezett: arról az oldalról semmit nem írunk be és nem küldünk el |
 | `icims_dry_run_identity` | **elhalasztva, nem blokkolva**: a száraz futás nem írja be a jelölt e-mail-címét az iCIMS-nél — a portál olyan fiókot nyitna, amelyet senki nem kért. Ezt az éles futás végzi el |
 | `account_email_in_use` / `account_credentials_unsafe` / `account_exists` / `account_email_missing` / `account_secret_unhidden` | a fiókot kötelezővé tevő portál jelöltfiókja: a portál már ismeri az e-mail-címet, és nincs hozzá mentett jelszó (a CLOSER soha nem állít vissza jelszót), a hitelesítő fájl nem ennek a felhasználónak a privát fájlja, vagy a jelszót nem sikerült elrejteni egy képernyőkép előtt. A jelszó csak a `$JHT_HOME/credentials/ats-accounts/` könyvtárban él, soha nem chatben, logban vagy elismervényben |
-| `linkedin_follow_not_cleared` | a „cég követése” jelölőnégyzetet nem sikerült Submit előtt kikapcsolni: semmi nem megy el |
-| `linkedin_throttled` / `linkedin_login_retry` / `linkedin_interval_invalid` / `linkedin_dry_run_signed_out` / `linkedin_profile_busy` | **elutasítva, nem blokkolva**: a LinkedIn-jelentkezések között szünet van (`linkedin_min_interval_minutes`, alapértelmezés 20), a bejelentkezés egyszer nem sikerült és a következő kör még egyszer próbálja, vagy ez a beállítás nem egész percszám. A sor magától újrapróbálja Egy próbafuttatás sosem jelentkezik be: mentett LinkedIn-munkamenet nélkül `linkedin_dry_run_signed_out` elutasítást kap. Egy másik böngésző használja a kézzel létrehozott LinkedIn-profilt (`linkedin_profile_busy`): kézi bejelentkezés van folyamatban. |
 | `mailto_ambiguous` / `mailto_invalid` / `application_form_ambiguous` / `application_field_outside_form` / `submit_outside_form` | két különböző mailto jelentkezési cím, vagy a jelentkezési űrlap, a mezői vagy a küldés gombja nem köthető egyetlen űrlaphoz (hírlevél, lábléc és demó űrlap soha nem része) |
 | `form_error` / `field_invalid` / `submit_unavailable` | az űrlap hibát jelez, egy mező formátumát elutasítja, vagy a beküldés gomb hiányzik vagy le van tiltva |
 | `url_refused` / `checkpoint_invalid` | a jelentkezési URL nem ment át a nyilvános címek ellenőrzésén, vagy a mentett checkpoint olvashatatlan |
@@ -144,10 +137,10 @@ az eredmény `submit_outcome_unknown`, soha nincs második kattintás. Egy ismer
 ATS-re vezető Jelentkezés gomb az adott receptnek adja át a pozíciót.
 
 **Körönként egy összefoglaló.** Egyetlen leállásról sem megy külön értesítés: minden
-`blocked_human`, ami nem űrlapkérdés (oldalak, pl. `ats_unsupported`, `ats_conflict`, `linkedin_easy_apply`, `application_form_embedded`, `page_not_found`, `bot_protection`, `page_temporarily_unavailable`; LinkedIn, önéletrajz, lezárt állások, bizonytalan
+`blocked_human`, ami nem űrlapkérdés (oldalak, pl. `ats_unsupported`, `ats_conflict`, `linkedin_manual_apply`, `application_form_embedded`, `page_not_found`, `bot_protection`, `page_temporarily_unavailable`; LinkedIn, önéletrajz, lezárt állások, bizonytalan
 kimenetek, az e-mail-csatorna leállásai), arra az EGY üzenetre vár, amit a STEP 6-ban küldesz a
 `python3 /app/shared/skills/closer_notices.py flush` paranccsal. Azonnal csak egy kifejezetten
-feltett kérdés, az alapvető adatok és egy LinkedIn ellenőrző kód megy ki.
+feltett kérdés, az alapvető adatok és egy portál ellenőrző kódja megy ki.
 Minden értesítés a felhasználó profiljának nyelvén érkezik.
 
 ## Egy jelentkezés utólagos ellenőrzése

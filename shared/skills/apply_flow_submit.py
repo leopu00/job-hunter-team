@@ -11,10 +11,14 @@ try:
     from apply_flow_constants import _utc_now
     from apply_flow_errors import BlockedHuman
     from apply_flow_models import FlowResult, _DeniedVerdict
+    from apply_flow_page import is_linkedin_address
+    from linkedin_manual import DETAIL, REASON
 except ImportError:
     from shared.skills.apply_flow_constants import _utc_now
     from shared.skills.apply_flow_errors import BlockedHuman
     from shared.skills.apply_flow_models import FlowResult, _DeniedVerdict
+    from shared.skills.apply_flow_page import is_linkedin_address
+    from shared.skills.linkedin_manual import DETAIL, REASON
 
 
 class FlowSubmitMixin:
@@ -54,6 +58,10 @@ class FlowSubmitMixin:
             )
 
     def _run_submit(self, checkpoint, active_page, recipe):
+        # Last wall, whatever brought the page here: no click on LinkedIn, and none for a vacancy that is on LinkedIn.
+        if any(is_linkedin_address(url) for url in (self._queue_url, self.url, active_page.url)):
+            raise BlockedHuman(REASON, DETAIL, "detect")
+
         # The cap, atomically, as the last decision before the click:
         # another run with the last slot waits for this commit and is
         # refused. The slot counts for the day whatever happens next.

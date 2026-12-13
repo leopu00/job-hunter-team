@@ -699,8 +699,6 @@ const PYTHON_NO_TOOL: Record<string, string> = {
   "email_application.py":
     "sends the application by SMTP, with the user's own mail account: no mail server and no credentials here. " +
     "The same rule applies — only that script records an email send, after a receipt (CL-07).",
-  "linkedin_apply.py":
-    "logs into LinkedIn with the person's account, in a visible browser, and waits for a code on Telegram. None of it exists here: that is `blocked_human` by definition (CL-03).",
   "ats_account.py":
     "creates a candidate account on an employer's portal and stores its password on the host. No browser and no credential store here.",
   "verification_code.py": "reads the person's IMAP inbox for a one-time code: there is no mailbox here.",

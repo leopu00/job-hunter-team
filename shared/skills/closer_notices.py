@@ -68,7 +68,7 @@ except ImportError:  # pragma: no cover - package import
 KNOWN_REASONS = (
     "ats_unsupported",
     "ats_conflict",
-    "linkedin_easy_apply",
+    "linkedin_manual_apply",
     "application_form_embedded",
     "application_redirect_untrusted",
     "generic_form_missing",
@@ -90,14 +90,10 @@ KNOWN_REASONS = (
     "bot_protection",
     "page_temporarily_unavailable",
     # Every stop goes to the summary now (14/09): the live round
-    # had 8 separate notices, 6 of them linkedin_credentials_missing. A sent or
+    # had 8 separate notices, 6 of them the same LinkedIn stop. A sent or
     # probably sent email must never read as "nothing was sent".
     "receipt_incomplete",
     "send_outcome_unknown",
-    "linkedin_credentials_missing",
-    "linkedin_login_failed",
-    "linkedin_challenge",
-    "linkedin_session_expired",
     "unknown_required_control",
 )
 FLUSH_AFTER = timedelta(hours=6)
@@ -297,8 +293,11 @@ def _latest_per_position(pending: list[Mapping[str, Any]]) -> list[Mapping[str, 
     return [entry for index, entry in enumerate(pending) if last[_entry_position(entry)] == index]
 
 
-def defer(position_id: int, reason: str, url: str) -> None:
-    """Queue a site stop for the round's summary instead of notifying now."""
+def defer(position_id: int, reason: str, url: str, *, sheet: str = "") -> None:
+    """Queue a site stop for the round's summary instead of notifying now.
+
+    `sheet` is the name of the file with the material to apply by hand (linkedin_manual.py): its line also carries the link.
+    """
     path = _state_path()
     state = _read_state(path)
     facts = _position(position_id)
@@ -319,6 +318,7 @@ def defer(position_id: int, reason: str, url: str) -> None:
             "reason": str(reason),
             "host": host,
             "at": _now().isoformat(),
+            **({"sheet": str(sheet), "url": str(url)} if sheet else {}),
         })
         _write_state(path, state)
     oldest = min((entry.get("at", "") for entry in state["pending"]), default="")
@@ -341,6 +341,12 @@ def summary_message(pending: list[Mapping[str, Any]]) -> str:
             action=reason_action(str(entry["reason"])),
             host=flatten_to_one_line(entry.get("host", "")),
         ))
+        if entry.get("sheet"):
+            lines.append("  " + text(
+                "closer.by_hand.material",
+                url=flatten_to_one_line(entry.get("url", "")),
+                file=flatten_to_one_line(entry["sheet"]),
+            ))
     if len(pending) > MAX_LINES:
         lines.append(text("closer.digest.more", count=len(pending) - MAX_LINES))
     lines.append("")
