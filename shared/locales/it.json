@@ -1131,6 +1131,7 @@
   "closer.digest.line": "- {position}: {why} {action}",
   "closer.digest.more": "...e altre {count}: le elenca jht positions.",
   "closer.digest.footer": "Ogni riga dice cosa è successo e cosa puoi fare. Il CLOSER riprova solo le posizioni che autorizzi di nuovo.",
+  "closer.daily_cap.message": "Oggi il CLOSER ha già inviato {cap} candidature, il limite giornaliero: altre {count} aspettano. Restano autorizzate e partono da domani, non devi fare niente. Per cambiare il limite modifica `applications.auto_apply.max_per_day` in ~/.jht/jht.config.json: un numero, oppure null per non avere limiti.",
   "closer.question.dashboard_hint": "Rispondi a questa richiesta nella dashboard. La risposta viene salvata sotto la chiave esatta della domanda e riusata solo per una domanda identica.",
   "closer.question.essential_note": "È un dato essenziale che quasi tutti i moduli di candidatura chiedono. Si salva una volta e non viene più chiesto.",
   "closer.question.telegram_hint": "Su Telegram rispondi a questo messaggio oppure inizia la risposta con {code}. Le scelte vanno scritte esattamente come sono elencate.",

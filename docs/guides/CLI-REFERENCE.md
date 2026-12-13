@@ -139,6 +139,29 @@ the container).
 > 💡 To reload an agent after editing `jht.config.json`:
 > `jht team stop --all && jht team start`.
 
+## Daily limit of automatic applications
+
+The CLOSER sends at most **10 applications a day**, and only the ones you
+authorised one by one. Past the limit the others stay authorised and go out
+from the next day; you get one message a day that says how many are waiting.
+
+There is no command for it: edit `~/.jht/jht.config.json`.
+
+| `applications.auto_apply.max_per_day` | What happens                    |
+| ------------------------------------- | ------------------------------- |
+| not in the file                       | 10 a day                        |
+| a whole number, e.g. `25`             | that many a day                 |
+| `null`                                | no limit                        |
+| anything else (`0`, `"10"`, `2.5`)    | nothing is sent until it is fixed |
+
+```json
+{ "applications": { "auto_apply": { "enabled": true, "max_per_day": 25 } } }
+```
+
+The new value counts from the next application, with no restart. The
+applications authorised from the website keep their own limit too
+(`max_web_per_day`, 5 a day when it is not in the file).
+
 ## Working mode
 
 `jht coordinator <action>` — the **working mode**: the one decision that

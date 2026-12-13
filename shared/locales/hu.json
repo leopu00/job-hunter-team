@@ -1112,6 +1112,7 @@
   "closer.digest.line": "- {position}: {why} {action}",
   "closer.digest.more": "...és még {count}: a jht positions kilistázza őket.",
   "closer.digest.footer": "Minden sor elmondja, mi történt és mit tehetsz. A CLOSER csak azokat a pozíciókat próbálja újra, amelyeket újra engedélyezel.",
+  "closer.daily_cap.message": "A CLOSER ma már elküldött {cap} jelentkezést, ez a napi limit: további {count} vár. Engedélyezettek maradnak, és holnaptól mennek ki, nincs teendőd. A limit módosításához szerkeszd az `applications.auto_apply.max_per_day` értéket a ~/.jht/jht.config.json fájlban: egy szám, vagy null, ha nem akarsz limitet.",
   "closer.question.dashboard_hint": "Válaszolj erre a kérésre az irányítópulton. A válasz a kérdés pontos kulcsa alatt mentődik, és csak azonos kérdésnél kerül újra felhasználásra.",
   "closer.question.essential_note": "Ez egy alapvető adat, amelyet szinte minden jelentkezési űrlap kér. Egyszer mentődik, és többé nem kérdezzük.",
   "closer.question.telegram_hint": "Telegramon válaszolj erre az üzenetre, vagy kezdd a válaszod ezzel: {code}. A választási lehetőségeket pontosan úgy írd, ahogy fel vannak sorolva.",

@@ -99,12 +99,12 @@ __all__ = [
 # ATS nuova senza spedire davvero: non è il percorso dell'utente.
 AUTO_APPLY_MODES = ("authorised", "dry_run")
 
-# Tetto giornaliero. Se configurato lo applicano la coda e la prenotazione
-# (`daily_cap_reached` quando il CLOSER ha già spedito `max_per_day` oggi).
-# Nessun tetto per default (ordine dell'operatore, 2026-09-14: «non ci deve
-# essere un massimo»). Un intero positivo in config resta un tetto, se l'utente
-# lo vuole; assente o null = nessun tetto.
-DEFAULT_MAX_PER_DAY = None
+# Tetto giornaliero. Lo applicano la coda e la prenotazione (`daily_cap_reached`
+# quando il CLOSER ha già spedito `max_per_day` oggi): le altre restano
+# autorizzate e partono domani. Assente = 10; un intero positivo in config = quel
+# tetto; un `null` scritto dall'utente = nessun tetto. Gemello in
+# agent-harness/runtime/src/parity/skills/closer.ts.
+DEFAULT_MAX_PER_DAY = 10
 
 # Tetto giornaliero delle candidature AUTORIZZATE DAL SITO (22/10/2026). Il sito
 # può autorizzare una candidatura con la sola sessione (decisione dell'operatore:
@@ -315,7 +315,7 @@ def consent_verdict(config: dict | None = None, path: Path | None = None) -> Ver
         )
 
     max_per_day = auto.get("max_per_day", DEFAULT_MAX_PER_DAY)
-    # Assente o null = nessun tetto. Tutto il resto deve essere un intero
+    # Assente = il default; null = nessun tetto. Tutto il resto deve essere un intero
     # positivo: `True` è un `int` in Python e passerebbe l'isinstance, e una
     # stringa, uno 0 o un negativo non dicono cosa voleva l'utente. Chiuso.
     if max_per_day is not None and (
@@ -324,7 +324,7 @@ def consent_verdict(config: dict | None = None, path: Path | None = None) -> Ver
         return Verdict(
             False,
             "consent_cap_invalid",
-            "`applications.auto_apply.max_per_day` is neither absent/null (no cap) nor a positive integer: "
+            "`applications.auto_apply.max_per_day` is neither absent (the default cap), null (no cap) nor a positive integer: "
             "refusing rather than guessing the cap",
             {"max_per_day": repr(max_per_day)},
         )

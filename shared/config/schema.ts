@@ -224,10 +224,10 @@ export const TeamSettingsSchema = z.object({
 // due casi ha davanti quando spiega il rifiuto.
 export const AutoApplySchema = z.object({
   enabled: z.boolean(),
-  // Nessun tetto per default (ordine dell'operatore, 2026-09-14): assente o
-  // null = nessun tetto. Un intero positivo resta un tetto, se l'utente lo
-  // vuole. Nessun default qui: scriverne uno rimetterebbe un tetto che
-  // l'utente non ha chiesto.
+  // Assente = 10 al giorno (DEFAULT_MAX_PER_DAY in shared/skills/apply_gate.py,
+  // l'unico posto che lo decide); null = nessun tetto; un intero positivo = quel
+  // tetto. Nessun default qui: il file dell'utente deve dire solo ciò che ha
+  // scelto lui, e un null scritto da lui deve restare null.
   max_per_day: z.number().int().min(1).nullable().optional(),
   // `authorised` è la consegna: posizione flaggata = candidatura inviata.
   // `dry_run` è diagnostica per collaudare una ricetta ATS senza spedire.

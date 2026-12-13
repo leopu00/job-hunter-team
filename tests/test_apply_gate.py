@@ -848,8 +848,29 @@ def _applied_by_closer(db, pids, cv):
     c.close()
 
 
-@pytest.mark.parametrize("auto", [{"enabled": True}, {"enabled": True, "max_per_day": None}])
-def test_senza_tetto_la_coda_non_si_chiude_mai_per_il_numero(tmp_path, auto):
+def test_senza_una_scelta_il_tetto_e_dieci_al_giorno_e_l_undicesima_aspetta_domani_autorizzata(tmp_path):
+    import apply_gate
+
+    cv = cv_file(tmp_path)
+    cfg = {**CONSENT_ON, "applications": {"auto_apply": {"enabled": True, "max_web_per_day": 1000}}}
+    config = write_config(tmp_path, cfg)
+    db = make_queue_db(tmp_path, [authorised(1)], [(1, cv, 0, None, None)])
+    _applied_by_closer(db, range(100, 109), cv)
+    q = queue(tmp_path, db, cfg)
+    assert q["ready"] and (q["max_per_day"], q["sent_today"], q["remaining_today"]) == (10, 9, 1)
+    _applied_by_closer(db, [109], cv)
+    q = queue(tmp_path, db, cfg)
+    assert (q["ready"], q["reason"], q["remaining_today"]) == (False, "daily_cap_reached", 0)
+    slot = apply_gate.reserve_daily_slot(1, "browser", config_path=config, db_path=db)
+    assert (slot.allowed, slot.reason) == (False, "daily_cap_reached")
+    assert position_verdict(1, db_path=db).allowed, "il tetto non toglie il sì"
+    with sqlite3.connect(db) as conn:  # the day after: yesterday's sends no longer count
+        conn.execute("UPDATE applications SET applied_at = datetime('now', 'localtime', '-1 day') WHERE applied = 1")
+    assert queue(tmp_path, db, cfg)["ready"]
+
+
+def test_un_null_scritto_dall_utente_toglie_il_tetto(tmp_path):
+    auto = {"enabled": True, "max_per_day": None}
     cv = cv_file(tmp_path)
     # The cap of the applications authorised from the website is its own (see the tests at the end):
     # lifted here, so that this one is about the general cap only.

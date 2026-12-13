@@ -405,18 +405,48 @@ def flush(notifier: Callable[..., Any] | None = None) -> dict[str, Any]:
     return {"status": "sent", "count": len(pending), "source_id": source_id}
 
 
+def notify_daily_cap(notifier: Callable[..., Any] | None = None, *, today: str | None = None) -> dict[str, Any]:
+    """Tell the person, once a local day, that authorised applications wait for the daily cap of sends.
+
+    The queue closes by itself (`daily_cap_reached`) and the person would see only a yes that does not go out. The day is
+    written after the message left: a message that did not leave is tried again at the next end of a round.
+    """
+    try:
+        from apply_gate import application_queue
+    except ImportError:  # pragma: no cover - package import
+        from shared.skills.apply_gate import application_queue
+    queue = application_queue()
+    waiting = [int(item["position_id"]) for item in queue["positions"]]
+    if queue["reason"] != "daily_cap_reached" or not waiting:
+        return {"status": "empty", "count": 0}
+    day = today or datetime.now().astimezone().date().isoformat()
+    path = _state_path()
+    if _read_state(path).get("daily_cap_day") == day:
+        return {"status": "already_sent", "count": len(waiting)}
+    message = text("closer.daily_cap.message", cap=queue["max_per_day"], count=len(waiting))
+    try:
+        (notifier or _default_notifier)(
+            message=message, source_id=f"closer-daily-cap:{day}", payload={"position_ids": waiting}
+        )
+    except Exception as exc:
+        return {"status": "failed", "count": len(waiting), "error": type(exc).__name__}
+    _write_state(path, {**_read_state(path), "daily_cap_day": day})
+    return {"status": "sent", "count": len(waiting)}
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="CLOSER notices: send the round's summary")
     sub = parser.add_subparsers(dest="command", required=True)
-    sub.add_parser("flush", help="send the pending site stops as one message")
+    sub.add_parser("flush", help="send the pending site stops as one message, and once a day that the daily cap is reached")
     sub.add_parser("pending", help="print the pending stops as JSON")
     args = parser.parse_args(argv)
     if args.command == "pending":
         print(json.dumps(_read_state(_state_path())["pending"], ensure_ascii=False))
         return 0
     result = flush()
+    result["daily_cap"] = cap = notify_daily_cap()
     print(json.dumps(result, sort_keys=True))
-    return 0 if result["status"] in {"sent", "empty"} else 1
+    return 0 if result["status"] in {"sent", "empty"} and cap["status"] != "failed" else 1
 
 
 if __name__ == "__main__":

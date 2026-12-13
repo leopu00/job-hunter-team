@@ -344,6 +344,13 @@ describe.skipIf(skills === null || !pythonReady)("apply_gate against apply_gate.
     for (const config of configs) compareGate([["consent"], ["consent", "--json"], ["position", "7", "--json"]], () => writeConfig(config));
   });
 
+  it("no choice is 10 a day, a null written by the user is no cap, on both sides", () => {
+    const absent = compareGate([["consent", "--json"]], () => writeConfig({ applications: { auto_apply: { enabled: true } } }));
+    expect(JSON.parse(absent[0]![0]!).context.max_per_day).toBe(10);
+    const none = compareGate([["consent", "--json"]], () => writeConfig({ applications: { auto_apply: { enabled: true, max_per_day: null } } }));
+    expect(JSON.parse(none[0]![0]!).context.max_per_day).toBeNull();
+  });
+
   it("a float is not an int: `max_per_day: 2.0` is refused on both sides, and `2` is a cap", () => {
     const runs = compareGate([["consent", "--json"]], () => writeConfig('{"applications": {"auto_apply": {"enabled": true, "max_per_day": 2.0}}}'));
     expect(runs[0]![0]).toContain('"max_per_day": "2.0"');

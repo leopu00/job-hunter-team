@@ -411,6 +411,7 @@ export const AUTO_APPLY_MODES = ["authorised", "dry_run"] as const;
  * max_web_per_day` to change it. Only a position whose flag was turned on with
  * `apply_requested_by = user_web` counts toward it.
  */
+const DEFAULT_MAX_PER_DAY = 10;
 export const DEFAULT_MAX_WEB_PER_DAY = 5;
 export const WEB_ORIGIN = "user_web";
 const HELD_CHECKPOINT_STATES = ["blocked_human", "dry_run"];
@@ -488,14 +489,14 @@ export function consentVerdict(options: CloserOptions): Verdict {
       { mode: pyReprValue(mode) },
     );
   }
-  // Absent or null is no cap. Anything else must be a positive int: not a bool,
+  // Absent is the default cap, null is no cap. Anything else must be a positive int: not a bool,
   // not 2.0, not a string, not 0 (CL-06).
-  const cap = Object.hasOwn(auto, "max_per_day") ? auto["max_per_day"] : null;
+  const cap = Object.hasOwn(auto, "max_per_day") ? auto["max_per_day"] : DEFAULT_MAX_PER_DAY;
   if (cap !== null && !(typeof cap === "number" && Number.isInteger(cap) && cap >= 1)) {
     return verdict(
       false,
       "consent_cap_invalid",
-      "`applications.auto_apply.max_per_day` is neither absent/null (no cap) nor a positive integer: refusing rather than guessing the cap",
+      "`applications.auto_apply.max_per_day` is neither absent (the default cap), null (no cap) nor a positive integer: refusing rather than guessing the cap",
       { max_per_day: pyReprValue(cap) },
     );
   }

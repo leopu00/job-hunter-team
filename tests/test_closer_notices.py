@@ -480,3 +480,50 @@ def test_a_failing_catalog_never_raises(home, monkeypatch):
 def test_a_translation_that_drops_the_code_falls_back(home, monkeypatch):
     monkeypatch.setattr(notices, "text", lambda key, **params: "localized hint without the token")
     assert notices.question_telegram_hint("Q1A2B", default="english Q1A2B") == "english Q1A2B"
+
+
+# ── 5. the daily cap of sends, said once a day ──────────────────────────────
+
+
+def _queue(monkeypatch, **fields):
+    import apply_gate
+
+    queue = {"reason": "daily_cap_reached", "max_per_day": 10, "positions": [{"position_id": 1817}, {"position_id": 1845}], **fields}
+    monkeypatch.setattr(apply_gate, "application_queue", lambda: queue)
+
+
+@pytest.mark.parametrize("lang", LANGS)
+def test_the_daily_cap_is_told_once_a_day_in_the_language_of_the_person(home, monkeypatch, lang):
+    _set_lang(home, lang)
+    _queue(monkeypatch)
+    sent = Recorder()
+    assert notices.notify_daily_cap(sent, today="2026-12-14") == {"status": "sent", "count": 2}
+    assert notices.notify_daily_cap(sent, today="2026-12-14")["status"] == "already_sent"
+    assert len(sent.calls) == 1
+    assert sent.calls[0]["message"] == _catalog(lang)["closer.daily_cap.message"].format(cap=10, count=2)
+    assert "max_per_day" in sent.calls[0]["message"] and "null" in sent.calls[0]["message"]
+    notices.notify_daily_cap(sent, today="2026-12-15")
+    assert len(sent.calls) == 2
+
+
+def test_a_cap_message_that_did_not_leave_is_tried_again(home, monkeypatch):
+    _queue(monkeypatch)
+    assert notices.notify_daily_cap(Recorder(fail=True), today="2026-12-14")["status"] == "failed"
+    assert notices.notify_daily_cap(Recorder(), today="2026-12-14")["status"] == "sent"
+
+
+@pytest.mark.parametrize("fields", [{"reason": "queue_ready"}, {"reason": "queue_empty", "positions": []}, {"reason": "consent_absent"}])
+def test_nothing_is_said_when_no_yes_waits_for_the_cap(home, monkeypatch, fields):
+    _queue(monkeypatch, **fields)
+    sent = Recorder()
+    assert notices.notify_daily_cap(sent)["status"] == "empty" and sent.calls == []
+
+
+def test_the_flush_of_the_round_says_both_the_stops_and_the_cap(home, monkeypatch, capsys):
+    _queue(monkeypatch)
+    sent = Recorder()
+    monkeypatch.setattr(notices, "_default_notifier", sent)
+    notices.defer(1866, "ats_unsupported", "https://a.example.com")
+    assert notices.main(["flush"]) == 0
+    assert json.loads(capsys.readouterr().out)["daily_cap"] == {"count": 2, "status": "sent"}
+    assert len(sent.calls) == 2

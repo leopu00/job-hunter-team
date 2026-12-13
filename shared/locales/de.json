@@ -1111,6 +1111,7 @@
   "closer.digest.line": "- {position}: {why} {action}",
   "closer.digest.more": "...und {count} weitere: jht positions listet sie auf.",
   "closer.digest.footer": "Jede Zeile sagt, was passiert ist und was du tun kannst. Der CLOSER versucht nur die Stellen erneut, die du wieder freigibst.",
+  "closer.daily_cap.message": "Heute hat der CLOSER schon {cap} Bewerbungen gesendet, das Tageslimit: {count} weitere warten. Sie bleiben freigegeben und gehen ab morgen raus, du musst nichts tun. Um das Limit zu ändern, bearbeite `applications.auto_apply.max_per_day` in ~/.jht/jht.config.json: eine Zahl, oder null für kein Limit.",
   "closer.question.dashboard_hint": "Beantworte diese Anfrage im Dashboard. Die Antwort wird unter dem genauen Schlüssel der Frage gespeichert und nur für eine identische Frage wiederverwendet.",
   "closer.question.essential_note": "Das ist eine wesentliche Angabe, die fast jedes Bewerbungsformular verlangt. Sie wird einmal gespeichert und nie wieder gefragt.",
   "closer.question.telegram_hint": "Antworte auf Telegram auf diese Nachricht oder beginne deine Antwort mit {code}. Auswahlmöglichkeiten genau wie aufgelistet schreiben.",
