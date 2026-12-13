@@ -56,6 +56,11 @@ def release_offers() -> list[tuple[str, str, str]]:
 OFFERED = {provider for provider, _, _ in release_offers()}
 
 
+def release_names() -> list[str]:
+    """The offered services as the guides write them, in the order of the setup."""
+    return [NAMES[provider] for provider in dict.fromkeys(provider for provider, _, _ in release_offers())]
+
+
 def claims(source: str) -> list[str]:
     """The pieces a reader takes as one statement: a table row, a list item, or a paragraph."""
     pieces: list[str] = []
@@ -96,21 +101,22 @@ def test_the_desktop_proposes_only_codex_and_already_chosen():
     "web/app/docs/guides/getting-started/page.tsx",
     "web/app/docs/guides/connect-ai-provider/page.tsx",
 ])
-def test_the_web_guides_offer_codex_only(path):
+def test_the_web_guides_list_exactly_the_services_the_setup_offers(path):
     page = text(path)
-    # 0.4.0: both guides offer GLM first, then Kimi, OpenAI and Claude (API key on Pi), and say Codex is not in this version
-    order = [page.index("🟢 <strong>%s</strong>" % name) for name in ("GLM", "Kimi", "OpenAI", "Claude")]
-    assert order == sorted(order)
+    assert re.findall(r"🟢 <strong>(\w+)</strong>", page) == release_names()
     assert "🔵 <strong>Codex</strong>" not in page
+    assert not [name for name in re.findall(r"--provider <([a-z|]+)>", page) if set(name.split("|")) != OFFERED]
 
 
-def test_the_first_page_of_the_site_says_glm_in_0_4_0_and_codex_not_in_this_version_in_every_language():
+def test_the_first_page_of_the_site_names_the_offered_services_and_codex_not_in_this_version_in_every_language():
     source = text("web/app/docs/guides/getting-started/page.i18n.ts")
     langs = re.findall(r"\n  (\w\w): \{", source)
     assert sorted(langs) == sorted(RECOMMENDED)
     assert len(re.findall(r'\n    subIntroA:\s*"[^"]*0\.4\.0', source)) == 7
-    for name in ("GLM", "Kimi", "OpenAI", "Claude"):
+    for name in release_names():
         assert len(re.findall(r'\n    subIntroB:\s*"[^"]*%s' % name, source)) == 7, name
+    assert not re.search(r"GLM|Kimi", source)
+    assert len(re.findall(r'\n    apiKeyOpenai:\s*"[^"]*ChatGPT', source)) == 7
     assert len(re.findall(r'\n    codex: " — ', source)) == 7
     for word in RECOMMENDED.values():
         assert word not in source.split("subIntroA")[1], word
@@ -130,31 +136,34 @@ def test_the_pages_that_do_not_list_the_providers_do_not_name_kimi_or_claude(pat
     "web/app/pricing/page.tsx",
     "web/app/download/DownloadClient.tsx",
 ])
-def test_the_site_texts_that_list_the_providers_name_the_four_of_0_4_0_and_not_a_fifth(path):
+def test_the_site_texts_that_list_the_providers_name_the_ones_of_the_setup_and_not_another(path):
     source = text(path)
-    for name in ("GLM", "Kimi", "OpenAI", "Claude"):
+    for name in release_names():
         assert name in source, (path, name)
+    # a service that is not offered is named only where the same text says that it is paused, in the seven languages
+    for line in source.split("\n"):
+        if re.search("|".join(NAMES[provider] for provider in NAMES if provider not in OFFERED), line):
+            assert re.search(r"paused|in pausa|en pausa|en pause|pausiert|szünetel|em pausa", line), (path, line[:80])
     assert not re.search(r"Gemini|Mistral|DeepSeek", source), path
 
 
-def test_the_guide_of_the_provider_says_glm_and_codex_later_in_every_language():
+def test_the_guide_of_the_provider_says_the_ways_of_the_release_and_no_codex_in_every_language():
     source = text("web/app/docs/guides/connect-ai-provider/page.i18n.ts")
     # the formatter may put the string on the line after the key: whitespace between the two is not part of the claim
     assert len(re.findall(r'\n    whichProviderP:\s*"(?:In|Nella|En la|Dans la|A|Na) 0\.4\.0', source)) == 7
+    assert len(re.findall(r'\n    whichProviderP:\s*"[^"]*OpenAI[^"]*Claude[^"]*ChatGPT[^"]*GLM[^"]*Kimi', source)) == 7
     assert len(re.findall(r'\n    coming:\s*"Codex — ', source)) == 7
 
 
-def test_the_faq_names_codex_as_the_provider_that_comes_later():
-    # the FAQ: in 0.4.0, GLM; Codex comes later (said in every language)
-    assert len(re.findall(r"\n    a1: \"[^\"]*— [^\"]*GLM[^\"]*Codex", text("web/app/docs/guides/faq/page.i18n.ts"))) == 7
+def test_the_faq_says_the_offered_services_first_and_the_paused_ones_after_in_every_language():
+    assert len(re.findall(r"\n    a1: \"[^\"]*— [^\"]*OpenAI[^\"]*Claude[^\"]*ChatGPT[^\"]*GLM[^\"]*Codex", text("web/app/docs/guides/faq/page.i18n.ts"))) == 7
 
 
-def test_the_pricing_page_shows_the_one_provider_of_0_4_0_and_says_the_others_come_later():
+def test_the_pricing_page_shows_the_services_of_the_setup_and_says_codex_is_not_in_this_version():
     page = text("web/app/pricing/page.tsx")
     providers = page[page.index("const PROVIDERS: Provider[] = ["):]
     providers = providers[:providers.index("\n];")]
-    assert re.findall(r'name: "(\w+)"', providers) == ["GLM", "Kimi", "OpenAI", "Claude"]
-    assert "One of the four providers of 0.4.0" in providers and "Uno dei quattro provider della 0.4.0" in providers
+    assert re.findall(r'name: "(\w+)"', providers) == release_names()
     assert page.count("Codex") >= 7, "every language says Codex is not in 0.4.0"
 
 

@@ -20,8 +20,6 @@ export type Dict = {
   subEmphOne: string;
   subIntroD: string;
   codex: string;
-  apiKey: string;
-  apiKeyKimi: string;
   apiKeyOpenai: string;
   apiKeyClaude: string;
   dedicateLabel: string;
@@ -70,18 +68,14 @@ export const T: Record<Locale, Dict> = {
     subTitle: "🧠 First, the AI provider",
     subIntroA: "In 0.4.0 the team runs on a ",
     subIntroB:
-      "GLM (Z.ai), Kimi (Moonshot), OpenAI or Claude (Anthropic) API key",
+      "OpenAI or Claude (Anthropic) API key",
     subIntroC:
       " on the Pi harness, paid per call; jht setup asks for it (typed hidden). Use ",
     subEmphOne: "one",
     subIntroD: " key, for the team only:",
     codex: " — not in this version.",
-    apiKey:
-      "(Z.ai) — with an API key, paid per call: set a daily spending ceiling.",
-    apiKeyKimi:
-      "(Moonshot) — with an API key, paid per call: set a daily spending ceiling.",
     apiKeyOpenai:
-      "— with an API key, paid per call: set a daily spending ceiling.",
+      "— with an API key, paid per call: set a daily spending ceiling. Or with a ChatGPT subscription, signed in during jht setup.",
     apiKeyClaude:
       "(Anthropic) — with an API key, paid per call: set a daily spending ceiling.",
     dedicateLabel: "Dedicate the key to the team.",
@@ -133,18 +127,14 @@ export const T: Record<Locale, Dict> = {
     subTitle: "🧠 Prima di tutto, il provider AI",
     subIntroA: "Nella 0.4.0 il team funziona con una ",
     subIntroB:
-      "chiave API di GLM (Z.ai), Kimi (Moonshot), OpenAI o Claude (Anthropic)",
+      "chiave API di OpenAI o Claude (Anthropic)",
     subIntroC:
       " sull'harness Pi, a consumo; jht setup la chiede (scritta nascosta). Usa ",
     subEmphOne: "una",
     subIntroD: " chiave solo per il team:",
     codex: " — non in questa versione.",
-    apiKey:
-      "(Z.ai) — con una chiave API, a consumo: imposta un tetto di spesa giornaliero.",
-    apiKeyKimi:
-      "(Moonshot) — con una chiave API, a consumo: imposta un tetto di spesa giornaliero.",
     apiKeyOpenai:
-      "— con una chiave API, a consumo: imposta un tetto di spesa giornaliero.",
+      "— con una chiave API, a consumo: imposta un tetto di spesa giornaliero. Oppure con un abbonamento ChatGPT, con l'accesso durante jht setup.",
     apiKeyClaude:
       "(Anthropic) — con una chiave API, a consumo: imposta un tetto di spesa giornaliero.",
     dedicateLabel: "Dedica la chiave al team.",
@@ -197,18 +187,14 @@ export const T: Record<Locale, Dict> = {
     subTitle: "🧠 Primero, el proveedor de IA",
     subIntroA: "En la 0.4.0 el equipo funciona con una ",
     subIntroB:
-      "clave de API de GLM (Z.ai), Kimi (Moonshot), OpenAI o Claude (Anthropic)",
+      "clave de API de OpenAI o Claude (Anthropic)",
     subIntroC:
       " sobre el harness Pi, de pago por uso; jht setup la pide (escrita oculta). Usa ",
     subEmphOne: "una",
     subIntroD: " clave solo para el equipo:",
     codex: " — no está en esta versión.",
-    apiKey:
-      "(Z.ai) — con una clave de API, de pago por uso: fija un tope de gasto diario.",
-    apiKeyKimi:
-      "(Moonshot) — con una clave de API, de pago por uso: fija un tope de gasto diario.",
     apiKeyOpenai:
-      "— con una clave de API, de pago por uso: fija un tope de gasto diario.",
+      "— con una clave de API, de pago por uso: fija un tope de gasto diario. O con una suscripción a ChatGPT, iniciando sesión durante jht setup.",
     apiKeyClaude:
       "(Anthropic) — con una clave de API, de pago por uso: fija un tope de gasto diario.",
     dedicateLabel: "Dedica la clave al equipo.",
@@ -261,18 +247,14 @@ export const T: Record<Locale, Dict> = {
     subTitle: "🧠 D'abord, le fournisseur d'IA",
     subIntroA: "Dans la 0.4.0, l'équipe fonctionne avec une ",
     subIntroB:
-      "clé d'API de GLM (Z.ai), Kimi (Moonshot), OpenAI ou Claude (Anthropic)",
+      "clé d'API de OpenAI ou Claude (Anthropic)",
     subIntroC:
       " sur le harness Pi, payée à l'usage ; jht setup la demande (saisie masquée). Utilisez ",
     subEmphOne: "une",
     subIntroD: " clé réservée à l'équipe :",
     codex: " — pas dans cette version.",
-    apiKey:
-      "(Z.ai) — avec une clé d'API, payée à l'usage : fixez un plafond de dépense journalier.",
-    apiKeyKimi:
-      "(Moonshot) — avec une clé d'API, payée à l'usage : fixez un plafond de dépense journalier.",
     apiKeyOpenai:
-      "— avec une clé d'API, payée à l'usage : fixez un plafond de dépense journalier.",
+      "— avec une clé d'API, payée à l'usage : fixez un plafond de dépense journalier. Ou avec un abonnement ChatGPT, en vous connectant pendant jht setup.",
     apiKeyClaude:
       "(Anthropic) — avec une clé d'API, payée à l'usage : fixez un plafond de dépense journalier.",
     dedicateLabel: "Dédiez la clé à l'équipe.",
@@ -326,18 +308,14 @@ export const T: Record<Locale, Dict> = {
     subTitle: "🧠 Zuerst der KI-Anbieter",
     subIntroA: "In 0.4.0 läuft das Team mit einem ",
     subIntroB:
-      "API-Key von GLM (Z.ai), Kimi (Moonshot), OpenAI oder Claude (Anthropic)",
+      "API-Key von OpenAI oder Claude (Anthropic)",
     subIntroC:
       " auf dem Pi-Harness, pro Aufruf bezahlt; jht setup fragt danach (verdeckt eingegeben). Nutze ",
     subEmphOne: "einen",
     subIntroD: " Key nur für das Team:",
     codex: " — nicht in dieser Version.",
-    apiKey:
-      "(Z.ai) — mit einem API-Key, nach Verbrauch bezahlt: setze ein tägliches Ausgabenlimit.",
-    apiKeyKimi:
-      "(Moonshot) — mit einem API-Key, nach Verbrauch bezahlt: setze ein tägliches Ausgabenlimit.",
     apiKeyOpenai:
-      "— mit einem API-Key, nach Verbrauch bezahlt: setze ein tägliches Ausgabenlimit.",
+      "— mit einem API-Key, nach Verbrauch bezahlt: setze ein tägliches Ausgabenlimit. Oder mit einem ChatGPT-Abo, mit Anmeldung während jht setup.",
     apiKeyClaude:
       "(Anthropic) — mit einem API-Key, nach Verbrauch bezahlt: setze ein tägliches Ausgabenlimit.",
     dedicateLabel: "Widme den Key dem Team.",
@@ -391,18 +369,14 @@ export const T: Record<Locale, Dict> = {
     subTitle: "🧠 Először az AI-szolgáltató",
     subIntroA: "A 0.4.0-ban a csapat egy ",
     subIntroB:
-      "GLM (Z.ai), Kimi (Moonshot), OpenAI vagy Claude (Anthropic) API-kulccsal",
+      "OpenAI vagy Claude (Anthropic) API-kulccsal",
     subIntroC:
       " fut a Pi harness-en, hívásonként fizetve; a jht setup elkéri (rejtett beírással). Használj ",
     subEmphOne: "egy",
     subIntroD: " csak a csapatnak szánt kulcsot:",
     codex: " — nincs benne ebben a verzióban.",
-    apiKey:
-      "(Z.ai) — API-kulccsal, használat szerint fizetve: állíts be napi költési plafont.",
-    apiKeyKimi:
-      "(Moonshot) — API-kulccsal, használat szerint fizetve: állíts be napi költési plafont.",
     apiKeyOpenai:
-      "— API-kulccsal, használat szerint fizetve: állíts be napi költési plafont.",
+      "— API-kulccsal, használat szerint fizetve: állíts be napi költési plafont. Vagy ChatGPT-előfizetéssel, bejelentkezve a jht setup közben.",
     apiKeyClaude:
       "(Anthropic) — API-kulccsal, használat szerint fizetve: állíts be napi költési plafont.",
     dedicateLabel: "Szentelj egy kulcsot a csapatnak.",
@@ -456,18 +430,14 @@ export const T: Record<Locale, Dict> = {
     subTitle: "🧠 Primeiro, o fornecedor de IA",
     subIntroA: "Na 0.4.0 a equipa funciona com uma ",
     subIntroB:
-      "chave de API de GLM (Z.ai), Kimi (Moonshot), OpenAI ou Claude (Anthropic)",
+      "chave de API de OpenAI ou Claude (Anthropic)",
     subIntroC:
       " no harness Pi, paga por uso; o jht setup pede-a (escrita oculta). Usa ",
     subEmphOne: "uma",
     subIntroD: " chave só para a equipa:",
     codex: " — não está nesta versão.",
-    apiKey:
-      "(Z.ai) — com uma chave de API, paga por uso: define um teto de gasto diário.",
-    apiKeyKimi:
-      "(Moonshot) — com uma chave de API, paga por uso: define um teto de gasto diário.",
     apiKeyOpenai:
-      "— com uma chave de API, paga por uso: define um teto de gasto diário.",
+      "— com uma chave de API, paga por uso: define um teto de gasto diário. Ou com uma subscrição ChatGPT, com início de sessão durante o jht setup.",
     apiKeyClaude:
       "(Anthropic) — com uma chave de API, paga por uso: define um teto de gasto diário.",
     dedicateLabel: "Dedica a chave à equipa.",
