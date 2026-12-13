@@ -234,11 +234,18 @@ def write_spend_now(home, now_ts, spent, budget, rate, stop):
     """state/spend-now.json, at every look: the figure of `jht team status` and of the chat is never the first one told (W1 F-09:
     «0.06 USD» stayed for the whole afternoon)."""
     figure, counts = counted(spent, budget)
+    config = _read_state(Path(home) / "jht.config.json")
+    team = config.get("team") if isinstance(config, dict) else None
+    raw = team.get("budget") if isinstance(team, dict) else None
+    raw = raw if isinstance(raw, dict) else {}
+    pipeline = {"key": [raw.get("usd"), raw.get("saved_at") or raw.get("starts_at"), raw.get("duration_minutes") or raw.get("ends_at")],
+                "usd": budget["usd"] if budget else 0, "spent": work_cost(spent, budget) if budget else 0,
+                "paid": spent.get("role_cost", {}), "last": spent.get("role_last", {}), "queues": _chain(home)}
     _write_state(Path(home) / SPEND_NOW_FILE, {
         "at": int(now_ts), "spent_usd": round(figure, 6), "counts": counts, "today_usd": round(float(spent.get("cost") or 0.0), 6),
         "budget_usd": budget["usd"] if budget is not None else None, "usd_per_min": rate["usd_per_min"],
         "window_min": rate["window_min"], "workers": rate["workers"], "workers_usd_per_min": rate["workers_usd_per_min"],
-        "stop_at_usd": stop["usd"] if stop else None})
+        "stop_at_usd": stop["usd"] if stop else None, "pipeline": pipeline})
 
 
 def _sound(x):
@@ -328,7 +335,7 @@ def spend(home, now_ts, budget_start=None, split_at=None):
     start, hour = day_start(now_ts), now_ts - 3600
     out = {"cost": 0.0, "hour_tokens": 0, "calls": 0, "credit": provider_credit.exhausted(home, now_ts),
            "budget_cost": None if budget_start is None else 0.0, "first_worker": None,
-           "recent_cost": 0.0, "before_start": 0.0, "restart_cost": 0.0, "restart_recent": 0.0, "since_resume": None, "reserve_open": 0.0}
+           "role_cost": {}, "role_last": {}, "recent_cost": 0.0, "before_start": 0.0, "restart_cost": 0.0, "restart_recent": 0.0, "since_resume": None, "reserve_open": 0.0}
     budget_events = []
     calls = {}    # {SESSION: [moment of each of its calls since the budget started]}
     # the rate of the pace is the team's since the last resume, not the pause before it (see _budget_verdict)
@@ -354,6 +361,9 @@ def spend(home, now_ts, budget_start=None, split_at=None):
                 out["recent_cost"] += event["cost"]
             if out["first_worker"] is None and _is_worker(event.get("agent")):
                 out["first_worker"] = event["ts"]  # the events come oldest first
+            role = (event.get("agent") or "?").split("-", 1)[0].lower()
+            out["role_last"][role] = event["cost"]
+            out["role_cost"][role] = out["role_cost"].get(role, 0.0) + event["cost"]   # from the start of the budget, like its spending
     for event in pi_sessions.search_events(home, since):  # the fee of a search call, which pi does not price
         if event["ts"] >= start:
             out["cost"] += event["cost"]
@@ -364,6 +374,8 @@ def spend(home, now_ts, budget_start=None, split_at=None):
                 onboarding.append((event["ts"], event["cost"]))
             if event["ts"] >= recent_from:
                 out["recent_cost"] += event["cost"]
+            role = (event.get("agent") or "?").split("-", 1)[0].lower()
+            out["role_cost"][role] = out["role_cost"].get(role, 0.0) + event["cost"]   # from the start of the budget, like its spending
     split = split_at if split_at is not None else out["first_worker"]
     out["before_start"] = round(sum(cost for moment, cost in onboarding if split is None or moment < split), 6)
     out["work_before"] = round(sum(cost for moment, cost in budget_events if split is None or moment < split) - out["before_start"], 6)
