@@ -1,7 +1,7 @@
 # 🗺️ ROADMAP — Job Hunter Team
 
-> Last updated: 2026-11-12 *(0.4: the Tauri 2 desktop app replaces the Godot
-> office, which is retired and not distributed)*
+> Last updated: 2026-12-13 *(0.4.0 is the CLI on Linux; the desktop app and new
+> installs on Mac and Windows come after it)*
 >
 > This is the **strategic, forward-looking** view. It is **not** a status
 > ledger: shipped work lives in [`CHANGELOG.md`](../../CHANGELOG.md), tactical
@@ -16,10 +16,10 @@
 
 > 🧭 Product vision & design philosophy → [`VISION.md`](VISION.md) — agents-as-characters, the Mentor, the anti-goals. This section covers *deployment & stack* only.
 
-Job Hunter Team runs **locally** in a Docker container, with multiple interfaces
-(desktop/web/CLI/TUI/Telegram). Non-technical users use the Tauri 2 desktop
-app on a Mac; technical users can also use the CLI (Mac, Linux, and a Windows
-preview). Either way, the agent team works on the user's own machine, on their
+Job Hunter Team runs **locally** in a container (rootless Podman). In 0.4.0 it is
+used from the `jht` CLI, and installs from scratch on Linux only; Telegram and the
+website are optional. The Tauri 2 desktop app, Mac and Windows come in later
+releases. Everywhere, the agent team works on the user's own machine, on their
 own data, with their own provider account — not a managed cloud service. **AI on the side
 of workers, not against them.**
 
@@ -42,7 +42,7 @@ of workers, not against them.**
 
 **Guiding principles** — the constraints every roadmap item respects:
 
-- **Local-first, privacy-first.** Credentials, CVs and the SQLite source-of-truth never leave the user's machine; the cloud mirror is opt-in and read-mostly. Its authenticated writes include user-owned chat messages, team directives, bounded position feedback/actions and the emergency stop — not generic control of the host or team runtime.
+- **Local-first, privacy-first.** Credentials and the SQLite source-of-truth stay on the user's machine; the agents send the AI provider the text they need, profile and CV included; the cloud mirror is opt-in and read-mostly. Its authenticated writes include user-owned chat messages, team directives, bounded position feedback/actions and the emergency stop — not generic control of the host or team runtime.
 - **Two ways to pay, with a ceiling.** In 0.4.0 the ways are an API key (OpenAI or Claude) on the Pi harness, with a daily spending ceiling you set (the team pauses there; without one nothing stops the spending; JHT counts it itself, so the safe limit is the one set with the provider); and OpenAI with a ChatGPT subscription signed in to Pi, new and not yet measured; GLM and Kimi are paused; the Codex CLI with the subscription, the one proven over a month, is not in 0.4.0 ([ADR-0012](../adr/0012-desktop-setup-matrix.md), which supersedes [ADR-0004](../adr/0004-subscription-only-no-api-keys.md)). The full-team [API team](../guides/API-TEAM.md) on metered OpenAI calls stays in rehearsal.
 - **Quality over volume.** No auto-apply spam: the Critic gate rewrites until submissions pass a rubric, and the human clicks send.
 - **Honest status.** Verbal states, measured numbers, and published case studies — nothing on this page should fail a fact-check against the code.
@@ -67,7 +67,7 @@ of workers, not against them.**
 | Theme | State | What's open |
 |---|---|---|
 | 🔨 **Web platform** (read-mostly cloud dashboard) | **Shipped, hardening** | Live on [jobhunterteam.ai](https://jobhunterteam.ai) on real data and event-driven through Supabase Realtime. Authenticated users can send and reply to chat messages, maintain team directives, request a CV for a scored position and issue the stop-only emergency action; shell access, team start/restart and general configuration are not exposed. A new user without a team gets the `/welcome` wizard and an interactive simulation. Open work is tracked in GitHub Issues, not in the testing guide. |
-| 🖥️ **Desktop application** | **Tauri 2 app shipped on Mac** | The Tauri 2 + React app in [`desktop/`](../../desktop/) is the desktop product on Apple silicon Macs: first setup, Team with chat, Budget, Office, profile and Settings. It installs Podman, or adopts a team the CLI installed on Colima. Open: an end-to-end test of that adoption, a desktop app for Linux and Windows (Windows is a CLI preview). The Godot office is retired and not distributed. |
+| 🖥️ **Desktop application** | **In the repository, not in 0.4.0** | The Tauri 2 + React app in [`desktop/`](../../desktop/) is built for Apple silicon Macs and comes in a later release: first setup, Team with chat, Budget, Office, profile and Settings. It installs Podman, or adopts a team the CLI installed on Colima. Open: an end-to-end test of that adoption, a desktop app for Linux and Windows. The Godot office is retired and not distributed. |
 | ☁️ **VPS provisioning** (bring-up via SSH) | **Shipped** | The native office brings a team up on any VPS (SSH key + IP, provider install, embedded login console, Telegram setup). Multi-cloud adapters deliberately not pursued — see the scope note below. |
 | 📡 **Budget monitoring** (Bridge + Sentinel) | **Proven at month scale on Codex** | Weekly-aware pacing closed 4 straight weekly cycles at 99–100% with zero overshoot ([case study #4](RESULTS.md#-case-study-4--the-finance-profile--codex-pro-one-month-autonomous-run)). Open: Kimi projection precision (±10–15% → tier stays **beta**, two multi-week teams in observation) *(Kimi archived in 0.4: no longer offered)*, €20 entry tiers not viable yet (→ mission M4). |
 | 🌍 **Internationalization** (7 languages) | **Essentially done** | EN base + it/hu/es/de/fr/pt across agent prompts, native UI and web. The current web locale contract is [`web/i18n/config.ts`](../../web/i18n/config.ts), which includes all seven. Remaining work is translator guidance, coverage cleanup and native-speaker review. |
@@ -85,8 +85,8 @@ Current sequencing:
 
 | Horizon | Focus |
 |---|---|
-| **Now** *(November 2026)* | Release 0.4: the Mac desktop app on Tauri 2, the CLI on Mac and Linux, the Windows CLI preview, the team on Pi (OpenAI or Claude with an API key, OpenAI with a ChatGPT subscription), integrations added on request. |
-| **Next** *(1–2 months)* | Add native credential storage, Podman detection/provisioning and headless-worker lifecycle through the versioned loopback API; retain Windows signing, installer/upgrade UX and notifications as release gates. |
+| **Now** *(December 2026)* | Release 0.4.0: the CLI on Linux, the team on Pi (OpenAI or Claude with an API key, OpenAI with a ChatGPT subscription), integrations added on request. |
+| **Next** *(1–2 months)* | New installs on Mac, then on Windows, and the desktop app · add native credential storage, Podman detection/provisioning and headless-worker lifecycle through the versioned loopback API; retain Windows signing, installer/upgrade UX and notifications as release gates. |
 | **Later** *(a quarter and beyond)* | Add own-VPS SSH setup, provider-subscription TUI/`tmux` paths and managed plug-and-play with Stripe credits · Mentor as a first-class surface (M6) · interview practice (M9) · opt-in auto-submit (M10) · fine-grained team observability (M7). |
 
 ---
@@ -100,7 +100,7 @@ prerequisites or promises of a delivery date.
   NOW                          NEXT                         LATER
   (release work)               (near term)                  (later)
   ────────────────────────     ────────────────────────     ────────────────────────
-  • 0.4 release (Tauri app)   • desktop app beyond the Mac   • M7 fine-grained observability
+  • 0.4.0: the CLI on Linux   • Mac, Windows, desktop app    • M7 fine-grained observability
   • product API               • M4 cheaper tiers +          • M9 interview practice
   • case studies                 more providers              • M10 opt-in auto-submit
                                • M3 security · M5 local ⭐
@@ -115,7 +115,7 @@ they live in [`CHANGELOG.md`](../../CHANGELOG.md) rather than this future list.
 | **M4** | 💸 Run on entry tiers (~€20/mo) + add more providers ⭐ — reproducible variance and cost tooling (built on Kimi, archived in 0.4) [exists](../internal/experiments/2026-08-03-m4-entry-tier-evidence-protocol.md), but no live export in the repo validates 88→92 or a PAYG buying claim yet; any fourth CLI remains gated by [ADR-0002 and the provider checklist](../guides/ADDING-A-PROVIDER.md). | Integrations | 🟡 medium |
 | **M5** | 🏠 Run the whole team on local models (zero cloud) ⭐ — a one-role Scorer spike exists with a machine-checked provider inventory and deterministic comparison harness. Whole-team support remains unavailable: paired quality, live URL/feedback parity, real hardware evidence and additional roles are still required. | LLM / infra | 🔴 large |
 
-> 🖥️ **Desktop app** — the Tauri migration is the shipped app; its history, capability gates and
+> 🖥️ **Desktop app** — the Tauri app is in the repository and not in 0.4.0; its history, capability gates and
 > parity rule are in the [desktop migration plan](../internal/roadmap/2026-08-24-desktop-tauri-migration.md).
 
 **On the horizon** — bigger directions we've scoped but not opened yet:
