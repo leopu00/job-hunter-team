@@ -71,7 +71,7 @@ def policy(data, role='scout', active=1, calls=1):
                 role, active, calls, data=data)
 
 
-def test_l2_spent_scout_share_but_scorer_does_not_read_accounts(world):
+def test_a_spent_scout_share_holds_the_scouts_and_the_scorer_does_not_read_accounts(world):
     data = world['snapshot']['pipeline']
     assert not policy(data)['allowed']
     (world['home'] / 'state/spend-now.json').unlink()
@@ -79,7 +79,7 @@ def test_l2_spent_scout_share_but_scorer_does_not_read_accounts(world):
         assert node('process.stdout.write(JSON.stringify(require(process.argv[1]).check(process.argv[2])));', role)['allowed']
 
 
-def test_all_excluded_l2_two_dollars_left_releases_full_quota(world):
+def test_two_dollars_left_with_empty_queues_release_the_full_quota(world):
     data = world['snapshot']['pipeline']
     data['queues'] = {'analista': 0, 'scorer': 0}
     result = policy(data)
