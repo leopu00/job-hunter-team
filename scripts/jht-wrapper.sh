@@ -3948,6 +3948,14 @@ tools_tell_person() {
   ) || true
 }
 
+# The same job, put back without a word by any command that needs the team (ensure_up): after a restart of the server nobody else
+# does, and the Assistente went on saying the tools were on their way (JHT-T383).
+tools_job_back() {
+  [ -f "$RUNTIME_TIER_FILE" ] || return 0
+  [ -n "$(runtime_helper_digest jht-tools.sh 2>/dev/null)" ] || return 0
+  ( runtime_helper_load jht-tools.sh && tools_resume ) </dev/null >/dev/null 2>&1 || true
+}
+
 # The team just moved onto this version (`jht up`, `jht setup`): when the disk is already under the agents' threshold (disk_low),
 # the old images of JHT go now, with the trim of a Mac's machine, before the agents start, and not only before the pull of the
 # tools. An update by the installer left the old version's image beside the new one, and every agent refused to start (giro Mac
@@ -7797,6 +7805,7 @@ ensure_up() {
   local status=0
   wait_for_tools_switch
   if container_up; then
+    tools_job_back
     return 0
   else
     status=$?
@@ -7831,6 +7840,7 @@ ensure_up() {
     sleep 0.5
   done
   telegram_lifecycle_if_available resume || exit $?
+  tools_job_back
 }
 
 # `jht download`: la 0.4.0 non ha l'app desktop e la release non allega nessun installer, per nessun sistema: un download
