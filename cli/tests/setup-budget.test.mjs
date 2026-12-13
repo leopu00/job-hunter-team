@@ -219,16 +219,16 @@ test('I set it myself: one question at a time, each with its default; Enter ever
 
 test('I set it myself, all of it: a ceiling a day, an amount in all with its period, days and hours of my own', async () => {
   const p = prompter({
-    [PROMPT]: 'custom', [en['wizard.budget.daily_prompt']]: ['1.5'], confirm: true, 'How many dollars in total?': ['3'],
+    [PROMPT]: 'custom', [en['wizard.budget.daily_prompt']]: ['2.5'], confirm: true, 'How many dollars in total?': ['3'],
     [en['wizard.budget.period_prompt']]: ['15 min'], [HOURS]: 'custom',
     [en['wizard.budget.hours_from_prompt']]: ['21:00'], [en['wizard.budget.hours_to_prompt']]: ['06:00'],
   });
   p.multiselect = async (q) => { p.asked.push(['multiselect', q.message, q.options.map((o) => o.label)]); return ['sat', 'mon']; };
   const r = await promptBudget(p, { t, tf, now: NOW, timeZone: 'Europe/Rome', lang: 'it' });
-  assert.deepEqual([r.kind, r.budget.usd, r.budget.duration_minutes, r.dailyUsd], ['trial', 3, 15, 1.5]);
+  assert.deepEqual([r.kind, r.budget.usd, r.budget.duration_minutes, r.dailyUsd], ['trial', 3, 15, 2.5]);
   assert.deepEqual(r.workingHours, { timezone: 'Europe/Rome', windows: [{ days: ['mon', 'sat'], start: '21:00', end: '06:00' }] });
   assert.equal(p.asked.find((a) => a[0] === 'multiselect')[2][0], 'lunedì', 'the days are named in the language of the setup');
-  assert.equal(budgetSummary(t, tf, r), 'The team can spend $3 in all; the 15 minutes start when the team starts working, then it stops by itself. At most $1.5 a day.');
+  assert.equal(budgetSummary(t, tf, r), 'The team can spend $3 in all; the 15 minutes start when the team starts working, then it stops by itself. At most $2.5 a day.');
   // a ceiling a day only, weekdays 9-18: the line says the days in the language of the setup
   const office = await promptBudget(prompter({ [PROMPT]: 'custom', [HOURS]: 'office' }), { t, tf, now: NOW, timeZone: 'Europe/Rome' });
   assert.equal(budgetSummary(t, tf, { ...office, lang: 'en' }), 'The team can spend at most $10 a day, Mon, Tue, Wed, Thu, Fri from 9:00 to 18:00 (Europe/Rome); every day it starts again.');
