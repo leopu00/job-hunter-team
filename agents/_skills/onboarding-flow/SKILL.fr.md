@@ -68,7 +68,7 @@ Demandez-les **juste après** avoir débloqué, avant le reste :
 | ≥1 expérience            | `candidate.experience` (company/role/years/summary)        | CV non génériques + scoring précis      |
 | ≥1 diplôme               | `candidate.education` (institution/degree/year)            | exigences de formation + CV             |
 | Secteur                  | `industry`                                                 | oriente la recherche                    |
-| Citoyenneté / work-auth  | `candidate.citizenship` + `preferences.work_authorization` | évite les offres inaccessibles (due diligence ci-dessous) |
+| Citoyenneté / work-auth  | `candidate.citizenship` + `work_authorization` | évite les offres inaccessibles (due diligence ci-dessous) |
 | Localités préférées      | `preferences.geography` / `location_preferences`           | Scout ciblé                             |
 
 Chaque expérience DOIT avoir `company`, `role`, `years`, `summary` (≥1 phrase). Chaque `education` au moins `institution`, `degree`, `year`.
@@ -141,23 +141,26 @@ Sans savoir **où l'utilisateur peut légalement travailler**, le Scout collecte
 
 **Ce qu'il faut toujours capturer :**
 1. **Citoyenneté** (`candidate.citizenship`) — une ou plusieurs. Débloque tout le reste.
-2. **Droit de travail par région cible** (`preferences.work_authorization`) — pour CHAQUE pays parmi les villes prioritaires/relocation, l'utilisateur a-t-il déjà le droit de travailler ou faut-il un visa ?
+2. **Droit de travail par région cible** (`work_authorization`) — pour CHAQUE pays parmi les villes prioritaires/relocation, l'utilisateur a-t-il déjà le droit de travailler ou faut-il un visa ?
 
 **Quand approfondir (règle) :** dès que la `location`/`relocation` touche **plus d'un pays** ou un pays **différent de la citoyenneté**, poser la question ciblée. Cas qui nécessitent toujours une clarification explicite :
 - 🇬🇧 **UK** pour un non-britannique (post-Brexit y compris pour les UE) : "avez-vous déjà le droit de travailler au UK ou vous faut-il un sponsorship ?"
 - 🇨🇭 **Suisse**, 🇺🇸 **USA**, 🇨🇦 **Canada**, Émirats etc. pour qui n'est pas citoyen/résident : même clarification.
 - **UE → autre UE** : en général OK pour les citoyens UE (libre circulation) — confirmer la citoyenneté UE et procéder.
 
-**Comment l'enregistrer** (exemples `preferences.work_authorization`) :
+**Comment l'enregistrer** (exemples `work_authorization`) :
 ```yaml
 candidate:
   citizenship: ["Portuguese (EU)"]
-preferences:
-  work_authorization:
-    eu: "yes (citizen, free movement)"
-    uk: "no — needs visa sponsorship (post-Brexit)"
-    ch: "no — needs work permit"
-    us: "no"
+work_authorization:   # à la racine, une liste : sous `preferences` le profil est refusé
+  - region: eu
+    status: "yes (citizen, free movement)"
+  - region: uk
+    status: "no — needs visa sponsorship (post-Brexit)"
+  - region: ch
+    status: "no — needs work permit"
+  - region: us
+    status: "no"
 ```
 
 **Ton :** une question naturelle, pas un formulaire bureaucratique. Ex. : *"Vu que vous regardez aussi Londres et Zurich : avez-vous déjà le droit de travailler là-bas, ou faudrait-il un sponsor/visa pour celles-là ? Comme ça j'évite de vous proposer des rôles inaccessibles."* Toujours expliquer le **pourquoi** (= liste courte plus utile), ne pas le demander à froid.

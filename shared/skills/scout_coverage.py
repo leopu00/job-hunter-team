@@ -114,12 +114,16 @@ def entry_keys(entry: dict) -> frozenset:
 
 
 WORK_RIGHT_WORDS = {"gb": re.compile(r"\b(gb|uk|u\.k\.|united kingdom|great britain|british)\b", re.I)}
+# «uk: no, needs a visa» names the country and is the opposite of a right: the onboarding writes the countries where the person cannot
+# work yet too, so that nobody proposes a job there. A «no» in front, in the seven languages («non-EU…» is not one), or a need.
+NO_RIGHT = re.compile(r"^\s*(?:no|not|non|nein|nem|nincs|n[aã]o|kein\w*|senza|without|ohne|sans|sin|sem)\b(?!-)"
+                      r"|\b(?:needs?|requires?|sponsorship)\b", re.I)
 
 
 def work_rights(profile_path=None) -> frozenset:
     """The countries (`gb`) where the profile says the person already has the right to work: `work_authorization` (top level or
-    under `preferences`/`candidate`), each item's `region` or `status`. Empty when the profile or the field cannot be read: no
-    right is ever assumed."""
+    under `preferences`/`candidate`), each item's `region` or `status`, unless its status says there is none (NO_RIGHT). Empty
+    when the profile or the field cannot be read: no right is ever assumed."""
     path = Path(profile_path) if profile_path else Path(os.environ.get("JHT_HOME") or str(Path.home() / ".jht")) / "profile" / "candidate_profile.yml"
     try:
         import yaml
@@ -136,6 +140,8 @@ def work_rights(profile_path=None) -> frozenset:
     found = set()
     for item in items:
         text = " ".join(str(v) for v in item.values()) if isinstance(item, dict) else str(item)
+        if NO_RIGHT.search(str(item.get("status") or "") if isinstance(item, dict) else text):
+            continue
         for country, pattern in WORK_RIGHT_WORDS.items():
             if pattern.search(text):
                 found.add(country)

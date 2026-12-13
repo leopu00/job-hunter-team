@@ -68,7 +68,7 @@ Kérdezd ezeket **közvetlenül a feloldás után**, a többi előtt:
 | ≥1 tapasztalat           | `candidate.experience` (company/role/years/summary)        | nem általános CV-k + pontos scoring     |
 | ≥1 végzettség            | `candidate.education` (institution/degree/year)            | képzési követelmények + CV              |
 | Szektor                  | `industry`                                                 | irányítja a keresést                    |
-| Állampolgárság / work-auth | `candidate.citizenship` + `preferences.work_authorization` | elkerüli az elérhetetlen pozíciókat (due-diligence lent) |
+| Állampolgárság / work-auth | `candidate.citizenship` + `work_authorization` | elkerüli az elérhetetlen pozíciókat (due-diligence lent) |
 | Preferált helyszínek     | `preferences.geography` / `location_preferences`           | célzott Scout                           |
 
 Minden tapasztalatnak KÖTELEZŐEN tartalmaznia kell: `company`, `role`, `years`, `summary` (≥1 mondat). Minden `education`-nek legalább: `institution`, `degree`, `year`.
@@ -141,23 +141,26 @@ Anélkül, hogy tudnánk, **hol dolgozhat legálisan a felhasználó**, a Scout 
 
 **Amit mindig rögzíteni kell:**
 1. **Állampolgárság** (`candidate.citizenship`) — egy vagy több. Ez nyitja meg a többit.
-2. **Munkavállalási jog célrégiónként** (`preferences.work_authorization`) — MINDEN ország esetében a prioritási városok/relocation között, van-e már munkavállalási joga a felhasználónak, vagy vízumra van szükség?
+2. **Munkavállalási jog célrégiónként** (`work_authorization`) — MINDEN ország esetében a prioritási városok/relocation között, van-e már munkavállalási joga a felhasználónak, vagy vízumra van szükség?
 
 **Mikor kell mélyebbre ásni (szabály):** amint a `location`/`relocation` **több országot** érint, vagy egy **az állampolgárságtól eltérő** országot, tedd fel a célzott kérdést. Esetek, amelyek mindig explicit tisztázást igényelnek:
 - 🇬🇧 **UK** nem-brit számára (Brexit után EU-soknak is): "van már munkavállalási jogod az UK-ban, vagy szponzorálásra lenne szükséged?"
 - 🇨🇭 **Svájc**, 🇺🇸 **USA**, 🇨🇦 **Kanada**, Emírségek stb. nem-állampolgárok/nem-rezidensek számára: ugyanez a tisztázás.
 - **EU → másik EU**: általában rendben az EU-állampolgárok számára (szabad mozgás) — erősítsd meg az EU-állampolgárságot és haladj tovább.
 
-**Hogyan rögzítsd** (példák `preferences.work_authorization`):
+**Hogyan rögzítsd** (példák `work_authorization`):
 ```yaml
 candidate:
   citizenship: ["Portuguese (EU)"]
-preferences:
-  work_authorization:
-    eu: "yes (citizen, free movement)"
-    uk: "no — needs visa sponsorship (post-Brexit)"
-    ch: "no — needs work permit"
-    us: "no"
+work_authorization:   # a gyökérben, listaként: a `preferences` alatt a profilt elutasítja
+  - region: eu
+    status: "yes (citizen, free movement)"
+  - region: uk
+    status: "no — needs visa sponsorship (post-Brexit)"
+  - region: ch
+    status: "no — needs work permit"
+  - region: us
+    status: "no"
 ```
 
 **Hangnem:** természetes kérdés, nem bürokratikus űrlap. Pl.: *"Mivel Londont és Zürichet is nézed: van már jogod ott dolgozni, vagy azokhoz szponzorra/vízumra lenne szükség? Így elkerülöm, hogy elérhetetlen pozíciókat javasoljak."* Mindig magyarázd el a **miértet** (= hasznosabb shortlist), ne kérdezd csak úgy, kontextus nélkül.
