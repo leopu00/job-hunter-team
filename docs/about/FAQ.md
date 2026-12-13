@@ -18,12 +18,14 @@ thing inside a budget. State lives in a local SQLite database with a
 job-search data model — `positions`, `companies`, `scores`, `applications`,
 `position_tickets` (see `shared/skills/_db.py`).
 
-**It is not an auto-applier.** Nothing in the codebase submits an application,
-fills a form or answers a recruiter for you. Drafts are written to
-`~/Documents/Job Hunter Team/output`; the `applications` table records
-`applied`, `applied_at` and `applied_via` **after you tell it you applied**.
-The team's output is a shortlist and a set of documents — the send button
-stays yours.
+**It is not a bulk auto-applier.** Sending is off until you turn it on. Then JHT
+submits a form on a website only for a position you authorised yourself, one
+position at a time (`jht apply request <id>`): after that yes the team fills in the
+form and sends it without asking a second time. On LinkedIn it never submits an
+application, not even with your yes. Until you turn sending on, the team's output is
+a shortlist and a set of documents, written to
+`~/Documents/Job Hunter Team/output`, and you apply yourself. The rules are in the
+[README](../../README.md#the-rules).
 
 It is also not a bulk board scraper. A Scout processes **one position per
 iteration** through dedup, link verification, job-description fetch and filter

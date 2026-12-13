@@ -20,7 +20,8 @@ Provider authentication belongs to the user. Never ask them to paste an OAuth
 code, credential, account identifier or session token into chat. Never copy a
 CV, application, raw database, configuration file, private machine address or
 unredacted log into an issue or command transcript. JHT prepares documents; it
-does not submit applications automatically.
+submits a form on a website only for a position the user authorised, and never on
+LinkedIn. That authorisation is the user's to give: never run `jht apply request` for them.
 
 ## Before installing
 
