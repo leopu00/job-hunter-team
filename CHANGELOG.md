@@ -17,7 +17,9 @@ The desktop app is not in 0.4.0. The release notes say which of this was tested 
   runs JHT on Docker the installer changes nothing and says how to move to Podman.
 - **Mac** (Apple silicon, macOS 15 or later): CLI. The installer sets up Podman and its machine; Podman 6.1 from
   6.1.3 on. Intel Macs are not supported.
-- **Linux**: CLI only, experimental, on rootless Podman 5.0 or later.
+- **Linux**: CLI only, experimental, on rootless Podman 5.0 or later. On **Ubuntu 24.04 LTS** it runs on the Podman of the
+  system (4.9.3), with a podman-compose that JHT downloads for itself. Where sudo wants a password the installer asks for it,
+  once, at the terminal. The first `jht up` says that it is downloading and preparing the image, however long that takes.
 - **Windows**: preview, CLI only — PowerShell installer, Podman inside WSL, tested on Windows 10 and not on
   Windows 11.
 - **The desktop app is not in 0.4.0**; `jht game` and `jht gui` say they were removed.

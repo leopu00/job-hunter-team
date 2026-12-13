@@ -718,7 +718,7 @@ def test_an_install_that_would_remove_a_package_of_docker_stops_and_removes_noth
 
 
 @pytest.mark.parametrize(("podman", "compose", "named", "found"), [
-    ("4.9.3+ds1-1ubuntu0.2", "1.0.6-1", "podman", "4.9.3"),          # Ubuntu 24.04 LTS
+    ("4.9.3+ds1-1ubuntu0.2", "1.0.6-1", "podman", "4.9.3"),          # what Ubuntu 24.04 has, on a system that is not 24.04
     ("4.3.1+ds1-8+deb12u1+b3", "1.0.3-3", "podman", "4.3.1"),        # Debian 12
     ("5:5.7.0+ds2-3build1", "1.0.6-1", "podman-compose", "1.0.6"),   # a new podman with an old compose
 ])
@@ -730,7 +730,7 @@ def test_a_distribution_whose_podman_is_too_old_is_refused_before_anything_is_in
     assert "JHT_ERROR podman_version_unsupported\n" in err
     # one line, in the language of the person (the 7 languages: tests/test_installer_speaks_the_language_chosen.py)
     assert f"questa distribuzione installerebbe {named} {found}" in err and "non ho installato niente" in err
-    assert "Ubuntu 26.04 LTS, Debian 13, Fedora 43 o successive" in err
+    assert "Ubuntu 24.04 e 26.04 LTS, Debian 13, Fedora 43 o successive" in err
     assert "this distribution would install" not in err
     calls = server.calls()
     assert not [c for c in calls if " install -y" in c], calls
@@ -744,7 +744,7 @@ def test_the_italian_line_is_only_for_who_reads_italian(server, source):
     err = done.stderr.decode()
     assert done.returncode == 93 and "questa distribuzione" not in err.lower()
     assert "this distribution would install podman 4.9.3" in err and "nothing was installed" in err
-    assert "Ubuntu 26.04 LTS, Debian 13, Fedora 43 or later" in err
+    assert "Ubuntu 24.04 and 26.04 LTS, Debian 13, Fedora 43 or later" in err
 
 
 def test_a_distribution_with_podman_5_installs_as_before(server, source):

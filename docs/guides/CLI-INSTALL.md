@@ -112,9 +112,14 @@ The script is `set -euo pipefail`, idempotent, and prints a step counter
    - Linux: rootless Podman 5.0 or later and podman-compose 1.1 or later, for
      your user (not root). What is missing (`podman`, `podman-compose`,
      `uidmap` or its equivalent, the subuid/subgid range and linger) is set up
-     with `sudo -n`: sudo must work without asking for a password, or the
-     installer stops with `podman_sudo_required` and says what an administrator
-     has to do. It never installs Docker.
+     with sudo. At a terminal sudo may ask for your password, once; without a
+     terminal it is never asked, and the installer stops with
+     `podman_sudo_required` and says what an administrator has to run. It never
+     installs Docker.
+   - Ubuntu 24.04 LTS: its packages stop at Podman 4.9.3 and podman-compose
+     1.0.6. JHT runs on that Podman and downloads podman-compose 1.6.0 (one file,
+     checked by its hash) into its own runtime folder; the system's packages stay
+     as they are.
 
    A computer that already runs the team on Docker (an install of 0.3.x on
    Colima, Docker Desktop or Docker Engine) is refused with

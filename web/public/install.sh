@@ -26,8 +26,8 @@
 # ║    --runtime podman        The only engine (also the default): on macOS  ║
 # ║                            a Podman machine (Podman from Homebrew), on   ║
 # ║                            Linux rootless Podman for your user; what is  ║
-# ║                            missing is installed with sudo -n (no         ║
-# ║                            password prompt). No Docker, no Colima.       ║
+# ║                            missing is installed with sudo (which may ask ║
+# ║                            the password, only at a terminal). No Docker. ║
 # ║    --dry-run               Only show the actions that would be executed  ║
 # ║    --publish-runtime-bundle  Migrate one verified candidate installer,   ║
 # ║                              wrapper, compose and host-setup transaction;║
@@ -455,6 +455,7 @@ ts_table() {
     en:installer.downloading_docker_compose_yml) printf '%s' 'Downloading docker-compose.yml...' ;;
     en:installer.downloading_host_setup_sh) printf '%s' 'Downloading host-setup.sh (VPS/swap preflight)...' ;;
     en:installer.downloading_jht_wrapper) printf '%s' 'Downloading jht wrapper...' ;;
+    en:installer.dry_run_finished) printf '%s' 'Dry run finished: nothing was installed or changed. Run the same command without --dry-run to install.' ;;
     en:installer.enabling_linger) printf '%s' 'Enabling linger for %s...' ;;
     en:installer.existing_podman_machine_has) printf '%s' 'Existing Podman machine '\''%s'\'' has resources '\''%s'\''; JHT recommends %s CPU, %s MiB RAM and %s GiB disk. The existing machine was not changed.' ;;
     en:installer.extras_image_pinned_ghcr) printf '%s' 'extras image pinned: ghcr.io/leopu00/jht@%s (pulled when a tool is asked for)' ;;
@@ -519,8 +520,9 @@ ts_table() {
     en:installer.podman.apt_failed) printf '%s' 'apt-get install%s failed. To see why, run: sudo apt-get install%s' ;;
     en:installer.podman.apt_would_remove) printf '%s' 'installing%s would REMOVE other packages of this computer (often containerd.io, Docker'\''s): nothing was changed. To see which, run: sudo apt-get -s install%s. Install Podman yourself in a way that keeps them (or decide to remove them), then run this installer again.' ;;
     en:installer.podman.compose_missing) printf '%s' 'podman-compose is not available from this system'\''s packages. Ask the administrator of this server to install it, as root: apt install podman-compose' ;;
+    en:installer.podman.compose_not_downloaded) printf '%s' 'the podman-compose that JHT uses on Ubuntu 24.04 could not be downloaded. Check the connection and run this installer again.' ;;
     en:installer.podman.compose_too_old) printf '%s' 'podman-compose %s is older than %s. Ask the administrator of this server for a newer podman-compose.' ;;
-    en:installer.podman.distribution_too_old) printf '%s' 'this distribution would install %s %s, and Job Hunter Team 0.4.0 needs %s %s or later: nothing was installed. Distributions that give it: Ubuntu 26.04 LTS, Debian 13, Fedora 43 or later.' ;;
+    en:installer.podman.distribution_too_old) printf '%s' 'this distribution would install %s %s, and Job Hunter Team 0.4.0 needs %s %s or later: nothing was installed. Distributions it runs on: Ubuntu 24.04 and 26.04 LTS, Debian 13, Fedora 43 or later.' ;;
     en:installer.podman.dnf_failed) printf '%s' 'dnf install%s failed (dnf removes nothing: a conflict with an installed package stops it). To see why, run: sudo dnf install%s' ;;
     en:installer.podman.info_fails) printf '%s' ''\''podman info'\'' fails for %s, so the rootless storage or runtime is not ready. Run it by hand to see why.' ;;
     en:installer.podman.linger_failed) printf '%s' 'loginctl enable-linger %s failed.' ;;
@@ -532,17 +534,21 @@ ts_table() {
     en:installer.podman.runtime_dir_missing) printf '%s' 'there is no runtime directory for this user (%s): the session has no user manager. Sign in again, or ask the administrator to run, as root: loginctl enable-linger %s' ;;
     en:installer.podman.still_missing) printf '%s' 'podman is still not there after the install. Ask the administrator of this server to run, as root: apt install podman' ;;
     en:installer.podman.subuid_missing) printf '%s' '%s has no subordinate uid/gid range in %s/subuid and %s/subgid. Ask the administrator of this server to run, as root: usermod --add-subuids 100000-165535 --add-subgids 100000-165535 %s' ;;
-    en:installer.podman.sudo_required) printf '%s' 'Podman needs a setup that only an administrator can do (missing:%s), and sudo for %s is not available without a password. Ask the administrator of this server to allow %s sudo without a password, or to run, as root: apt install podman podman-compose uidmap; loginctl enable-linger %s' ;;
+    en:installer.podman.sudo_denied) printf '%s' 'sudo did not let %s go on: nothing was installed. If this account is not an administrator of this computer, ask one to run, as root: %s' ;;
+    en:installer.podman.sudo_question) printf '%s' 'Podman needs an administrator of this computer, once (missing:%s). Type the password of %s:' ;;
+    en:installer.podman.sudo_required) printf '%s' 'Podman needs a setup that only an administrator can do (missing:%s), and sudo for %s is not available without a password. Ask the administrator of this server to allow %s sudo without a password, or to run, as root: %s' ;;
     en:installer.podman.too_old) printf '%s' 'podman %s is older than %s. Ask the administrator of this server for a newer podman.' ;;
     en:installer.podman.unknown_version) printf '%s' 'of unknown version' ;;
     en:installer.podman.unsupported_host) printf '%s' '--runtime podman is for Linux and macOS; this system is %s.' ;;
     en:installer.podman.usermod_failed) printf '%s' 'usermod could not add the subordinate range (%s-%s) for %s.' ;;
     en:installer.podman_already_installed) printf '%s' 'podman already installed' ;;
     en:installer.podman_compose_already_installed) printf '%s' 'podman-compose already installed' ;;
+    en:installer.podman_compose_private) printf '%s' 'podman-compose for JHT only: %s' ;;
     en:installer.podman_machine_already_running) printf '%s' 'Podman machine '\''%s'\'' already running' ;;
     en:installer.podman_machine_reachable) printf '%s' 'Podman machine reachable' ;;
     en:installer.podman_ready_but_weekly) printf '%s' 'Podman is ready, but its weekly disk trim timer could not be enabled.' ;;
     en:installer.podman_ready_colima_retained) printf '%s' 'Podman ready (Colima retained)' ;;
+    en:installer.podman_rootless_noble) printf '%s' 'Podman rootless %s for %s (Ubuntu 24.04: JHT brings its own podman-compose)' ;;
     en:installer.podman_rootless_podman_compose) printf '%s' 'Podman rootless %s + podman-compose %s for %s' ;;
     en:installer.podman_rootless_reachable) printf '%s' 'podman rootless reachable' ;;
     en:installer.private_jht_docker_shim) printf '%s' 'Private JHT docker shim: %s (not added to global PATH; Colima untouched)' ;;
@@ -613,6 +619,7 @@ ts_table() {
     it:installer.downloading_docker_compose_yml) printf '%s' 'Scarico docker-compose.yml...' ;;
     it:installer.downloading_host_setup_sh) printf '%s' 'Scarico host-setup.sh (controlli preliminari VPS/swap)...' ;;
     it:installer.downloading_jht_wrapper) printf '%s' 'Scarico il wrapper jht...' ;;
+    it:installer.dry_run_finished) printf '%s' 'Prova a vuoto finita: non ho installato ne'\'' cambiato niente. Per installare, lancia lo stesso comando senza --dry-run.' ;;
     it:installer.enabling_linger) printf '%s' 'Attivo il linger per %s...' ;;
     it:installer.existing_podman_machine_has) printf '%s' 'La macchina Podman '\''%s'\'' che c'\''e'\'' gia'\'' ha le risorse '\''%s'\''; JHT consiglia %s CPU, %s MiB di RAM e %s GiB di disco. La macchina non e'\'' stata cambiata.' ;;
     it:installer.extras_image_pinned_ghcr) printf '%s' 'immagine extras fissata: ghcr.io/leopu00/jht@%s (si scarica quando serve uno strumento)' ;;
@@ -677,8 +684,9 @@ ts_table() {
     it:installer.podman.apt_failed) printf '%s' 'apt-get install%s non e'\'' riuscito. Per vedere perche'\'', lancia: sudo apt-get install%s' ;;
     it:installer.podman.apt_would_remove) printf '%s' 'installare%s TOGLIEREBBE altri pacchetti di questo computer (spesso containerd.io, di Docker): non e'\'' stato cambiato niente. Per vedere quali, lancia: sudo apt-get -s install%s. Installa tu Podman in un modo che li tenga (o decidi di toglierli), poi rilancia questo installer.' ;;
     it:installer.podman.compose_missing) printf '%s' 'podman-compose non e'\'' disponibile fra i pacchetti di questo sistema. Chiedi all'\''amministratore di questo server di installarlo, come root: apt install podman-compose' ;;
+    it:installer.podman.compose_not_downloaded) printf '%s' 'non sono riuscito a scaricare il podman-compose che JHT usa su Ubuntu 24.04. Controlla la connessione e rilancia questo installer.' ;;
     it:installer.podman.compose_too_old) printf '%s' 'podman-compose %s e'\'' piu'\'' vecchio di %s. Chiedi all'\''amministratore di questo server un podman-compose piu'\'' recente.' ;;
-    it:installer.podman.distribution_too_old) printf '%s' 'questa distribuzione installerebbe %s %s, ma Job Hunter Team 0.4.0 vuole %s %s o successivo: non ho installato niente. Distribuzioni che lo danno: Ubuntu 26.04 LTS, Debian 13, Fedora 43 o successive.' ;;
+    it:installer.podman.distribution_too_old) printf '%s' 'questa distribuzione installerebbe %s %s, ma Job Hunter Team 0.4.0 vuole %s %s o successivo: non ho installato niente. Distribuzioni su cui funziona: Ubuntu 24.04 e 26.04 LTS, Debian 13, Fedora 43 o successive.' ;;
     it:installer.podman.dnf_failed) printf '%s' 'dnf install%s non e'\'' riuscito (dnf non toglie niente: lo ferma un conflitto con un pacchetto installato). Per vedere perche'\'', lancia: sudo dnf install%s' ;;
     it:installer.podman.info_fails) printf '%s' ''\''podman info'\'' non riesce per %s, quindi lo spazio o il runtime rootless non sono pronti. Lancialo a mano per vedere perche'\''.' ;;
     it:installer.podman.linger_failed) printf '%s' 'loginctl enable-linger %s non e'\'' riuscito.' ;;
@@ -690,17 +698,21 @@ ts_table() {
     it:installer.podman.runtime_dir_missing) printf '%s' 'per questo utente non c'\''e'\'' la cartella di runtime (%s): la sessione non ha un gestore dell'\''utente. Rientra, o chiedi all'\''amministratore di lanciare, come root: loginctl enable-linger %s' ;;
     it:installer.podman.still_missing) printf '%s' 'podman non c'\''e'\'' ancora dopo l'\''installazione. Chiedi all'\''amministratore di questo server di lanciare, come root: apt install podman' ;;
     it:installer.podman.subuid_missing) printf '%s' '%s non ha un intervallo di uid/gid subordinati in %s/subuid e %s/subgid. Chiedi all'\''amministratore di questo server di lanciare, come root: usermod --add-subuids 100000-165535 --add-subgids 100000-165535 %s' ;;
-    it:installer.podman.sudo_required) printf '%s' 'Podman ha bisogno di una preparazione che solo un amministratore puo'\'' fare (manca:%s), e sudo per %s non e'\'' disponibile senza password. Chiedi all'\''amministratore di questo server di dare a %s sudo senza password, o di lanciare, come root: apt install podman podman-compose uidmap; loginctl enable-linger %s' ;;
+    it:installer.podman.sudo_denied) printf '%s' 'sudo non ha lasciato proseguire %s: non ho installato niente. Se questo account non e'\'' amministratore del computer, chiedi a chi lo e'\'' di lanciare, come root: %s' ;;
+    it:installer.podman.sudo_question) printf '%s' 'Podman ha bisogno di un amministratore di questo computer, una volta sola (manca:%s). Scrivi la password di %s:' ;;
+    it:installer.podman.sudo_required) printf '%s' 'Podman ha bisogno di una preparazione che solo un amministratore puo'\'' fare (manca:%s), e sudo per %s non e'\'' disponibile senza password. Chiedi all'\''amministratore di questo server di dare a %s sudo senza password, o di lanciare, come root: %s' ;;
     it:installer.podman.too_old) printf '%s' 'podman %s e'\'' piu'\'' vecchio di %s. Chiedi all'\''amministratore di questo server un podman piu'\'' recente.' ;;
     it:installer.podman.unknown_version) printf '%s' 'di versione sconosciuta' ;;
     it:installer.podman.unsupported_host) printf '%s' '--runtime podman e'\'' per Linux e macOS; questo sistema e'\'' %s.' ;;
     it:installer.podman.usermod_failed) printf '%s' 'usermod non ha potuto aggiungere l'\''intervallo subordinato (%s-%s) per %s.' ;;
     it:installer.podman_already_installed) printf '%s' 'podman gia'\'' installato' ;;
     it:installer.podman_compose_already_installed) printf '%s' 'podman-compose gia'\'' installato' ;;
+    it:installer.podman_compose_private) printf '%s' 'podman-compose solo per JHT: %s' ;;
     it:installer.podman_machine_already_running) printf '%s' 'Macchina Podman '\''%s'\'' gia'\'' accesa' ;;
     it:installer.podman_machine_reachable) printf '%s' 'Macchina Podman raggiungibile' ;;
     it:installer.podman_ready_but_weekly) printf '%s' 'Podman e'\'' pronto, ma il suo timer settimanale che libera il disco non si e'\'' potuto attivare.' ;;
     it:installer.podman_ready_colima_retained) printf '%s' 'Podman pronto (Colima lasciato com'\''era)' ;;
+    it:installer.podman_rootless_noble) printf '%s' 'Podman rootless %s per %s (Ubuntu 24.04: JHT porta il suo podman-compose)' ;;
     it:installer.podman_rootless_podman_compose) printf '%s' 'Podman rootless %s + podman-compose %s per %s' ;;
     it:installer.podman_rootless_reachable) printf '%s' 'podman rootless raggiungibile' ;;
     it:installer.private_jht_docker_shim) printf '%s' 'Shim docker privato di JHT: %s (non aggiunto al PATH globale; Colima non toccato)' ;;
@@ -771,6 +783,7 @@ ts_table() {
     hu:installer.downloading_docker_compose_yml) printf '%s' 'A docker-compose.yml letöltése...' ;;
     hu:installer.downloading_host_setup_sh) printf '%s' 'A host-setup.sh letöltése (VPS/swap előzetes ellenőrzés)...' ;;
     hu:installer.downloading_jht_wrapper) printf '%s' 'A jht wrapper letöltése...' ;;
+    hu:installer.dry_run_finished) printf '%s' 'A próbafuttatás kész: semmi sem lett telepítve vagy módosítva. A telepítéshez futtasd ugyanezt a parancsot --dry-run nélkül.' ;;
     hu:installer.enabling_linger) printf '%s' 'A linger bekapcsolása ehhez: %s...' ;;
     hu:installer.existing_podman_machine_has) printf '%s' 'A meglévő '\''%s'\'' Podman-gép erőforrásai: '\''%s'\''; a JHT %s CPU-t, %s MiB RAM-ot és %s GiB lemezt javasol. A meglévő gép nem változott.' ;;
     hu:installer.extras_image_pinned_ghcr) printf '%s' 'rögzített kiegészítő kép: ghcr.io/leopu00/jht@%s (akkor töltődik le, amikor egy eszközt kérnek)' ;;
@@ -835,8 +848,9 @@ ts_table() {
     hu:installer.podman.apt_failed) printf '%s' 'az apt-get install%s nem sikerült. Hogy lásd, miért, futtasd: sudo apt-get install%s' ;;
     hu:installer.podman.apt_would_remove) printf '%s' 'a(z)%s telepítése ELTÁVOLÍTANA más csomagokat erről a gépről (gyakran a containerd.io-t, a Dockerét): semmi sem változott. Hogy lásd, melyeket, futtasd: sudo apt-get -s install%s. Telepítsd a Podmant magad úgy, hogy azok megmaradjanak (vagy döntsd el, hogy eltávolítod őket), majd futtasd újra ezt a telepítőt.' ;;
     hu:installer.podman.compose_missing) printf '%s' 'a podman-compose nem érhető el a rendszer csomagjai között. Kérd meg a szerver rendszergazdáját, hogy telepítse rootként: apt install podman-compose' ;;
+    hu:installer.podman.compose_not_downloaded) printf '%s' 'nem sikerült letölteni a podman-compose-t, amelyet a JHT Ubuntu 24.04-en használ. Ellenőrizd a kapcsolatot, és futtasd újra ezt a telepítőt.' ;;
     hu:installer.podman.compose_too_old) printf '%s' 'a podman-compose %s régebbi, mint %s. Kérj újabb podman-compose-t a szerver rendszergazdájától.' ;;
-    hu:installer.podman.distribution_too_old) printf '%s' 'ez a disztribúció ezt telepítené: %s %s, a Job Hunter Team 0.4.0-nak pedig %s %s vagy újabb kell: semmi sem lett telepítve. Disztribúciók, amelyek ezt adják: Ubuntu 26.04 LTS, Debian 13, Fedora 43 vagy újabb.' ;;
+    hu:installer.podman.distribution_too_old) printf '%s' 'ez a disztribúció ezt telepítené: %s %s, a Job Hunter Team 0.4.0-nak pedig %s %s vagy újabb kell: semmi sem lett telepítve. Disztribúciók, amelyeken működik: Ubuntu 24.04 és 26.04 LTS, Debian 13, Fedora 43 vagy újabb.' ;;
     hu:installer.podman.dnf_failed) printf '%s' 'a dnf install%s nem sikerült (a dnf semmit sem távolít el: egy telepített csomaggal való ütközés megállítja). Hogy lásd, miért, futtasd: sudo dnf install%s' ;;
     hu:installer.podman.info_fails) printf '%s' 'a '\''podman info'\'' hibát ad ennek: %s, tehát a rootless tárhely vagy futtatókörnyezet nincs kész. Futtasd kézzel, hogy lásd, miért.' ;;
     hu:installer.podman.linger_failed) printf '%s' 'a loginctl enable-linger %s nem sikerült.' ;;
@@ -848,17 +862,21 @@ ts_table() {
     hu:installer.podman.runtime_dir_missing) printf '%s' 'ennek a felhasználónak nincs runtime könyvtára (%s): a munkamenetnek nincs felhasználói kezelője. Jelentkezz be újra, vagy kérd meg a rendszergazdát, hogy futtassa rootként: loginctl enable-linger %s' ;;
     hu:installer.podman.still_missing) printf '%s' 'a podman a telepítés után sincs meg. Kérd meg a szerver rendszergazdáját, hogy futtassa rootként: apt install podman' ;;
     hu:installer.podman.subuid_missing) printf '%s' 'a(z) %s felhasználónak nincs alárendelt uid/gid tartománya itt: %s/subuid és %s/subgid. Kérd meg a szerver rendszergazdáját, hogy futtassa rootként: usermod --add-subuids 100000-165535 --add-subgids 100000-165535 %s' ;;
-    hu:installer.podman.sudo_required) printf '%s' 'A Podmanhez olyan beállítás kell, amelyet csak rendszergazda végezhet el (hiányzik:%s), és a(z) %s felhasználónak nincs jelszó nélküli sudója. Kérd meg a szerver rendszergazdáját, hogy engedjen a(z) %s felhasználónak jelszó nélküli sudót, vagy futtassa rootként: apt install podman podman-compose uidmap; loginctl enable-linger %s' ;;
+    hu:installer.podman.sudo_denied) printf '%s' 'a sudo nem engedte tovább ezt a felhasználót: %s. Semmi sem lett telepítve. Ha ez a fiók nem rendszergazda ezen a számítógépen, kérj meg egyet, hogy futtassa rootként: %s' ;;
+    hu:installer.podman.sudo_question) printf '%s' 'A Podmanhez egyszer a számítógép rendszergazdája kell (hiányzik:%s). Írd be %s jelszavát:' ;;
+    hu:installer.podman.sudo_required) printf '%s' 'A Podmanhez olyan beállítás kell, amelyet csak rendszergazda végezhet el (hiányzik:%s), és a(z) %s felhasználónak nincs jelszó nélküli sudója. Kérd meg a szerver rendszergazdáját, hogy engedjen a(z) %s felhasználónak jelszó nélküli sudót, vagy futtassa rootként: %s' ;;
     hu:installer.podman.too_old) printf '%s' 'a podman %s régebbi, mint %s. Kérj újabb podmant a szerver rendszergazdájától.' ;;
     hu:installer.podman.unknown_version) printf '%s' 'ismeretlen verziójú' ;;
     hu:installer.podman.unsupported_host) printf '%s' 'a --runtime podman Linuxra és macOS-re való; ez a rendszer: %s.' ;;
     hu:installer.podman.usermod_failed) printf '%s' 'a usermod nem tudta hozzáadni az alárendelt tartományt (%s-%s) ehhez: %s.' ;;
     hu:installer.podman_already_installed) printf '%s' 'a podman már telepítve van' ;;
     hu:installer.podman_compose_already_installed) printf '%s' 'a podman-compose már telepítve van' ;;
+    hu:installer.podman_compose_private) printf '%s' 'podman-compose csak a JHT-nak: %s' ;;
     hu:installer.podman_machine_already_running) printf '%s' 'A(z) '\''%s'\'' Podman-gép már fut' ;;
     hu:installer.podman_machine_reachable) printf '%s' 'A Podman-gép elérhető' ;;
     hu:installer.podman_ready_but_weekly) printf '%s' 'A Podman kész, de a heti lemeztrim időzítőjét nem sikerült bekapcsolni.' ;;
     hu:installer.podman_ready_colima_retained) printf '%s' 'A Podman kész (a Colima megmaradt)' ;;
+    hu:installer.podman_rootless_noble) printf '%s' 'Podman rootless %s ehhez: %s (Ubuntu 24.04: a JHT saját podman-compose-t hoz)' ;;
     hu:installer.podman_rootless_podman_compose) printf '%s' 'Podman rootless %s + podman-compose %s ehhez: %s' ;;
     hu:installer.podman_rootless_reachable) printf '%s' 'a podman rootless elérhető' ;;
     hu:installer.private_jht_docker_shim) printf '%s' 'Privát JHT docker shim: %s (nincs hozzáadva a globális PATH-hoz; a Colima érintetlen)' ;;
@@ -929,6 +947,7 @@ ts_table() {
     es:installer.downloading_docker_compose_yml) printf '%s' 'Descargando docker-compose.yml...' ;;
     es:installer.downloading_host_setup_sh) printf '%s' 'Descargando host-setup.sh (comprobaciones previas de VPS/swap)...' ;;
     es:installer.downloading_jht_wrapper) printf '%s' 'Descargando el wrapper jht...' ;;
+    es:installer.dry_run_finished) printf '%s' 'Simulación terminada: no se ha instalado ni cambiado nada. Para instalar, ejecuta el mismo comando sin --dry-run.' ;;
     es:installer.enabling_linger) printf '%s' 'Activando el linger para %s...' ;;
     es:installer.existing_podman_machine_has) printf '%s' 'La máquina Podman '\''%s'\'' que ya existe tiene los recursos '\''%s'\''; JHT recomienda %s CPU, %s MiB de RAM y %s GiB de disco. No se ha cambiado la máquina.' ;;
     es:installer.extras_image_pinned_ghcr) printf '%s' 'imagen extras fijada: ghcr.io/leopu00/jht@%s (se descarga cuando se pide una herramienta)' ;;
@@ -993,8 +1012,9 @@ ts_table() {
     es:installer.podman.apt_failed) printf '%s' 'apt-get install%s ha fallado. Para ver por qué, ejecuta: sudo apt-get install%s' ;;
     es:installer.podman.apt_would_remove) printf '%s' 'instalar%s QUITARÍA otros paquetes de este ordenador (a menudo containerd.io, el de Docker): no se ha cambiado nada. Para ver cuáles, ejecuta: sudo apt-get -s install%s. Instala tú Podman de forma que se queden (o decide quitarlos) y luego vuelve a ejecutar este instalador.' ;;
     es:installer.podman.compose_missing) printf '%s' 'podman-compose no está disponible en los paquetes de este sistema. Pide al administrador de este servidor que lo instale, como root: apt install podman-compose' ;;
+    es:installer.podman.compose_not_downloaded) printf '%s' 'no se ha podido descargar el podman-compose que JHT usa en Ubuntu 24.04. Comprueba la conexión y vuelve a ejecutar este instalador.' ;;
     es:installer.podman.compose_too_old) printf '%s' 'podman-compose %s es más antiguo que %s. Pide al administrador de este servidor un podman-compose más reciente.' ;;
-    es:installer.podman.distribution_too_old) printf '%s' 'esta distribución instalaría %s %s, y Job Hunter Team 0.4.0 necesita %s %s o posterior: no se ha instalado nada. Distribuciones que lo traen: Ubuntu 26.04 LTS, Debian 13, Fedora 43 o posteriores.' ;;
+    es:installer.podman.distribution_too_old) printf '%s' 'esta distribución instalaría %s %s, y Job Hunter Team 0.4.0 necesita %s %s o posterior: no se ha instalado nada. Distribuciones en las que funciona: Ubuntu 24.04 y 26.04 LTS, Debian 13, Fedora 43 o posteriores.' ;;
     es:installer.podman.dnf_failed) printf '%s' 'dnf install%s ha fallado (dnf no quita nada: lo detiene un conflicto con un paquete instalado). Para ver por qué, ejecuta: sudo dnf install%s' ;;
     es:installer.podman.info_fails) printf '%s' ''\''podman info'\'' falla para %s, así que el almacenamiento o el runtime rootless no están listos. Ejecútalo a mano para ver por qué.' ;;
     es:installer.podman.linger_failed) printf '%s' 'loginctl enable-linger %s ha fallado.' ;;
@@ -1006,17 +1026,21 @@ ts_table() {
     es:installer.podman.runtime_dir_missing) printf '%s' 'no hay carpeta de runtime para este usuario (%s): la sesión no tiene un gestor de usuario. Vuelve a iniciar sesión, o pide al administrador que ejecute, como root: loginctl enable-linger %s' ;;
     es:installer.podman.still_missing) printf '%s' 'podman sigue sin estar después de la instalación. Pide al administrador de este servidor que ejecute, como root: apt install podman' ;;
     es:installer.podman.subuid_missing) printf '%s' '%s no tiene un rango de uid/gid subordinados en %s/subuid y %s/subgid. Pide al administrador de este servidor que ejecute, como root: usermod --add-subuids 100000-165535 --add-subgids 100000-165535 %s' ;;
-    es:installer.podman.sudo_required) printf '%s' 'Podman necesita una preparación que solo puede hacer un administrador (falta:%s), y sudo para %s no está disponible sin contraseña. Pide al administrador de este servidor que dé a %s sudo sin contraseña, o que ejecute, como root: apt install podman podman-compose uidmap; loginctl enable-linger %s' ;;
+    es:installer.podman.sudo_denied) printf '%s' 'sudo no ha dejado continuar a %s: no se ha instalado nada. Si esta cuenta no es administradora de este ordenador, pide a quien lo sea que ejecute, como root: %s' ;;
+    es:installer.podman.sudo_question) printf '%s' 'Podman necesita a un administrador de este ordenador, una sola vez (falta:%s). Escribe la contraseña de %s:' ;;
+    es:installer.podman.sudo_required) printf '%s' 'Podman necesita una preparación que solo puede hacer un administrador (falta:%s), y sudo para %s no está disponible sin contraseña. Pide al administrador de este servidor que dé a %s sudo sin contraseña, o que ejecute, como root: %s' ;;
     es:installer.podman.too_old) printf '%s' 'podman %s es más antiguo que %s. Pide al administrador de este servidor un podman más reciente.' ;;
     es:installer.podman.unknown_version) printf '%s' 'de versión desconocida' ;;
     es:installer.podman.unsupported_host) printf '%s' '--runtime podman es para Linux y macOS; este sistema es %s.' ;;
     es:installer.podman.usermod_failed) printf '%s' 'usermod no ha podido añadir el rango subordinado (%s-%s) para %s.' ;;
     es:installer.podman_already_installed) printf '%s' 'podman ya instalado' ;;
     es:installer.podman_compose_already_installed) printf '%s' 'podman-compose ya instalado' ;;
+    es:installer.podman_compose_private) printf '%s' 'podman-compose solo para JHT: %s' ;;
     es:installer.podman_machine_already_running) printf '%s' 'La máquina Podman '\''%s'\'' ya está en marcha' ;;
     es:installer.podman_machine_reachable) printf '%s' 'Máquina Podman accesible' ;;
     es:installer.podman_ready_but_weekly) printf '%s' 'Podman está listo, pero no se ha podido activar su temporizador semanal que libera el disco.' ;;
     es:installer.podman_ready_colima_retained) printf '%s' 'Podman listo (Colima se queda como estaba)' ;;
+    es:installer.podman_rootless_noble) printf '%s' 'Podman rootless %s para %s (Ubuntu 24.04: JHT trae su propio podman-compose)' ;;
     es:installer.podman_rootless_podman_compose) printf '%s' 'Podman rootless %s + podman-compose %s para %s' ;;
     es:installer.podman_rootless_reachable) printf '%s' 'podman rootless accesible' ;;
     es:installer.private_jht_docker_shim) printf '%s' 'Shim docker privado de JHT: %s (no añadido al PATH global; Colima sin tocar)' ;;
@@ -1087,6 +1111,7 @@ ts_table() {
     de:installer.downloading_docker_compose_yml) printf '%s' 'Lade docker-compose.yml herunter...' ;;
     de:installer.downloading_host_setup_sh) printf '%s' 'Lade host-setup.sh herunter (VPS-/Swap-Vorprüfung)...' ;;
     de:installer.downloading_jht_wrapper) printf '%s' 'Lade den jht-Wrapper herunter...' ;;
+    de:installer.dry_run_finished) printf '%s' 'Probelauf beendet: Nichts wurde installiert oder geändert. Zum Installieren denselben Befehl ohne --dry-run ausführen.' ;;
     de:installer.enabling_linger) printf '%s' 'Aktiviere linger für %s...' ;;
     de:installer.existing_podman_machine_has) printf '%s' 'Die vorhandene Podman-Maschine '\''%s'\'' hat die Ressourcen '\''%s'\''; JHT empfiehlt %s CPU, %s MiB RAM und %s GiB Festplatte. Die vorhandene Maschine wurde nicht geändert.' ;;
     de:installer.extras_image_pinned_ghcr) printf '%s' 'Extras-Image festgelegt: ghcr.io/leopu00/jht@%s (wird geladen, wenn ein Werkzeug angefordert wird)' ;;
@@ -1151,8 +1176,9 @@ ts_table() {
     de:installer.podman.apt_failed) printf '%s' 'apt-get install%s fehlgeschlagen. Um zu sehen, warum, führe aus: sudo apt-get install%s' ;;
     de:installer.podman.apt_would_remove) printf '%s' 'die Installation von%s würde ANDERE Pakete dieses Computers ENTFERNEN (oft containerd.io, das von Docker): Nichts wurde geändert. Um zu sehen, welche, führe aus: sudo apt-get -s install%s. Installiere Podman selbst so, dass sie bleiben (oder entscheide dich, sie zu entfernen), dann führe diesen Installer erneut aus.' ;;
     de:installer.podman.compose_missing) printf '%s' 'podman-compose ist in den Paketen dieses Systems nicht verfügbar. Bitte den Administrator dieses Servers, es als root zu installieren: apt install podman-compose' ;;
+    de:installer.podman.compose_not_downloaded) printf '%s' 'das podman-compose, das JHT unter Ubuntu 24.04 verwendet, konnte nicht heruntergeladen werden. Prüfe die Verbindung und starte diesen Installer erneut.' ;;
     de:installer.podman.compose_too_old) printf '%s' 'podman-compose %s ist älter als %s. Bitte den Administrator dieses Servers um ein neueres podman-compose.' ;;
-    de:installer.podman.distribution_too_old) printf '%s' 'diese Distribution würde %s %s installieren, und Job Hunter Team 0.4.0 braucht %s %s oder neuer: Nichts wurde installiert. Distributionen, die es liefern: Ubuntu 26.04 LTS, Debian 13, Fedora 43 oder neuer.' ;;
+    de:installer.podman.distribution_too_old) printf '%s' 'diese Distribution würde %s %s installieren, und Job Hunter Team 0.4.0 braucht %s %s oder neuer: Nichts wurde installiert. Distributionen, auf denen es läuft: Ubuntu 24.04 und 26.04 LTS, Debian 13, Fedora 43 oder neuer.' ;;
     de:installer.podman.dnf_failed) printf '%s' 'dnf install%s fehlgeschlagen (dnf entfernt nichts: Ein Konflikt mit einem installierten Paket hält es auf). Um zu sehen, warum, führe aus: sudo dnf install%s' ;;
     de:installer.podman.info_fails) printf '%s' ''\''podman info'\'' schlägt für %s fehl, also ist der rootless Speicher oder die Runtime nicht bereit. Führe es von Hand aus, um zu sehen, warum.' ;;
     de:installer.podman.linger_failed) printf '%s' 'loginctl enable-linger %s fehlgeschlagen.' ;;
@@ -1164,17 +1190,21 @@ ts_table() {
     de:installer.podman.runtime_dir_missing) printf '%s' 'es gibt kein Runtime-Verzeichnis für diesen Benutzer (%s): Die Sitzung hat keinen Benutzer-Manager. Melde dich neu an, oder bitte den Administrator, als root auszuführen: loginctl enable-linger %s' ;;
     de:installer.podman.still_missing) printf '%s' 'podman ist nach der Installation immer noch nicht da. Bitte den Administrator dieses Servers, als root auszuführen: apt install podman' ;;
     de:installer.podman.subuid_missing) printf '%s' '%s hat keinen untergeordneten uid/gid-Bereich in %s/subuid und %s/subgid. Bitte den Administrator dieses Servers, als root auszuführen: usermod --add-subuids 100000-165535 --add-subgids 100000-165535 %s' ;;
-    de:installer.podman.sudo_required) printf '%s' 'Podman braucht eine Einrichtung, die nur ein Administrator machen kann (fehlt:%s), und sudo ist für %s nicht ohne Passwort verfügbar. Bitte den Administrator dieses Servers, %s sudo ohne Passwort zu erlauben, oder als root auszuführen: apt install podman podman-compose uidmap; loginctl enable-linger %s' ;;
+    de:installer.podman.sudo_denied) printf '%s' 'sudo hat %s nicht weitermachen lassen: Nichts wurde installiert. Wenn dieses Konto kein Administrator dieses Computers ist, bitte einen, als root auszuführen: %s' ;;
+    de:installer.podman.sudo_question) printf '%s' 'Podman braucht einmal einen Administrator dieses Computers (fehlt:%s). Gib das Passwort von %s ein:' ;;
+    de:installer.podman.sudo_required) printf '%s' 'Podman braucht eine Einrichtung, die nur ein Administrator machen kann (fehlt:%s), und sudo ist für %s nicht ohne Passwort verfügbar. Bitte den Administrator dieses Servers, %s sudo ohne Passwort zu erlauben, oder als root auszuführen: %s' ;;
     de:installer.podman.too_old) printf '%s' 'podman %s ist älter als %s. Bitte den Administrator dieses Servers um ein neueres podman.' ;;
     de:installer.podman.unknown_version) printf '%s' 'unbekannter Version' ;;
     de:installer.podman.unsupported_host) printf '%s' '--runtime podman ist für Linux und macOS; dieses System ist %s.' ;;
     de:installer.podman.usermod_failed) printf '%s' 'usermod konnte den untergeordneten Bereich (%s-%s) für %s nicht hinzufügen.' ;;
     de:installer.podman_already_installed) printf '%s' 'podman ist schon installiert' ;;
     de:installer.podman_compose_already_installed) printf '%s' 'podman-compose ist schon installiert' ;;
+    de:installer.podman_compose_private) printf '%s' 'podman-compose nur für JHT: %s' ;;
     de:installer.podman_machine_already_running) printf '%s' 'Podman-Maschine '\''%s'\'' läuft schon' ;;
     de:installer.podman_machine_reachable) printf '%s' 'Podman-Maschine erreichbar' ;;
     de:installer.podman_ready_but_weekly) printf '%s' 'Podman ist bereit, aber sein wöchentlicher Timer zum Trimmen der Festplatte ließ sich nicht aktivieren.' ;;
     de:installer.podman_ready_colima_retained) printf '%s' 'Podman bereit (Colima bleibt erhalten)' ;;
+    de:installer.podman_rootless_noble) printf '%s' 'Podman rootless %s für %s (Ubuntu 24.04: JHT bringt sein eigenes podman-compose mit)' ;;
     de:installer.podman_rootless_podman_compose) printf '%s' 'Podman rootless %s + podman-compose %s für %s' ;;
     de:installer.podman_rootless_reachable) printf '%s' 'podman rootless erreichbar' ;;
     de:installer.private_jht_docker_shim) printf '%s' 'Privater JHT-Docker-Shim: %s (nicht zum globalen PATH hinzugefügt; Colima unangetastet)' ;;
@@ -1245,6 +1275,7 @@ ts_table() {
     fr:installer.downloading_docker_compose_yml) printf '%s' 'Téléchargement de docker-compose.yml...' ;;
     fr:installer.downloading_host_setup_sh) printf '%s' 'Téléchargement de host-setup.sh (vérifications préalables VPS/swap)...' ;;
     fr:installer.downloading_jht_wrapper) printf '%s' 'Téléchargement du wrapper jht...' ;;
+    fr:installer.dry_run_finished) printf '%s' 'Simulation terminée : rien n'\''a été installé ni modifié. Pour installer, lance la même commande sans --dry-run.' ;;
     fr:installer.enabling_linger) printf '%s' 'Activation du linger pour %s...' ;;
     fr:installer.existing_podman_machine_has) printf '%s' 'La machine Podman '\''%s'\'' déjà présente a les ressources '\''%s'\'' ; JHT recommande %s CPU, %s MiB de RAM et %s GiB de disque. La machine existante n'\''a pas été modifiée.' ;;
     fr:installer.extras_image_pinned_ghcr) printf '%s' 'image extras fixée : ghcr.io/leopu00/jht@%s (téléchargée quand un outil est demandé)' ;;
@@ -1309,8 +1340,9 @@ ts_table() {
     fr:installer.podman.apt_failed) printf '%s' 'échec de apt-get install%s. Pour voir pourquoi, lance : sudo apt-get install%s' ;;
     fr:installer.podman.apt_would_remove) printf '%s' 'installer%s SUPPRIMERAIT d'\''autres paquets de cet ordinateur (souvent containerd.io, celui de Docker) : rien n'\''a été modifié. Pour voir lesquels, lance : sudo apt-get -s install%s. Installe Podman toi-même d'\''une façon qui les garde (ou décide de les supprimer), puis relance cet installeur.' ;;
     fr:installer.podman.compose_missing) printf '%s' 'podman-compose n'\''est pas disponible dans les paquets de ce système. Demande à l'\''administrateur de ce serveur de l'\''installer, en root : apt install podman-compose' ;;
+    fr:installer.podman.compose_not_downloaded) printf '%s' 'le podman-compose que JHT utilise sur Ubuntu 24.04 n'\''a pas pu être téléchargé. Vérifie la connexion et relance cet installeur.' ;;
     fr:installer.podman.compose_too_old) printf '%s' 'podman-compose %s est plus ancien que %s. Demande à l'\''administrateur de ce serveur un podman-compose plus récent.' ;;
-    fr:installer.podman.distribution_too_old) printf '%s' 'cette distribution installerait %s %s, et Job Hunter Team 0.4.0 a besoin de %s %s ou plus récent : rien n'\''a été installé. Distributions qui le fournissent : Ubuntu 26.04 LTS, Debian 13, Fedora 43 ou plus récentes.' ;;
+    fr:installer.podman.distribution_too_old) printf '%s' 'cette distribution installerait %s %s, et Job Hunter Team 0.4.0 a besoin de %s %s ou plus récent : rien n'\''a été installé. Distributions sur lesquelles il fonctionne : Ubuntu 24.04 et 26.04 LTS, Debian 13, Fedora 43 ou plus récentes.' ;;
     fr:installer.podman.dnf_failed) printf '%s' 'échec de dnf install%s (dnf ne supprime rien : un conflit avec un paquet installé l'\''arrête). Pour voir pourquoi, lance : sudo dnf install%s' ;;
     fr:installer.podman.info_fails) printf '%s' ''\''podman info'\'' échoue pour %s, donc le stockage ou le runtime rootless n'\''est pas prêt. Lance-le à la main pour voir pourquoi.' ;;
     fr:installer.podman.linger_failed) printf '%s' 'échec de loginctl enable-linger %s.' ;;
@@ -1322,17 +1354,21 @@ ts_table() {
     fr:installer.podman.runtime_dir_missing) printf '%s' 'il n'\''y a pas de dossier de runtime pour cet utilisateur (%s) : la session n'\''a pas de gestionnaire utilisateur. Reconnecte-toi, ou demande à l'\''administrateur de lancer, en root : loginctl enable-linger %s' ;;
     fr:installer.podman.still_missing) printf '%s' 'podman n'\''est toujours pas là après l'\''installation. Demande à l'\''administrateur de ce serveur de lancer, en root : apt install podman' ;;
     fr:installer.podman.subuid_missing) printf '%s' '%s n'\''a pas de plage d'\''uid/gid subordonnés dans %s/subuid et %s/subgid. Demande à l'\''administrateur de ce serveur de lancer, en root : usermod --add-subuids 100000-165535 --add-subgids 100000-165535 %s' ;;
-    fr:installer.podman.sudo_required) printf '%s' 'Podman a besoin d'\''une préparation que seul un administrateur peut faire (manque :%s), et sudo pour %s n'\''est pas disponible sans mot de passe. Demande à l'\''administrateur de ce serveur de donner à %s sudo sans mot de passe, ou de lancer, en root : apt install podman podman-compose uidmap; loginctl enable-linger %s' ;;
+    fr:installer.podman.sudo_denied) printf '%s' 'sudo n'\''a pas laissé %s continuer : rien n'\''a été installé. Si ce compte n'\''est pas administrateur de cet ordinateur, demande à quelqu'\''un qui l'\''est de lancer, en root : %s' ;;
+    fr:installer.podman.sudo_question) printf '%s' 'Podman a besoin d'\''un administrateur de cet ordinateur, une seule fois (manque :%s). Tape le mot de passe de %s :' ;;
+    fr:installer.podman.sudo_required) printf '%s' 'Podman a besoin d'\''une préparation que seul un administrateur peut faire (manque :%s), et sudo pour %s n'\''est pas disponible sans mot de passe. Demande à l'\''administrateur de ce serveur de donner à %s sudo sans mot de passe, ou de lancer, en root : %s' ;;
     fr:installer.podman.too_old) printf '%s' 'podman %s est plus ancien que %s. Demande à l'\''administrateur de ce serveur un podman plus récent.' ;;
     fr:installer.podman.unknown_version) printf '%s' 'de version inconnue' ;;
     fr:installer.podman.unsupported_host) printf '%s' '--runtime podman est pour Linux et macOS ; ce système est %s.' ;;
     fr:installer.podman.usermod_failed) printf '%s' 'usermod n'\''a pas pu ajouter la plage subordonnée (%s-%s) pour %s.' ;;
     fr:installer.podman_already_installed) printf '%s' 'podman déjà installé' ;;
     fr:installer.podman_compose_already_installed) printf '%s' 'podman-compose déjà installé' ;;
+    fr:installer.podman_compose_private) printf '%s' 'podman-compose réservé à JHT : %s' ;;
     fr:installer.podman_machine_already_running) printf '%s' 'Machine Podman '\''%s'\'' déjà démarrée' ;;
     fr:installer.podman_machine_reachable) printf '%s' 'Machine Podman joignable' ;;
     fr:installer.podman_ready_but_weekly) printf '%s' 'Podman est prêt, mais son minuteur hebdomadaire qui libère le disque n'\''a pas pu être activé.' ;;
     fr:installer.podman_ready_colima_retained) printf '%s' 'Podman prêt (Colima laissé tel quel)' ;;
+    fr:installer.podman_rootless_noble) printf '%s' 'Podman rootless %s pour %s (Ubuntu 24.04 : JHT apporte son propre podman-compose)' ;;
     fr:installer.podman_rootless_podman_compose) printf '%s' 'Podman rootless %s + podman-compose %s pour %s' ;;
     fr:installer.podman_rootless_reachable) printf '%s' 'podman rootless joignable' ;;
     fr:installer.private_jht_docker_shim) printf '%s' 'Shim docker privé de JHT : %s (pas ajouté au PATH global ; Colima pas touché)' ;;
@@ -1403,6 +1439,7 @@ ts_table() {
     pt:installer.downloading_docker_compose_yml) printf '%s' 'A descarregar docker-compose.yml...' ;;
     pt:installer.downloading_host_setup_sh) printf '%s' 'A descarregar host-setup.sh (verificação prévia de VPS/swap)...' ;;
     pt:installer.downloading_jht_wrapper) printf '%s' 'A descarregar o wrapper jht...' ;;
+    pt:installer.dry_run_finished) printf '%s' 'Simulação terminada: não foi instalado nem alterado nada. Para instalar, corre o mesmo comando sem --dry-run.' ;;
     pt:installer.enabling_linger) printf '%s' 'A ativar o linger para %s...' ;;
     pt:installer.existing_podman_machine_has) printf '%s' 'A máquina Podman '\''%s'\'' que já existe tem os recursos '\''%s'\''; o JHT recomenda %s CPU, %s MiB de RAM e %s GiB de disco. A máquina existente não foi alterada.' ;;
     pt:installer.extras_image_pinned_ghcr) printf '%s' 'imagem extras fixada: ghcr.io/leopu00/jht@%s (é descarregada quando é pedida uma ferramenta)' ;;
@@ -1467,8 +1504,9 @@ ts_table() {
     pt:installer.podman.apt_failed) printf '%s' 'apt-get install%s falhou. Para ver porquê, corre: sudo apt-get install%s' ;;
     pt:installer.podman.apt_would_remove) printf '%s' 'instalar%s REMOVERIA outros pacotes deste computador (muitas vezes containerd.io, do Docker): não foi alterado nada. Para ver quais, corre: sudo apt-get -s install%s. Instala tu o Podman de uma forma que os mantenha (ou decide removê-los) e depois corre este instalador de novo.' ;;
     pt:installer.podman.compose_missing) printf '%s' 'o podman-compose não está disponível nos pacotes deste sistema. Pede ao administrador deste servidor que o instale, como root: apt install podman-compose' ;;
+    pt:installer.podman.compose_not_downloaded) printf '%s' 'não foi possível transferir o podman-compose que o JHT usa no Ubuntu 24.04. Verifica a ligação e corre este instalador outra vez.' ;;
     pt:installer.podman.compose_too_old) printf '%s' 'o podman-compose %s é mais antigo do que %s. Pede ao administrador deste servidor um podman-compose mais recente.' ;;
-    pt:installer.podman.distribution_too_old) printf '%s' 'esta distribuição instalaria %s %s, e o Job Hunter Team 0.4.0 precisa de %s %s ou posterior: não foi instalado nada. Distribuições que o têm: Ubuntu 26.04 LTS, Debian 13, Fedora 43 ou posteriores.' ;;
+    pt:installer.podman.distribution_too_old) printf '%s' 'esta distribuição instalaria %s %s, e o Job Hunter Team 0.4.0 precisa de %s %s ou posterior: não foi instalado nada. Distribuições em que funciona: Ubuntu 24.04 e 26.04 LTS, Debian 13, Fedora 43 ou posteriores.' ;;
     pt:installer.podman.dnf_failed) printf '%s' 'dnf install%s falhou (o dnf não remove nada: um conflito com um pacote instalado trava-o). Para ver porquê, corre: sudo dnf install%s' ;;
     pt:installer.podman.info_fails) printf '%s' ''\''podman info'\'' falha para %s, por isso o armazenamento ou o runtime rootless não estão prontos. Corre-o à mão para ver porquê.' ;;
     pt:installer.podman.linger_failed) printf '%s' 'loginctl enable-linger %s falhou.' ;;
@@ -1480,17 +1518,21 @@ ts_table() {
     pt:installer.podman.runtime_dir_missing) printf '%s' 'não há pasta de runtime para este utilizador (%s): a sessão não tem gestor de utilizador. Inicia sessão de novo, ou pede ao administrador que corra, como root: loginctl enable-linger %s' ;;
     pt:installer.podman.still_missing) printf '%s' 'o podman continua a não estar lá depois da instalação. Pede ao administrador deste servidor que corra, como root: apt install podman' ;;
     pt:installer.podman.subuid_missing) printf '%s' '%s não tem um intervalo de uid/gid subordinados em %s/subuid e %s/subgid. Pede ao administrador deste servidor que corra, como root: usermod --add-subuids 100000-165535 --add-subgids 100000-165535 %s' ;;
-    pt:installer.podman.sudo_required) printf '%s' 'O Podman precisa de uma preparação que só um administrador pode fazer (em falta:%s), e o sudo para %s não está disponível sem palavra-passe. Pede ao administrador deste servidor que dê a %s sudo sem palavra-passe, ou que corra, como root: apt install podman podman-compose uidmap; loginctl enable-linger %s' ;;
+    pt:installer.podman.sudo_denied) printf '%s' 'o sudo não deixou %s continuar: não foi instalado nada. Se esta conta não é administradora deste computador, pede a quem o seja que corra, como root: %s' ;;
+    pt:installer.podman.sudo_question) printf '%s' 'O Podman precisa de um administrador deste computador, uma só vez (em falta:%s). Escreve a palavra-passe de %s:' ;;
+    pt:installer.podman.sudo_required) printf '%s' 'O Podman precisa de uma preparação que só um administrador pode fazer (em falta:%s), e o sudo para %s não está disponível sem palavra-passe. Pede ao administrador deste servidor que dê a %s sudo sem palavra-passe, ou que corra, como root: %s' ;;
     pt:installer.podman.too_old) printf '%s' 'o podman %s é mais antigo do que %s. Pede ao administrador deste servidor um podman mais recente.' ;;
     pt:installer.podman.unknown_version) printf '%s' 'de versão desconhecida' ;;
     pt:installer.podman.unsupported_host) printf '%s' '--runtime podman é para Linux e macOS; este sistema é %s.' ;;
     pt:installer.podman.usermod_failed) printf '%s' 'o usermod não conseguiu acrescentar o intervalo subordinado (%s-%s) para %s.' ;;
     pt:installer.podman_already_installed) printf '%s' 'podman já instalado' ;;
     pt:installer.podman_compose_already_installed) printf '%s' 'podman-compose já instalado' ;;
+    pt:installer.podman_compose_private) printf '%s' 'podman-compose só para o JHT: %s' ;;
     pt:installer.podman_machine_already_running) printf '%s' 'Máquina Podman '\''%s'\'' já a correr' ;;
     pt:installer.podman_machine_reachable) printf '%s' 'Máquina Podman acessível' ;;
     pt:installer.podman_ready_but_weekly) printf '%s' 'O Podman está pronto, mas não foi possível ativar o seu temporizador semanal que liberta espaço no disco.' ;;
     pt:installer.podman_ready_colima_retained) printf '%s' 'Podman pronto (Colima mantido como estava)' ;;
+    pt:installer.podman_rootless_noble) printf '%s' 'Podman rootless %s para %s (Ubuntu 24.04: o JHT traz o seu próprio podman-compose)' ;;
     pt:installer.podman_rootless_podman_compose) printf '%s' 'Podman rootless %s + podman-compose %s para %s' ;;
     pt:installer.podman_rootless_reachable) printf '%s' 'podman rootless acessível' ;;
     pt:installer.private_jht_docker_shim) printf '%s' 'Shim docker privado do JHT: %s (não acrescentado ao PATH global; Colima intocado)' ;;
@@ -1752,10 +1794,10 @@ detect_system() {
 
 # ── Podman rootless on Linux (--runtime podman) ───────────────────────────
 # The Mac's Podman runs in a machine; on Linux Podman is native and rootless,
-# for a user that is not root. On a server as bought (an ordinary user with
-# sudo and no password) it sets Podman up itself, never Docker: the packages,
-# the subordinate uid/gid range, linger. Only that user's sudo is used, with
-# -n so that it never waits for a password. What it cannot do leaves with a
+# for a user that is not root. Where that user has sudo it sets Podman up
+# itself, never Docker: the packages, the subordinate uid/gid range, linger.
+# sudo asks its password only of a person at a terminal (podman_sudo_ready);
+# anywhere else it is `sudo -n`, which never waits. What it cannot do leaves with a
 # code of its own, so the app can tell the administrator what to do: a line
 # `JHT_ERROR <code>` on stderr (for the app only, see jht_error_marker), then the exit code of the table below.
 #   88 podman_install_failed      89 podman_sudo_required
@@ -1767,6 +1809,10 @@ detect_system() {
 # Windows runtimes keep the one exact pair.
 PODMAN_MIN_VERSION="5.0.0"
 PODMAN_COMPOSE_MIN_VERSION="1.1.0"
+# Ubuntu 24.04 LTS stops at Podman 4.9.3 and podman-compose 1.0.6. There, and only there, that Podman is accepted, with a
+# podman-compose of JHT's own that the wrapper downloads, by its hash, into the runtime folder (podman_private_compose_ensure in
+# jht-wrapper.sh). Who already has Podman 5 on a 24.04 is on the same path as everybody else.
+PODMAN_NOBLE_MIN_VERSION="4.9.3"
 
 podman_machine_mode() { [ "${OS:-}" = "macos" ] && [ "$RUNTIME_CHOICE" = "podman" ]; }
 podman_native_mode()  { [ "${OS:-}" = "linux" ] && [ "$RUNTIME_CHOICE" = "podman" ]; }
@@ -1812,11 +1858,46 @@ podman_subid_range() {
   awk -F: -v u="$2" -v n="$3" '($1 == u || $1 == n) && $3 + 0 > 0 { found = 1 } END { exit !found }' "$1"
 }
 
+# «id:version» of this Linux («ubuntu:24.04»), empty when it does not say.
+podman_os_release() {
+  local release="${JHT_ETC_DIR:-/etc}/os-release"
+  [ -r "$release" ] || return 0
+  sed -n 's/^\(ID\|VERSION_ID\)="\{0,1\}\([A-Za-z0-9._-]*\)"\{0,1\}$/\1 \2/p' "$release" \
+    | awk '$1 == "ID" { id = $2 } $1 == "VERSION_ID" { version = $2 } END { if (id != "") print id ":" version }'
+}
+
+podman_installed_version() {
+  podman --version 2>/dev/null | awk '{ print $NF }' | sed 's/[^0-9.].*$//'
+}
+
+# Ubuntu 24.04 (not its derivatives, not a later Ubuntu) on the Podman of its own packages, there already or about to be installed.
+podman_noble_mode() {
+  local have
+  [ "$(podman_os_release)" = "ubuntu:24.04" ] || return 1
+  have="$(podman_installed_version)" || have=""
+  [ -z "$have" ] || ! version_at_least "$have" "$PODMAN_MIN_VERSION"
+}
+
+podman_min_version() {
+  if podman_noble_mode; then printf '%s' "$PODMAN_NOBLE_MIN_VERSION"; else printf '%s' "$PODMAN_MIN_VERSION"; fi
+}
+
 # The packages that give Podman rootless, by package manager.
 podman_packages_missing() {
-  local missing=""
+  local missing="" helpers="${JHT_PODMAN_HELPERS_DIR:-/usr/lib/podman}"
   command -v podman >/dev/null 2>&1 || missing="$missing podman"
-  command -v podman-compose >/dev/null 2>&1 || missing="$missing podman-compose"
+  if podman_noble_mode; then
+    # Ubuntu's podman only recommends its network: without these three a rootless team has none, or falls back to CNI.
+    command -v slirp4netns >/dev/null 2>&1 || missing="$missing slirp4netns"
+    [ -x "$helpers/netavark" ] || missing="$missing netavark"
+    [ -x "$helpers/aardvark-dns" ] || missing="$missing aardvark-dns"
+    # crun by name: with Docker's containerd.io there, apt takes its runc for enough.
+    command -v crun >/dev/null 2>&1 || missing="$missing crun"
+    # What JHT's own podman-compose needs of the system (the rest comes with it).
+    "${JHT_SYSTEM_PYTHON:-/usr/bin/python3}" -c 'import yaml' >/dev/null 2>&1 || missing="$missing python3-yaml"
+  else
+    command -v podman-compose >/dev/null 2>&1 || missing="$missing podman-compose"
+  fi
   { command -v newuidmap >/dev/null 2>&1 && command -v newgidmap >/dev/null 2>&1; } || \
     case "$PKG" in
       dnf) missing="$missing shadow-utils" ;;
@@ -1848,23 +1929,30 @@ podman_candidate_version() { # package
     pacman) raw="$(LC_ALL=C pacman -Si "$1" 2>/dev/null | awk -F': ' '$1 ~ /^Version/ { print $2; exit }')" ;;
   esac
   [ "$raw" != "(none)" ] || raw=""
+  # A computer whose apt lists were never read says nothing: the releases known to stop at an old Podman are named here.
+  if [ -z "$raw" ] && [ "$PKG" = apt ] && [ "$1" = podman ]; then
+    case "$(podman_os_release)" in
+      ubuntu:24.04) raw="4.9.3" ;; ubuntu:22.04) raw="3.4.4" ;; debian:12) raw="4.3.1" ;; debian:11) raw="3.0.1" ;;
+    esac
+  fi
   raw="${raw#*:}"
   printf '%s' "$raw" | sed -n 's/^\([0-9][0-9]*\(\.[0-9][0-9]*\)*\).*/\1/p'
 }
 
 # Podman 5 or later is what JHT runs on; the distributions that give it (13/11/2026), named in the sentence, in the person's language.
 podman_refuse_old_candidate() { # package found wanted
-  podman_refuse podman_version_unsupported 93 "$(tsf installer.podman.distribution_too_old 'this distribution would install %s %s, and Job Hunter Team 0.4.0 needs %s %s or later: nothing was installed. Distributions that give it: Ubuntu 26.04 LTS, Debian 13, Fedora 43 or later.' "$1" "$2" "$1" "$3")"
+  podman_refuse podman_version_unsupported 93 "$(tsf installer.podman.distribution_too_old 'this distribution would install %s %s, and Job Hunter Team 0.4.0 needs %s %s or later: nothing was installed. Distributions it runs on: Ubuntu 24.04 and 26.04 LTS, Debian 13, Fedora 43 or later.' "$1" "$2" "$1" "$3")"
 }
 
 # Each of podman and podman-compose that is about to be installed: its candidate is the minimum or more, or nothing is installed.
 # A candidate that cannot be read changes nothing: the check after the install still holds.
 podman_check_candidates() { # missing packages
-  local candidate
+  local candidate wanted
+  wanted="$(podman_min_version)"
   case " $1 " in *" podman "*)
     candidate="$(podman_candidate_version podman)"
-    [ -z "$candidate" ] || version_at_least "$candidate" "$PODMAN_MIN_VERSION" \
-      || podman_refuse_old_candidate podman "$candidate" "$PODMAN_MIN_VERSION" ;;
+    [ -z "$candidate" ] || version_at_least "$candidate" "$wanted" \
+      || podman_refuse_old_candidate podman "$candidate" "$wanted" ;;
   esac
   case " $1 " in *" podman-compose "*)
     candidate="$(podman_candidate_version podman-compose)"
@@ -1873,12 +1961,62 @@ podman_check_candidates() { # missing packages
   esac
 }
 
+# sudo for what is missing. Without a question where it can; else the person at the terminal is asked for the password, once, by sudo
+# itself. The desktop app, a pairing and a session with no terminal are never asked: for them sudo stays «-n» and the refusal is
+# the one of before. PODMAN_SUDO_ASKED=1: the question was put and sudo said no.
+PODMAN_SUDO=(sudo -n)
+PODMAN_SUDO_ASKED=0
+podman_sudo_ready() { # what is missing
+  local person=0
+  command -v sudo >/dev/null 2>&1 || return 1
+  if ! jht_machine_output && [ -z "${PAIRING_TOKEN:-}" ] && tty_can_be_opened; then person=1; fi
+  if sudo -n true >/dev/null 2>&1; then
+    # A password given a moment ago may expire during a long apt: a person there can be asked again.
+    [ "$person" -eq 0 ] || PODMAN_SUDO=(sudo)
+    return 0
+  fi
+  [ "$person" -eq 1 ] || return 1
+  if [ "$DRY_RUN" -eq 1 ]; then return 0; fi
+  info "$(tsf installer.podman.sudo_question 'Podman needs an administrator of this computer, once (missing:%s). Type the password of %s:' "$1" "$(id -un)")"
+  PODMAN_SUDO_ASKED=1
+  sudo -v </dev/tty || return 1
+  PODMAN_SUDO=(sudo)
+}
+
+# The commands an administrator runs for this user, with exactly what is missing here.
+podman_admin_commands() { # missing user need_subid need_linger
+  local out=""
+  if [ -n "$1" ]; then
+    case "$PKG" in
+      dnf) out="dnf install$1" ;;
+      pacman) out="pacman -S$1" ;;
+      *) out="apt install$1" ;;
+    esac
+  fi
+  [ "$3" = 0 ] || out="${out:+$out; }usermod --add-subuids 100000-165535 --add-subgids 100000-165535 $2"
+  [ "$4" = 0 ] || out="${out:+$out; }loginctl enable-linger $2"
+  printf '%s' "$out"
+}
+
+# Most systems let a user turn linger on for themselves (polkit, set-self-linger): tried before sudo, and never with a question.
+podman_enable_own_linger() { # user run_user
+  local i
+  loginctl --no-ask-password enable-linger "$1" </dev/null >/dev/null 2>&1 || return 1
+  loginctl show-user "$1" -p Linger 2>/dev/null | grep -qx 'Linger=yes' || return 1
+  # The user manager starts a moment later: the runtime directory follows it.
+  for i in 1 2 3 4 5 6 7 8 9 10; do
+    [ -d "$2" ] && break
+    sleep 1
+  done
+  ok "$(tsf installer.linger_enabled 'linger enabled for %s' "$1")"
+}
+
 # Sets up what is missing for Podman rootless with the user's own sudo: the
 # packages, the subuid/subgid range (then `podman system migrate`) and linger.
 # Anything already there is left alone, and sudo is not even asked for then.
 provision_podman_linux() {
   local uid="$1" user="$2" etc="$3" run_user="$4" missing="" need_subuid=0 need_subgid=0 need_linger=0
-  local start end i apt_err
+  local start end i apt_err need_subid=0 admin
   missing="$(podman_packages_missing)"
   podman_subid_range "$etc/subuid" "$user" "$uid" || need_subuid=1
   podman_subid_range "$etc/subgid" "$user" "$uid" || need_subgid=1
@@ -1886,23 +2024,42 @@ provision_podman_linux() {
       && ! loginctl show-user "$user" -p Linger 2>/dev/null | grep -qx 'Linger=yes'; then
     need_linger=1
   fi
-  if [ -z "$missing" ] && [ "$need_subuid$need_subgid$need_linger" = "000" ]; then
+  [ "$need_subuid$need_subgid" = "00" ] || need_subid=1
+  # A distribution that cannot give the version is said before anybody is asked for a password or sent to an administrator.
+  # The lists are read without sudo; they are read again after `apt-get update`.
+  case "$PKG" in apt|pacman) [ -z "$missing" ] || podman_check_candidates "$missing" ;; esac
+  if [ "$DRY_RUN" -eq 1 ]; then
+    if [ -z "$missing" ] && [ "$need_subid$need_linger" = "00" ]; then
+      printf "  ${DIM}[dry-run]${RESET} Podman is ready for this user: nothing to install\n"
+    else
+      printf "  ${DIM}[dry-run]${RESET} would run with sudo: %s\n" "$(podman_admin_commands "$missing" "$user" "$need_subid" "$need_linger")"
+    fi
+  elif [ -z "$missing" ] && [ "$need_subid$need_linger" = "01" ] && podman_enable_own_linger "$user" "$run_user"; then
+    need_linger=0
+  fi
+  if [ -z "$missing" ] && [ "$need_subid$need_linger" = "00" ]; then
     return 0
   fi
-  command -v sudo >/dev/null 2>&1 && sudo -n true >/dev/null 2>&1 \
-    || podman_refuse podman_sudo_required 89 "$(tsf installer.podman.sudo_required 'Podman needs a setup that only an administrator can do (missing:%s), and sudo for %s is not available without a password. Ask the administrator of this server to allow %s sudo without a password, or to run, as root: apt install podman podman-compose uidmap; loginctl enable-linger %s' "${missing:- $(ts installer.podman.missing_default 'the subuid range or linger')}" "$user" "$user" "$user")"
+  # Nothing but linger is missing and this is a dry run: the user may well turn it on alone, so no refusal is foretold.
+  if [ "$DRY_RUN" -eq 1 ] && [ -z "$missing" ] && [ "$need_subid" = 0 ]; then return 0; fi
+  podman_sudo_ready "${missing:- subuid, linger}" || admin="$(podman_admin_commands "$missing" "$user" "$need_subid" "$need_linger")"
+  [ "$PODMAN_SUDO_ASKED" -eq 0 ] || [ -z "${admin:-}" ] \
+    || podman_refuse podman_sudo_required 89 "$(tsf installer.podman.sudo_denied 'sudo did not let %s go on: nothing was installed. If this account is not an administrator of this computer, ask one to run, as root: %s' "$user" "$admin")"
+  [ -z "${admin:-}" ] \
+    || podman_refuse podman_sudo_required 89 "$(tsf installer.podman.sudo_required 'Podman needs a setup that only an administrator can do (missing:%s), and sudo for %s is not available without a password. Ask the administrator of this server to allow %s sudo without a password, or to run, as root: %s' "${missing:- $(ts installer.podman.missing_default 'the subuid range or linger')}" "$user" "$user" "$admin")"
+  [ "$DRY_RUN" -eq 0 ] || return 0
   if [ -n "$missing" ]; then
     info "$(tsf installer.installing_sudo_podman_rootless 'Installing%s with sudo (Podman rootless; Docker is not installed)...' "$missing")"
     case "$PKG" in
       apt)
         # A server just bought runs unattended-upgrades, which holds the dpkg
         # lock for minutes: wait for it (apt-get gives up at once otherwise).
-        sudo -n apt-get -o DPkg::Lock::Timeout=180 update -qq >/dev/null 2>&1 || warn "$(ts installer.apt_get_update_failed 'apt-get update failed: trying the install anyway.')"
+        "${PODMAN_SUDO[@]}" apt-get -o DPkg::Lock::Timeout=180 update -qq >/dev/null 2>&1 || warn "$(ts installer.apt_get_update_failed 'apt-get update failed: trying the install anyway.')"
         podman_check_candidates "$missing"
         # --no-remove: Podman never takes the place of anything. On a computer with Docker from Docker's own repository,
         # containerd.io conflicts with runc, and `install -y` alone would have removed it to make room (Docker broken).
         # apt then stops before changing anything, and the person is told what it wanted and what to run.
-        if ! apt_err="$(sudo -n env DEBIAN_FRONTEND=noninteractive apt-get -o DPkg::Lock::Timeout=180 install -y --no-remove $missing 2>&1 >/dev/null)"; then
+        if ! apt_err="$("${PODMAN_SUDO[@]}" env DEBIAN_FRONTEND=noninteractive apt-get -o DPkg::Lock::Timeout=180 install -y --no-remove $missing 2>&1 >/dev/null)"; then
           case "$apt_err" in
             *"remove is disabled"*|*"Packages need to be removed"*)
               podman_refuse podman_install_failed 88 "$(tsf installer.podman.apt_would_remove 'installing%s would REMOVE other packages of this computer (often containerd.io, Docker'\''s): nothing was changed. To see which, run: sudo apt-get -s install%s. Install Podman yourself in a way that keeps them (or decide to remove them), then run this installer again.' "$missing" "$missing")" ;;
@@ -1913,13 +2070,13 @@ provision_podman_linux() {
       dnf)
         podman_check_candidates "$missing"
         # dnf never removes a package to install one unless --allowerasing is given: it stops on the conflict.
-        sudo -n dnf install -y $missing >/dev/null \
+        "${PODMAN_SUDO[@]}" dnf install -y $missing >/dev/null \
           || podman_refuse podman_install_failed 88 "$(tsf installer.podman.dnf_failed 'dnf install%s failed (dnf removes nothing: a conflict with an installed package stops it). To see why, run: sudo dnf install%s' "$missing" "$missing")"
         ;;
       pacman)
         podman_check_candidates "$missing"
         # --noconfirm answers the default, which is «no» to removing a conflicting package: pacman stops.
-        sudo -n pacman -S --noconfirm --needed $missing >/dev/null \
+        "${PODMAN_SUDO[@]}" pacman -S --noconfirm --needed $missing >/dev/null \
           || podman_refuse podman_install_failed 88 "$(tsf installer.podman.pacman_failed 'pacman -S%s failed (nothing was removed). To see why, run: sudo pacman -S%s' "$missing" "$missing")"
         ;;
       *) podman_refuse podman_install_failed 88 "$(tsf installer.podman.no_package_manager 'no known package manager (apt, dnf, pacman) to install:%s' "$missing")" ;;
@@ -1933,19 +2090,20 @@ provision_podman_linux() {
     info "$(tsf installer.giving_subordinate_uid_gid 'Giving %s the subordinate uid/gid range %s-%s...' "$user" "$start" "$end")"
     {
       if [ "$need_subuid" = 1 ] && [ "$need_subgid" = 1 ]; then
-        sudo -n usermod --add-subuids "$start-$end" --add-subgids "$start-$end" "$user"
+        "${PODMAN_SUDO[@]}" usermod --add-subuids "$start-$end" --add-subgids "$start-$end" "$user"
       elif [ "$need_subuid" = 1 ]; then
-        sudo -n usermod --add-subuids "$start-$end" "$user"
+        "${PODMAN_SUDO[@]}" usermod --add-subuids "$start-$end" "$user"
       else
-        sudo -n usermod --add-subgids "$start-$end" "$user"
+        "${PODMAN_SUDO[@]}" usermod --add-subgids "$start-$end" "$user"
       fi
     } || podman_refuse podman_subuid_missing 96 "$(tsf installer.podman.usermod_failed 'usermod could not add the subordinate range (%s-%s) for %s.' "$start" "$end" "$user")"
     if command -v podman >/dev/null 2>&1; then podman system migrate >/dev/null 2>&1 || true; fi
     ok "$(tsf installer.subuid_subgid_range 'subuid/subgid range %s-%s for %s' "$start" "$end" "$user")"
   fi
+  if [ "$need_linger" = 1 ] && podman_enable_own_linger "$user" "$run_user"; then need_linger=0; fi
   if [ "$need_linger" = 1 ]; then
     info "$(tsf installer.enabling_linger 'Enabling linger for %s...' "$user")"
-    sudo -n loginctl enable-linger "$user" \
+    "${PODMAN_SUDO[@]}" loginctl enable-linger "$user" \
       || podman_refuse podman_linger_missing 94 "$(tsf installer.podman.linger_failed 'loginctl enable-linger %s failed.' "$user")"
     # The user manager starts a moment later: the runtime directory follows it.
     for i in 1 2 3 4 5 6 7 8 9 10; do
@@ -1965,21 +2123,26 @@ check_podman_linux() {
   # connection alone does not. The wrapper unsets both too, so every check
   # below asks the Podman the team will run on.
   unset CONTAINER_HOST CONTAINER_CONNECTION
-  if [ "$DRY_RUN" -eq 1 ]; then
-    printf "  ${DIM}[dry-run]${RESET} would install with sudo -n what is missing of: podman podman-compose uidmap (never Docker)\n"
-    printf "  ${DIM}[dry-run]${RESET} would give the user a subuid/subgid range and enable linger if missing\n"
-    printf "  ${DIM}[dry-run]${RESET} would require: not root, podman info Rootless=true, podman >= %s, podman-compose >= %s\n" "$PODMAN_MIN_VERSION" "$PODMAN_COMPOSE_MIN_VERSION"
-    return 0
-  fi
-  local uid user etc xdg run_user rootless have_podman have_compose
+  local uid user etc xdg run_user rootless have_podman have_compose noble=0 min_podman
   uid="$(id -u)"; user="$(id -un)"; etc="${JHT_ETC_DIR:-/etc}"
   run_user="${JHT_RUN_USER_DIR:-/run/user}/$uid"
   [ "$uid" -ne 0 ] \
     || podman_refuse podman_rootful_refused 91 "$(ts installer.podman.root_refused 'JHT runs on Podman rootless, as a user that is not root. Sign in as that user and run the install again.')"
   provision_podman_linux "$uid" "$user" "$etc" "$run_user"
+  podman_noble_mode && noble=1
+  min_podman="$(podman_min_version)"
+  if [ "$DRY_RUN" -eq 1 ]; then
+    # The refusals above are the real ones, from what can be read without changing anything: root, a distribution with an old
+    # Podman, sudo. A Podman that is already here is read too.
+    printf "  ${DIM}[dry-run]${RESET} would require: podman info Rootless=true, podman >= %s, podman-compose >= %s\n" "$min_podman" "$PODMAN_COMPOSE_MIN_VERSION"
+    have_podman="$(podman_installed_version)" || have_podman=""
+    [ -z "$have_podman" ] || version_at_least "$have_podman" "$min_podman" \
+      || podman_refuse podman_version_unsupported 93 "$(tsf installer.podman.too_old 'podman %s is older than %s. Ask the administrator of this server for a newer podman.' "$have_podman" "$min_podman")"
+    return 0
+  fi
   command -v podman >/dev/null 2>&1 \
     || podman_refuse podman_missing 90 "$(ts installer.podman.still_missing 'podman is still not there after the install. Ask the administrator of this server to run, as root: apt install podman')"
-  command -v podman-compose >/dev/null 2>&1 \
+  [ "$noble" -eq 1 ] || command -v podman-compose >/dev/null 2>&1 \
     || podman_refuse podman_compose_missing 92 "$(ts installer.podman.compose_missing 'podman-compose is not available from this system'\''s packages. Ask the administrator of this server to install it, as root: apt install podman-compose')"
   # A session without a user manager has no XDG_RUNTIME_DIR: the directory
   # linger has just started is the one Podman wants.
@@ -2005,12 +2168,21 @@ check_podman_linux() {
     || podman_refuse podman_rootless_unavailable 97 "$(tsf installer.podman.info_fails ''\''podman info'\'' fails for %s, so the rootless storage or runtime is not ready. Run it by hand to see why.' "$user")"
   [ "$rootless" = "true" ] \
     || podman_refuse podman_rootful_refused 91 "$(tsf installer.podman.answers_rootful 'podman answers as rootful for %s (Rootless=%s): JHT needs Podman rootless.' "$user" "$rootless")"
-  have_podman="$(podman --version 2>/dev/null | awk '{ print $NF }' | sed 's/[^0-9.].*$//')"
+  have_podman="$(podman_installed_version)" || have_podman=""
   # awk reads every line: exiting at the first would close the pipe while podman-compose still
   # writes its "podman version" line, and under pipefail that SIGPIPE (141) stops the install.
-  have_compose="$(podman-compose --version 2>/dev/null | awk '/^podman-compose version/ && v == "" { v = $3 } END { print v }' | sed 's/[^0-9.].*$//')"
-  { [ -n "$have_podman" ] && version_at_least "$have_podman" "$PODMAN_MIN_VERSION"; } \
-    || podman_refuse podman_version_unsupported 93 "$(tsf installer.podman.too_old 'podman %s is older than %s. Ask the administrator of this server for a newer podman.' "${have_podman:-$(ts installer.podman.unknown_version 'of unknown version')}" "$PODMAN_MIN_VERSION")"
+  # One that does not start (a Python of its own without its modules) has no version, and is refused below with its sentence.
+  have_compose=""
+  [ "$noble" -eq 1 ] \
+    || have_compose="$(podman-compose --version 2>/dev/null | awk '/^podman-compose version/ && v == "" { v = $3 } END { print v }' | sed 's/[^0-9.].*$//')" \
+    || have_compose=""
+  { [ -n "$have_podman" ] && version_at_least "$have_podman" "$min_podman"; } \
+    || podman_refuse podman_version_unsupported 93 "$(tsf installer.podman.too_old 'podman %s is older than %s. Ask the administrator of this server for a newer podman.' "${have_podman:-$(ts installer.podman.unknown_version 'of unknown version')}" "$min_podman")"
+  if [ "$noble" -eq 1 ]; then
+    # Its podman-compose comes with the wrapper, at the last step: nothing is written before the checks in between.
+    ok "$(tsf installer.podman_rootless_noble 'Podman rootless %s for %s (Ubuntu 24.04: JHT brings its own podman-compose)' "$have_podman" "$user")"
+    return 0
+  fi
   { [ -n "$have_compose" ] && version_at_least "$have_compose" "$PODMAN_COMPOSE_MIN_VERSION"; } \
     || podman_refuse podman_version_unsupported 93 "$(tsf installer.podman.compose_too_old 'podman-compose %s is older than %s. Ask the administrator of this server for a newer podman-compose.' "${have_compose:-$(ts installer.podman.unknown_version 'of unknown version')}" "$PODMAN_COMPOSE_MIN_VERSION")"
   ok "$(tsf installer.podman_rootless_podman_compose 'Podman rootless %s + podman-compose %s for %s' "$have_podman" "$have_compose" "$user")"
@@ -2514,6 +2686,12 @@ download_runtime_files() {
   fi
   publish_runtime_extras_pin
   publish_runtime_tier
+  # On Ubuntu 24.04 the wrapper brings its own podman-compose; everywhere else this does nothing.
+  if podman_native_mode && podman_noble_mode; then
+    JHT_LANG="$(installer_person_lang)" "$wrapper_dest" podman-compose-ensure \
+      || podman_refuse podman_compose_missing 92 "$(ts installer.podman.compose_not_downloaded 'the podman-compose that JHT uses on Ubuntu 24.04 could not be downloaded. Check the connection and run this installer again.')"
+    ok "$(tsf installer.podman_compose_private 'podman-compose for JHT only: %s' "$RUNTIME_DIR/bin/podman-compose")"
+  fi
   ok "$(tsf installer.done_host_setup 'host-setup: %s' "$hostsetup_dest")"
 
   case ":$PATH:" in
@@ -3214,6 +3392,10 @@ installer_ask_language() {
 
 final_message() {
   printf "\n"
+  if [ "$DRY_RUN" -eq 1 ]; then
+    printf "${BOLD}  %s${RESET}\n\n" "$(ts installer.dry_run_finished 'Dry run finished: nothing was installed or changed. Run the same command without --dry-run to install.')"
+    return 0
+  fi
   printf "${GREEN}${BOLD}══════════════════════════════════════════${RESET}\n"
   printf "${GREEN}${BOLD}  %s${RESET}\n" "$(ts installer.installation_complete 'Installation complete!')"
   printf "${GREEN}${BOLD}══════════════════════════════════════════${RESET}\n"

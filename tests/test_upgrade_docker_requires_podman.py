@@ -214,6 +214,7 @@ podman_ensure_on_path() { :; }
 podman_binary() { echo "$BOX/podman"; }
 podman_compose_binary() { echo "$BOX/provider"; }
 podman_compose_pair_supported() { return 0; }
+podman_private_compose_ensure() { return 0; }
 podman_native_rootless() { return "$ENGINE_CODE"; }
 podman_native_override_ensure() { echo "$BOX/override"; }
 podman_native_no_pod_arg() { echo --in-pod=false; }
