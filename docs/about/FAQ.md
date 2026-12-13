@@ -94,6 +94,7 @@ What leaves the machine, and only that:
 | Job boards and career pages | Always — it is how positions are found | Ordinary web requests |
 | The cloud dashboard | **Only if you enable it** | Mirrored positions, scores and applications, plus the candidate profile file (capped at 64 KB) |
 | Telegram | **Only if you configure a bot** | Notifications, and the messages you send back as commands |
+| GitHub | When you install: the files of the runtime, and once, after a new installation on Linux, a small file that counts it (`JHT_NO_INSTALL_COUNT=1` turns that off) | Ordinary downloads: GitHub sees your IP address and the time; no identifier and nothing about you or the computer |
 
 Cloud sync is off until you turn it on, and there are three ways to do that
 (`cli/src/commands/cloud.js`): `jht cloud login` pairs the CLI with your browser

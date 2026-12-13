@@ -162,12 +162,13 @@ Reports lacking a reproducible PoC or that fail to demonstrate a boundary bypass
 ### Outbound
 - LLM API: requests to `api.anthropic.com`, `api.openai.com`, `api.moonshot.cn` authenticated with the user's API key.
 - Cloud-sync: Supabase URL configured by the user.
+- Installer: `github.com`, `raw.githubusercontent.com` and `ghcr.io` for the runtime, and the count of new installations (see Telemetry).
 - Job scout: fetch toward job-board sites (LinkedIn, Greenhouse, Lever, etc.) — **no SSRF guard** (correction 2026-07-30).
 
 > **Correction — 2026-07-30.** Until this date the line above read "SSRF policy applied". That was false, and it was the third place in this folder repeating it (the other two, in [`05-checklist.md`](05-checklist.md) and [`06-post-fix-comparison.md`](06-post-fix-comparison.md) §7, were corrected the same day). The scout is Python and never went through the TypeScript module the claim referred to; that module (`web/lib/ssrf.ts` + `web/lib/net/*`, 1,134 lines) had **no importer anywhere in the repo** and was deleted on 2026-07-30. **JHT has no SSRF guard.** The URLs the scout fetches come from the board configuration, not from user input, so there is no live exposure today — but the first surface that fetches a user-supplied URL must reintroduce a guard *before* shipping. The deleted implementation is recoverable verbatim from git history (`git log --diff-filter=D -- web/lib/net/ssrf.ts`).
 
 ### Telemetry
-- No automatic telemetry.
+- No usage telemetry. One count, from 0.4.0, on by default: a **new** installation on Linux that succeeds downloads `jht-install-count.txt`, an asset of its own GitHub release (`scripts/install.sh`, `count_new_install`), and the public download count of that file is the number of installations. HTTPS only, no identifier, query or cookie, fixed user agent; GitHub sees the IP address and the time, the maintainers only the total. The installer says so before its first step. Off with `JHT_NO_INSTALL_COUNT=1` or `DO_NOT_TRACK` (anything but `0`), in CI, in a dry run, on the test channel, with a mirror or another branch, and where JHT is or was installed. Anyone can download the file, so the number is an estimate.
 - Crash reporter: **opt-in** (TODO).
 
 ---

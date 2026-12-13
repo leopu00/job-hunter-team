@@ -88,6 +88,7 @@ The script is `set -euo pipefail`, idempotent, and prints a step counter
 | `JHT_IMAGE` | `ghcr.io/leopu00/jht@sha256:1015e0ef3703553dd59f2d067591ee92e6b86e8136545db13a4a37ed67905261` | Content-addressed container image referenced by the compose |
 | `JHT_RAW_BASE` | `https://raw.githubusercontent.com/leopu00/job-hunter-team/$JHT_BRANCH` | Base URL for the runtime file downloads |
 | `JHT_SKIP_ONBOARD` | `0` | Skip the post-install `jht setup` wizard |
+| `JHT_NO_INSTALL_COUNT` | `0` | Do not count this installation. Without it, a new installation on Linux that succeeds downloads one small file of the release from GitHub; GitHub sees your IP address and the time, JHT adds no identifier. `DO_NOT_TRACK` set to anything but `0` turns it off too |
 
 ### 🐳 Container path (4 steps)
 

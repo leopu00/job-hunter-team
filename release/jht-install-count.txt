@@ -1,0 +1,1 @@
+Job Hunter Team: a new installation downloads this file once, so that its number of downloads counts the installations. It holds nothing else.

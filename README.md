@@ -133,7 +133,10 @@ bash install.sh --runtime podman
 Or, once you have read it: `curl -fsSL https://jobhunterteam.ai/install.sh | bash -s -- --runtime podman`
 
 The installer downloads the Compose file, the `jht` host wrapper and its host preflight helper,
-creates `~/.jht/host.env` and may add the wrapper to your `PATH`. The agents run in an isolated
+creates `~/.jht/host.env` and may add the wrapper to your `PATH`. Once a new installation has succeeded it also downloads one
+small file from GitHub, so that installations can be counted: no identifier, nothing about you or your computer; GitHub sees your
+IP address and the time, as for any download. It is on by default and the installer says so before it starts; to turn it off:
+`curl -fsSL https://jobhunterteam.ai/install.sh | JHT_NO_INSTALL_COUNT=1 bash -s -- --runtime podman`. The agents run in an isolated
 container; only `~/.jht` and `~/Documents/Job Hunter Team` are mounted. To remove it all:
 `jht uninstall --confirm` (add `--purge` to delete your data too).
 

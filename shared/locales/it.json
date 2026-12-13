@@ -911,6 +911,7 @@
   "installer.wrapper_dir_in_mount": "La cartella del wrapper sull'host deve stare fuori dalle cartelle che il container puo' scrivere: %s",
   "installer.wsl_not_supported": "su Windows, installa JHT da PowerShell con install.ps1 (vedi docs/guides/QUICKSTART.md), non da dentro WSL. Non e' stato cambiato niente.",
   "installer.platform.linux_only": "per ora Job Hunter Team si installa solo su Linux: Mac e Windows arrivano più avanti. Non è stato scaricato né cambiato niente, e un Job Hunter Team già presente su questo computer resta com'è.",
+  "installer.install_count_notice": "A nuova installazione riuscita, l'installer scarica un piccolo file da GitHub, per contare le installazioni. JHT non aggiunge identificativi né dati su di te o su questo computer; GitHub vede ciò che mostra qualsiasi richiesta web: l'indirizzo IP, l'ora e lo user agent. Per spegnerlo, fermati qui (Ctrl-C) e rilancia l'installer con JHT_NO_INSTALL_COUNT=1 nell'ambiente.",
   "installer.runtime_not_supported": "--runtime %s: dalla 0.4 JHT gira solo su Podman (una macchina su macOS, rootless su Linux). Lancia l'installer senza --runtime.",
   "installer.mac.homebrew_missing": "JHT installa Podman con Homebrew, che su questo Mac non c'e'. Non e' stato cambiato niente. Installa Homebrew da https://brew.sh (un comando nel Terminale; chiede la password del Mac), apri una nuova finestra del Terminale e rilancia questo installer.",
   "installer.mac.other_machine_any": "un'altra macchina Podman e' accesa (trovala con 'podman machine list')",

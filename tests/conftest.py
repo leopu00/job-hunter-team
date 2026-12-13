@@ -18,6 +18,8 @@ os.environ["JHT_POSITION_ENRICH"] = "0"
 # The installers stop on a Mac and on Windows for now (refuse_unsupported_platform): the tests of what they do there are our
 # own tests. tests/test_installer_linux_only.py builds its environment without this.
 os.environ["JHT_ALLOW_UNSUPPORTED_PLATFORM"] = "1"
+# No test counts as an installation (count_new_install). tests/test_install_count.py builds its environment without this.
+os.environ["JHT_NO_INSTALL_COUNT"] = "1"
 
 
 def pytest_configure(config):

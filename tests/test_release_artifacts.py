@@ -173,6 +173,10 @@ def test_release_workflow_verifies_and_publishes_integrity_files() -> None:
     assert "release-assets/RELEASE-PROVENANCE.json" in workflow
     assert "release-assets/RUNTIME-IMAGE.json" in workflow
     assert "--expected-asset RUNTIME-IMAGE.json" in workflow
+    # the file a new installation downloads: recorded, verified and attached like the others
+    assert "--asset release-assets/jht-install-count.txt" in workflow
+    assert "--expected-asset jht-install-count.txt" in workflow
+    assert "\n            release-assets/jht-install-count.txt\n" in workflow
     assert "release_artifacts.py notes" in workflow
     assert "body_path: release-assets/RELEASE-NOTES.md" in workflow
     assert "draft: true" in workflow
