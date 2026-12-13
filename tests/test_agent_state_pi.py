@@ -135,6 +135,9 @@ def test_the_reason_of_an_error_line():
     assert block_reason("No API key found for openai.") == "accesso_scaduto"
     assert block_reason('Authentication failed for "openai". Credentials may have expired') == "accesso_scaduto"
     assert block_reason("OpenAI API error (401): Incorrect API key provided") == "accesso_scaduto"
+    # a 401 too, but the access has not expired: it was given without the permission, and the same sign-in again changes nothing
+    assert block_reason("OpenAI API error (401): You have insufficient permissions for this operation. "
+                        "Missing scopes: api.responses.write.") == "permesso_mancante"
     # the refusals of the two providers that run on a key (made-up bodies in the shape they answer with): the
     # number may be cut off, the sentence is what is left
     assert block_reason("Authentication Fails (no such user)") == "accesso_scaduto"
