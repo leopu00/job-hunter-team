@@ -1,9 +1,9 @@
 {
-  "core_digest": "sha256:46eb2fee11b070e37820ebab9720ceee22c699cbdd52ec08b39a9e479a3c7683",
-  "digest": "sha256:1015e0ef3703553dd59f2d067591ee92e6b86e8136545db13a4a37ed67905261",
-  "extras_digest": "sha256:44630995fd6e6942a82cde1515a1e8e4cd2b545e0bc75e048c222ac024ecd600",
+  "core_digest": "sha256:85f31efcf89cb02bbd9df4e9fb9f6f71aeb420443cd8e66258c86d29ef6ca1d3",
+  "digest": "sha256:edcf7963bc7631d89b096dc952bd4aa7f31b77578c2b622d09ba8e347b1257c7",
+  "extras_digest": "sha256:5998d6ea66dc7a42db6e6610529d423741869ff5c35003a54de247520b0aeb31",
   "release_version": "0.4.0",
   "repository": "ghcr.io/leopu00/jht",
   "schema_version": 3,
-  "source_revision": "77c08636b66d29b5be9c4c227375b6f5e2ce178c"
+  "source_revision": "e325970e966890a19e71790252a5242f0cb0a820"
 }
