@@ -11,22 +11,25 @@ penalty is the code's, from the structured columns of the position and two facts
   SALARY     the person declared a pay target (`preferences.salary_annual_eur`) and the offer declares no pay
              (`salary_declared_min` and `salary_declared_max` both empty: an estimate is not the offer's).    -SALARY_POINTS
 
-  UNVERIFIED the profile has a residence and a radius, but the distance of this office cannot be checked: no coordinates (an
-             office in another country is not «beyond the radius» for that: a town across a border can be minutes away), or a
-             residence whose country is not known. «DISTANCE not verified».                                       -UNVERIFIED_POINTS
+  COUNTRY    the profile has a residence and a radius, no distance can be measured, and the office is in another country: more
+             than an office at home, less than one measured beyond the radius (a town across a border can be minutes away).
+             Not for a country the person named and would move to.                                                   -FOREIGN_POINTS
+  PLACE      the same, with the office in the country of the residence, or a country that is not known. «PLACE not verified».
+                                                                                                                    -UNVERIFIED_POINTS
   SIZE       the person works on site or hybrid «only in big cities» (`preferences.only_big_cities`), and the city of the office is
              not in the declared list of its country (shared/data/big-cities.json): «SIZE not verified». The list is of big
              cities, so a city missing from it is never called small. A list that cannot be read, a country the list does not
              cover, or an office with no city or no country: nothing is taken off, and the line says why. -SIZE_UNVERIFIED_POINTS
 
-A fact the code does not know never takes points off as if it knew it (JHT-T351 F-02). The country of the residence is the one
+A fact the code does not know never takes points off as if it knew it (JHT-T351 F-02), and a line says «DISTANCE» only of a
+distance that was measured: nothing writes the coordinates of the residence yet, so COUNTRY and PLACE are the usual ones. The country of the residence is the one
 its place names: the countries the person searches in are not where they live. The radius comes from the person's own words
 (`commute_said`) only when they are read with certainty: one number in digits with its unit, one way to travel, no negation
 (KM_PER_MINUTE, a declared speed for each way). Words that are not certain give no radius, and the onboarding asks again. When
 the words and `commute_max_km` disagree, neither counts: the person is asked. Words with no duration leave `commute_max_km`.
 
 Nothing is invented: with no residence or no radius in the profile there is no distance penalty, and the score says so in one line
-(«DISTANCE not checked: …»). A remote position is never penalized for distance or size of place.
+(«PLACE not checked: …»). A remote position is never penalized for distance or size of place.
 The lines go at the top of the breakdown, fixed phrases and figures only, like the EXCLUSION line.
 """
 from __future__ import annotations
@@ -40,6 +43,7 @@ from pathlib import Path
 
 DISTANCE_POINTS = 25   # the whole weight of remote_fit: an office the person cannot reach is no fit of place at all
 SALARY_POINTS = 10
+FOREIGN_POINTS = 20     # an office in another country, whose distance nobody measured: under DISTANCE_POINTS, over the one at home
 UNVERIFIED_POINTS = 10  # under DISTANCE_POINTS: an office maybe within reach, whose distance nobody checked
 SIZE_UNVERIFIED_POINTS = 5   # a city missing from a list of big cities is not proven small: less than a checked fact
 # Declared speeds, km per minute of the way, door to door: by car about 48 km/h, public transport 30, bike 15, on foot 5.
@@ -247,18 +251,41 @@ def only_big_cities(profile: dict) -> bool:
     return isinstance(prefs, dict) and prefs.get("only_big_cities") is True
 
 
+def _is_country(code) -> bool:
+    """A code of the table of the countries: «eu», «ww», «remote» are no country to be abroad in."""
+    try:
+        import scout_area
+        return code in scout_area.BORDERS
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def _would_move_to(profile: dict, country) -> bool:
+    """The person would move, and one of their places names that country: an office there is not «abroad» for them."""
+    prefs = profile.get("preferences")
+    places = profile.get("location_preferences")
+    try:
+        import scout_area
+        if not scout_area.relocation_allowed(prefs.get("relocation") if isinstance(prefs, dict) else None):
+            return False
+        return country in scout_area.confirmed_countries(
+            [p for p in [profile.get("location")] + (places if isinstance(places, list) else []) if isinstance(p, str)])
+    except Exception:  # noqa: BLE001
+        return False
+
+
 def _distance_lines(row: dict, profile: dict, mode: str):
     place, lat, lon, radius = residence_of(profile)
     if place is None or radius is None:
         state = commute_radius(profile)[1]
         if place is not None and state == "uncertain":
-            return 0, [f"DISTANCE not checked: the words of the radius cannot be turned into km with certainty, so no penalty "
+            return 0, [f"PLACE not checked: the words of the radius cannot be turned into km with certainty, so no penalty "
                        f"for the place of a {mode} job (the person is asked)"]
         if place is not None and state == "conflict":
-            return 0, [f"DISTANCE not checked: the radius in words and the radius in km disagree, so no penalty for the place "
+            return 0, [f"PLACE not checked: the radius in words and the radius in km disagree, so no penalty for the place "
                        f"of a {mode} job (the person is asked)"]
         missing = " and ".join(n for n, v in (("residence", place), ("radius (commute_max_km)", radius)) if v is None)
-        return 0, [f"DISTANCE not checked: the profile has no {missing}, so no penalty for the place of a {mode} job"]
+        return 0, [f"PLACE not checked: the profile has no {missing}, so no penalty for the place of a {mode} job"]
     said = _radius_said(profile)
     office_lat, office_lon = _number(row.get("office_lat")), _number(row.get("office_lon"))
     if lat is not None and office_lat is not None and office_lon is not None:
@@ -268,17 +295,21 @@ def _distance_lines(row: dict, profile: dict, mode: str):
         return 0, []
     home = home_country(profile, place)
     where = str(row.get("work_country_code") or row.get("loc_country_code") or "").strip().lower() or None
-    if lat is None and office_lat is not None and office_lon is not None:
-        why = "the residence has no coordinates"
-    elif not where:
+    abroad = bool(home) and _is_country(where) and where != home
+    if abroad and not _would_move_to(profile, where):
+        return FOREIGN_POINTS, [f"COUNTRY -{FOREIGN_POINTS}: {mode} job in {where.upper()}, and the person lives in {home.upper()} "
+                                f"(how far it is was not measured)"]
+    if not where:
         why = "the place of the office is not known"
     elif not home:
         why = "the country of the residence is not known (a place without its country)"
-    elif where != home:
-        why = f"an office in {where.upper()} with no coordinates, and a border does not say how far it is"
+    elif abroad:
+        why = f"an office in {where.upper()}, a country the person named and would move to"
+    elif where == home:
+        why = "an office in the country of the residence, and how far it is was not measured"
     else:
-        why = "an office in the country of the residence with no coordinates, the km are not known"
-    return UNVERIFIED_POINTS, [f"DISTANCE not verified -{UNVERIFIED_POINTS}: {why}, so this {mode} job loses what an office "
+        why = f"«{where.upper()}» does not say the country of the office"
+    return UNVERIFIED_POINTS, [f"PLACE not verified -{UNVERIFIED_POINTS}: {why}, so this {mode} job loses what an office "
                                f"checked within {radius:.0f} km does not"]
 
 
