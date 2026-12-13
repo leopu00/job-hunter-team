@@ -57,7 +57,8 @@ def test_a_developer_branch_gets_the_precheck_and_not_the_non_blocking_or_real_p
     for name in ("compose-provider-parity", "e2e"):
         assert not _on_developer_branch(jobs[name]["if"]), name
     # The blocking set keeps running there: no job condition, or one that does not mention the branch.
-    for name in ("api-worker", "vitest", "desktop", "desktop-rust", "agent-harness", "migration-gate", "pytest"):
+    for name in ("api-worker", "vitest", "desktop", "desktop-rust", "agent-harness", "migration-gate", "pytest",
+                 "chatgpt-login-image"):
         assert "refs/heads" not in jobs[name].get("if", ""), name
 
 

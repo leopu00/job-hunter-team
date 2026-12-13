@@ -1582,6 +1582,7 @@
   "chatgpt_login.device_unavailable": "El acceso con código de dispositivo no está disponible. Continúa con el enlace de ChatGPT en el navegador.",
   "chatgpt_login.success": "Sesión de ChatGPT iniciada.",
   "chatgpt_login.cancelled": "Acceso a ChatGPT cancelado. Reintenta con jht login chatgpt.",
+  "chatgpt_login.pi_not_loaded": "El acceso a ChatGPT no puede empezar: una parte de Pi, el programa que ejecuta los agentes, no se carga en esta versión de JHT. Actualiza con jht upgrade y vuelve a ejecutar jht login chatgpt. El detalle está en ~/.jht/logs/chatgpt-login.log.",
   "chatgpt_login.failed": "No se pudo acceder a ChatGPT. Reintenta con jht login chatgpt.",
   "chatgpt_login.model": "Modelo: %s",
   "chatgpt_login.next_step": "Después accede a ChatGPT: jht login chatgpt.",
