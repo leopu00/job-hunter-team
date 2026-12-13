@@ -42,6 +42,14 @@ test('a login that is refused (no key on this provider) says so and sends to the
   assert.doesNotMatch(text, /api-key/);
 });
 
+test('a permission the provider does not give is not «expired»: it names the sign-in that has it, or the key', () => {
+  const lines = (provider) => strip(blockedLines(snapshot(row({ reason: 'permesso_mancante' })), provider).join('\n'));
+  const login = lines(activeProviderOf({ active_provider: 'openai', harness: 'pi', providers: { openai: { auth_method: 'oauth' } } }));
+  assert.match(login, /accepted the sign-in but does not give it permission to use the models\. .*jht login chatgpt/);
+  assert.doesNotMatch(login, /expired|revoked/);
+  assert.match(lines(activeProviderOf(glmOnPi)), /Use an API key with permission to call the models/);
+});
+
 test('a provider that is not known still gets a sentence, not a bare «blocked»', () => {
   const text = strip(blockedLines(snapshot(row()), null).join('\n'));
   assert.match(text, /assistente is blocked: the provider refused the login/);
