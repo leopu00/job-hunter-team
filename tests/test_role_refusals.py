@@ -311,3 +311,11 @@ def test_a_role_launched_but_not_confirmed_yet_is_not_called_stopped(home):
     assert gone['status'] == 'stopped' and gone['last_reason'] == 'model_not_ready'
     observed = {'scout-2': {'state': 'idle', 'identity': {'model': 'fixture'}}}
     assert refusals.snapshot(base=home, sessions=observed, sessions_known=True)['roles'] == []
+
+
+def test_the_guidance_names_the_roles_in_the_language_of_the_person(home, monkeypatch):
+    for lang, names in (('en', ('Assistant', 'Captain', 'Analyst')), ('hu', ('Asszisztens', 'Kapitány', 'Elemző', 'Pontozó')),
+                        ('it', ('Assistente', 'Capitano', 'Analista'))):
+        monkeypatch.setenv('JHT_LANG', lang)
+        text = refusals._text('guidance.capitano')
+        assert '{role:' not in text and all(name in text for name in names), (lang, text[:120])

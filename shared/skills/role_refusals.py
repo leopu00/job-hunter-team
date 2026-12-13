@@ -229,7 +229,12 @@ def _text(key: str) -> str:
             pass
     locale = locale if locale in langs else 'en'
     path = Path(__file__).resolve().parent.parent / 'locales' / (locale + '.json')
-    return json.loads(regular_text(path, 1024*1024))['role_refusal.' + key]
+    text = json.loads(regular_text(path, 1024*1024))['role_refusal.' + key]
+    try:    # the names of the roles in the language of the person, where the text leaves them to the catalog
+        import role_names
+        return role_names.fill(text, locale)
+    except Exception:
+        return text
 
 
 def model_ready(info: dict) -> bool:
