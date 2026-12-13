@@ -1067,8 +1067,9 @@ case "$ROLE" in
       JHT_WORKER_BRIEF="${JHT_WORKER_BRIEF:-[@capitano -> @scout-$INSTANCE] [MSG] Start the main loop. First command: python3 /app/shared/skills/scout_coord.py auto scout-$INSTANCE}"
     fi
     if [ "$_burst_reason" -ne 0 ]; then
-      _role_refusal_reason=burst-reserve
-      case "$_burst_out" in *snapshot-stale*) _role_refusal_reason=snapshot-stale ;; *snapshot-unavailable*) _role_refusal_reason=snapshot-unavailable ;; *burst-stage*) _role_refusal_reason=burst-stage ;; esac
+      # No answer from the check (a timeout, a tool that is not there) is not a decision of the reserve: the start is held all the same, and the reason says it could not be verified.
+      _role_refusal_reason=burst-accounting-unavailable
+      case "$_burst_out" in *burst-reserve*) _role_refusal_reason=burst-reserve ;; *snapshot-stale*) _role_refusal_reason=snapshot-stale ;; *snapshot-unavailable*) _role_refusal_reason=snapshot-unavailable ;; *burst-stage*) _role_refusal_reason=burst-stage ;; esac
       printf '%s\n' "$_burst_out" >&2
       exit 75
     fi

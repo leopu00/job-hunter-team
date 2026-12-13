@@ -298,6 +298,8 @@ def test_real_launcher_keeps_original_per_session_lock_outside_dollar_mode(world
     if mode=='subscription':world['config']['providers']['openai']['auth_method']='oauth'
     else:world['config']['team']['budget']={'quota_pct':25}
     save(world)
+    if shutil.which('flock') is None:
+        pytest.skip('the spawn lock is taken with flock: without it the launcher creates no lock file')
     result=launcher(world)
     assert result.returncode==1 and 'REACHED_DISK_GUARD' in result.stdout,result.stderr
     assert (world['home']/'locks/start-SCOUT-2.lock').exists()
@@ -332,3 +334,22 @@ const answer=await h.before_provider_request({},ctx);
 process.stdout.write(JSON.stringify({thrown,answer:answer===undefined}));})().catch(e=>{console.error(e);process.exitCode=1;});'''
     (world['home'] / 'logs').mkdir()
     assert node(code, GATE, timeout=5) == {'thrown': 1, 'answer': True}
+
+
+def recorded(world):
+    return json.loads((world['home'] / 'state/role-refusals.json').read_text())['roles']['scout']['reason']
+
+
+def test_a_refusal_of_the_reserve_is_recorded_as_one(world):
+    assert launcher(world).returncode == 75
+    assert recorded(world) == 'burst-reserve'
+
+
+def test_a_budget_check_that_gives_no_answer_is_not_recorded_as_a_decision_of_the_reserve(world):
+    silent = world['tools'] / 'node'
+    silent.write_text('#!/bin/sh\nexit 124\n')
+    silent.chmod(0o755)
+    result = launcher(world)
+    assert result.returncode == 75, result.stderr
+    assert 'burst-reserve' not in result.stderr
+    assert recorded(world) == 'burst-accounting-unavailable'

@@ -263,6 +263,13 @@ def _snapshot(*, base: Path | None = None, sessions: dict | None = None,
             update(role, None, base=base)
             continue
         age = now - row['at']
+        # Launched, start not confirmed: its session is there, so it is neither stopped nor held by a gate.
+        if sessions_known and row['reason'] == 'model_not_ready' and any(
+                uid == role or uid.startswith(role + '-') for uid in (sessions or {})):
+            rows.append({'role': role, 'status': 'unknown', 'refused_at': row['at'], 'checked_at': now,
+                         'reason': 'model_not_ready', 'expected_unlock': UNLOCK['model_not_ready'], 'action': 'verify',
+                         'stale': age > MAX_AGE or age < 0, 'message': _text('model_not_ready')})
+            continue
         current = verify(role, row['reason']) if sessions_known else None
         expired = row.get('until') is not None and row['until'] <= now
         # Freshness of the journal alone never proves that the cause still holds.

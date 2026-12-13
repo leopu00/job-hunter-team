@@ -299,3 +299,15 @@ def test_only_the_reading_that_asks_for_it_takes_the_one_time_notice(home, monke
     assert seen == [False, True]
     stream = (ROOT / 'shared/skills/agent_observer.py').read_text().split('if args.stream:', 1)[1].split('else:', 1)[0]
     assert 'sample(refusals=False)' in stream
+
+
+def test_a_role_launched_but_not_confirmed_yet_is_not_called_stopped(home):
+    refusals.update('scout', 'model_not_ready', base=home)
+    launched = {'scout-2': {'state': 'sconosciuto', 'identity': None}}
+    row, = refusals.snapshot(base=home, sessions=launched, sessions_known=True)['roles']
+    assert row['status'] == 'unknown' and row['reason'] == 'model_not_ready' and row['action'] == 'verify'
+    assert row['message'] == 'This role was launched, but its start has not been confirmed yet.'
+    gone, = snap(home)['roles']
+    assert gone['status'] == 'stopped' and gone['last_reason'] == 'model_not_ready'
+    observed = {'scout-2': {'state': 'idle', 'identity': {'model': 'fixture'}}}
+    assert refusals.snapshot(base=home, sessions=observed, sessions_known=True)['roles'] == []
