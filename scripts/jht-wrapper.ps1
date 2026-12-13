@@ -193,7 +193,7 @@ function Get-JhtTextTable {
     'en:line.annullato_niente_autorizzato' { return 'Cancelled: nothing authorized.' }
     'en:line.anteprima_non_valida_niente_autorizzato' { return 'Invalid preview: nothing authorized.' }
     'en:line.apply.authorize' { return 'Do you authorize this application?' }
-    'en:line.apply.linkedin_1' { return '  On LinkedIn JHT never sends: the team prepares the CV, the answers and the steps,' }
+    'en:line.apply.linkedin_1' { return '  On LinkedIn JHT never sends: the team prepares the CV, the answers you already saved and the steps,' }
     'en:line.apply.linkedin_2' { return '  and you send the application yourself.' }
     'en:line.apply.linkedin_ask' { return 'Prepare the material for this position?' }
     'en:line.apply.linkedin_done' { return 'Requested #%s: the CLOSER prepares the material on its next round, you send the application on LinkedIn.' }
@@ -452,7 +452,7 @@ function Get-JhtTextTable {
     'it:line.annullato_niente_autorizzato' { return 'Annullato: niente autorizzato.' }
     'it:line.anteprima_non_valida_niente_autorizzato' { return 'Anteprima non valida: niente autorizzato.' }
     'it:line.apply.authorize' { return 'Autorizzi questa candidatura?' }
-    'it:line.apply.linkedin_1' { return '  Su LinkedIn JHT non invia mai: il team prepara il CV, le risposte e i passi,' }
+    'it:line.apply.linkedin_1' { return ('  Su LinkedIn JHT non invia mai: il team prepara il CV, le risposte che hai gi' + [char]0x00E0 + ' salvato e i passi,') }
     'it:line.apply.linkedin_2' { return '  e la candidatura la invii tu.' }
     'it:line.apply.linkedin_ask' { return 'Preparo il materiale per questa posizione?' }
     'it:line.apply.linkedin_done' { return 'Richiesta #%s: il CLOSER prepara il materiale al prossimo giro, la candidatura su LinkedIn la invii tu.' }
@@ -711,7 +711,7 @@ function Get-JhtTextTable {
     'hu:line.annullato_niente_autorizzato' { return ('Megszak' + [char]0x00ED + 'tva: semmi sincs enged' + [char]0x00E9 + 'lyezve.') }
     'hu:line.anteprima_non_valida_niente_autorizzato' { return ('' + [char]0x00C9 + 'rv' + [char]0x00E9 + 'nytelen el' + [char]0x0151 + 'n' + [char]0x00E9 + 'zet: semmi sincs enged' + [char]0x00E9 + 'lyezve.') }
     'hu:line.apply.authorize' { return ('Enged' + [char]0x00E9 + 'lyezed ezt a jelentkez' + [char]0x00E9 + 'st?') }
-    'hu:line.apply.linkedin_1' { return ('  A LinkedInen a JHT soha nem k' + [char]0x00FC + 'ld: a csapat el' + [char]0x0151 + 'k' + [char]0x00E9 + 'sz' + [char]0x00ED + 'ti az ' + [char]0x00F6 + 'n' + [char]0x00E9 + 'letrajzot, a v' + [char]0x00E1 + 'laszokat ' + [char]0x00E9 + 's a l' + [char]0x00E9 + 'p' + [char]0x00E9 + 'seket,') }
+    'hu:line.apply.linkedin_1' { return ('  A LinkedInen a JHT soha nem k' + [char]0x00FC + 'ld: a csapat el' + [char]0x0151 + 'k' + [char]0x00E9 + 'sz' + [char]0x00ED + 'ti az ' + [char]0x00F6 + 'n' + [char]0x00E9 + 'letrajzot, a m' + [char]0x00E1 + 'r elmentett v' + [char]0x00E1 + 'laszaidat ' + [char]0x00E9 + 's a l' + [char]0x00E9 + 'p' + [char]0x00E9 + 'seket,') }
     'hu:line.apply.linkedin_2' { return ('  a jelentkez' + [char]0x00E9 + 'st te k' + [char]0x00FC + 'ld' + [char]0x00F6 + 'd el.') }
     'hu:line.apply.linkedin_ask' { return ('El' + [char]0x0151 + 'k' + [char]0x00E9 + 'sz' + [char]0x00ED + 'tsem az anyagot ehhez az ' + [char]0x00E1 + 'll' + [char]0x00E1 + 'shoz?') }
     'hu:line.apply.linkedin_done' { return ('K' + [char]0x00E9 + 'rve #%s: a CLOSER a k' + [char]0x00F6 + 'vetkez' + [char]0x0151 + ' k' + [char]0x00F6 + 'rben el' + [char]0x0151 + 'k' + [char]0x00E9 + 'sz' + [char]0x00ED + 'ti az anyagot, a LinkedIn-jelentkez' + [char]0x00E9 + 'st te k' + [char]0x00FC + 'ld' + [char]0x00F6 + 'd el.') }
@@ -970,7 +970,7 @@ function Get-JhtTextTable {
     'es:line.annullato_niente_autorizzato' { return 'Cancelado: no se ha autorizado nada.' }
     'es:line.anteprima_non_valida_niente_autorizzato' { return ('Vista previa no v' + [char]0x00E1 + 'lida: no se ha autorizado nada.') }
     'es:line.apply.authorize' { return ('' + [char]0x00BF + 'Autorizas esta candidatura?') }
-    'es:line.apply.linkedin_1' { return ('  En LinkedIn JHT nunca env' + [char]0x00ED + 'a: el equipo prepara el CV, las respuestas y los pasos,') }
+    'es:line.apply.linkedin_1' { return ('  En LinkedIn JHT nunca env' + [char]0x00ED + 'a: el equipo prepara el CV, las respuestas que ya guardaste y los pasos,') }
     'es:line.apply.linkedin_2' { return ('  y la candidatura la env' + [char]0x00ED + 'as t' + [char]0x00FA + '.') }
     'es:line.apply.linkedin_ask' { return ('' + [char]0x00BF + 'Preparo el material para esta posici' + [char]0x00F3 + 'n?') }
     'es:line.apply.linkedin_done' { return ('Solicitada #%s: el CLOSER prepara el material en su pr' + [char]0x00F3 + 'xima ronda, la candidatura en LinkedIn la env' + [char]0x00ED + 'as t' + [char]0x00FA + '.') }
@@ -1229,7 +1229,7 @@ function Get-JhtTextTable {
     'de:line.annullato_niente_autorizzato' { return 'Abgebrochen: nichts autorisiert.' }
     'de:line.anteprima_non_valida_niente_autorizzato' { return ('Vorschau ung' + [char]0x00FC + 'ltig: nichts autorisiert.') }
     'de:line.apply.authorize' { return 'Autorisierst du diese Bewerbung?' }
-    'de:line.apply.linkedin_1' { return '  Auf LinkedIn sendet JHT nie: Das Team bereitet Lebenslauf, Antworten und Schritte vor,' }
+    'de:line.apply.linkedin_1' { return '  Auf LinkedIn sendet JHT nie: Das Team bereitet den Lebenslauf, deine gespeicherten Antworten und die Schritte vor,' }
     'de:line.apply.linkedin_2' { return '  und du sendest die Bewerbung selbst.' }
     'de:line.apply.linkedin_ask' { return ('Soll das Team das Material f' + [char]0x00FC + 'r diese Stelle vorbereiten?') }
     'de:line.apply.linkedin_done' { return ('Angefragt #%s: Der CLOSER bereitet das Material in seiner n' + [char]0x00E4 + 'chsten Runde vor, die Bewerbung auf LinkedIn sendest du.') }
@@ -1488,7 +1488,7 @@ function Get-JhtTextTable {
     'fr:line.annullato_niente_autorizzato' { return ('Annul' + [char]0x00E9 + ' : rien d''autoris' + [char]0x00E9 + '.') }
     'fr:line.anteprima_non_valida_niente_autorizzato' { return ('Aper' + [char]0x00E7 + 'u non valide : rien d''autoris' + [char]0x00E9 + '.') }
     'fr:line.apply.authorize' { return 'Tu autorises cette candidature ?' }
-    'fr:line.apply.linkedin_1' { return ('  Sur LinkedIn, JHT n''envoie jamais : l''' + [char]0x00E9 + 'quipe pr' + [char]0x00E9 + 'pare le CV, les r' + [char]0x00E9 + 'ponses et les ' + [char]0x00E9 + 'tapes,') }
+    'fr:line.apply.linkedin_1' { return ('  Sur LinkedIn, JHT n''envoie jamais : l''' + [char]0x00E9 + 'quipe pr' + [char]0x00E9 + 'pare le CV, les r' + [char]0x00E9 + 'ponses que tu as d' + [char]0x00E9 + 'j' + [char]0x00E0 + ' enregistr' + [char]0x00E9 + 'es et les ' + [char]0x00E9 + 'tapes,') }
     'fr:line.apply.linkedin_2' { return '  et c''est toi qui envoies la candidature.' }
     'fr:line.apply.linkedin_ask' { return ('Pr' + [char]0x00E9 + 'parer le dossier pour ce poste ?') }
     'fr:line.apply.linkedin_done' { return ('Demand' + [char]0x00E9 + 'e #%s : le CLOSER pr' + [char]0x00E9 + 'pare le dossier ' + [char]0x00E0 + ' son prochain tour, c''est toi qui envoies la candidature sur LinkedIn.') }
@@ -1747,7 +1747,7 @@ function Get-JhtTextTable {
     'pt:line.annullato_niente_autorizzato' { return 'Cancelado: nada autorizado.' }
     'pt:line.anteprima_non_valida_niente_autorizzato' { return ('Pr' + [char]0x00E9 + '-visualiza' + [char]0x00E7 + [char]0x00E3 + 'o inv' + [char]0x00E1 + 'lida: nada autorizado.') }
     'pt:line.apply.authorize' { return 'Autorizas esta candidatura?' }
-    'pt:line.apply.linkedin_1' { return '  No LinkedIn o JHT nunca envia: a equipa prepara o CV, as respostas e os passos,' }
+    'pt:line.apply.linkedin_1' { return ('  No LinkedIn o JHT nunca envia: a equipa prepara o CV, as respostas que j' + [char]0x00E1 + ' guardaste e os passos,') }
     'pt:line.apply.linkedin_2' { return ('  e a candidatura ' + [char]0x00E9 + 's tu que a envias.') }
     'pt:line.apply.linkedin_ask' { return ('Preparo o material para esta posi' + [char]0x00E7 + [char]0x00E3 + 'o?') }
     'pt:line.apply.linkedin_done' { return ('Pedida #%s: o CLOSER prepara o material na pr' + [char]0x00F3 + 'xima volta, a candidatura no LinkedIn ' + [char]0x00E9 + 's tu que a envias.') }

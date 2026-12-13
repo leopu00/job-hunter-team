@@ -420,7 +420,7 @@ class Runtime:
                 text, yes = (
                     "📄 JHT · LinkedIn position\n\n"
                     f"Do you want the material for:\n{title} @ {company}\n\n"
-                    "JHT never sends on LinkedIn: the team prepares the CV, the answers and the steps, "
+                    "JHT never sends on LinkedIn: the team prepares the CV, the answers you already saved and the steps, "
                     "and you send the application yourself."
                 ), "Yes, prepare it"
             message_id = api.send_message(
