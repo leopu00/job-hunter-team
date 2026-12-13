@@ -20,10 +20,11 @@ For onboarding inside an already-cloned repo, see [legacy `setup.sh` / `setup.ps
 | Served by | Vercel (Next.js project in `web/`) |
 | URL | `https://jobhunterteam.ai/install.sh` |
 | HTTP cache | `public, max-age=300, s-maxage=3600, stale-while-revalidate=86400` |
-| Container runtime | Podman, the only one since 0.4, on macOS and on Linux. Colima, Docker Desktop and Docker Engine are no longer installed nor accepted |
+| Container runtime | Podman, the only one since 0.4. Colima, Docker Desktop and Docker Engine are no longer installed nor accepted |
 | Expert mode | `--no-docker` (clone + build from source) |
-| OS support | macOS (Apple silicon, macOS 15 or later) · Linux (apt/dnf/pacman), experimental |
-| Windows | Windows is a preview in 0.4.0, CLI only: tested on Windows 10, not on Windows 11. Windows has its own PowerShell installer: see Path 2 of the [Quickstart](QUICKSTART.md) |
+| OS support | Linux (apt/dnf/pacman). For now 0.4.0 installs from scratch on Linux only |
+| macOS, Windows, WSL | The installer stops with `platform_not_supported` (exit 83) before it downloads or changes anything. What this page says of macOS (Apple silicon, macOS 15 or later) and of Windows describes the code that is already there, for the release that opens them |
+| Job Hunter Team already on a Mac or on Windows | It stays as it is and you can keep using it: do not uninstall it to get 0.4.0. From 0.3.4 to 0.3.9 `jht upgrade` stops by itself before it changes anything; up to 0.3.3, do not run it |
 
 ---
 
@@ -97,9 +98,10 @@ The script is `set -euo pipefail`, idempotent, and prints a step counter
 > it dispatches to `docker compose` (lifecycle) or `docker exec` (operativity)
 > against a long-running `jht` container.
 
-1. **Detect system** — `uname -s` → macOS / Linux (a WSL environment is
-   recognized with `grep microsoft /proc/version`, but Windows has its own
-   PowerShell installer); on Linux also picks `apt` / `dnf` / `pacman`.
+1. **Detect system** — `uname -s` → macOS / Linux, and WSL with
+   `grep microsoft /proc/version`. Before anything else, macOS and WSL stop
+   here for now (`platform_not_supported`, exit 83), as `install.ps1` does on
+   Windows. On Linux it also picks `apt` / `dnf` / `pacman`.
 2. **Install container runtime** — Podman, the only engine since 0.4:
    - macOS: **Homebrew must already be installed** (it needs macOS 15 or
      later); without it the installer stops with `homebrew_missing` before
@@ -284,7 +286,7 @@ What `--dry-run` intentionally does **not** do:
   (rewrite to `raw.githubusercontent.com/.../<tag>/scripts/install.sh`,
   or generate `web/public/install.sh` from the latest release at build
   time).
-- **Windows** — Windows is a preview in 0.4.0, CLI only: tested on Windows 10, not on Windows 11. It installs with its own PowerShell installer (Path 2 of the [Quickstart](QUICKSTART.md)), not with this script.
+- **macOS and Windows** — no new installation in 0.4.0: both installers stop before they change anything.
 
 ---
 

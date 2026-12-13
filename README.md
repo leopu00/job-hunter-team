@@ -32,7 +32,7 @@
 
 Job hunting is a second job on top of your job: scanning boards daily, qualifying listings, tailoring every application. JHT hands that grind to a team of AI agents running around the clock — Scout finds positions, Analyst verifies them, Scorer ranks them against your profile, Writer prepares tailored documents, Critic blind-reviews everything — orchestrated by a **Captain**. You only review applications that clear the quality bar.
 
-Everything runs **in your container** — on your Mac (Apple silicon) or on your VPS, with your profile, your data and your provider account. JHT itself is **free (MIT)**; the agents run on a provider you pay for: in 0.4.0, **GLM (Z.ai), Kimi (Moonshot), OpenAI or Claude (Anthropic) with an API key** on the Pi harness (the ChatGPT subscription is not in this version) — see [Install](#install). A local model can currently shadow or replace the Scorer only.
+Everything runs **in your container** — on your Linux computer or on your VPS, with your profile, your data and your provider account. JHT itself is **free (MIT)**; the agents run on a provider you pay for: in 0.4.0, **GLM (Z.ai), Kimi (Moonshot), OpenAI or Claude (Anthropic) with an API key** on the Pi harness (the ChatGPT subscription is not in this version) — see [Install](#install). A local model can currently shadow or replace the Scorer only.
 
 I built JHT for my own job hunt — ~200 offers analyzed, ~20 tailored applications, **5 interview invites in a few weeks** ([story](docs/about/STORY.md)). Then I rebuilt it as open source. On the public stack, a Codex team ran **one month unattended**: 658 positions found, 520 scored, 307 strong matches, weekly budget self-managed at 99–100% ([results](docs/about/RESULTS.md)).
 
@@ -86,19 +86,15 @@ team.
 
 **Before you install:**
 
-- **Mac**: Apple silicon (M1 or later) with macOS 15 or later; Intel Macs are not supported.
-  **The desktop app is not in 0.4.0**: the team is driven from the `jht` CLI. **Linux**: CLI only, experimental. **Windows**: preview, CLI only
-  (PowerShell installer, Podman inside WSL), tested on Windows 10, not on Windows 11 — see
-  [QUICKSTART](docs/guides/QUICKSTART.md).
+- **For now 0.4.0 installs from scratch on Linux only**, with the `jht` CLI (the desktop app is not in 0.4.0). On a Mac and on
+  Windows the installer says so and stops before it downloads or changes anything.
+  **If you already have Job Hunter Team on a Mac or on Windows**, it stays as it is and you can keep using it: do not uninstall it to get 0.4.0. From 0.3.4 to 0.3.9, `jht upgrade` stops by itself before it changes anything; up to 0.3.3, do not run it ([why](CHANGELOG.md)).
 - **A provider for the agents**: in 0.4.0, **GLM (Z.ai)**, **Kimi (Moonshot)**, **OpenAI** or **Claude (Anthropic)** on the Pi harness, with an **API key**
   that `jht setup` asks for (typed hidden) or takes from a file or standard input
   (`jht setup --non-interactive --provider glm --api-key-stdin`), never on the command line.
   The ChatGPT subscription (Codex) is no longer offered to new users from 0.4.0: a team set up on it with 0.3.9 keeps working, with a warning that says how to move to an API key (`jht setup`).
-- **A container engine**: Podman, the only one since 0.4. On a Mac the installer sets it up with
-  Homebrew (which must already be there), so there is no Docker Desktop to install.
+- **A container engine**: Podman, the only one since 0.4: the installer sets it up, and there is no Docker Desktop to install.
   On Linux: rootless Podman 5.0 or later.
-- At least 16 GB of RAM is recommended on a Mac. The Podman machine uses 2 CPUs, 4 GiB of memory
-  and a disk that grows up to 30 GiB.
 
 Not sure where the team should live? Compare a
 [local PC, dedicated Linux PC on the LAN and VPS](docs/guides/CHOOSE-WHERE-TO-RUN.md).
@@ -120,7 +116,7 @@ version.) Details:
 
 **The desktop app is not in 0.4.0.** Install the CLI.
 
-**CLI** (macOS / Linux): inspect first, then run. The installer is
+**CLI** (Linux): inspect first, then run. The installer is
 [versioned in this repo](scripts/install.sh) and can preview every action:
 
 ```bash
@@ -137,7 +133,7 @@ creates `~/.jht/host.env` and may add the wrapper to your `PATH`. The agents run
 container; only `~/.jht` and `~/Documents/Job Hunter Team` are mounted. To remove it all:
 `jht uninstall --confirm` (add `--purge` to delete your data too).
 
-Full walkthrough, Windows and contributor setup: [`docs/guides/QUICKSTART.md`](docs/guides/QUICKSTART.md).
+Full walkthrough and contributor setup: [`docs/guides/QUICKSTART.md`](docs/guides/QUICKSTART.md).
 
 ## Interfaces
 
@@ -156,8 +152,8 @@ is no longer distributed · Node.js/TypeScript + Python
 Python/tmux during migration) · Next.js 16 + Supabase (cloud dashboard) · Podman
 · SQLite · GitHub Actions + Vercel.
 
-**Status** — 0.4: the team and the CLI (the desktop app is not in 0.4.0); Linux from the CLI, experimental;
-Windows a CLI preview. What was tested, and what was not, is listed in the release notes.
+**Status** — 0.4: the team and the CLI (the desktop app is not in 0.4.0); new installations on Linux only,
+from the CLI. What was tested, and what was not, is listed in the release notes.
 Full picture: [`docs/about/ROADMAP.md`](docs/about/ROADMAP.md).
 
 Monorepo: [`desktop/`](desktop/) · [`cli/`](cli/) · [`web/`](web/) · [`shared/`](shared/) · [`agents/`](agents/) · [`api-worker/`](api-worker/) *(isolated full-team API pipeline)* · [`scripts/`](scripts/) · [`e2e/`](e2e/) · [`supabase/`](supabase/) · [`docs/`](docs/) — index in [`docs/README.md`](docs/README.md).
