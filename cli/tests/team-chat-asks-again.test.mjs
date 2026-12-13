@@ -30,6 +30,28 @@ test('a question kept is the one asked again, until something the agent wrote co
   assert.equal(unansweredQuestion('assistente', answered, { home, now: () => 1100 }), null);
 });
 
+test('«I am back», in any language, is not the answer to the question the switch interrupted', () => {
+  const home = homeDir();
+  rememberAsked('assistente', 'Any news?', { home, now: () => 1000 });
+  for (const lang of ['en', 'it', 'de', 'es', 'fr', 'pt', 'hu']) {
+    const catalog = JSON.parse(readFileSync(resolve(import.meta.dirname, `../../shared/locales/${lang}.json`), 'utf8'));
+    for (const key of ['welcome.assistente_back', 'welcome.assistente_back_paused']) {
+      const back = { role: 'assistant', at: 1050, text: catalog[key] };
+      assert.equal(unansweredQuestion('assistente', [back], { home, now: () => 1100 }), 'Any news?', `${lang} ${key}`);
+      assert.equal(unansweredQuestion('assistente', [back, { role: 'assistant', at: 1060, text: 'Yes' }], { home, now: () => 1100 }), null);
+    }
+  }
+});
+
+test('a question that waited for a busy agent comes back, whatever the agent wrote meanwhile', () => {
+  const home = homeDir();
+  rememberAsked('assistente', 'And the pay?', { home, now: () => 1000, sent: false });
+  const other = [{ role: 'assistant', at: 1040, text: 'The answer to the question before' }];
+  assert.equal(unansweredQuestion('assistente', other, { home, now: () => 1100 }), 'And the pay?');
+  rememberAsked('assistente', 'And the pay?', { home, now: () => 1000 });
+  assert.equal(unansweredQuestion('assistente', other, { home, now: () => 1100 }), null, 'sent: an answer after it is its answer');
+});
+
 test('a question kept for too long is not asked again, and forgetting it leaves nothing', () => {
   const home = homeDir();
   rememberAsked('assistente', 'Any news?', { home, now: () => 1000 });
@@ -73,7 +95,7 @@ test('a folder that cannot be written is no reason for the chat to fail', () => 
 
 // ── the REPL for real, on a pipe, against a fake tmux and a fake transport ──────────────────────────────────
 
-function fixture({ asked = null, rows = [], answers = true } = {}) {
+function fixture({ asked = null, rows = [], answers = true, busy = false } = {}) {
   const root = mkdtempSync(join(tmpdir(), 'jht-chat-again-'));
   const bin = join(root, 'bin');
   const home = join(root, 'home');
@@ -83,7 +105,7 @@ function fixture({ asked = null, rows = [], answers = true } = {}) {
   const chat = join(home, 'agents', 'assistente', 'chat.jsonl');
   writeFileSync(chat, rows.map((row) => JSON.stringify(row)).join('\n') + (rows.length ? '\n' : ''));
   writeFileSync(join(bin, 'tmux'), ['#!/bin/sh', 'case "$1" in', '  list-sessions) echo JHT-ASSISTENTE ;;',
-    '  capture-pane) printf "%s\\n" "› Run /review on my current changes" ;;', 'esac', 'exit 0'].join('\n'));
+    `  capture-pane) printf "%s\\n" "${busy ? '• Working (12s • esc to interrupt)' : '› Run /review on my current changes'}" ;;`, 'esac', 'exit 0'].join('\n'));
   writeFileSync(join(bin, 'jht-tmux-send'), ['#!/bin/sh', `printf "%s\\n" "$2" >> '${sent}'`,
     ...(answers ? [`printf '{"role":"assistant","text":"ok: %s","ts":"%s"}\\n' "$2" "$(date +%s)" >> '${chat}'`] : []), 'exit 0'].join('\n'));
   chmodSync(join(bin, 'tmux'), 0o755);
@@ -95,7 +117,7 @@ function fixture({ asked = null, rows = [], answers = true } = {}) {
   return { bin, home, sent };
 }
 
-function runChat(setup, { resumed = false, locale = null, script = [[1500, '/exit']] } = {}) {
+function runChat(setup, { resumed = false, locale = null, script = [[1500, '/exit']], killAfter = 50_000 } = {}) {
   const { bin, home, sent } = fixture(setup);
   if (locale) writeFileSync(join(home, 'i18n-prefs.json'), JSON.stringify({ locale }));
   const code = `import { chatAction } from '${CHAT}'; await chatAction('assistente', {});`;
@@ -106,7 +128,7 @@ function runChat(setup, { resumed = false, locale = null, script = [[1500, '/exi
   child.stdout.on('data', (d) => { out += d; });
   child.stderr.on('data', (d) => { out += d; });
   return new Promise((done) => {
-    const timer = setTimeout(() => child.kill('SIGKILL'), 50_000);
+    const timer = setTimeout(() => child.kill('SIGKILL'), killAfter);
     child.on('close', () => {
       clearTimeout(timer);
       done({ out: out.replace(/\x1b\[[0-9;]*m/g, ''), home, sent: existsSync(sent) ? readFileSync(sent, 'utf8').split('\n').filter(Boolean) : [] });
@@ -139,6 +161,14 @@ test('a chat opened by hand does not ask again what an earlier chat left', async
 test('a question that was answered is not asked again', async () => {
   const r = await runChat({ asked: lost(), rows: [{ role: 'assistant', text: 'Yes, 3 new offers', ts: String(NOW() - 20) }] }, { resumed: true });
   assert.deepEqual(r.sent, [], r.out);
+}, { timeout: 60_000 });
+
+test('a message typed while the agent is busy is kept before it is sent', async () => {
+  const child = await runChat({ busy: true }, { script: [[400, 'And the pay?']], killAfter: 4000 });
+  assert.deepEqual(child.sent, [], child.out);
+  const kept = JSON.parse(readFileSync(askedPath(child.home), 'utf8'));
+  assert.equal(kept.text, 'And the pay?');
+  assert.equal(kept.sent, false);
 }, { timeout: 60_000 });
 
 test('a question typed in the chat is kept while nothing answers it and forgotten when the agent answers', async () => {
