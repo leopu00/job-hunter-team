@@ -204,6 +204,14 @@ def work_cost(spent, budget):
     return used
 
 
+def judged_cost(spent, budget):
+    """The figure the stop of the budget is judged on, the same for a look and for its fallback: the spending of the work; before the
+    first Scout, when a budget of the work has spent nothing of its own, every dollar since it was saved (the backstop)."""
+    if work_budget(budget) and budget.get("starts") is None and spent.get("first_worker") is None:
+        return float(spent.get("budget_cost") or 0.0)
+    return work_cost(spent, budget)
+
+
 def counted(spent, budget):
     """The figure the person reads and the stop is set on: what the budget has spent when there is one, else today."""
     if budget is not None and spent.get("budget_cost") is not None:
@@ -303,7 +311,8 @@ def spend(home, now_ts, budget_start=None, split_at=None):
     """What pi spent: `cost` today (dollars: pi's estimate plus the fee of the web searches), `hour_tokens` in the last hour,
     `calls` today, `budget_cost` since `budget_start` when a budget is declared (else None), and `first_worker`, the
     moment of the first call of a worker since `budget_start` (None without one). `before_start` is what was spent from
-    `budget_start` to `split_at` (the start of the period), or to that first call when `split_at` is None: the onboarding."""
+    `budget_start` to `split_at` (the start of the period), or to that first call when `split_at` is None: the onboarding.
+    `unread` names what of the sessions could not be read: with it the figures are a part of the spending, not the spending."""
     start, hour = day_start(now_ts), now_ts - 3600
     out = {"cost": 0.0, "hour_tokens": 0, "calls": 0, "credit": provider_credit.exhausted(home, now_ts),
            "budget_cost": None if budget_start is None else 0.0, "first_worker": None,
@@ -314,7 +323,8 @@ def spend(home, now_ts, budget_start=None, split_at=None):
     resumed_at = [r for r in _read_resumes(home) if budget_start is not None and budget_start <= r <= now_ts]
     recent_from = max(now_ts - RATE_WINDOW_SEC, max(resumed_at, default=0.0))
     since = min(start, hour) if budget_start is None else min(start, hour, budget_start)
-    for event in pi_sessions.usage_events(home, since):
+    out["unread"] = []
+    for event in pi_sessions.usage_events(home, since, out["unread"]):
         if event["ts"] >= start:
             out["cost"] += event["cost"]
             out["calls"] += 1
@@ -606,7 +616,7 @@ def _budget_verdict(config, budget, spent, now, held_by_pace=False, restart_esti
     if work_budget(budget) and budget["starts"] is None:
         # before the first Scout a budget of the work has spent nothing of its own; as a backstop, all the dollars since it was saved
         # (the onboarding, an Analista or a Scorer working before any Scout) never go past it either
-        total = float(spent.get("budget_cost") or 0.0)
+        total = judged_cost(spent, budget)
         return dict(stop, spent=total) if total >= budget["usd"] - team_budget.margin(budget["usd"]) else None
     if budget["starts"] is None:
         return stop if over else None  # a budget of a duration that has not started: no period and no pace yet, only the dollars
@@ -1134,6 +1144,32 @@ def home_of(api):
     return api._path("JHT_HOME")
 
 
+def _quota_mode(run):
+    """True: this access has no quota data, the ceilings a day are the brake's. False: the quota was read at this tick, the Sentinella
+    paces by it. None: not known yet (a bridge just started whose reading failed)."""
+    if run.state.get("no_quota_declared"):
+        return True
+    if getattr(run, "parsed", None):
+        return False
+    if str(getattr(run, "fail_reason", None) or "").startswith(quota_data.NO_QUOTA_PREFIX):
+        return True    # classified at this very tick, declared only at its end
+    return None
+
+
+def _not_judged(run, config, budget, spent):
+    """Why this look cannot say the team is under its limits, or None when it can: the sessions were really read, the spending of the
+    budget was reckoned and the ceiling of the day was judged. The one condition that lifts a `brake_error` pause, and the one whose
+    absence raises it (JHT-T345b): «no exception» is not «everything was read»."""
+    if spent.get("unread"):
+        return "sessions not read: %s" % spent["unread"][0]
+    team = config.get("team") if isinstance(config, dict) else None
+    if budget is None and isinstance(team, dict) and team.get("budget"):
+        return "the budget of the config is not readable"
+    if _quota_mode(run) is not False and _ceilings_verdict(config, spent, True)["action"] == "halt":
+        return "the spending is over the ceiling of the day"    # the mode may not be declared yet: decide did not look at it
+    return None
+
+
 def _resume(api, run, day, notify_user, ctx=None):
     i18n = quota_data.shared_i18n()
 
@@ -1383,7 +1419,11 @@ def step(api, run, notify_user=None):
                        or (flag.get("pi_spend_cap") or {}).get("why") in ("stop_at", "brake_error")) and not _held_by_the_budget(flag, budget):
             # Lifted only by a tick that looked: without a budget and before the no-quota mode is declared (the first tick
             # of a bridge started again) the ceilings were not read, and «nothing to stop» is not «back under».
-            _resume(api, run, day, notify_user, ctx)
+            blind = _not_judged(run, config, budget, spent) if (flag.get("pi_spend_cap") or {}).get("why") == "brake_error" else None
+            if blind:
+                print("[bridge V6] %s PI-SPEND-CEILING still paused: %s" % (run.now_h, blind))
+            else:
+                _resume(api, run, day, notify_user, ctx)
         elif verdict["action"] != "halt" and not api._daily_halt_active():
             _wake_pending(api, run, ctx)
         if verdict["action"] == "warn":
@@ -1401,23 +1441,25 @@ def step(api, run, notify_user=None):
 
 
 def _fallback(api, run, notify_user=None):
-    """A look that failed half way (JHT-T345b): the total of the budget and the ceilings a day are judged all the same, on the plainest
-    reading (every dollar since the budget was saved; the day's dollars), and a halt they ask for is raised. A failure here too stops
-    the team: a brake that cannot judge its ceilings never leaves the team running past them."""
+    """A look that failed half way (JHT-T345b): the budget and the ceilings a day are judged all the same, on the same figure as the
+    look (judged_cost: the onboarding is not the work), and a halt they ask for is raised. A failure here too, or limits that cannot
+    be judged (_not_judged), stops the team: a brake that cannot judge its ceilings never leaves the team running past them."""
     try:
         notify_user = notify_user or quota_data._notify_user
         now = api.time.time()
         home = api._path("JHT_HOME")
         config = api._read_config_json()
         budget = team_budget.read(config, home)
-        spent = spend(home, now, budget["counts_from"] if budget else None, None)
-        verdict = {"action": "none"}
-        total = float(spent.get("budget_cost") or 0.0)
-        if budget is not None and total >= budget["usd"] - team_budget.margin(budget["usd"]):
-            verdict = {"action": "halt", "why": "budget", "spent": total, "usd": budget["usd"], "ceiling": budget["usd"],
+        spent = spend(home, now, budget["counts_from"] if budget else None, budget["starts"] if budget else None)
+        used = judged_cost(spent, budget) if budget is not None else 0.0
+        if budget is not None and used >= budget["usd"] - team_budget.margin(budget["usd"]):
+            verdict = {"action": "halt", "why": "budget", "spent": used, "usd": budget["usd"], "ceiling": budget["usd"],
                        "starts": budget.get("starts"), "ends": budget.get("ends"), "counts_from": budget["counts_from"], "resumes": None}
         else:
-            verdict = _ceilings_verdict(config, spent, bool(run.state.get("no_quota_declared")))
+            verdict = _ceilings_verdict(config, spent, _quota_mode(run) is True)
+            blind = _not_judged(run, config, budget, spent) if verdict["action"] != "halt" else None
+            if blind:
+                raise RuntimeError(blind)
         if verdict["action"] == "halt" and not api._daily_halt_active():
             day = datetime.fromtimestamp(now).strftime("%Y-%m-%d")
             _halt(api, run, verdict, spent, day, notify_user, config, now)

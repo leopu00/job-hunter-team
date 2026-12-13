@@ -283,6 +283,148 @@ def test_a_look_that_fails_half_way_still_judges_the_budget_and_the_ceiling_a_da
     assert bridge.esc == 1 and flag_record(bridge)["why"] == "budget"
 
 
+def broken_start(monkeypatch):
+    """The main path of a look raises after the config is read; returns the repair."""
+    real = cap._budget_verdict
+    monkeypatch.setattr(cap, "_budget_verdict", lambda *a, **k: (_ for _ in ()).throw(RuntimeError("broken step")))
+    return lambda: monkeypatch.setattr(cap, "_budget_verdict", real)
+
+
+@pytest.mark.parametrize("started", [True, False])
+def test_the_fallback_judges_the_work_and_not_the_onboarding(tmp_path, monkeypatch, started):
+    """JHT-T345b: 4 $ of onboarding and 1 $ of work are 1 $ of a budget of 5. Judged on the total the fallback said «budget spent»,
+    a pause that does not lift by itself, and the team stayed stopped after the fault was gone."""
+    pi_calls(tmp_path, [(NOON - 3000, 4.0, 100)], agent="assistente")
+    pi_calls(tmp_path, [(NOON - 1200, 1.0, 100)], agent="scout-1")
+    bridge = Bridge(tmp_path, duration_budget(5, 600, NOON - HOUR, pace=False))
+    if started:
+        b = cap.team_budget.read(bridge.config)
+        cap.team_budget.record_start(tmp_path, b, NOON - 1200, 4.0)
+    repair = broken_start(monkeypatch)
+    state: dict = {}
+    bridge.tick(state=state)
+    assert bridge.esc == 0 and not bridge.flag.exists()
+    repair()
+    bridge.clock["now"] += 60
+    bridge.tick(state=state)
+    assert bridge.esc == 0 and not bridge.flag.exists()
+
+
+def test_the_fallback_still_stops_the_work_at_the_budget_and_the_onboarding_before_any_scout(tmp_path, monkeypatch):
+    broken_start(monkeypatch)
+    for name, calls in (("work", [("assistente", 3000, 4.0), ("scout-1", 1200, 4.95)]), ("onboarding", [("assistente", 3000, 4.95)])):
+        home = tmp_path / name
+        home.mkdir()
+        for agent, ago, cost in calls:
+            pi_calls(home, [(NOON - ago, cost, 100)], agent=agent)
+        bridge = Bridge(home, duration_budget(5, 600, NOON - HOUR, pace=False))
+        bridge.tick()
+        assert bridge.esc == 1 and flag_record(bridge)["why"] == "budget" and flag_record(bridge)["spent"] == 4.95, name
+
+
+def paused_by_an_unreadable_config(tmp_path, config, state, **tick):
+    bridge = Bridge(tmp_path, config)
+    read = bridge.api._read_config_json
+    bridge.api._read_config_json = lambda: (_ for _ in ()).throw(OSError("unreadable"))
+    bridge.tick(state=state, **tick)
+    assert flag_record(bridge)["why"] == "brake_error"
+    bridge.api._read_config_json = read
+    bridge.clock["now"] += 60
+    return bridge
+
+
+def test_brake_error_is_not_lifted_by_a_restarted_bridge_over_the_ceiling_of_the_day(tmp_path, capsys):
+    """JHT-T345b: a bridge just started does not know the mode yet, so decide does not look at the ceiling a day: «nothing to stop»
+    is not «the day was judged»."""
+    pi_calls(tmp_path, [(NOON - 600, 2.5, 100)])
+    bridge = paused_by_an_unreadable_config(tmp_path, {"no_quota_cap": {"usd": 2}}, {}, no_quota=False)
+    bridge.tick(no_quota=False)
+    assert flag_record(bridge)["why"] == "brake_error" and "over the ceiling of the day" in capsys.readouterr().out
+    bridge.tick()    # the mode is declared: the same pause, now with its true reason
+    assert flag_record(bridge)["why"] == "eur" and bridge.esc == 1
+
+
+def test_brake_error_lifts_under_the_ceiling_of_the_day_or_when_the_quota_is_read(tmp_path):
+    for name, spent, parsed in (("under", 1.0, None), ("quota", 2.5, {"usage": 10})):
+        home = tmp_path / name
+        home.mkdir()
+        pi_calls(home, [(NOON - 600, spent, 100)])
+        bridge = paused_by_an_unreadable_config(home, {"no_quota_cap": {"usd": 2}}, {}, no_quota=False)
+        run = SimpleNamespace(state={}, now_h="12:01:00", _bi_on=False, parsed=parsed, fail_reason=None)
+        cap.step(bridge.api, run, notify_user=lambda text, reason: None)
+        assert not bridge.flag.exists(), name
+
+
+def test_the_fallback_stops_a_day_over_its_ceiling_before_the_mode_is_declared(tmp_path, monkeypatch):
+    monkeypatch.setattr(cap, "decide", lambda *a, **k: (_ for _ in ()).throw(RuntimeError("broken step")))
+    for reason, why in ((None, "brake_error"), ("no_quota_data:api_key", "eur")):
+        home = tmp_path / why
+        home.mkdir()
+        pi_calls(home, [(NOON - 600, 2.5, 100)])
+        bridge = Bridge(home, {"no_quota_cap": {"usd": 2}})
+        run = SimpleNamespace(state={}, now_h="12:00:00", _bi_on=False, parsed=None, fail_reason=reason)
+        cap.step(bridge.api, run, notify_user=lambda text, reason: None)
+        assert bridge.esc == 1 and flag_record(bridge)["why"] == why
+
+
+def unreadable(monkeypatch, path):
+    """`path` (a session file or the folder of the sessions) cannot be read; root reads everything, so the error is raised here."""
+    real_open, real_scandir = Path.open, os.scandir
+    denied = lambda p: PermissionError(13, "Permission denied", str(p))  # noqa: E731
+
+    def open_(self, *a, **k):
+        if self == path:
+            raise denied(self)
+        return real_open(self, *a, **k)
+
+    def scandir(p="."):
+        if Path(p) == path:
+            raise denied(p)
+        return real_scandir(p)
+
+    monkeypatch.setattr(Path, "open", open_)
+    monkeypatch.setattr(os, "scandir", scandir)
+
+    def repair():
+        monkeypatch.setattr(Path, "open", real_open)
+        monkeypatch.setattr(os, "scandir", real_scandir)
+    return repair
+
+
+@pytest.mark.parametrize("what", ["file", "folder"])
+def test_brake_error_is_not_lifted_by_sessions_that_cannot_be_read(tmp_path, monkeypatch, capsys, what):
+    """JHT-T345b: sessions that cannot be read look like sessions that spent nothing, and the team started again."""
+    pi_calls(tmp_path, [(NOON - 600, 1.0, 100)], agent="scout-1")
+    root = tmp_path / ".pi" / "agent" / "sessions"
+    state: dict = {}
+    bridge = paused_by_an_unreadable_config(tmp_path, {"no_quota_cap": EUR}, state)
+    repair = unreadable(monkeypatch, root if what == "folder" else next(root.rglob("*.jsonl")))
+    bridge.tick(state=state)
+    assert flag_record(bridge)["why"] == "brake_error" and "sessions not read" in capsys.readouterr().out
+    repair()
+    bridge.tick(state=state)
+    assert not bridge.flag.exists()
+
+
+def test_the_fallback_stops_the_team_when_the_sessions_cannot_be_read(tmp_path, monkeypatch):
+    pi_calls(tmp_path, [(NOON - 600, 1.0, 100)], agent="scout-1")
+    bridge = Bridge(tmp_path, duration_budget(5, 600, NOON - HOUR, pace=False))
+    broken_start(monkeypatch)
+    unreadable(monkeypatch, tmp_path / ".pi" / "agent" / "sessions")
+    bridge.tick()
+    assert bridge.esc == 1 and flag_record(bridge)["why"] == "brake_error"
+
+
+def test_brake_error_is_not_lifted_with_a_budget_that_cannot_be_reckoned(tmp_path):
+    state: dict = {}
+    bridge = paused_by_an_unreadable_config(tmp_path, {"team": {"budget": {"usd": "five", "duration_minutes": 30}}}, state)
+    bridge.tick(state=state)
+    assert flag_record(bridge)["why"] == "brake_error"
+    bridge.config = duration_budget(5, 30, NOON)
+    bridge.tick(state=state)
+    assert not bridge.flag.exists()
+
+
 def test_a_notice_that_does_not_go_is_retried_on_the_next_tick(tmp_path):
     pi_calls(tmp_path, [(NOON - 600, 2.5, 100)])
     bridge = Bridge(tmp_path, {})

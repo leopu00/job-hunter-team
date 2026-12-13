@@ -64,17 +64,26 @@ def sessions_root(jht_home) -> Path:
     return Path(jht_home).joinpath(*SESSIONS)
 
 
-def iter_session_files(root, since_ts=None):
-    """The `.jsonl` files under `root` modified at or after `since_ts` (all when None), oldest first."""
+def _unread(problems, error):
+    """Note in `problems` (a list, or None when the caller does not ask) what could not be read. A file or a folder that is not
+    there is not a problem: nothing was ever written, or it was removed."""
+    if problems is not None and not isinstance(error, FileNotFoundError):
+        problems.append("%s: %s" % (type(error).__name__, getattr(error, "filename", None) or error))
+
+
+def iter_session_files(root, since_ts=None, problems=None):
+    """The `.jsonl` files under `root` modified at or after `since_ts` (all when None), oldest first. What could not be looked at
+    is skipped, and noted in `problems` when a list is given."""
     found = []
-    for folder, _dirs, names in os.walk(root):  # a missing folder yields nothing
+    for folder, _dirs, names in os.walk(root, onerror=lambda error: _unread(problems, error)):  # a missing folder yields nothing
         for name in names:
             if not name.endswith(".jsonl"):
                 continue
             path = Path(folder) / name
             try:
                 mtime = path.stat().st_mtime
-            except OSError:
+            except OSError as error:
+                _unread(problems, error)
                 continue
             if since_ts is None or mtime >= since_ts:
                 found.append((mtime, path))
@@ -94,11 +103,13 @@ def _epoch(stamp) -> float | None:
         return None
 
 
-def _header(path: Path) -> dict:
+def _header(path: Path, problems=None) -> dict:
     try:
         with path.open(encoding="utf-8", errors="replace") as handle:
             first = json.loads(handle.readline())
-    except (OSError, ValueError):
+    except (OSError, ValueError) as error:
+        if isinstance(error, OSError):
+            _unread(problems, error)
         return {}
     return first if isinstance(first, dict) and first.get("type") == "session" else {}
 
@@ -132,15 +143,17 @@ def _event(entry, session, agent):
     }
 
 
-def _scan(jht_home, since_ts, needle):
+def _scan(jht_home, since_ts, needle, problems=None):
     """(entry, session, agent) for every line of the sessions touched since `since_ts` that contains `needle` and parses.
-    The huge system line is never parsed: it holds neither needle."""
-    for path in iter_session_files(sessions_root(jht_home), since_ts):
-        header = _header(path)
+    The huge system line is never parsed: it holds neither needle. A file that cannot be opened is skipped, and noted in
+    `problems` when a list is given."""
+    for path in iter_session_files(sessions_root(jht_home), since_ts, problems):
+        header = _header(path, problems)
         session, agent = str(header.get("id") or path.stem), agent_of(header)
         try:
             handle = path.open(encoding="utf-8", errors="replace")
-        except OSError:
+        except OSError as error:
+            _unread(problems, error)
             continue
         with handle:
             for line in handle:
@@ -154,10 +167,11 @@ def _scan(jht_home, since_ts, needle):
                     yield entry, session, agent
 
 
-def usage_events(jht_home, since_ts=None) -> list[dict]:
-    """One event per call to the model whose assistant message is stamped at or after `since_ts`, oldest first."""
+def usage_events(jht_home, since_ts=None, problems=None) -> list[dict]:
+    """One event per call to the model whose assistant message is stamped at or after `since_ts`, oldest first. `problems`: a list
+    that receives what could not be read, for the caller that must tell «nothing spent» from «not read» (the spending brake)."""
     events = []
-    for entry, session, agent in _scan(jht_home, since_ts, '"usage"'):
+    for entry, session, agent in _scan(jht_home, since_ts, '"usage"', problems):
         event = _event(entry, session, agent)
         if event and (since_ts is None or event["ts"] >= since_ts):
             events.append(event)
