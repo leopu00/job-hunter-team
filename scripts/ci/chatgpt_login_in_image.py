@@ -23,7 +23,7 @@ APP = "/app"
 CHECK = "cli/src/auth/chatgpt-login-check.js"
 SIGN_IN = "cli/src/auth/chatgpt-login.js"
 # What the sign-in is made of. No package of npm is in it, so the folders of the checkout are enough.
-PARTS = ("cli/src/auth", "cli/wizard", "shared/runtime", "shared/locales")
+PARTS = ("cli/src", "cli/wizard", "shared/runtime", "shared/locales")
 
 
 def published_images() -> list[str]:

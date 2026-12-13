@@ -38,7 +38,7 @@ foreach ($name in @('Test-SubscriptionLoginUrl','Start-SubscriptionLoginBridge',
   Invoke-Expression $fn.Extent.Text
 }
 if (-not (Test-SubscriptionLoginUrl $env:AUTH_URL)) { throw 'valid URL refused' }
-foreach ($url in @('http://auth.openai.com/','https://auth.openai.com.evil.invalid/','https://auth.openai.com@evil.invalid/','file:///tmp/page','https://auth.openai.com:444/','https://auth.openai.com/codex/device?code=other',($env:AUTH_URL + '&extra=other'),($env:AUTH_URL -replace 'S256','plain'),($env:AUTH_URL -replace 'originator=pi','originator=other'),($env:AUTH_URL -replace 'client_id=app_','client_id=other_'),($env:AUTH_URL -replace 'localhost%3A1455','evil.invalid%3A1455'),($env:AUTH_URL + "`n"))) {
+foreach ($url in @('http://auth.openai.com/','https://auth.openai.com.evil.invalid/','https://auth.openai.com@evil.invalid/','file:///tmp/page','https://auth.openai.com:444/','https://auth.openai.com/codex/device',($env:AUTH_URL + '&extra=other'),($env:AUTH_URL -replace 'S256','plain'),($env:AUTH_URL -replace 'agent_name_hint=Pi','agent_name_hint=other'),($env:AUTH_URL -replace 'client_id=dynamic','client_id=other'),($env:AUTH_URL -replace '127\.0\.0\.1%3A1455','evil.invalid%3A1455'),($env:AUTH_URL + "`n"))) {
   if (Test-SubscriptionLoginUrl $url) { throw 'untrusted URL accepted' }
 }
 function Get-RunningComposeServiceId { param($Service) 'aaaaaaaaaaaa' }
@@ -77,7 +77,7 @@ try {
       throw ('no login negotiation: ' + $diagnostic)
     }
     $mode = [IO.File]::ReadAllText((Join-Path $env:FAKE_STATE 'mode'))
-    if (($env:FAKE_BUSY -eq '1' -or $env:FAKE_DEAD -eq '1') -and $mode -notmatch ' device_code$') { throw 'no device fallback' }
+    if (($env:FAKE_BUSY -eq '1' -or $env:FAKE_DEAD -eq '1') -and $mode -notmatch ' paste$') { throw 'no pasted address' }
     if ($env:FAKE_BUSY -ne '1' -and $env:FAKE_DEAD -ne '1' -and $mode -notmatch ' browser$') { throw 'no browser flow' }
     # the observer opens the page on its next round: waited for, not given a fixed time a loaded machine may exceed
     $deadline = [DateTime]::UtcNow.AddSeconds(20)
@@ -105,10 +105,10 @@ def read_trace(state):
 @pytest.mark.parametrize("busy,dead,probe,observer_error,cleanup", [(False,False,True,False,"stopped"),(True,False,True,False,"stopped"),(False,True,True,False,"stopped"),(False,False,False,False,"stopped"),(False,False,False,True,"stopped"),(False,False,True,False,"running"),(False,False,True,False,"unknown"),(False,False,True,False,"gone"),(False,False,True,False,"listed")])
 def test_chatgpt_host_allowlist_and_core_relay_cleanup(tmp_path, busy, dead, probe, observer_error, cleanup, shell, monkeypatch):
     monkeypatch.setenv("JHT_TEST_SHELL", shell)
-    auth_url = ('https://auth.openai.com/oauth/authorize?response_type=code&client_id=app_EMoamEEZ73f0CkXaXp7hrann'
-                '&redirect_uri=http%3A%2F%2Flocalhost%3A1455%2Fauth%2Fcallback&scope=openid+profile+email+offline_access'
-                '&code_challenge=' + 'a' * 43 + '&code_challenge_method=S256&state=' + 'b' * 32
-                + '&id_token_add_organizations=true&codex_cli_simplified_flow=true&originator=pi')
+    auth_url = ('https://auth.openai.com/api/accounts/authorize?client_id=dynamic_agent_client&agent_name_hint=Pi&ext_agent_host_id=urn%3Auuid%3A00000000-0000-4000-8000-000000000001'
+       '&response_type=code&redirect_uri=http%3A%2F%2F127.0.0.1%3A1455%2Fauth%2Fcallback&resource=https%3A%2F%2Fapi.openai.com%2Fv1'
+       '&scope=openid+profile+email+offline_access+resource.invoke+chatgpt.tokens.use.direct&state=' + 'b' * 43
+       + '&code_challenge=' + 'a' * 43 + '&code_challenge_method=S256&nonce=' + 'n' * 43)
     state = tmp_path / "state"
     state.mkdir()
     bin_dir = tmp_path / "bin"
