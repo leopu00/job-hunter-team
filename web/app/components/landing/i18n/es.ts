@@ -77,7 +77,7 @@ export const es: Record<string, string> = {
     "Solo Mac con Apple silicon (M1 y posteriores). Los Mac con procesador Intel no son compatibles con la 0.4.",
   dl_windows_not_in_version: "No en esta versión",
   dl_windows_cli_preview:
-    "Windows: vista previa en la 0.4.0, solo CLI (instalador de PowerShell, Podman dentro de WSL), probado en Windows 10, no en Windows 11. Los pasos están en el Quickstart del repositorio.",
+    "Por ahora la 0.4.0 se instala desde cero solo en Linux. En Mac y Windows el instalador lo dice y se detiene sin cambiar nada; un Job Hunter Team que ya tengas ahí sigue como está, y puedes seguir usándolo.",
   dl_help_text: "¿Has instalado la CLI?",
   dl_help_link: "Sigue la configuración paso a paso",
 
