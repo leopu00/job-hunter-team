@@ -2,7 +2,7 @@
 // the budget spent, the period over, the pace (resumes by itself, or not before the end). Synthetic flags in made-up homes.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, utimesSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -68,6 +68,11 @@ test('a budget of a duration counts from the first Scout: «it went to the onboa
   writeFileSync(join(root, 'state', 'budget-start.json'), JSON.stringify({ saved_at: '2026-11-16T09:00:00.000Z', starts_at: '2026-11-16T09:20:00.000Z', spent_before_usd: 1.71 }));
   writeFileSync(join(root, 'jht.config.json'), JSON.stringify({ team: { budget: { usd: 2, duration_minutes: 1440, saved_at: '2026-11-16T09:00:00.000Z', set_by: 'setup' } } }));
   assert.equal(onboardingSpendText({ home: root }), null);
+  const config = join(root, 'jht.config.json');
+  const ofDuration = readFileSync(config, 'utf8');
+  writeFileSync(config, JSON.stringify({ team: { budget: { usd: 2, saved_at: '2026-11-16T09:00:00.000Z', set_by: 'setup' } } }));
+  assert.match(show(onboardingSpendText({ home: root }), 'en'), /went to the onboarding and the Captain before the Scouts/);
+  writeFileSync(config, ofDuration);
   assert.equal(onboardingSpendText({ home: home() }), null, 'no file');
   const doctor = spawnSync(process.execPath, [JHT, 'doctor'], { encoding: 'utf8', timeout: 60_000, env: { ...process.env, JHT_HOME: root, JHT_LANG: 'en', NO_COLOR: '1' } }).stdout;
   assert.doesNotMatch(doctor, /went to the onboarding/);

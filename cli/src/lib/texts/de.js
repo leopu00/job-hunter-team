@@ -291,7 +291,7 @@ export default {
   "budget.help.set": "Budget, Tagesobergrenze, Arbeitszeiten oder Tempo festlegen; was du nicht angibst, bleibt, wie es ist",
   "budget.help.clear": "Budget und Tagesobergrenze entfernen (die Arbeitszeiten bleiben)",
   "budget.opt.json": "Als JSON ausgeben",
-  "budget.opt.usd": "Dollar, die das Team im Zeitraum ausgeben darf (mit einem von --minutes, --hours, --days, --until)",
+  "budget.opt.usd": "Dollar, die das Team im Zeitraum ausgeben darf (mit einem von --minutes, --hours, --days, --until); none entfernt das Budget und lässt die Tagesobergrenze stehen",
   "budget.opt.minutes": "Der Zeitraum dauert so viele Minuten ab der ersten Arbeit des Teams",
   "budget.opt.hours": "Der Zeitraum dauert so viele Stunden ab der ersten Arbeit des Teams",
   "budget.opt.days": "Der Zeitraum dauert so viele Tage ab der ersten Arbeit des Teams",
@@ -331,6 +331,9 @@ export default {
   "budget.error_daily": "--daily-usd ist ein Dollarbetrag über null (zum Beispiel 5 oder 7.5) oder none.",
   "budget.error_pace": "--pace ist on oder off.",
   "budget.error_pace_no_budget": "Es gibt kein Budget zum Verteilen: Lege eins mit --usd und einem Zeitraum fest.",
+  "budget.error_pace_no_period": "Ein Budget ohne Enddatum hat keinen Zeitraum zum Verteilen: Gib einen Zeitraum an oder lass --pace weg.",
+  "budget.error_daily_least": "Weniger als {least} $ pro Tag reichen nicht einmal, um das Team morgens zu wecken: Gib --daily-usd {least} oder mehr an, oder none.",
+  "budget.both_limits": "Die Tagesobergrenze von {usd} $ bleibt: Das Team stoppt bei der Grenze, die es zuerst erreicht. Um heute mehr auszugeben, erhöhe die Obergrenze mit: jht budget set --daily-usd <Dollar>",
   "budget.error_config": "Keine Konfiguration gefunden: Führe zuerst jht setup aus.",
   "budget.error_unreadable": "Die Konfiguration (jht.config.json) ist nicht lesbar: Es wurde nichts geändert.",
 };

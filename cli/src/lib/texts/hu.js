@@ -291,7 +291,7 @@ export default {
   "budget.help.set": "A keret, a napi plafon, a munkaidő vagy a tempó beállítása; amit nem adsz meg, marad, ahogy van",
   "budget.help.clear": "A keret és a napi plafon törlése (a munkaidő marad)",
   "budget.opt.json": "Kiírás JSON-ként",
-  "budget.opt.usd": "Ennyi dollárt költhet a csapat az időszakban (a --minutes, --hours, --days vagy --until egyikével)",
+  "budget.opt.usd": "Ennyi dollárt költhet a csapat az időszakban (a --minutes, --hours, --days vagy --until egyikével); a none eltávolítja a keretet, és meghagyja a napi plafont",
   "budget.opt.minutes": "Az időszak ennyi percig tart a csapat első munkájától",
   "budget.opt.hours": "Az időszak ennyi óráig tart a csapat első munkájától",
   "budget.opt.days": "Az időszak ennyi napig tart a csapat első munkájától",
@@ -331,6 +331,9 @@ export default {
   "budget.error_daily": "A --daily-usd nullánál nagyobb dollárösszeg (például 5 vagy 7.5), vagy none.",
   "budget.error_pace": "A --pace értéke on vagy off.",
   "budget.error_pace_no_budget": "Nincs elosztható keret: állíts be egyet a --usd-vel és egy időszakkal.",
+  "budget.error_pace_no_period": "A határidő nélküli keretnek nincs időszaka, amelyre el lehetne osztani: adj meg egy időszakot, vagy hagyd el a --pace kapcsolót.",
+  "budget.error_daily_least": "Napi {least} dollárnál kevesebb ahhoz sem elég, hogy a csapat reggel felébredjen: adj meg --daily-usd {least} vagy nagyobb értéket, vagy none-t.",
+  "budget.both_limits": "A napi {usd} $ plafon megmarad: a csapat annál áll meg, amelyiket előbb éri el. Ha ma többet szeretnél költeni, emeld meg a plafont: jht budget set --daily-usd <dollár>",
   "budget.error_config": "Nem található beállítás: először futtasd a jht setup parancsot.",
   "budget.error_unreadable": "A beállítás (jht.config.json) nem olvasható: semmi sem változott.",
 };

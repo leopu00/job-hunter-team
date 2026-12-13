@@ -35,6 +35,8 @@ export const BUDGET_DAYS = Object.freeze([1, 3, 7, 14, 30]);
 /**
  * The choices of the budget step that the person in charge may change (JHT-T345b), in one place:
  *   recommendedDailyUsd  the answer already chosen («$10 a day, every day»), per provider; fallbackDailyUsd for the others;
+ *   leastDailyUsd        the least a ceiling a day can be: at the start of the day the pace lets a quarter of it go, and below this
+ *                        the quarter does not even pay for waking the Capitano and one Scout, so the team would stop before working;
  *   halfHourUsd          what half an hour of the full team costs (measured on our benches), said next to the question;
  *   onboardingUsd        what the onboarding of the first day costs;
  *   totalProposal        what «an amount in all, for a period» proposes;
@@ -47,6 +49,7 @@ export const BUDGET_DAYS = Object.freeze([1, 3, 7, 14, 30]);
 export const BUDGET_SETUP = Object.freeze({
   recommendedDailyUsd: Object.freeze({ openai: 10, claude: 10 }),
   fallbackDailyUsd: 10,
+  leastDailyUsd: 2,
   halfHourUsd: Object.freeze({ openai: Object.freeze([3, 5]), claude: Object.freeze([3, 5]) }),
   fallbackHalfHourUsd: Object.freeze([3, 5]),
   onboardingUsd: Object.freeze([1, 2]),
@@ -284,10 +287,10 @@ function periodSummary(t, tf, { budget, workingHours, kind }) {
  * What the one line above does not say. With the pace ASKED FOR (`budget.pace`) and a period over an hour the brake spaces the
  * spending (a first burst of about a quarter of what the onboarding left, the rest over the time), so the team can pause before the
  * whole amount is spent. Without it (the default) the team works until the budget of the period is spent and stops until the period
- * ends: the note says so. Null when there is no budget or the period is an hour or less (the whole amount is allowed at once then).
+ * ends: the note says so. Null when there is no budget, or with the pace off and a period of an hour or less.
  */
 export function budgetPaceNote(t, { budget }) {
-  if (!budget || budgetMinutes(budget) <= 60) return null;
+  if (!budget || budget.no_period || (budget.pace !== true && budgetMinutes(budget) <= 60)) return null;
   return t(budget.pace === true ? 'wizard.budget.pace_note' : 'wizard.budget.pace_off_note');
 }
 
@@ -336,14 +339,15 @@ async function askPeriod(prompter, { t, initial }) {
 }
 
 /** The daily ceiling, optional: empty = none. Saved as no_quota_cap.usd, the ceiling the brake of pi already applies. */
-async function askDaily(prompter, { t, initial = '', message = 'wizard.budget.daily_prompt', required = false }) {
+async function askDaily(prompter, { t, tf, initial = '', message = 'wizard.budget.daily_prompt', required = false, setup = BUDGET_SETUP }) {
   for (;;) {
     const typed = String((await prompter.text({ message: t(message), initialValue: initial })) ?? '').trim();
     if (typed === '' && !required) return null;
     if (typed === '' && initial) return parseUsd(initial);
     const usd = parseUsd(typed);
-    if (usd !== null) return usd;
-    await prompter.note(t('wizard.budget.amount_invalid'), t('wizard.budget.title'));
+    if (usd !== null && usd >= setup.leastDailyUsd) return usd;
+    await prompter.note(usd === null ? t('wizard.budget.amount_invalid')
+      : tf('wizard.budget.daily_least', tf('wizard.budget.money', String(setup.leastDailyUsd))), t('wizard.budget.title'));
   }
 }
 
@@ -421,7 +425,7 @@ export async function promptBudget(prompter, { t, tf, now = new Date(), timeZone
   }
   if (choice === 'daily') return { kind: 'daily', budget: null, workingHours: null, dailyUsd: daily };
   if (choice === 'daily_other') {
-    const dailyUsd = await askDaily(prompter, { t, initial: String(daily), message: 'wizard.budget.daily_amount_prompt', required: true });
+    const dailyUsd = await askDaily(prompter, { t, tf, setup, initial: String(daily), message: 'wizard.budget.daily_amount_prompt', required: true });
     return { kind: 'daily', budget: null, workingHours: null, dailyUsd };
   }
   if (choice === 'total') {
@@ -430,7 +434,7 @@ export async function promptBudget(prompter, { t, tf, now = new Date(), timeZone
     return { ...budgetForPeriod(usd, period, now, timeZone), workingHours: null, dailyUsd: null };
   }
   // «I set it myself»: one question at a time, each with the answer Enter keeps
-  const dailyUsd = await askDaily(prompter, { t, initial: String(daily) });
+  const dailyUsd = await askDaily(prompter, { t, tf, setup, initial: String(daily) });
   let chosen = { kind: 'daily', budget: null };
   if (await prompter.confirm({ message: t('wizard.budget.total_ask'), initialValue: false }) === true) {
     const usd = await askAmount(prompter, { t, tf, provider, initial: setup.totalProposal.usd });
@@ -444,7 +448,8 @@ export async function promptBudget(prompter, { t, tf, now = new Date(), timeZone
 
 /**
  * The budget of `jht setup --non-interactive` and of `jht budget set`: --budget-usd with one of --budget-minutes,
- * --budget-hours, --budget-days or --budget-until HH[:MM], or --no-budget. Returns { kind, budget } (kind as budgetSummary reads
+ * --budget-hours, --budget-days or --budget-until HH[:MM], or --no-budget. The spending is spread over the period
+ * (BUDGET_SETUP.periodPace, as in the questions of the setup) unless budgetPace is false. Returns { kind, budget } (kind as budgetSummary reads
  * it) or { error } (a sentence), or {} when nothing about the budget was given.
  */
 export function budgetFromOptions(opts, { now = new Date(), timeZone = localTimeZone(), setBy = 'setup', prefix = '--budget-', withHours = false } = {}) {
@@ -483,5 +488,5 @@ export function budgetFromOptions(opts, { now = new Date(), timeZone = localTime
   }
   const { kind, budget } = budgetForPeriod(usd, period, now, timeZone);
   const stamped = setBy === 'setup' ? budget : { ...budget, set_by: setBy };
-  return { kind, budget: opts.budgetPace === true ? { ...stamped, pace: true } : stamped };
+  return { kind, budget: (opts.budgetPace ?? BUDGET_SETUP.periodPace) ? { ...stamped, pace: true } : stamped };
 }

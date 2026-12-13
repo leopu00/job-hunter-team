@@ -291,7 +291,7 @@ export default {
   "budget.help.set": "Define o orçamento, o teto por dia, o horário ou o ritmo; o que não indicares fica como está",
   "budget.help.clear": "Tira o orçamento e o teto por dia (o horário fica)",
   "budget.opt.json": "Mostrá-lo em JSON",
-  "budget.opt.usd": "Dólares que a equipa pode gastar no período (com um de --minutes, --hours, --days, --until)",
+  "budget.opt.usd": "Dólares que a equipa pode gastar no período (com um de --minutes, --hours, --days, --until); none retira o orçamento e mantém o teto por dia",
   "budget.opt.minutes": "O período dura estes minutos desde o primeiro trabalho da equipa",
   "budget.opt.hours": "O período dura estas horas desde o primeiro trabalho da equipa",
   "budget.opt.days": "O período dura estes dias desde o primeiro trabalho da equipa",
@@ -331,6 +331,9 @@ export default {
   "budget.error_daily": "--daily-usd é um valor em dólares acima de zero (por exemplo 5 ou 7.5), ou none.",
   "budget.error_pace": "--pace é on ou off.",
   "budget.error_pace_no_budget": "Não há orçamento para distribuir: define um com --usd e um período.",
+  "budget.error_pace_no_period": "Um orçamento sem prazo não tem um período por onde o distribuir: indica um período ou tira --pace.",
+  "budget.error_daily_least": "Menos de {least} $ por dia não chegam sequer para acordar a equipa de manhã: indica --daily-usd {least} ou mais, ou none.",
+  "budget.both_limits": "O teto de {usd} $ por dia mantém-se: a equipa para no primeiro dos dois que atingir. Para gastar mais hoje, sobe o teto com: jht budget set --daily-usd <dólares>",
   "budget.error_config": "Nenhuma configuração encontrada: corre primeiro jht setup.",
   "budget.error_unreadable": "A configuração (jht.config.json) não se lê: nada foi alterado.",
 };

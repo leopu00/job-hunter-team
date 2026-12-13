@@ -10,7 +10,9 @@
  *   jht budget                                   what is set now (--json for a program)
  *   jht budget set --usd 3 --minutes 15          $3 for 15 minutes from the first work of the team
  *   jht budget set --usd 10 --until 18:30        $10 until 18:30
+ *   jht budget set --usd none                    no budget in all; the ceiling per day stays
  *   jht budget set --daily-usd 5                 at most $5 a day (--daily-usd none removes it)
+ * The spending is spread over the period and over the day, as after the setup, unless --pace off or --daily-pace off says otherwise.
  *   jht budget set --work-days mon-fri --work-time 09:00-18:00   (--always: every hour)
  *   jht budget clear                             no budget and no ceiling per day
  */
@@ -21,7 +23,7 @@ import { writePrivateJson } from '../lib/secure-config-io.js';
 import { localTimeZone } from '../lib/local-tz.js';
 import { say, textLanguage } from '../lib/texts.js';
 import {
-  budgetFromOptions, parseUsd, parseWorkDays, parseWorkTime, workingHoursOf,
+  BUDGET_SETUP, budgetFromOptions, parseUsd, parseWorkDays, parseWorkTime, workingHoursOf,
 } from '../../wizard/setup-budget.js';
 
 const ALL_DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
@@ -157,12 +159,19 @@ export function applySet(config, opts, { now = new Date(), timeZone = localTimeZ
     pace = value === 'on';
   }
 
-  const chosen = budgetFromOptions({
+  const noPeriod = opts.period === false || opts.noPeriod === true;
+  const removes = ['none', 'off'].includes(String(opts.usd ?? '').trim().toLowerCase());
+  const chosen = removes && !noPeriod ? {} : budgetFromOptions({
     budgetUsd: opts.usd, budgetMinutes: opts.minutes, budgetHours: opts.hours, budgetDays: opts.days,
-    budgetUntil: opts.until, budgetPace: pace === true, budgetNoPeriod: opts.period === false || opts.noPeriod === true,
+    budgetUntil: opts.until, budgetPace: pace, budgetNoPeriod: noPeriod,
   }, { now, timeZone, setBy: 'jht budget', prefix: '--', withHours: true });
   if (chosen.error) return { error: chosen.error };
-  if (chosen.budget) {
+  // a budget with no end has no period to spread it over: said, not saved and forgotten
+  if (pace === true && (chosen.budget ?? next.team.budget)?.no_period === true) return { error: say('budget.error_pace_no_period') };
+  if (removes) {
+    delete next.team.budget;
+    changed = true;
+  } else if (chosen.budget) {
     // a new budget: a new saved_at, so its dollars and its period start again (as after a new setup)
     next.team.budget = chosen.budget;
     changed = true;
@@ -177,8 +186,8 @@ export function applySet(config, opts, { now = new Date(), timeZone = localTimeZ
     const value = String(opts.dailyPace).trim().toLowerCase();
     if (!['on', 'off'].includes(value)) return { error: say('budget.error_pace') };
     const cap = next.no_quota_cap && typeof next.no_quota_cap === 'object' ? { ...next.no_quota_cap } : {};
-    if (value === 'on' && !(cap.usd > 0 || cap.eur > 0) && opts.dailyUsd === undefined) return { error: say('budget.error_daily_pace') };
-    if (value === 'on') cap.pace = true; else delete cap.pace;
+    if (!(cap.usd > 0 || cap.eur > 0) && opts.dailyUsd === undefined) return { error: say('budget.error_daily_pace') };
+    cap.pace = value === 'on';    // «off» is kept as the person's choice: another amount does not turn the pace on again
     next.no_quota_cap = cap;
     changed = true;
   }
@@ -191,7 +200,9 @@ export function applySet(config, opts, { now = new Date(), timeZone = localTimeZ
     } else {
       const usd = parseUsd(text);
       if (usd === null) return { error: say('budget.error_daily') };
+      if (usd < BUDGET_SETUP.leastDailyUsd) return { error: say('budget.error_daily_least', { least: BUDGET_SETUP.leastDailyUsd }) };
       cap.usd = usd;
+      cap.pace ??= BUDGET_SETUP.dailyPace;
       delete cap.eur; delete cap.eur_to_usd;
     }
     if (Object.keys(cap).length) next.no_quota_cap = cap; else delete next.no_quota_cap;
@@ -279,7 +290,9 @@ export function registerBudgetCommand(program) {
       if (result.error) { console.error(result.error); process.exitCode = 1; return; }
       writePrivateJson(configPath(), result.config);
       console.log(result.newBudget ? say('budget.saved') : say('budget.updated'));
-      for (const line of describeState(budgetState(result.config, null))) console.log(`  ${line}`);
+      const state = budgetState(result.config, null);
+      for (const line of describeState(state)) console.log(`  ${line}`);
+      if (result.newBudget && state.daily) console.log(say('budget.both_limits', { usd: state.daily.usd }));
       console.log(say('budget.verify'));
     });
 

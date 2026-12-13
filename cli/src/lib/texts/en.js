@@ -443,7 +443,7 @@ export default {
   "budget.help.set": "Set the budget, the ceiling per day, the working hours or the pace; what you do not give stays as it is",
   "budget.help.clear": "Remove the budget and the ceiling per day (the working hours stay)",
   "budget.opt.json": "Print it as JSON",
-  "budget.opt.usd": "Dollars the team may spend in the period (with one of --minutes, --hours, --days, --until)",
+  "budget.opt.usd": "Dollars the team may spend in the period (with one of --minutes, --hours, --days, --until); none removes the budget and keeps the ceiling per day",
   "budget.opt.minutes": "The period lasts this many minutes from the first work of the team",
   "budget.opt.hours": "The period lasts this many hours from the first work of the team",
   "budget.opt.days": "The period lasts this many days from the first work of the team",
@@ -483,6 +483,9 @@ export default {
   "budget.error_daily": "--daily-usd is an amount of dollars above zero (for example 5 or 7.5), or none.",
   "budget.error_pace": "--pace is on or off.",
   "budget.error_pace_no_budget": "There is no budget to spread: set one with --usd and a period.",
+  "budget.error_pace_no_period": "A budget with no end in time has no period to spread it over: give a period, or leave --pace out.",
+  "budget.error_daily_least": "Less than ${least} a day does not even pay for waking the team up in the morning: give --daily-usd {least} or more, or none.",
+  "budget.both_limits": "The ceiling of ${usd} a day stays: the team stops at whichever of the two it reaches first. To spend more today, raise the ceiling with: jht budget set --daily-usd <dollars>",
   "budget.error_config": "No configuration found: run jht setup first.",
   "budget.error_unreadable": "The configuration (jht.config.json) cannot be read: nothing was changed.",
 };

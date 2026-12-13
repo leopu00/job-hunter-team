@@ -291,7 +291,7 @@ export default {
   "budget.help.set": "Fija el presupuesto, el tope diario, el horario o el ritmo; lo que no indiques se queda como está",
   "budget.help.clear": "Quita el presupuesto y el tope diario (el horario se queda)",
   "budget.opt.json": "Mostrarlo en JSON",
-  "budget.opt.usd": "Dólares que el equipo puede gastar en el periodo (con uno de --minutes, --hours, --days, --until)",
+  "budget.opt.usd": "Dólares que el equipo puede gastar en el periodo (con uno de --minutes, --hours, --days, --until); none quita el presupuesto y deja el tope diario",
   "budget.opt.minutes": "El periodo dura estos minutos desde el primer trabajo del equipo",
   "budget.opt.hours": "El periodo dura estas horas desde el primer trabajo del equipo",
   "budget.opt.days": "El periodo dura estos días desde el primer trabajo del equipo",
@@ -331,6 +331,9 @@ export default {
   "budget.error_daily": "--daily-usd es una cantidad en dólares mayor que cero (por ejemplo 5 o 7.5), o none.",
   "budget.error_pace": "--pace es on u off.",
   "budget.error_pace_no_budget": "No hay presupuesto que repartir: fija uno con --usd y un periodo.",
+  "budget.error_pace_no_period": "Un presupuesto sin fecha de fin no tiene un periodo en el que repartirlo: indica un periodo o quita --pace.",
+  "budget.error_daily_least": "Menos de {least} $ al día no alcanzan ni para despertar al equipo por la mañana: indica --daily-usd {least} o más, o none.",
+  "budget.both_limits": "El tope de {usd} $ al día sigue: el equipo se detiene en el primero de los dos que alcance. Para gastar más hoy, sube el tope con: jht budget set --daily-usd <dólares>",
   "budget.error_config": "No se encontró ninguna configuración: ejecuta primero jht setup.",
   "budget.error_unreadable": "La configuración (jht.config.json) no se puede leer: no se ha cambiado nada.",
 };
