@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """burst_roster.py — starts the roster of the first run (the burst) in one go, as the system, in the order of the skill
-first-run-burst: two Scouts, one Analista, one Scorer, the other Scouts, the other Analisti, the last Scorer.
+first-run-burst: one Scout, one Analista, one Scorer, the other Scouts, the other Analisti, the last Scorer.
 
 Before, the Capitano started the roster itself, one model turn and one `sleep 12` per worker: the formation took about four
 minutes and the fifth Scout got its brief 2.8 minutes after the profile was ready (measured 11/11, run 6: a Scout needs

@@ -798,12 +798,13 @@ def test_the_budget_holds_before_the_no_quota_mode_is_declared(tmp_path):
 
 
 @pytest.mark.parametrize("config, tier", [
-    (budget(5, NOON, NOON + 1800), 15),                   # every budget of the setup: the full roster, the brake paces it
+    (budget(5, NOON, NOON + 1800), 5),                    # a short budget with the pace: a team that spends at its rate
+    (budget(5, NOON, NOON + 1800, pace=False), 15),       # without the pace: the full roster
     (budget(10, NOON, NOON + 3 * 24 * HOUR), 15),
     ({"no_quota_cap": {"eur": 12}}, 5),                    # an older config: a tier per step of the ceiling
     ({"no_quota_cap": {"eur": 30}}, 15),
     ({}, 1),                                               # no limit: the smallest
-    (dict(budget(5, NOON, NOON + 1800), no_quota_cap={"eur": 5}), 15),  # the setup's budget wins
+    (dict(budget(10, NOON, NOON + 3 * 24 * HOUR), no_quota_cap={"eur": 5}), 15),  # the setup's budget wins
 ])
 def test_the_first_roster_of_an_api_key_follows_the_budget(config, tier):
     config = dict(config, providers={"zai": {"auth_method": "api_key"}})
@@ -967,10 +968,10 @@ def test_a_few_days_start_at_the_first_work_and_go_at_their_pace_over_the_hours(
     assert record["starts_at"] == "2026-11-09T13:00:00+01:00"
 
 
-def test_the_first_roster_of_a_budget_of_a_duration_is_the_full_one(tmp_path):
+def test_the_first_roster_of_a_budget_of_a_duration_fits_its_rate(tmp_path):
     config = dict(duration_budget(5, 30, NOON), providers={"zai": {"auth_method": "api_key"}})
     plan = plan_registry.api_key_plan(config, "zai")
-    assert plan["tier"] == 15 and "first work of the team" in plan["label"] and "assumed" not in plan
+    assert plan["tier"] == 5 and "first work of the team" in plan["label"] and "assumed" not in plan
     assert team_budget.per_day(config) == 5.0
     assert team_budget.per_day(duration_budget(30, 3 * 1440, NOON)) == 10.0
 
