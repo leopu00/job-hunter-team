@@ -91,6 +91,10 @@ def _display_field(value: object, limit: int) -> str:
     return cleaned
 
 
+# JHT never applies on LinkedIn: a yes there asks for the material only (shared/skills/linkedin_manual.py).
+LINKEDIN_DESTINATIONS = frozenset({"portal:linkedin", "web:lnkd.in"})
+
+
 def _question_destination(value: object) -> tuple[str, str]:
     if not isinstance(value, str) or len(value) > 2_000:
         raise TransportRefusal("apply_question_invalid")
@@ -407,14 +411,21 @@ class Runtime:
             store.write_state(AUTH_QUESTION_STATE, questions)
         try:
             secret, api = self._bot("assistente")
-            text = (
+            text, yes = (
                 "🔐 JHT · application authorisation\n\n"
                 f"Do you want to apply to:\n{title} @ {company}\nDestination: {host}\n\n"
                 "The authorisation is valid once, for this destination."
-            )
+            ), "Yes, apply"
+            if destination in LINKEDIN_DESTINATIONS:
+                text, yes = (
+                    "📄 JHT · LinkedIn position\n\n"
+                    f"Do you want the material for:\n{title} @ {company}\n\n"
+                    "JHT never sends on LinkedIn: the team prepares the CV, the answers and the steps, "
+                    "and you send the application yourself."
+                ), "Yes, prepare it"
             message_id = api.send_message(
                 secret["chat_id"], text,
-                {"inline_keyboard": [[{"text": "Yes, apply", "callback_data": f"jhta:{question_id}:yes"}]]},
+                {"inline_keyboard": [[{"text": yes, "callback_data": f"jhta:{question_id}:yes"}]]},
             )
         except (TelegramError, TransportRefusal) as exc:
             with store.locked(AUTH_QUESTION_STATE):

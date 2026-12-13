@@ -276,3 +276,10 @@ def test_a_submit_of_before_on_the_company_site_is_still_read_there(page, home, 
     recorded: list = []
     result = build(home, applied_recorder=lambda **kwargs: recorded.append(kwargs)).run(page=page, navigate=True)
     assert (result.status, len(recorded)) == ("applied", 1)
+
+
+def test_an_old_email_stop_on_linkedin_gets_the_material_too(home, monkeypatch):
+    no_browser(monkeypatch)
+    save(home, state="email_channel", channel="email", mailto_href="mailto:jobs@example.invalid")
+    assert build(home).run().reason == "linkedin_manual_apply"
+    assert (home / "cv" / "linkedin-71.txt").is_file()

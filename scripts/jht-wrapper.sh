@@ -518,6 +518,10 @@ This help starts nothing and downloads nothing.' ;;
     line.annullato_niente_autorizzato) printf '%s' 'Cancelled: nothing authorized.' ;;
     line.anteprima_non_valida_niente_autorizzato) printf '%s' 'Invalid preview: nothing authorized.' ;;
     line.apply.authorize) printf '%s' 'Do you authorize this application?' ;;
+    line.apply.linkedin_1) printf '%s' '  On LinkedIn JHT never sends: the team prepares the CV, the answers and the steps,' ;;
+    line.apply.linkedin_2) printf '%s' '  and you send the application yourself.' ;;
+    line.apply.linkedin_ask) printf '%s' 'Prepare the material for this position?' ;;
+    line.apply.linkedin_done) printf '%s' 'Requested #%s: the CLOSER prepares the material on its next round, you send the application on LinkedIn.' ;;
     line.apply_relink_account_cloud_account) printf '%s' 'apply relink-account: cloud account not available. Run jht cloud pair first.' ;;
     line.attenzione_le_cli_interne_verranno) printf '%s' 'WARNING: the internal CLIs will be reinstalled and the secrets will not be kept. The configuration and the mail state stay, but you will have to enter the mail password again and log in to LinkedIn again.' ;;
     line.autorizzata_s_verso_s_il) printf '%s' 'Authorized #%s, to %s: the CLOSER will pick it up on its next round.' ;;
@@ -771,6 +775,8 @@ This help starts nothing and downloads nothing.' ;;
     migrate.left) printf '%s' 'Not copied or not verified: the volume %s.' ;;
     monitor.window_failed) printf '%s' 'monitor_window_unavailable: cannot open a terminal window here. Run '\''jht monitor'\'' in the current terminal (or inside your tmux session).' ;;
     monitor.window_invalid) printf '%s' 'monitor_window_invalid: use '\''jht monitor --window'\'' without other options.' ;;
+    ps.apply_auto_send_warning_1) printf '%s' '  With automatic sending on, the team fills in and SENDS the application,' ;;
+    ps.apply_auto_send_warning_2) printf '%s' '  without another confirmation. Once it has gone out it cannot be recalled.' ;;
     removed.office) printf '%s' ''\''jht %s'\'' was removed in 0.4.0 with the Godot office: use the jht commands (jht help).' ;;
     status.container) printf '%s' 'Container' ;;
     status.image) printf '%s' 'Image' ;;
@@ -996,6 +1002,10 @@ Questo aiuto non avvia niente e non scarica niente.' ;;
     line.annullato_niente_autorizzato) printf '%s' 'Annullato: niente autorizzato.' ;;
     line.anteprima_non_valida_niente_autorizzato) printf '%s' 'Anteprima non valida: niente autorizzato.' ;;
     line.apply.authorize) printf '%s' 'Autorizzi questa candidatura?' ;;
+    line.apply.linkedin_1) printf '%s' '  Su LinkedIn JHT non invia mai: il team prepara il CV, le risposte e i passi,' ;;
+    line.apply.linkedin_2) printf '%s' '  e la candidatura la invii tu.' ;;
+    line.apply.linkedin_ask) printf '%s' 'Preparo il materiale per questa posizione?' ;;
+    line.apply.linkedin_done) printf '%s' 'Richiesta #%s: il CLOSER prepara il materiale al prossimo giro, la candidatura su LinkedIn la invii tu.' ;;
     line.apply_relink_account_cloud_account) printf '%s' 'apply relink-account: cloud account non disponibile. Esegui prima jht cloud pair.' ;;
     line.attenzione_le_cli_interne_verranno) printf '%s' 'ATTENZIONE: le CLI interne verranno reinstallate e i segreti non saranno conservati. La configurazione e lo stato della posta restano, ma dovrai reinserire la password della posta e rifare il login LinkedIn.' ;;
     line.autorizzata_s_verso_s_il) printf '%s' 'Autorizzata #%s, verso %s: il CLOSER la prendera'\'' al prossimo giro.' ;;
@@ -1249,6 +1259,8 @@ Questo aiuto non avvia niente e non scarica niente.' ;;
     migrate.left) printf '%s' 'Non copiato o non verificato: il volume %s.' ;;
     monitor.window_failed) printf '%s' 'monitor_window_unavailable: impossibile aprire una finestra qui. Esegui '\''jht monitor'\'' nel terminale corrente (o dentro la tua sessione tmux).' ;;
     monitor.window_invalid) printf '%s' 'monitor_window_invalid: usa '\''jht monitor --window'\'' senza altre opzioni.' ;;
+    ps.apply_auto_send_warning_1) printf '%s' '  Con l'\''invio automatico acceso il team compila e INVIA la candidatura,' ;;
+    ps.apply_auto_send_warning_2) printf '%s' '  senza un'\''altra conferma. Una volta partita non si richiama.' ;;
     removed.office) printf '%s' ''\''jht %s'\'' e'\'' stato tolto nella 0.4.0 insieme all'\''ufficio Godot: usa i comandi jht (jht help).' ;;
     status.container) printf '%s' 'Container' ;;
     status.image) printf '%s' 'Immagine' ;;
@@ -1475,6 +1487,10 @@ Ez a súgó semmit nem indít el és semmit nem tölt le.' ;;
     line.annullato_niente_autorizzato) printf '%s' 'Megszakítva: semmi sincs engedélyezve.' ;;
     line.anteprima_non_valida_niente_autorizzato) printf '%s' 'Érvénytelen előnézet: semmi sincs engedélyezve.' ;;
     line.apply.authorize) printf '%s' 'Engedélyezed ezt a jelentkezést?' ;;
+    line.apply.linkedin_1) printf '%s' '  A LinkedInen a JHT soha nem küld: a csapat előkészíti az önéletrajzot, a válaszokat és a lépéseket,' ;;
+    line.apply.linkedin_2) printf '%s' '  a jelentkezést te küldöd el.' ;;
+    line.apply.linkedin_ask) printf '%s' 'Előkészítsem az anyagot ehhez az álláshoz?' ;;
+    line.apply.linkedin_done) printf '%s' 'Kérve #%s: a CLOSER a következő körben előkészíti az anyagot, a LinkedIn-jelentkezést te küldöd el.' ;;
     line.apply_relink_account_cloud_account) printf '%s' 'apply relink-account: a felhőfiók nem érhető el. Előbb futtasd a jht cloud pair parancsot.' ;;
     line.attenzione_le_cli_interne_verranno) printf '%s' 'FIGYELEM: a belső CLI-k újratelepülnek, és a titkok nem maradnak meg. A levelezés beállításai és állapota megmarad, de újra meg kell adnod a levelezési jelszót, és újra be kell jelentkezned a LinkedInre.' ;;
     line.autorizzata_s_verso_s_il) printf '%s' '#%s engedélyezve, cím: %s: a CLOSER a következő körben veszi át.' ;;
@@ -1728,6 +1744,8 @@ Ez a súgó semmit nem indít el és semmit nem tölt le.' ;;
     migrate.left) printf '%s' 'Nincs átmásolva vagy nincs ellenőrizve: a(z) %s kötet.' ;;
     monitor.window_failed) printf '%s' 'monitor_window_unavailable: itt nem tudok terminálablakot nyitni. Futtasd a '\''jht monitor'\'' parancsot a jelenlegi terminálban (vagy a tmux-munkameneteden belül).' ;;
     monitor.window_invalid) printf '%s' 'monitor_window_invalid: a '\''jht monitor --window'\'' parancsot más kapcsolók nélkül használd.' ;;
+    ps.apply_auto_send_warning_1) printf '%s' '  Bekapcsolt automatikus küldésnél a csapat kitölti ÉS ELKÜLDI a jelentkezést,' ;;
+    ps.apply_auto_send_warning_2) printf '%s' '  újabb megerősítés nélkül. Ha egyszer elment, nem hívható vissza.' ;;
     removed.office) printf '%s' 'A '\''jht %s'\'' a 0.4.0-ban a Godot-irodával együtt megszűnt: használd a jht parancsokat (jht help).' ;;
     status.container) printf '%s' 'Konténer' ;;
     status.image) printf '%s' 'Kép' ;;
@@ -1957,6 +1975,10 @@ Esta ayuda no arranca nada ni descarga nada.' ;;
     line.annullato_niente_autorizzato) printf '%s' 'Cancelado: no se ha autorizado nada.' ;;
     line.anteprima_non_valida_niente_autorizzato) printf '%s' 'Vista previa no válida: no se ha autorizado nada.' ;;
     line.apply.authorize) printf '%s' '¿Autorizas esta candidatura?' ;;
+    line.apply.linkedin_1) printf '%s' '  En LinkedIn JHT nunca envía: el equipo prepara el CV, las respuestas y los pasos,' ;;
+    line.apply.linkedin_2) printf '%s' '  y la candidatura la envías tú.' ;;
+    line.apply.linkedin_ask) printf '%s' '¿Preparo el material para esta posición?' ;;
+    line.apply.linkedin_done) printf '%s' 'Solicitada #%s: el CLOSER prepara el material en su próxima ronda, la candidatura en LinkedIn la envías tú.' ;;
     line.apply_relink_account_cloud_account) printf '%s' 'apply relink-account: la cuenta cloud no está disponible. Ejecuta antes jht cloud pair.' ;;
     line.attenzione_le_cli_interne_verranno) printf '%s' 'ATENCIÓN: las CLI internas se volverán a instalar y los secretos no se conservarán. La configuración y el estado del correo se quedan, pero tendrás que volver a introducir la contraseña del correo y volver a iniciar sesión en LinkedIn.' ;;
     line.autorizzata_s_verso_s_il) printf '%s' 'Autorizada la #%s, hacia %s: el CLOSER la recogerá en la próxima ronda.' ;;
@@ -2210,6 +2232,8 @@ Esta ayuda no arranca nada ni descarga nada.' ;;
     migrate.left) printf '%s' 'No copiado o no verificado: el volumen %s.' ;;
     monitor.window_failed) printf '%s' 'monitor_window_unavailable: aquí no se puede abrir una ventana de terminal. Ejecuta '\''jht monitor'\'' en el terminal actual (o dentro de tu sesión de tmux).' ;;
     monitor.window_invalid) printf '%s' 'monitor_window_invalid: usa '\''jht monitor --window'\'' sin otras opciones.' ;;
+    ps.apply_auto_send_warning_1) printf '%s' '  Con el envío automático activado, el equipo rellena y ENVÍA la candidatura,' ;;
+    ps.apply_auto_send_warning_2) printf '%s' '  sin otra confirmación. Una vez enviada, no se puede retirar.' ;;
     removed.office) printf '%s' ''\''jht %s'\'' se eliminó en la 0.4.0 junto con la oficina de Godot: usa los comandos jht (jht help).' ;;
     status.container) printf '%s' 'Contenedor' ;;
     status.image) printf '%s' 'Imagen' ;;
@@ -2435,6 +2459,10 @@ Diese Hilfe startet nichts und lädt nichts herunter.' ;;
     line.annullato_niente_autorizzato) printf '%s' 'Abgebrochen: nichts autorisiert.' ;;
     line.anteprima_non_valida_niente_autorizzato) printf '%s' 'Vorschau ungültig: nichts autorisiert.' ;;
     line.apply.authorize) printf '%s' 'Autorisierst du diese Bewerbung?' ;;
+    line.apply.linkedin_1) printf '%s' '  Auf LinkedIn sendet JHT nie: Das Team bereitet Lebenslauf, Antworten und Schritte vor,' ;;
+    line.apply.linkedin_2) printf '%s' '  und du sendest die Bewerbung selbst.' ;;
+    line.apply.linkedin_ask) printf '%s' 'Soll das Team das Material für diese Stelle vorbereiten?' ;;
+    line.apply.linkedin_done) printf '%s' 'Angefragt #%s: Der CLOSER bereitet das Material in seiner nächsten Runde vor, die Bewerbung auf LinkedIn sendest du.' ;;
     line.apply_relink_account_cloud_account) printf '%s' 'apply relink-account: Cloud-Konto nicht verfügbar. Führe zuerst jht cloud pair aus.' ;;
     line.attenzione_le_cli_interne_verranno) printf '%s' 'ACHTUNG: Die internen CLIs werden neu installiert und die Geheimnisse nicht aufbewahrt. Die Konfiguration und der Mail-Zustand bleiben, aber du musst das Mail-Passwort neu eingeben und dich erneut bei LinkedIn anmelden.' ;;
     line.autorizzata_s_verso_s_il) printf '%s' '#%s autorisiert, an %s: Der CLOSER nimmt sie in der nächsten Runde.' ;;
@@ -2688,6 +2716,8 @@ Diese Hilfe startet nichts und lädt nichts herunter.' ;;
     migrate.left) printf '%s' 'Nicht kopiert oder nicht geprüft: das Volume %s.' ;;
     monitor.window_failed) printf '%s' 'monitor_window_unavailable: Hier lässt sich kein Terminalfenster öffnen. Führe '\''jht monitor'\'' im aktuellen Terminal aus (oder in deiner tmux-Sitzung).' ;;
     monitor.window_invalid) printf '%s' 'monitor_window_invalid: Nutze '\''jht monitor --window'\'' ohne weitere Optionen.' ;;
+    ps.apply_auto_send_warning_1) printf '%s' '  Bei eingeschaltetem automatischem Versand füllt das Team die Bewerbung aus und SENDET sie,' ;;
+    ps.apply_auto_send_warning_2) printf '%s' '  ohne weitere Bestätigung. Einmal abgeschickt, lässt sie sich nicht zurückrufen.' ;;
     removed.office) printf '%s' ''\''jht %s'\'' wurde in 0.4.0 zusammen mit dem Godot-Büro entfernt: Nutze die jht-Befehle (jht help).' ;;
     status.container) printf '%s' 'Container' ;;
     status.image) printf '%s' 'Image' ;;
@@ -2913,6 +2943,10 @@ Cette aide ne démarre rien et ne télécharge rien.' ;;
     line.annullato_niente_autorizzato) printf '%s' 'Annulé : rien d'\''autorisé.' ;;
     line.anteprima_non_valida_niente_autorizzato) printf '%s' 'Aperçu non valide : rien d'\''autorisé.' ;;
     line.apply.authorize) printf '%s' 'Tu autorises cette candidature ?' ;;
+    line.apply.linkedin_1) printf '%s' '  Sur LinkedIn, JHT n'\''envoie jamais : l'\''équipe prépare le CV, les réponses et les étapes,' ;;
+    line.apply.linkedin_2) printf '%s' '  et c'\''est toi qui envoies la candidature.' ;;
+    line.apply.linkedin_ask) printf '%s' 'Préparer le dossier pour ce poste ?' ;;
+    line.apply.linkedin_done) printf '%s' 'Demandée #%s : le CLOSER prépare le dossier à son prochain tour, c'\''est toi qui envoies la candidature sur LinkedIn.' ;;
     line.apply_relink_account_cloud_account) printf '%s' 'apply relink-account : compte cloud non disponible. Lance d'\''abord jht cloud pair.' ;;
     line.attenzione_le_cli_interne_verranno) printf '%s' 'ATTENTION : les CLI internes seront réinstallées et les secrets ne seront pas conservés. La configuration et l'\''état du mail restent, mais tu devras ressaisir le mot de passe mail et refaire la connexion LinkedIn.' ;;
     line.autorizzata_s_verso_s_il) printf '%s' '#%s autorisée, vers %s : le CLOSER la prendra au prochain tour.' ;;
@@ -3166,6 +3200,8 @@ Cette aide ne démarre rien et ne télécharge rien.' ;;
     migrate.left) printf '%s' 'Non copié ou non vérifié : le volume %s.' ;;
     monitor.window_failed) printf '%s' 'monitor_window_unavailable : impossible d'\''ouvrir une fenêtre de terminal ici. Lance '\''jht monitor'\'' dans le terminal actuel (ou dans ta session tmux).' ;;
     monitor.window_invalid) printf '%s' 'monitor_window_invalid : utilise '\''jht monitor --window'\'' sans autres options.' ;;
+    ps.apply_auto_send_warning_1) printf '%s' '  Quand l'\''envoi automatique est activé, l'\''équipe remplit et ENVOIE la candidature,' ;;
+    ps.apply_auto_send_warning_2) printf '%s' '  sans autre confirmation. Une fois partie, elle ne peut plus être rappelée.' ;;
     removed.office) printf '%s' ''\''jht %s'\'' a été retiré dans la 0.4.0 avec le bureau Godot : utilise les commandes jht (jht help).' ;;
     status.container) printf '%s' 'Conteneur' ;;
     status.image) printf '%s' 'Image' ;;
@@ -3391,6 +3427,10 @@ Esta ajuda não inicia nada nem descarrega nada.' ;;
     line.annullato_niente_autorizzato) printf '%s' 'Cancelado: nada autorizado.' ;;
     line.anteprima_non_valida_niente_autorizzato) printf '%s' 'Pré-visualização inválida: nada autorizado.' ;;
     line.apply.authorize) printf '%s' 'Autorizas esta candidatura?' ;;
+    line.apply.linkedin_1) printf '%s' '  No LinkedIn o JHT nunca envia: a equipa prepara o CV, as respostas e os passos,' ;;
+    line.apply.linkedin_2) printf '%s' '  e a candidatura és tu que a envias.' ;;
+    line.apply.linkedin_ask) printf '%s' 'Preparo o material para esta posição?' ;;
+    line.apply.linkedin_done) printf '%s' 'Pedida #%s: o CLOSER prepara o material na próxima volta, a candidatura no LinkedIn és tu que a envias.' ;;
     line.apply_relink_account_cloud_account) printf '%s' 'apply relink-account: conta cloud não disponível. Corre primeiro jht cloud pair.' ;;
     line.attenzione_le_cli_interne_verranno) printf '%s' 'ATENÇÃO: as CLI internas vão ser reinstaladas e os segredos não vão ser guardados. A configuração e o estado do correio ficam, mas vais ter de voltar a introduzir a palavra-passe do correio e voltar a iniciar sessão no LinkedIn.' ;;
     line.autorizzata_s_verso_s_il) printf '%s' 'Autorizada #%s, para %s: o CLOSER vai tratá-la na próxima ronda.' ;;
@@ -3644,6 +3684,8 @@ Esta ajuda não inicia nada nem descarrega nada.' ;;
     migrate.left) printf '%s' 'Não copiado ou não verificado: o volume %s.' ;;
     monitor.window_failed) printf '%s' 'monitor_window_unavailable: não é possível abrir uma janela de terminal aqui. Corre '\''jht monitor'\'' no terminal atual (ou dentro da tua sessão tmux).' ;;
     monitor.window_invalid) printf '%s' 'monitor_window_invalid: usa '\''jht monitor --window'\'' sem outras opções.' ;;
+    ps.apply_auto_send_warning_1) printf '%s' '  Com o envio automático ligado, a equipa preenche e ENVIA a candidatura,' ;;
+    ps.apply_auto_send_warning_2) printf '%s' '  sem outra confirmação. Depois de enviada, não se pode retirar.' ;;
     removed.office) printf '%s' ''\''jht %s'\'' foi removido na 0.4.0 juntamente com o escritório Godot: usa os comandos jht (jht help).' ;;
     status.container) printf '%s' 'Contentor' ;;
     status.image) printf '%s' 'Imagem' ;;
@@ -5948,9 +5990,15 @@ apply_host_command() {
     return 1
   fi
   printf '\n  #%s  %s\n\n' "$id" "$summary"
-  printf '  Con l'"'"'invio automatico acceso il team compila e INVIA la candidatura,\n'
-  printf '  senza un'"'"'altra conferma. Una volta partita non si richiama.\n'
-  printf '  %s [s/N] ' "$(jht_say line.apply.authorize)"
+  local linkedin=0
+  case "$destination" in portal:linkedin|web:lnkd.in) linkedin=1 ;; esac   # JHT never sends there
+  if [ "$linkedin" = 1 ]; then
+    printf '%s\n%s\n' "$(jht_say line.apply.linkedin_1)" "$(jht_say line.apply.linkedin_2)"
+    printf '  %s [s/N] ' "$(jht_say line.apply.linkedin_ask)"
+  else
+    printf '%s\n%s\n' "$(jht_say ps.apply_auto_send_warning_1)" "$(jht_say ps.apply_auto_send_warning_2)"
+    printf '  %s [s/N] ' "$(jht_say line.apply.authorize)"
+  fi
   IFS= read -r answer || answer=""
   case "$answer" in s|S|si|SI|Si|sì|y|Y|yes) ;; *) info "$(jht_say line.annullato_niente_autorizzato)"; return 1 ;; esac
 
@@ -5971,7 +6019,8 @@ apply_host_command() {
     err "$(jht_say line.il_broker_non_ha_registrato)"
     return 1
   fi
-  info "$(jht_say line.autorizzata_s_verso_s_il "$id" "$destination")"
+  if [ "$linkedin" = 1 ]; then info "$(jht_say line.apply.linkedin_done "$id")"
+  else info "$(jht_say line.autorizzata_s_verso_s_il "$id" "$destination")"; fi
   return 0
 }
 

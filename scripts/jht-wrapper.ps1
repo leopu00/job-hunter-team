@@ -193,6 +193,10 @@ function Get-JhtTextTable {
     'en:line.annullato_niente_autorizzato' { return 'Cancelled: nothing authorized.' }
     'en:line.anteprima_non_valida_niente_autorizzato' { return 'Invalid preview: nothing authorized.' }
     'en:line.apply.authorize' { return 'Do you authorize this application?' }
+    'en:line.apply.linkedin_1' { return '  On LinkedIn JHT never sends: the team prepares the CV, the answers and the steps,' }
+    'en:line.apply.linkedin_2' { return '  and you send the application yourself.' }
+    'en:line.apply.linkedin_ask' { return 'Prepare the material for this position?' }
+    'en:line.apply.linkedin_done' { return 'Requested #%s: the CLOSER prepares the material on its next round, you send the application on LinkedIn.' }
     'en:line.apply_relink_account_cloud_account' { return 'apply relink-account: cloud account not available. Run jht cloud pair first.' }
     'en:line.autorizzata_s_verso_s_il' { return 'Authorized #%s, to %s: the CLOSER will pick it up on its next round.' }
     'en:line.bot_abbinato_e_copia_legacy' { return 'Bot paired and legacy copy removed. Other legacy tokens, or a token in the container environment, are still there: remove them and finish the rotation before the cutover.' }
@@ -448,6 +452,10 @@ function Get-JhtTextTable {
     'it:line.annullato_niente_autorizzato' { return 'Annullato: niente autorizzato.' }
     'it:line.anteprima_non_valida_niente_autorizzato' { return 'Anteprima non valida: niente autorizzato.' }
     'it:line.apply.authorize' { return 'Autorizzi questa candidatura?' }
+    'it:line.apply.linkedin_1' { return '  Su LinkedIn JHT non invia mai: il team prepara il CV, le risposte e i passi,' }
+    'it:line.apply.linkedin_2' { return '  e la candidatura la invii tu.' }
+    'it:line.apply.linkedin_ask' { return 'Preparo il materiale per questa posizione?' }
+    'it:line.apply.linkedin_done' { return 'Richiesta #%s: il CLOSER prepara il materiale al prossimo giro, la candidatura su LinkedIn la invii tu.' }
     'it:line.apply_relink_account_cloud_account' { return 'apply relink-account: cloud account non disponibile. Esegui prima jht cloud pair.' }
     'it:line.autorizzata_s_verso_s_il' { return 'Autorizzata #%s, verso %s: il CLOSER la prendera'' al prossimo giro.' }
     'it:line.bot_abbinato_e_copia_legacy' { return 'Bot abbinato e copia legacy rimossa. Restano altri token legacy o un token nell''ambiente del container: rimuovili e completa la rotazione prima del cutover.' }
@@ -703,6 +711,10 @@ function Get-JhtTextTable {
     'hu:line.annullato_niente_autorizzato' { return ('Megszak' + [char]0x00ED + 'tva: semmi sincs enged' + [char]0x00E9 + 'lyezve.') }
     'hu:line.anteprima_non_valida_niente_autorizzato' { return ('' + [char]0x00C9 + 'rv' + [char]0x00E9 + 'nytelen el' + [char]0x0151 + 'n' + [char]0x00E9 + 'zet: semmi sincs enged' + [char]0x00E9 + 'lyezve.') }
     'hu:line.apply.authorize' { return ('Enged' + [char]0x00E9 + 'lyezed ezt a jelentkez' + [char]0x00E9 + 'st?') }
+    'hu:line.apply.linkedin_1' { return ('  A LinkedInen a JHT soha nem k' + [char]0x00FC + 'ld: a csapat el' + [char]0x0151 + 'k' + [char]0x00E9 + 'sz' + [char]0x00ED + 'ti az ' + [char]0x00F6 + 'n' + [char]0x00E9 + 'letrajzot, a v' + [char]0x00E1 + 'laszokat ' + [char]0x00E9 + 's a l' + [char]0x00E9 + 'p' + [char]0x00E9 + 'seket,') }
+    'hu:line.apply.linkedin_2' { return ('  a jelentkez' + [char]0x00E9 + 'st te k' + [char]0x00FC + 'ld' + [char]0x00F6 + 'd el.') }
+    'hu:line.apply.linkedin_ask' { return ('El' + [char]0x0151 + 'k' + [char]0x00E9 + 'sz' + [char]0x00ED + 'tsem az anyagot ehhez az ' + [char]0x00E1 + 'll' + [char]0x00E1 + 'shoz?') }
+    'hu:line.apply.linkedin_done' { return ('K' + [char]0x00E9 + 'rve #%s: a CLOSER a k' + [char]0x00F6 + 'vetkez' + [char]0x0151 + ' k' + [char]0x00F6 + 'rben el' + [char]0x0151 + 'k' + [char]0x00E9 + 'sz' + [char]0x00ED + 'ti az anyagot, a LinkedIn-jelentkez' + [char]0x00E9 + 'st te k' + [char]0x00FC + 'ld' + [char]0x00F6 + 'd el.') }
     'hu:line.apply_relink_account_cloud_account' { return ('apply relink-account: a felh' + [char]0x0151 + 'fi' + [char]0x00F3 + 'k nem ' + [char]0x00E9 + 'rhet' + [char]0x0151 + ' el. El' + [char]0x0151 + 'bb futtasd a jht cloud pair parancsot.') }
     'hu:line.autorizzata_s_verso_s_il' { return ('#%s enged' + [char]0x00E9 + 'lyezve, c' + [char]0x00ED + 'm: %s: a CLOSER a k' + [char]0x00F6 + 'vetkez' + [char]0x0151 + ' k' + [char]0x00F6 + 'rben veszi ' + [char]0x00E1 + 't.') }
     'hu:line.bot_abbinato_e_copia_legacy' { return ('A bot p' + [char]0x00E1 + 'ros' + [char]0x00ED + 'tva, a r' + [char]0x00E9 + 'gi m' + [char]0x00E1 + 'solat elt' + [char]0x00E1 + 'vol' + [char]0x00ED + 'tva. Maradtak m' + [char]0x00E9 + 'g r' + [char]0x00E9 + 'gi tokenek, vagy van egy token a kont' + [char]0x00E9 + 'ner k' + [char]0x00F6 + 'rnyezet' + [char]0x00E9 + 'ben: t' + [char]0x00E1 + 'vol' + [char]0x00ED + 'tsd el ' + [char]0x0151 + 'ket, ' + [char]0x00E9 + 's fejezd be a cser' + [char]0x00E9 + 't az ' + [char]0x00E1 + 't' + [char]0x00E1 + 'll' + [char]0x00E1 + 's el' + [char]0x0151 + 'tt.') }
@@ -958,6 +970,10 @@ function Get-JhtTextTable {
     'es:line.annullato_niente_autorizzato' { return 'Cancelado: no se ha autorizado nada.' }
     'es:line.anteprima_non_valida_niente_autorizzato' { return ('Vista previa no v' + [char]0x00E1 + 'lida: no se ha autorizado nada.') }
     'es:line.apply.authorize' { return ('' + [char]0x00BF + 'Autorizas esta candidatura?') }
+    'es:line.apply.linkedin_1' { return ('  En LinkedIn JHT nunca env' + [char]0x00ED + 'a: el equipo prepara el CV, las respuestas y los pasos,') }
+    'es:line.apply.linkedin_2' { return ('  y la candidatura la env' + [char]0x00ED + 'as t' + [char]0x00FA + '.') }
+    'es:line.apply.linkedin_ask' { return ('' + [char]0x00BF + 'Preparo el material para esta posici' + [char]0x00F3 + 'n?') }
+    'es:line.apply.linkedin_done' { return ('Solicitada #%s: el CLOSER prepara el material en su pr' + [char]0x00F3 + 'xima ronda, la candidatura en LinkedIn la env' + [char]0x00ED + 'as t' + [char]0x00FA + '.') }
     'es:line.apply_relink_account_cloud_account' { return ('apply relink-account: la cuenta cloud no est' + [char]0x00E1 + ' disponible. Ejecuta antes jht cloud pair.') }
     'es:line.autorizzata_s_verso_s_il' { return ('Autorizada la #%s, hacia %s: el CLOSER la recoger' + [char]0x00E1 + ' en la pr' + [char]0x00F3 + 'xima ronda.') }
     'es:line.bot_abbinato_e_copia_legacy' { return ('Bot vinculado y copia antigua eliminada. Quedan otros tokens antiguos o un token en el entorno del contenedor: qu' + [char]0x00ED + 'talos y completa la rotaci' + [char]0x00F3 + 'n antes del cambio definitivo.') }
@@ -1213,6 +1229,10 @@ function Get-JhtTextTable {
     'de:line.annullato_niente_autorizzato' { return 'Abgebrochen: nichts autorisiert.' }
     'de:line.anteprima_non_valida_niente_autorizzato' { return ('Vorschau ung' + [char]0x00FC + 'ltig: nichts autorisiert.') }
     'de:line.apply.authorize' { return 'Autorisierst du diese Bewerbung?' }
+    'de:line.apply.linkedin_1' { return '  Auf LinkedIn sendet JHT nie: Das Team bereitet Lebenslauf, Antworten und Schritte vor,' }
+    'de:line.apply.linkedin_2' { return '  und du sendest die Bewerbung selbst.' }
+    'de:line.apply.linkedin_ask' { return ('Soll das Team das Material f' + [char]0x00FC + 'r diese Stelle vorbereiten?') }
+    'de:line.apply.linkedin_done' { return ('Angefragt #%s: Der CLOSER bereitet das Material in seiner n' + [char]0x00E4 + 'chsten Runde vor, die Bewerbung auf LinkedIn sendest du.') }
     'de:line.apply_relink_account_cloud_account' { return ('apply relink-account: Cloud-Konto nicht verf' + [char]0x00FC + 'gbar. F' + [char]0x00FC + 'hre zuerst jht cloud pair aus.') }
     'de:line.autorizzata_s_verso_s_il' { return ('#%s autorisiert, an %s: Der CLOSER nimmt sie in der n' + [char]0x00E4 + 'chsten Runde.') }
     'de:line.bot_abbinato_e_copia_legacy' { return ('Bot gekoppelt und alte Kopie entfernt. Es bleiben andere alte Tokens oder ein Token in der Umgebung des Containers: Entferne sie und schlie' + [char]0x00DF + ' die Rotation vor dem Cutover ab.') }
@@ -1468,6 +1488,10 @@ function Get-JhtTextTable {
     'fr:line.annullato_niente_autorizzato' { return ('Annul' + [char]0x00E9 + ' : rien d''autoris' + [char]0x00E9 + '.') }
     'fr:line.anteprima_non_valida_niente_autorizzato' { return ('Aper' + [char]0x00E7 + 'u non valide : rien d''autoris' + [char]0x00E9 + '.') }
     'fr:line.apply.authorize' { return 'Tu autorises cette candidature ?' }
+    'fr:line.apply.linkedin_1' { return ('  Sur LinkedIn, JHT n''envoie jamais : l''' + [char]0x00E9 + 'quipe pr' + [char]0x00E9 + 'pare le CV, les r' + [char]0x00E9 + 'ponses et les ' + [char]0x00E9 + 'tapes,') }
+    'fr:line.apply.linkedin_2' { return '  et c''est toi qui envoies la candidature.' }
+    'fr:line.apply.linkedin_ask' { return ('Pr' + [char]0x00E9 + 'parer le dossier pour ce poste ?') }
+    'fr:line.apply.linkedin_done' { return ('Demand' + [char]0x00E9 + 'e #%s : le CLOSER pr' + [char]0x00E9 + 'pare le dossier ' + [char]0x00E0 + ' son prochain tour, c''est toi qui envoies la candidature sur LinkedIn.') }
     'fr:line.apply_relink_account_cloud_account' { return 'apply relink-account : compte cloud non disponible. Lance d''abord jht cloud pair.' }
     'fr:line.autorizzata_s_verso_s_il' { return ('#%s autoris' + [char]0x00E9 + 'e, vers %s : le CLOSER la prendra au prochain tour.') }
     'fr:line.bot_abbinato_e_copia_legacy' { return ('Bot associ' + [char]0x00E9 + ' et ancienne copie supprim' + [char]0x00E9 + 'e. Il reste d''autres anciens tokens ou un token dans l''environnement du conteneur : supprime-les et termine la rotation avant le basculement.') }
@@ -1723,6 +1747,10 @@ function Get-JhtTextTable {
     'pt:line.annullato_niente_autorizzato' { return 'Cancelado: nada autorizado.' }
     'pt:line.anteprima_non_valida_niente_autorizzato' { return ('Pr' + [char]0x00E9 + '-visualiza' + [char]0x00E7 + [char]0x00E3 + 'o inv' + [char]0x00E1 + 'lida: nada autorizado.') }
     'pt:line.apply.authorize' { return 'Autorizas esta candidatura?' }
+    'pt:line.apply.linkedin_1' { return '  No LinkedIn o JHT nunca envia: a equipa prepara o CV, as respostas e os passos,' }
+    'pt:line.apply.linkedin_2' { return ('  e a candidatura ' + [char]0x00E9 + 's tu que a envias.') }
+    'pt:line.apply.linkedin_ask' { return ('Preparo o material para esta posi' + [char]0x00E7 + [char]0x00E3 + 'o?') }
+    'pt:line.apply.linkedin_done' { return ('Pedida #%s: o CLOSER prepara o material na pr' + [char]0x00F3 + 'xima volta, a candidatura no LinkedIn ' + [char]0x00E9 + 's tu que a envias.') }
     'pt:line.apply_relink_account_cloud_account' { return ('apply relink-account: conta cloud n' + [char]0x00E3 + 'o dispon' + [char]0x00ED + 'vel. Corre primeiro jht cloud pair.') }
     'pt:line.autorizzata_s_verso_s_il' { return ('Autorizada #%s, para %s: o CLOSER vai trat' + [char]0x00E1 + '-la na pr' + [char]0x00F3 + 'xima ronda.') }
     'pt:line.bot_abbinato_e_copia_legacy' { return ('Bot emparelhado e c' + [char]0x00F3 + 'pia antiga removida. Restam outros tokens antigos ou um token no ambiente do contentor: remove-os e conclui a rota' + [char]0x00E7 + [char]0x00E3 + 'o antes da transi' + [char]0x00E7 + [char]0x00E3 + 'o.') }
@@ -6296,9 +6324,17 @@ function Invoke-ApplyHostCommand {
   Write-Host ''
   Write-Host "  #${id}  $([string]$shown[5])"
   Write-Host ''
-  Write-Host (Get-JhtText 'ps.apply_auto_send_warning_1')
-  Write-Host (Get-JhtText 'ps.apply_auto_send_warning_2')
-  $answer = Read-Host ('  ' + (Get-JhtText 'line.apply.authorize') + ' [s/N]')
+  $linkedin = @('portal:linkedin', 'web:lnkd.in') -ccontains $shownDestination   # JHT never sends there
+  if ($linkedin) {
+    Write-Host (Get-JhtText 'line.apply.linkedin_1')
+    Write-Host (Get-JhtText 'line.apply.linkedin_2')
+    $question = Get-JhtText 'line.apply.linkedin_ask'
+  } else {
+    Write-Host (Get-JhtText 'ps.apply_auto_send_warning_1')
+    Write-Host (Get-JhtText 'ps.apply_auto_send_warning_2')
+    $question = Get-JhtText 'line.apply.authorize'
+  }
+  $answer = Read-Host ('  ' + $question + ' [s/N]')
   if (@('s', 'si', ('s' + [char]0x00EC), 'y', 'yes') -notcontains ([string]$answer).Trim().ToLowerInvariant()) {
     Write-Info (Get-JhtText 'line.annullato_niente_autorizzato')
     return 1
@@ -6322,7 +6358,8 @@ function Invoke-ApplyHostCommand {
     Write-Err (Get-JhtText 'line.il_broker_non_ha_registrato')
     return 1
   }
-  Write-Info (Format-JhtText 'line.autorizzata_s_verso_s_il' $id $destination)
+  if ($linkedin) { Write-Info (Format-JhtText 'line.apply.linkedin_done' $id) }
+  else { Write-Info (Format-JhtText 'line.autorizzata_s_verso_s_il' $id $destination) }
   return 0
 }
 

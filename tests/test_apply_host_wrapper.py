@@ -21,7 +21,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from wrapper_texts import say_functions
+from wrapper_texts import LANGUAGES, catalog, say_functions
 
 ROOT = Path(__file__).resolve().parents[1]
 WRAPPER = ROOT / "scripts" / "jht-wrapper.sh"
@@ -166,6 +166,28 @@ def test_a_confirmed_request_is_recorded_in_the_broker_with_the_previews_destina
     assert code == 0, out
     assert "Synthetic role @ Synthetic company · jobs.example.com" in out
     assert calls(log) == ["REQUEST", f"RECORD jht-broker-admin apply record 4 {INSTANT} web:example.com"]
+
+
+@pytest.mark.parametrize("destination", ["portal:linkedin", "web:lnkd.in"])
+@pytest.mark.parametrize("lang", LANGUAGES)
+def test_a_linkedin_position_is_never_promised_as_a_send(fake, destination, lang):
+    env, log = fake
+    env = {**env, "FAKE_SHOW_DESTINATION": destination, "FAKE_REQUEST_DESTINATION": destination}
+    code, out = in_terminal("JHT_SAY_LANG=%s; apply_host_command request 4" % lang, env, "s")
+    texts = catalog(lang)
+    assert code == 0 and "REQUEST" in calls(log)
+    for key in ("linkedin_1", "linkedin_2", "linkedin_ask"):
+        assert texts[f"wrapper.line.apply.{key}"] in out
+    assert texts["wrapper.line.apply.linkedin_done"].replace("%s", "4") in out
+    assert texts["wrapper.ps.apply_auto_send_warning_1"] not in out
+
+
+@pytest.mark.parametrize("lang", LANGUAGES)
+def test_the_warning_of_the_automatic_send_is_in_the_language_chosen(fake, lang):
+    env, _ = fake
+    _, out = in_terminal("JHT_SAY_LANG=%s; apply_host_command request 4" % lang, env, "n")
+    assert catalog(lang)["wrapper.ps.apply_auto_send_warning_1"] in out
+    assert catalog(lang)["wrapper.ps.apply_auto_send_warning_2"] in out
 
 
 def test_no_yes_no_authorisation(fake):

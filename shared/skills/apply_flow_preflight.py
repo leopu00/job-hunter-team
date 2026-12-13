@@ -9,10 +9,12 @@ try:
     from apply_flow_constants import EMAIL_CHANNEL_STATE, page_failure
     from apply_flow_errors import BlockedHuman, FlowError
     from apply_flow_models import FlowCheckpoint, FlowResult, Receipt, _DeniedVerdict
+    from apply_flow_page import is_linkedin_address
 except ImportError:
     from shared.skills.apply_flow_constants import EMAIL_CHANNEL_STATE, page_failure
     from shared.skills.apply_flow_errors import BlockedHuman, FlowError
     from shared.skills.apply_flow_models import FlowCheckpoint, FlowResult, Receipt, _DeniedVerdict
+    from shared.skills.apply_flow_page import is_linkedin_address
 
 
 class FlowPreflightMixin:
@@ -50,7 +52,7 @@ class FlowPreflightMixin:
         # A recipe that works with the user's account reads it (no sign-in in a dry run).
         self._mode = mode
 
-        if checkpoint.state == EMAIL_CHANNEL_STATE:
+        if checkpoint.state == EMAIL_CHANNEL_STATE and not is_linkedin_address(self._queue_url):
             # Detection already handed this position to the email channel; a
             # rerun must not reopen the page and "find" a form again.
             return FlowResult(EMAIL_CHANNEL_STATE, EMAIL_CHANNEL_STATE, "mailto_application")
