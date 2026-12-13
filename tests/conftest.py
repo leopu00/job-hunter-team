@@ -15,6 +15,9 @@ os.environ["LC_ALL"] = "C.UTF-8"
 os.environ["JHT_EVENT_WAKE"] = "0"
 # T325 A: no test starts the detached office/logo step of db_update (it would call Nominatim and company sites).
 os.environ["JHT_POSITION_ENRICH"] = "0"
+# The installers stop on a Mac and on Windows for now (refuse_unsupported_platform): the tests of what they do there are our
+# own tests. tests/test_installer_linux_only.py builds its environment without this.
+os.environ["JHT_ALLOW_UNSUPPORTED_PLATFORM"] = "1"
 
 
 def pytest_configure(config):

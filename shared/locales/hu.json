@@ -891,6 +891,7 @@
   "installer.wrapper_dir_bad_ancestor": "A gazdagép wrapper-mappájának egyik szülőmappája link vagy nem kanonikus: %s",
   "installer.wrapper_dir_in_mount": "A gazdagép wrapperének a konténer által írható bind mountokon kívül kell lennie: %s",
   "installer.wsl_not_supported": "Windowson a JHT-t PowerShellből telepítsd az install.ps1-gyel (lásd docs/guides/QUICKSTART.md), ne a WSL-en belülről. Semmi sem változott.",
+  "installer.platform.linux_only": "a Job Hunter Team egyelőre csak Linuxra telepíthető: a Mac és a Windows később jön. Semmi sem töltődött le és semmi sem változott, a gépen már meglévő Job Hunter Team pedig úgy marad, ahogy van.",
   "installer.runtime_not_supported": "--runtime %s: a 0.4 óta a JHT csak Podmanen fut (macOS-en egy gépen, Linuxon rootless módban). Futtasd a telepítőt --runtime nélkül.",
   "installer.mac.homebrew_missing": "A JHT a Podmant Homebrew-val telepíti, ami nincs ezen a Macen. Semmi sem változott. Telepítsd a Homebrew-t innen: https://brew.sh (egy parancs a Terminálban; kéri a Maced jelszavát), nyiss egy új Terminál-ablakot, és futtasd újra ezt a telepítőt.",
   "installer.mac.other_machine_any": "egy másik Podman-gép fut (a 'podman machine list' paranccsal megtalálod)",

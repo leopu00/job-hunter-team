@@ -70,7 +70,8 @@ param(
   [string]$SourceSha = '',
   [string]$Image = '',
   [string]$ExpectedImageDigest = '',
-  [string]$ExtrasImageDigest = ''
+  [string]$ExtrasImageDigest = '',
+  [switch]$AllowUnsupportedPlatform
 )
 
 $ErrorActionPreference = 'Stop'
@@ -418,6 +419,7 @@ function Get-InstallerTextTable {
   param([string]$Lang, [string]$Key)
   switch -CaseSensitive ("$Lang`:$Key") {
     'en:installer.check.compose_boundary' { return 'Downloaded compose does not enforce the protected runtime boundary.' }
+    'en:installer.platform.linux_only' { return 'for now Job Hunter Team installs on Linux only: installing on Mac and Windows comes later. Nothing was downloaded or changed, and a Job Hunter Team already on this computer stays as it is.' }
     'en:installer.windows.acl_failed' { return 'JHT_HOME ACL verification failed after repair: %s' }
     'en:installer.windows.agents_only_see' { return 'The agents only see:' }
     'en:installer.windows.already_user_path' { return 'already in the user PATH' }
@@ -491,6 +493,7 @@ function Get-InstallerTextTable {
     'en:installer.windows.wsl_ready' { return 'WSL is ready' }
     'en:installer.windows.your_data_stays_jht' { return 'Your data stays: ~/.jht (configuration, database, profile) and Documents\Job Hunter Team (CVs, outputs) are folders of this computer, and the new team uses them.' }
     'it:installer.check.compose_boundary' { return 'Il docker-compose.yml scaricato non applica il confine protetto del runtime.' }
+    'it:installer.platform.linux_only' { return ('per ora Job Hunter Team si installa solo su Linux: Mac e Windows arrivano pi' + [char]0x00F9 + ' avanti. Non ' + [char]0x00E8 + ' stato scaricato n' + [char]0x00E9 + ' cambiato niente, e un Job Hunter Team gi' + [char]0x00E0 + ' presente su questo computer resta com''' + [char]0x00E8 + '.') }
     'it:installer.windows.acl_failed' { return 'La verifica dei permessi (ACL) di JHT_HOME non e'' riuscita dopo la riparazione: %s' }
     'it:installer.windows.agents_only_see' { return 'Gli agenti vedono solo:' }
     'it:installer.windows.already_user_path' { return 'e'' gia'' nel PATH dell''utente' }
@@ -564,6 +567,7 @@ function Get-InstallerTextTable {
     'it:installer.windows.wsl_ready' { return 'WSL e'' pronto' }
     'it:installer.windows.your_data_stays_jht' { return 'I tuoi dati restano: ~/.jht (configurazione, database, profilo) e Documenti\Job Hunter Team (CV, risultati) sono cartelle di questo computer, e il nuovo team le usa.' }
     'hu:installer.check.compose_boundary' { return ('A let' + [char]0x00F6 + 'lt' + [char]0x00F6 + 'tt docker-compose.yml nem ' + [char]0x00E9 + 'rv' + [char]0x00E9 + 'nyes' + [char]0x00ED + 'ti a runtime v' + [char]0x00E9 + 'dett hat' + [char]0x00E1 + 'r' + [char]0x00E1 + 't.') }
+    'hu:installer.platform.linux_only' { return ('a Job Hunter Team egyel' + [char]0x0151 + 're csak Linuxra telep' + [char]0x00ED + 'thet' + [char]0x0151 + ': a Mac ' + [char]0x00E9 + 's a Windows k' + [char]0x00E9 + 's' + [char]0x0151 + 'bb j' + [char]0x00F6 + 'n. Semmi sem t' + [char]0x00F6 + 'lt' + [char]0x0151 + 'd' + [char]0x00F6 + 'tt le ' + [char]0x00E9 + 's semmi sem v' + [char]0x00E1 + 'ltozott, a g' + [char]0x00E9 + 'pen m' + [char]0x00E1 + 'r megl' + [char]0x00E9 + 'v' + [char]0x0151 + ' Job Hunter Team pedig ' + [char]0x00FA + 'gy marad, ahogy van.') }
     'hu:installer.windows.acl_failed' { return ('A JHT_HOME ACL-ellen' + [char]0x0151 + 'rz' + [char]0x00E9 + 'se a jav' + [char]0x00ED + 't' + [char]0x00E1 + 's ut' + [char]0x00E1 + 'n sem siker' + [char]0x00FC + 'lt: %s') }
     'hu:installer.windows.agents_only_see' { return ('Az ' + [char]0x00FC + 'gyn' + [char]0x00F6 + 'k' + [char]0x00F6 + 'k csak ezt l' + [char]0x00E1 + 'tj' + [char]0x00E1 + 'k:') }
     'hu:installer.windows.already_user_path' { return ('m' + [char]0x00E1 + 'r benne van a felhaszn' + [char]0x00E1 + 'l' + [char]0x00F3 + 'i PATH-ban') }
@@ -637,6 +641,7 @@ function Get-InstallerTextTable {
     'hu:installer.windows.wsl_ready' { return ('A WSL k' + [char]0x00E9 + 'sz') }
     'hu:installer.windows.your_data_stays_jht' { return ('Az adataid megmaradnak: a ~/.jht (be' + [char]0x00E1 + 'll' + [char]0x00ED + 't' + [char]0x00E1 + 's, adatb' + [char]0x00E1 + 'zis, profil) ' + [char]0x00E9 + 's a Dokumentumok\Job Hunter Team (' + [char]0x00F6 + 'n' + [char]0x00E9 + 'letrajzok, eredm' + [char]0x00E9 + 'nyek) ennek a sz' + [char]0x00E1 + 'm' + [char]0x00ED + 't' + [char]0x00F3 + 'g' + [char]0x00E9 + 'pnek a mapp' + [char]0x00E1 + 'i, ' + [char]0x00E9 + 's az ' + [char]0x00FA + 'j csapat ezeket haszn' + [char]0x00E1 + 'lja.') }
     'es:installer.check.compose_boundary' { return ('El docker-compose.yml descargado no aplica el l' + [char]0x00ED + 'mite protegido del runtime.') }
+    'es:installer.platform.linux_only' { return ('por ahora Job Hunter Team solo se instala en Linux: Mac y Windows llegar' + [char]0x00E1 + 'n m' + [char]0x00E1 + 's adelante. No se ha descargado ni cambiado nada, y el Job Hunter Team que ya est' + [char]0x00E9 + ' en este ordenador sigue como est' + [char]0x00E1 + '.') }
     'es:installer.windows.acl_failed' { return ('La verificaci' + [char]0x00F3 + 'n de la ACL de JHT_HOME ha fallado despu' + [char]0x00E9 + 's de repararla: %s') }
     'es:installer.windows.agents_only_see' { return 'Los agentes solo ven:' }
     'es:installer.windows.already_user_path' { return ('ya est' + [char]0x00E1 + ' en el PATH del usuario') }
@@ -710,6 +715,7 @@ function Get-InstallerTextTable {
     'es:installer.windows.wsl_ready' { return ('WSL est' + [char]0x00E1 + ' listo') }
     'es:installer.windows.your_data_stays_jht' { return ('Tus datos se quedan: ~/.jht (configuraci' + [char]0x00F3 + 'n, base de datos, perfil) y Documents\Job Hunter Team (CV, resultados) son carpetas de este ordenador, y el equipo nuevo las usa.') }
     'de:installer.check.compose_boundary' { return ('Die heruntergeladene docker-compose.yml setzt die gesch' + [char]0x00FC + 'tzte Grenze der Runtime nicht durch.') }
+    'de:installer.platform.linux_only' { return ('Job Hunter Team l' + [char]0x00E4 + 'sst sich vorerst nur unter Linux installieren: Mac und Windows folgen sp' + [char]0x00E4 + 'ter. Es wurde nichts heruntergeladen oder ge' + [char]0x00E4 + 'ndert, und ein Job Hunter Team, das schon auf diesem Computer ist, bleibt, wie es ist.') }
     'de:installer.windows.acl_failed' { return ('Pr' + [char]0x00FC + 'fung der ACL von JHT_HOME nach der Reparatur fehlgeschlagen: %s') }
     'de:installer.windows.agents_only_see' { return 'Die Agenten sehen nur:' }
     'de:installer.windows.already_user_path' { return 'schon im Benutzer-PATH' }
@@ -783,6 +789,7 @@ function Get-InstallerTextTable {
     'de:installer.windows.wsl_ready' { return 'WSL ist bereit' }
     'de:installer.windows.your_data_stays_jht' { return ('Deine Daten bleiben: ~/.jht (Konfiguration, Datenbank, Profil) und Documents\Job Hunter Team (Lebensl' + [char]0x00E4 + 'ufe, Ergebnisse) sind Ordner dieses Computers, und das neue Team nutzt sie.') }
     'fr:installer.check.compose_boundary' { return ('Le docker-compose.yml t' + [char]0x00E9 + 'l' + [char]0x00E9 + 'charg' + [char]0x00E9 + ' n''applique pas la fronti' + [char]0x00E8 + 're prot' + [char]0x00E9 + 'g' + [char]0x00E9 + 'e du runtime.') }
+    'fr:installer.platform.linux_only' { return ('pour l''instant, Job Hunter Team s''installe uniquement sous Linux : Mac et Windows viendront plus tard. Rien n''a ' + [char]0x00E9 + 't' + [char]0x00E9 + ' t' + [char]0x00E9 + 'l' + [char]0x00E9 + 'charg' + [char]0x00E9 + ' ni modifi' + [char]0x00E9 + ', et un Job Hunter Team d' + [char]0x00E9 + 'j' + [char]0x00E0 + ' pr' + [char]0x00E9 + 'sent sur cet ordinateur reste tel quel.') }
     'fr:installer.windows.acl_failed' { return ('' + [char]0x00C9 + 'chec de la v' + [char]0x00E9 + 'rification des ACL de JHT_HOME apr' + [char]0x00E8 + 's r' + [char]0x00E9 + 'paration : %s') }
     'fr:installer.windows.agents_only_see' { return 'Les agents ne voient que :' }
     'fr:installer.windows.already_user_path' { return ('d' + [char]0x00E9 + 'j' + [char]0x00E0 + ' dans le PATH utilisateur') }
@@ -856,6 +863,7 @@ function Get-InstallerTextTable {
     'fr:installer.windows.wsl_ready' { return ('WSL est pr' + [char]0x00EA + 't') }
     'fr:installer.windows.your_data_stays_jht' { return ('Tes donn' + [char]0x00E9 + 'es restent : ~/.jht (configuration, base de donn' + [char]0x00E9 + 'es, profil) et Documents\Job Hunter Team (CV, r' + [char]0x00E9 + 'sultats) sont des dossiers de cet ordinateur, et la nouvelle ' + [char]0x00E9 + 'quipe les utilise.') }
     'pt:installer.check.compose_boundary' { return ('O docker-compose.yml descarregado n' + [char]0x00E3 + 'o aplica a fronteira protegida do runtime.') }
+    'pt:installer.platform.linux_only' { return ('por agora o Job Hunter Team s' + [char]0x00F3 + ' se instala no Linux: Mac e Windows chegam mais tarde. N' + [char]0x00E3 + 'o foi descarregado nem alterado nada, e um Job Hunter Team que j' + [char]0x00E1 + ' esteja neste computador fica como est' + [char]0x00E1 + '.') }
     'pt:installer.windows.acl_failed' { return ('A verifica' + [char]0x00E7 + [char]0x00E3 + 'o das permiss' + [char]0x00F5 + 'es (ACL) de JHT_HOME falhou depois da repara' + [char]0x00E7 + [char]0x00E3 + 'o: %s') }
     'pt:installer.windows.agents_only_see' { return ('Os agentes s' + [char]0x00F3 + ' veem:') }
     'pt:installer.windows.already_user_path' { return ('j' + [char]0x00E1 + ' est' + [char]0x00E1 + ' no PATH do utilizador') }
@@ -2160,11 +2168,25 @@ function Test-JhtMachineOutput {
   return [Console]::IsOutputRedirected
 }
 
+# ── Linux only, for now ───────────────────────────────────────────────────
+# The public command is the same for every system, and this release was tried on Linux only: on Windows a run stops before
+# anything is read from the network, written or started, whatever is already on the computer (same code as install.sh).
+# -AllowUnsupportedPlatform, or JHT_ALLOW_UNSUPPORTED_PLATFORM=1, is for our own tests and for the release that brings Windows.
+# The sentence does not name it.
+$PlatformNotSupportedExit = 86
+function Assert-SupportedPlatform {
+  if ($AllowUnsupportedPlatform -or $env:JHT_ALLOW_UNSUPPORTED_PLATFORM -ceq '1') { return }
+  $what = Ts 'installer.platform.linux_only' 'for now Job Hunter Team installs on Linux only: installing on Mac and Windows comes later. Nothing was downloaded or changed, and a Job Hunter Team already on this computer stays as it is.'
+  if (Test-JhtMachineOutput) { [Console]::Error.WriteLine("platform_not_supported: $what") } else { Write-JhtProblem -What $what }
+  exit $PlatformNotSupportedExit
+}
+
 # ── Main ──────────────────────────────────────────────────────────────────
 if ($WindowsSupportNoticeOnly) {
   Show-WindowsSupportNotice
   exit 0
 }
+Assert-SupportedPlatform
 Show-Header
 Test-System
 Assert-NoLegacyDockerTeam

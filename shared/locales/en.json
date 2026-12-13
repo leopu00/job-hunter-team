@@ -910,6 +910,7 @@
   "installer.wrapper_dir_bad_ancestor": "Host wrapper directory has a symlinked or non-canonical ancestor: %s",
   "installer.wrapper_dir_in_mount": "Host wrapper must be outside container-writable bind mounts: %s",
   "installer.wsl_not_supported": "on Windows, install JHT from PowerShell with install.ps1 (see docs/guides/QUICKSTART.md), not from inside WSL. Nothing was changed.",
+  "installer.platform.linux_only": "for now Job Hunter Team installs on Linux only: installing on Mac and Windows comes later. Nothing was downloaded or changed, and a Job Hunter Team already on this computer stays as it is.",
   "installer.runtime_not_supported": "--runtime %s: since 0.4 JHT runs only on Podman (a machine on macOS, rootless on Linux). Run the installer without --runtime.",
   "installer.mac.homebrew_missing": "JHT installs Podman with Homebrew, which is not on this Mac. Nothing was changed. Install Homebrew from https://brew.sh (one command in Terminal; it asks for your Mac password), open a new Terminal window and run this installer again.",
   "installer.mac.other_machine_any": "another Podman machine is running (find it with 'podman machine list')",
