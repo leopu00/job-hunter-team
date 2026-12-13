@@ -658,6 +658,7 @@
   "wizard.budget.amount_prompt": "Hány dollár összesen?",
   "wizard.budget.amount_invalid": "Írj be egy nullánál nagyobb összeget dollárban, például 10 vagy 7,5.",
   "wizard.budget.daily_least": "Napi %s alatt a pénz ahhoz sem elég, hogy a csapat reggel felébredjen: írj be legalább ennyit.",
+  "wizard.budget.daily_few_scores": "Ekkora összeggel a csapat általában nem jut el a pontozásig: a nagy része a csapat felébresztésére megy el. Ettől még elmentjük.",
   "wizard.budget.amount_confirm": "%s sok a csapatnak: biztosan ennyit szeretnél?",
   "wizard.budget.day_one": "%s nap",
   "wizard.budget.day_many": "%s nap",

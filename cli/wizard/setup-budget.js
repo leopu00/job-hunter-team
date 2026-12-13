@@ -36,7 +36,8 @@ export const BUDGET_DAYS = Object.freeze([1, 3, 7, 14, 30]);
  * The choices of the budget step that the person in charge may change (JHT-T345b), in one place:
  *   recommendedDailyUsd  the answer already chosen («$10 a day, every day»), per provider; fallbackDailyUsd for the others;
  *   leastDailyUsd        the least a ceiling a day can be: at the start of the day the pace lets a quarter of it go, and below this
- *                        waking the Capitano and the first workers takes most of it: hardly a score in two days, and over the ceiling;
+ *                        the quarter does not even pay for waking the Capitano and one Scout;
+ *   fewScoresBelowUsd    below this a ceiling a day is saved with a warning: most of it goes into waking the team;
  *   halfHourUsd          what half an hour of the full team costs (measured on our benches), said next to the question;
  *   onboardingUsd        what the onboarding of the first day costs;
  *   totalProposal        what «an amount in all, for a period» proposes;
@@ -49,7 +50,8 @@ export const BUDGET_DAYS = Object.freeze([1, 3, 7, 14, 30]);
 export const BUDGET_SETUP = Object.freeze({
   recommendedDailyUsd: Object.freeze({ openai: 10, claude: 10 }),
   fallbackDailyUsd: 10,
-  leastDailyUsd: 3,
+  leastDailyUsd: 2,
+  fewScoresBelowUsd: 3,
   halfHourUsd: Object.freeze({ openai: Object.freeze([3, 5]), claude: Object.freeze([3, 5]) }),
   fallbackHalfHourUsd: Object.freeze([3, 5]),
   onboardingUsd: Object.freeze([1, 2]),
@@ -345,7 +347,10 @@ async function askDaily(prompter, { t, tf, initial = '', message = 'wizard.budge
     if (typed === '' && !required) return null;
     if (typed === '' && initial) return parseUsd(initial);
     const usd = parseUsd(typed);
-    if (usd !== null && usd >= setup.leastDailyUsd) return usd;
+    if (usd !== null && usd >= setup.leastDailyUsd) {
+      if (usd < setup.fewScoresBelowUsd) await prompter.note(t('wizard.budget.daily_few_scores'), t('wizard.budget.title'));
+      return usd;
+    }
     await prompter.note(usd === null ? t('wizard.budget.amount_invalid')
       : tf('wizard.budget.daily_least', tf('wizard.budget.money', String(setup.leastDailyUsd))), t('wizard.budget.title'));
   }

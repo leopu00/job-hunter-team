@@ -485,6 +485,7 @@ export default {
   "budget.error_pace_no_budget": "There is no budget to spread: set one with --usd and a period.",
   "budget.error_pace_no_period": "A budget with no end in time has no period to spread it over: give a period, or leave --pace out.",
   "budget.error_daily_least": "Less than ${least} a day does not even pay for waking the team up in the morning: give --daily-usd {least} or more, or none.",
+  "budget.daily_few_scores": "With this amount the team usually does not get as far as the scores: most of it goes into waking the team. It is saved all the same.",
   "budget.both_limits": "The ceiling of ${usd} a day stays: the team stops at whichever of the two it reaches first. To spend more today, raise the ceiling with: jht budget set --daily-usd <dollars>",
   "budget.error_config": "No configuration found: run jht setup first.",
   "budget.error_unreadable": "The configuration (jht.config.json) cannot be read: nothing was changed.",

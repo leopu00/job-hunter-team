@@ -31,8 +31,8 @@ test('the ceiling per day is no_quota_cap.usd, the one the brake applies; none r
   assert.deepEqual(applySet(r.config, { dailyUsd: 'none' }, { now: NOW }).config.no_quota_cap, { tokens_per_hour: 500000 });
   assert.equal('no_quota_cap' in applySet({ ...BASE, no_quota_cap: { usd: 3 } }, { dailyUsd: 'none' }, { now: NOW }).config, false);
   assert.ok(applySet(BASE, { dailyUsd: 'lots' }, { now: NOW }).error);
-  assert.match(applySet(BASE, { dailyUsd: '0.5' }, { now: NOW }).error, /--daily-usd 3 or more/, 'too little to wake the team up');
-  assert.equal(applySet(BASE, { dailyUsd: '3' }, { now: NOW }).config.no_quota_cap.usd, 3);
+  assert.match(applySet(BASE, { dailyUsd: '0.5' }, { now: NOW }).error, /--daily-usd 2 or more/, 'too little to wake the team up');
+  assert.equal(applySet(BASE, { dailyUsd: '2' }, { now: NOW }).config.no_quota_cap.usd, 2, 'a small amount is the choice of the person');
 });
 
 test('working hours of the person\'s choice, or always; days without a time are refused', () => {
@@ -111,16 +111,17 @@ function jht(b, args, lang = 'en') {
 
 test('the command: set, show in the language of the person, --json, clear; a wrong option changes nothing', () => {
   const b = box();
-  const set = jht(b, ['set', '--usd', '3', '--minutes', '15', '--daily-usd', '4'], 'it');
+  const set = jht(b, ['set', '--usd', '3', '--minutes', '15', '--daily-usd', '2'], 'it');
   assert.equal(set.status, 0, set.out);
   assert.match(set.out, /Budget: 3 \$ in tutto/);
   assert.match(set.out, /Periodo: 15 minuti dal primo lavoro della squadra/);
   assert.match(set.out, /jht budget, oppure jht team status/);
-  assert.match(set.out, /Il tetto di 4 \$ al giorno resta: .*jht budget set --daily-usd/, 'two limits at once: which one stops the team is said');
+  assert.match(set.out, /Il tetto di 2 \$ al giorno resta: .*jht budget set --daily-usd/, 'two limits at once: which one stops the team is said');
+  assert.match(set.out, /di solito non arriva ai punteggi/);
   const saved = JSON.parse(readFileSync(join(b.home, 'jht.config.json'), 'utf8'));
-  assert.deepEqual([saved.team.budget.usd, saved.team.budget.duration_minutes, saved.no_quota_cap.usd], [3, 15, 4]);
+  assert.deepEqual([saved.team.budget.usd, saved.team.budget.duration_minutes, saved.no_quota_cap.usd], [3, 15, 2]);
   const json = JSON.parse(jht(b, ['--json']).out);
-  assert.deepEqual([json.budget.usd, json.budget.starts_at, json.daily.usd, json.working_hours], [3, null, 4, null]);
+  assert.deepEqual([json.budget.usd, json.budget.starts_at, json.daily.usd, json.working_hours], [3, null, 2, null]);
   const before = readFileSync(join(b.home, 'jht.config.json'), 'utf8');
   const bad = jht(b, ['set', '--work-days', 'mon-fri']);
   assert.equal(bad.status, 1);

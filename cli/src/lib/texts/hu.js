@@ -333,6 +333,7 @@ export default {
   "budget.error_pace_no_budget": "Nincs elosztható keret: állíts be egyet a --usd-vel és egy időszakkal.",
   "budget.error_pace_no_period": "A határidő nélküli keretnek nincs időszaka, amelyre el lehetne osztani: adj meg egy időszakot, vagy hagyd el a --pace kapcsolót.",
   "budget.error_daily_least": "Napi {least} dollárnál kevesebb ahhoz sem elég, hogy a csapat reggel felébredjen: adj meg --daily-usd {least} vagy nagyobb értéket, vagy none-t.",
+  "budget.daily_few_scores": "Ekkora összeggel a csapat általában nem jut el a pontozásig: a nagy része a csapat felébresztésére megy el. Ettől még elmentjük.",
   "budget.both_limits": "A napi {usd} $ plafon megmarad: a csapat annál áll meg, amelyiket előbb éri el. Ha ma többet szeretnél költeni, emeld meg a plafont: jht budget set --daily-usd <dollár>",
   "budget.error_config": "Nem található beállítás: először futtasd a jht setup parancsot.",
   "budget.error_unreadable": "A beállítás (jht.config.json) nem olvasható: semmi sem változott.",

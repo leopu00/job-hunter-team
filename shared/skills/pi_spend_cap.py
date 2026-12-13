@@ -1430,7 +1430,8 @@ def step(api, run, notify_user=None):
         day = day_of(now)
         stop = read_stop_at(home)
         try:    # the figure and the rate of the status, the chat and the Captain's projections: never a reason to miss a look
-            write_spend_now(home, now, spent, budget, measured(home, now), stop)
+            if not _not_read(spent):    # a part of the spending is not published: the reserve of the first run waits on a stale reading
+                write_spend_now(home, now, spent, budget, measured(home, now), stop)
         except Exception as error:  # noqa: BLE001
             print("[bridge V6] WARN pi spend cap spend-now: %s" % error)
         flag = _flag(api)

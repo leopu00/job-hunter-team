@@ -292,6 +292,7 @@ export function registerBudgetCommand(program) {
       console.log(result.newBudget ? say('budget.saved') : say('budget.updated'));
       const state = budgetState(result.config, null);
       for (const line of describeState(state)) console.log(`  ${line}`);
+      if (opts.dailyUsd !== undefined && state.daily && state.daily.usd < BUDGET_SETUP.fewScoresBelowUsd) console.log(say('budget.daily_few_scores'));
       if (result.newBudget && state.daily) console.log(say('budget.both_limits', { usd: state.daily.usd }));
       console.log(say('budget.verify'));
     });

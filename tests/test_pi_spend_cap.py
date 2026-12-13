@@ -451,7 +451,7 @@ def test_the_start_of_the_period_is_not_written_on_sessions_not_all_read(tmp_pat
     bridge = Bridge(tmp_path, duration_budget(5, 600, NOON - HOUR, pace=False))
     repair = unreadable(monkeypatch, next((tmp_path / ".pi").rglob("*scout-1*/*.jsonl")))
     bridge.tick()
-    assert not start_file(tmp_path).exists()
+    assert not start_file(tmp_path).exists() and not (tmp_path / "state" / "spend-now.json").exists()
     repair()
     bridge.tick()
     assert json.loads((tmp_path / "state" / "spend-now.json").read_text(encoding="utf-8"))["spent_usd"] == 2.1

@@ -657,6 +657,7 @@
   "wizard.budget.amount_prompt": "Wie viele Dollar insgesamt?",
   "wizard.budget.amount_invalid": "Gib einen Betrag in Dollar über null ein, zum Beispiel 10 oder 7,5.",
   "wizard.budget.daily_least": "Weniger als %s pro Tag reichen nicht einmal, um das Team morgens zu wecken: Gib diesen Betrag oder mehr ein.",
+  "wizard.budget.daily_few_scores": "Mit diesem Betrag kommt das Team meist nicht bis zu den Bewertungen: Das meiste geht dafür drauf, es zu wecken. Er wird trotzdem gespeichert.",
   "wizard.budget.amount_confirm": "%s ist viel für das Team: Ist das der Betrag, den du willst?",
   "wizard.budget.day_one": "%s Tag",
   "wizard.budget.day_many": "%s Tage",

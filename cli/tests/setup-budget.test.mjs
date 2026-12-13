@@ -182,6 +182,9 @@ test('another amount a day: proposed already written, Enter keeps it, a wrong on
   const keep = await promptBudget(prompter({ [PROMPT]: 'daily_other' }), { t, tf, now: NOW, timeZone: 'UTC', provider: 'openai' });
   assert.equal(keep.dailyUsd, 10);
   const p = prompter({ [PROMPT]: 'daily_other', [en['wizard.budget.daily_amount_prompt']]: ['lots', '0.5', '4,5'] });
+  const small = prompter({ [PROMPT]: 'daily_other', [en['wizard.budget.daily_amount_prompt']]: ['2'] });
+  assert.equal((await promptBudget(small, { t, tf, now: NOW, timeZone: 'UTC', provider: 'openai' })).dailyUsd, 2);
+  assert.ok(small.asked.some((a) => a[0] === 'note' && a[1] === en['wizard.budget.daily_few_scores']), 'a small amount is kept, with a warning');
   const r = await promptBudget(p, { t, tf, now: NOW, timeZone: 'UTC', provider: 'openai' });
   assert.deepEqual([r.kind, r.dailyUsd, r.budget], ['daily', 4.5, null]);
   assert.equal(p.asked.filter((a) => a[1] === en['wizard.budget.daily_amount_prompt']).length, 3, 'not a number, then less than what wakes the team up');
