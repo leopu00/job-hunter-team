@@ -406,6 +406,54 @@ def test_brake_error_is_not_lifted_by_sessions_that_cannot_be_read(tmp_path, mon
     assert not bridge.flag.exists()
 
 
+@pytest.mark.parametrize("why", ["eur", "pace"])
+def test_no_pause_is_lifted_by_sessions_that_cannot_be_read(tmp_path, monkeypatch, why):
+    """Sessions that cannot be read summed to 0 $, «back under the ceiling», and the team started again past it."""
+    pi_calls(tmp_path, [(NOON - 600, 25.0 if why == "eur" else 9.0, 100)], agent="scout-1")
+    bridge = Bridge(tmp_path, {"no_quota_cap": EUR} if why == "eur" else budget(20, NOON - HOUR, NOON + 23 * HOUR, pace=True))
+    state: dict = {}
+    bridge.tick(state=state)
+    assert flag_record(bridge)["why"] == why
+    unreadable(monkeypatch, tmp_path / ".pi" / "agent" / "sessions")
+    bridge.clock["now"] += 60
+    bridge.tick(state=state)
+    assert flag_record(bridge)["why"] == why and bridge.esc == 1
+
+
+def test_the_start_of_the_period_is_not_written_on_sessions_not_all_read(tmp_path, monkeypatch):
+    pi_calls(tmp_path, [(NOON - 1200, 2.0, 100)], agent="scout-1")
+    pi_calls(tmp_path, [(NOON - 300, 0.1, 100)], agent="scout-2")
+    bridge = Bridge(tmp_path, duration_budget(5, 600, NOON - HOUR, pace=False))
+    repair = unreadable(monkeypatch, next((tmp_path / ".pi").rglob("*scout-1*/*.jsonl")))
+    bridge.tick()
+    assert not start_file(tmp_path).exists()
+    repair()
+    bridge.tick()
+    assert json.loads((tmp_path / "state" / "spend-now.json").read_text(encoding="utf-8"))["spent_usd"] == 2.1
+
+
+def test_the_override_of_the_person_holds_in_the_fallback_and_over_brake_error(tmp_path, monkeypatch):
+    pi_calls(tmp_path, [(NOON - 600, 25.0, 100)], agent="scout-1")
+    state: dict = {}
+    bridge = paused_by_an_unreadable_config(tmp_path, {"no_quota_cap": EUR}, state)
+    unreadable(monkeypatch, tmp_path / ".pi" / "agent" / "sessions")
+    bridge.tick(state=state, burn_intent=True)
+    assert not bridge.flag.exists()
+    bridge.api._read_config_json = lambda: (_ for _ in ()).throw(OSError("unreadable"))
+    bridge.tick(state=state, burn_intent=True)
+    assert not bridge.flag.exists() and bridge.esc == 1
+
+
+def test_brake_error_wakes_by_stages_with_a_budget(tmp_path, monkeypatch):
+    woken = []
+    monkeypatch.setattr(cap, "_wake_the_team", lambda *a, stage=None, **k: woken.append(stage) or [])
+    pi_calls(tmp_path, [(NOON - 600, 0.1, 100)], agent="scout-1")
+    state: dict = {}
+    bridge = paused_by_an_unreadable_config(tmp_path, duration_budget(5, 600, NOON - HOUR), state)
+    bridge.tick(state=state)
+    assert not bridge.flag.exists() and isinstance(woken[0], cap.Stage)
+
+
 def test_the_fallback_stops_the_team_when_the_sessions_cannot_be_read(tmp_path, monkeypatch):
     pi_calls(tmp_path, [(NOON - 600, 1.0, 100)], agent="scout-1")
     bridge = Bridge(tmp_path, duration_budget(5, 600, NOON - HOUR, pace=False))

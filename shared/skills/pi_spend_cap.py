@@ -1156,12 +1156,17 @@ def _quota_mode(run):
     return None
 
 
+def _not_read(spent):
+    """What of the sessions this look could not read, or None: the figures are then a part of the spending."""
+    return "sessions not read: %s" % spent["unread"][0] if spent.get("unread") else None
+
+
 def _not_judged(run, config, budget, spent):
     """Why this look cannot say the team is under its limits, or None when it can: the sessions were really read, the spending of the
     budget was reckoned and the ceiling of the day was judged. The one condition that lifts a `brake_error` pause, and the one whose
     absence raises it (JHT-T345b): «no exception» is not «everything was read»."""
-    if spent.get("unread"):
-        return "sessions not read: %s" % spent["unread"][0]
+    if _not_read(spent):
+        return _not_read(spent)
     team = config.get("team") if isinstance(config, dict) else None
     if budget is None and isinstance(team, dict) and team.get("budget"):
         return "the budget of the config is not readable"
@@ -1197,7 +1202,7 @@ def _resume(api, run, day, notify_user, ctx=None):
     # the gate is open (the flag is gone) BEFORE anyone is told to work: the order of the standby too
     stage, names = None, list(flag.get("sessions") or [])
     home, moment = home_of(api), api.time.time()
-    if ctx is not None and was in ("budget", "period", "pace") and ctx.get("budget") is not None:
+    if ctx is not None and was in ("budget", "period", "pace", "brake_error") and ctx.get("budget") is not None:
         # by stages, the same for the lift of the pace and the unblock of a new budget (giro Linux, retest of the brake: seven Sonnet
         # sessions woken together spent 1.90 $ against a line of 1.04): the ones whose reload fits under the line, the Scouts first
         live = []
@@ -1381,7 +1386,10 @@ def step(api, run, notify_user=None):
                 print("[bridge V6] WARN pi spend cap budget notice: %s" % error)
         spent = spend(home, now, budget["counts_from"] if budget else None, budget["starts"] if budget else None)
         # only a budget of a duration has a period to start: one with no end (no_period) or with dates has none (JHT-T345b)
-        if budget is not None and budget["starts"] is None and budget.get("duration") and spent["first_worker"] is not None:
+        # nor is one written on sessions not all read: the first call seen may not be the first one, and the start is for good
+        if _not_read(spent):
+            print("[bridge V6] WARN pi spend cap: the spending is counted only in part (%s)" % _not_read(spent))
+        elif budget is not None and budget["starts"] is None and budget.get("duration") and spent["first_worker"] is not None:
             budget = _start(home, budget, spent["first_worker"], run, api, spent.get("before_start") or 0.0)
         day = datetime.fromtimestamp(now).strftime("%Y-%m-%d")
         stop = read_stop_at(home)
@@ -1419,8 +1427,10 @@ def step(api, run, notify_user=None):
                        or (flag.get("pi_spend_cap") or {}).get("why") in ("stop_at", "brake_error")) and not _held_by_the_budget(flag, budget):
             # Lifted only by a tick that looked: without a budget and before the no-quota mode is declared (the first tick
             # of a bridge started again) the ceilings were not read, and «nothing to stop» is not «back under».
-            blind = _not_judged(run, config, budget, spent) if (flag.get("pi_spend_cap") or {}).get("why") == "brake_error" else None
-            if blind:
+            # No pause lifts on sessions that were not read: they look like sessions that spent nothing.
+            blind = (_not_judged(run, config, budget, spent) if (flag.get("pi_spend_cap") or {}).get("why") == "brake_error"
+                     else _not_read(spent))
+            if blind and not run._bi_on:
                 print("[bridge V6] %s PI-SPEND-CEILING still paused: %s" % (run.now_h, blind))
             else:
                 _resume(api, run, day, notify_user, ctx)
@@ -1443,7 +1453,10 @@ def step(api, run, notify_user=None):
 def _fallback(api, run, notify_user=None):
     """A look that failed half way (JHT-T345b): the budget and the ceilings a day are judged all the same, on the same figure as the
     look (judged_cost: the onboarding is not the work), and a halt they ask for is raised. A failure here too, or limits that cannot
-    be judged (_not_judged), stops the team: a brake that cannot judge its ceilings never leaves the team running past them."""
+    be judged (_not_judged), stops the team: a brake that cannot judge its ceilings never leaves the team running past them. The
+    person's override (burn intent) holds here as in the look."""
+    if run._bi_on:
+        return
     try:
         notify_user = notify_user or quota_data._notify_user
         now = api.time.time()
