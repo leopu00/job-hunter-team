@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -24,6 +24,10 @@ function sandbox() {
 fs.appendFileSync(${JSON.stringify(box.calls)}, args + '\\n');
 if (args === 'team start') fs.rmSync(${JSON.stringify(join(box.home, FIRST_START))}, { force: true });
 `);
+  // the agents that are on: one name per line of the file `sessions`
+  mkdirSync(join(root, 'bin'));
+  writeFileSync(join(root, 'bin', 'tmux'), `#!/bin/sh\ncat '${join(root, 'sessions')}' 2>/dev/null\n`);
+  chmodSync(join(root, 'bin', 'tmux'), 0o755);
   // the ChatGPT sign-in: FAKE_LOGIN=ok leaves the file Pi leaves, anything else ends without one
   const login = `import fs from 'node:fs'; import { join } from 'node:path';
 export async function loginChatGpt() {
@@ -77,7 +81,7 @@ function savedTeam(box, provider, access, extra = {}) {
 function run(driver, box, env) {
   writeFileSync(box.calls, '');
   const r = spawnSync(process.execPath, [driver], {
-    env: { PATH: `${dirname(process.execPath)}:/usr/bin:/bin`, HOME: box.root, JHT_HOME: box.home, JHT_DEPS_PREFIX: box.deps, JHT_NODE_ENTRY: box.fake,
+    env: { PATH: `${join(box.root, 'bin')}:${dirname(process.execPath)}:/usr/bin:/bin`, HOME: box.root, JHT_HOME: box.home, JHT_DEPS_PREFIX: box.deps, JHT_NODE_ENTRY: box.fake,
       LANG: 'en_US.UTF-8', NO_COLOR: '1', ...env },
     encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 60_000,
   });
@@ -127,14 +131,22 @@ test('a team the person stopped is not started by a setup that keeps the values'
   assert.deepEqual(teamCalls(setup(box, ['keep']).calls), []);
 });
 
-test('jht login chatgpt says how to start a team that has never started, and only then', () => {
+test('jht login chatgpt ends with the command that starts the team, whenever the team is not running', () => {
   const box = sandbox();
+  const flag = join(box.home, FIRST_START);
+  const says = (env = { FAKE_LOGIN: 'ok' }) => /jht team start/.test(run(box.loginDriver, box, env).r.stdout);
   savedTeam(box, 'openai', 'subscription');
-  writeFileSync(join(box.home, FIRST_START), 'initial-setup\n');
-  assert.match(run(box.loginDriver, box, { FAKE_LOGIN: 'ok' }).r.stdout, /jht team start/);
-  assert.doesNotMatch(run(box.loginDriver, box, {}).r.stdout, /jht team start/, 'not after a sign-in that failed');
+  writeFileSync(flag, 'initial-setup\n');
+  assert.equal(says(), true, 'a first sign-in that works, after a setup that stopped at it');
+  assert.equal(says({}), false, 'not after a sign-in that failed');
   writeFileSync(join(box.home, '.setup-open.flag'), '');
-  assert.doesNotMatch(run(box.loginDriver, box, { FAKE_LOGIN: 'ok' }).r.stdout, /jht team start/, 'the setup that is open starts it');
+  assert.equal(says(), true, 'the mark of a setup closed half-way does not silence it');
+  writeFileSync(join(box.root, 'sessions'), 'JHT-ASSISTENTE\n');
+  assert.equal(says(), true, 'the Assistente alone, before the first start, is not the team');
+  rmSync(flag);
+  assert.equal(says(), false, 'a team that runs needs nothing');
+  writeFileSync(join(box.root, 'sessions'), '');
+  assert.equal(says(), true, 'no flag, and nobody is on');
 });
 
 test('from the key to the subscription of the same provider, the running agents are stopped and start on the new access', () => {

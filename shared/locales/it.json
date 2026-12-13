@@ -1564,7 +1564,7 @@
   "chatgpt_login.invalid_redirect": "URL di reindirizzamento non valido. Incolla l’indirizzo completo della finestra di accesso a ChatGPT.",
   "chatgpt_login.device_unavailable": "L’accesso con codice dispositivo non è disponibile. Continua con il link di ChatGPT nel browser.",
   "chatgpt_login.success": "Accesso a ChatGPT completato.",
-  "chatgpt_login.start_next": "La squadra non è ancora partita. Avviala con: jht team start",
+  "chatgpt_login.start_next": "La squadra non è in funzione. Avviala con: jht team start",
   "chatgpt_login.cancelled": "Accesso a ChatGPT annullato. Riprova con jht login chatgpt.",
   "chatgpt_login.failed": "Accesso a ChatGPT non riuscito. Riprova con jht login chatgpt.",
   "chatgpt_login.model": "Modello: %s",

@@ -3,7 +3,7 @@
  * stopped behind `.team-halted.flag` and the container does not start it. The flag that a first installation makes by itself
  * («initial-setup», the team waits for the setup) is not the person's stop and has its own way out: `jht setup`.
  */
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const INITIAL_SETUP = /^initial-setup\b/;
@@ -24,4 +24,9 @@ export function teamNeverStarted(home) {
   } catch {
     return false;
   }
+}
+
+/** True while any of the two flags holds the team back. */
+export function teamHalted(home) {
+  return existsSync(join(home, '.team-halted.flag'));
 }

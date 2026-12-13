@@ -1565,7 +1565,7 @@
   "chatgpt_login.invalid_redirect": "Érvénytelen átirányítási URL. Illeszd be a ChatGPT bejelentkezési ablakának teljes címét.",
   "chatgpt_login.device_unavailable": "Az eszközkódos bejelentkezés nem érhető el. Folytasd a ChatGPT hivatkozásával a böngészőben.",
   "chatgpt_login.success": "A ChatGPT-bejelentkezés kész.",
-  "chatgpt_login.start_next": "A csapat még nem indult el. Indítsd el ezzel: jht team start",
+  "chatgpt_login.start_next": "A csapat nem fut. Indítsd el ezzel: jht team start",
   "chatgpt_login.cancelled": "A ChatGPT-bejelentkezés megszakítva. Újrapróbálás: jht login chatgpt.",
   "chatgpt_login.failed": "A ChatGPT-bejelentkezés sikertelen. Újrapróbálás: jht login chatgpt.",
   "chatgpt_login.model": "Modell: %s",

@@ -1564,7 +1564,7 @@
   "chatgpt_login.invalid_redirect": "Invalid redirect URL. Paste the complete address from the ChatGPT sign-in window.",
   "chatgpt_login.device_unavailable": "Device sign-in is unavailable. Continue with the ChatGPT browser link.",
   "chatgpt_login.success": "ChatGPT sign-in complete.",
-  "chatgpt_login.start_next": "The team has not started yet. Start it with: jht team start",
+  "chatgpt_login.start_next": "The team is not running. Start it with: jht team start",
   "chatgpt_login.cancelled": "ChatGPT sign-in cancelled. Run jht login chatgpt to retry.",
   "chatgpt_login.failed": "ChatGPT sign-in failed. Run jht login chatgpt to retry.",
   "chatgpt_login.model": "Model: %s",

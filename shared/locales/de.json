@@ -1564,7 +1564,7 @@
   "chatgpt_login.invalid_redirect": "Ungültige Weiterleitungs-URL. Füge die vollständige Adresse aus dem ChatGPT-Anmeldefenster ein.",
   "chatgpt_login.device_unavailable": "Die Anmeldung mit Gerätecode ist nicht verfügbar. Nutze den ChatGPT-Link im Browser.",
   "chatgpt_login.success": "ChatGPT-Anmeldung abgeschlossen.",
-  "chatgpt_login.start_next": "Das Team ist noch nicht gestartet. Starte es mit: jht team start",
+  "chatgpt_login.start_next": "Das Team läuft nicht. Starte es mit: jht team start",
   "chatgpt_login.cancelled": "ChatGPT-Anmeldung abgebrochen. Erneut versuchen: jht login chatgpt.",
   "chatgpt_login.failed": "ChatGPT-Anmeldung fehlgeschlagen. Erneut versuchen: jht login chatgpt.",
   "chatgpt_login.model": "Modell: %s",

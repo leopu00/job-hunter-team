@@ -1564,7 +1564,7 @@
   "chatgpt_login.invalid_redirect": "URL de redirection non valide. Collez l’adresse complète de la fenêtre de connexion à ChatGPT.",
   "chatgpt_login.device_unavailable": "La connexion par code d’appareil est indisponible. Continuez avec le lien ChatGPT dans le navigateur.",
   "chatgpt_login.success": "Connexion à ChatGPT terminée.",
-  "chatgpt_login.start_next": "L'équipe n'a pas encore démarré. Démarre-la avec : jht team start",
+  "chatgpt_login.start_next": "L'équipe n'est pas en marche. Démarre-la avec : jht team start",
   "chatgpt_login.cancelled": "Connexion à ChatGPT annulée. Réessayez avec jht login chatgpt.",
   "chatgpt_login.failed": "Échec de la connexion à ChatGPT. Réessayez avec jht login chatgpt.",
   "chatgpt_login.model": "Modèle : %s",
