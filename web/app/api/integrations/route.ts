@@ -76,6 +76,29 @@ function checkEnvOrCred(
   return { status: "disconnected", detail: null, last_sync: null };
 }
 
+/**
+ * L'accesso fatto a mano con `jht linkedin login`: serve solo a leggere gli annunci (linkedin_check.py). JHT non si
+ * candida mai su LinkedIn e non usa né email né password: una vecchia `credentials/linkedin.json` qui non conta.
+ */
+function checkLinkedInSession(): Omit<
+  Integration,
+  "id" | "name" | "description"
+> {
+  const profile = path.join(JHT, "secrets", "linkedin-profile", "Default");
+  for (const cookies of [
+    path.join(profile, "Network", "Cookies"),
+    path.join(profile, "Cookies"),
+  ]) {
+    if (fs.existsSync(cookies))
+      return {
+        status: "configured",
+        detail: "sessione del browser",
+        last_sync: modTime(cookies),
+      };
+  }
+  return { status: "disconnected", detail: null, last_sync: null };
+}
+
 export async function GET() {
   // Non restituisce segreti, ma dice quali esistono, con che nome di file e
   // quale variabile d'ambiente: è la mappa di dove cercarli.
@@ -101,12 +124,9 @@ export async function GET() {
     {
       id: "linkedin",
       name: "LinkedIn",
-      description: "Ricerca posizioni e candidature automatiche",
-      ...checkEnvOrCred(
-        ["LINKEDIN_EMAIL", "LINKEDIN_PASS"],
-        ["linkedin_cookies.json", "linkedin.json"],
-        "LinkedIn",
-      ),
+      description:
+        "Ricerca e lettura degli annunci; la candidatura la invii sempre tu",
+      ...checkLinkedInSession(),
     },
     {
       id: "gmail",
