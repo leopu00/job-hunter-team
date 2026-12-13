@@ -27,6 +27,8 @@ import { localTimeZone } from '../../lib/local-tz.js';
 import { say, textLanguage } from '../../lib/texts.js';
 import { agentTitle } from '../../../../shared/i18n/role-names.js';
 import { toolsSwitch } from '../../lib/tools-switch.js';
+import { createPasteCollector, documentOnTheComputer, markPastes, pastedFileName } from '../../lib/pasted-text.js';
+import { uploadBytesToTeam } from '../artifacts.js';
 
 // Escape per passare il messaggio dentro single-quote bash:
 //   ' -> '\''   $ -> \$   ` -> \`
@@ -70,6 +72,17 @@ const SEND_ERRORS = {
   4: 'agent is busy with a long turn — try again shortly',
   5: 'agent is stuck: the message reached the prompt but was not processed',
 };
+
+/** Why a message did not leave, in the person's language; what the transport said itself when the reason is none of these. */
+function sendFailure(r) {
+  switch (r.code) {
+    case 2: return say('chat.send.inactive');
+    case 3: return say('chat.send.blocked');
+    case 4: return say('chat.send.busy');
+    case 5: return say('chat.send.stuck');
+    default: return (r.error || '').split('\n')[0];
+  }
+}
 
 /**
  * The person writes from the terminal: the agent reads `[@utente -> @<agent>] [CLI] <text>`, its own marker, apart from
@@ -191,12 +204,15 @@ export async function waitForFreePane({
  * asked: a line typed while the chat waits for the reply, or for the agent to be free, was dropped without a word (B1
  * of the Linux CLI ritest, 02/11: the second and third messages never left). Here every line is kept, in order, and
  * handed out when the loop asks for the next one. `null` is the end of the input.
+ * `take` turns a line into what is handed out: null keeps it back (it is a piece of a paste, pasted-text.js).
  */
-export function createLineQueue(rl) {
+export function createLineQueue(rl, { take = (line) => line } = {}) {
   const lines = [];
   const waiting = [];
   let closed = false;
-  rl.on('line', (line) => {
+  rl.on('line', (typed) => {
+    const line = take(typed);
+    if (line === null) return;
     const waiter = waiting.shift();
     if (waiter) waiter(line); else lines.push(line);
   });
@@ -467,7 +483,8 @@ export function sendAction(agentArg, message) {
 // container), until something the agent wrote comes back. The chat that the wrapper brings back after the restart
 // (JHT_TEAM_CHAT_RESUMED=1) asks it again, once, when nothing came after it.
 const ASKED_MAX_AGE_S = 30 * 60;
-const ASKED_MAX_CHARS = 1000;   // the longest message the chat sends
+const MESSAGE_MAX_CHARS = 1000;   // the longest message the chat sends
+const ASKED_MAX_CHARS = MESSAGE_MAX_CHARS;
 
 function askedFile(agent, home) {
   return join(home, 'state', `chat-asked-${String(agent).replace(/[^a-z0-9-]/gi, '')}.json`);
@@ -601,7 +618,15 @@ export async function chatAction(agentArg, options = {}) {
   }
 
   const rl = createInterface({ input, output, terminal: true });
-  const typedLines = createLineQueue(rl);
+  const pastes = createPasteCollector(input, {
+    onPasted: (ended) => {
+      output.write('\r\x1b[K');
+      console.log(c.dim(`  ${say('chat.repl.pasted', { n: ended + (rl.line ? 1 : 0) })}`));
+      rl.prompt(true);
+    },
+  });
+  const typedLines = createLineQueue(rl, { take: pastes.take });
+  const unmarkPastes = markPastes(output);
   console.log('');
   const language = textLanguage();
   console.log(c.bold(say('chat.header.title', { session: agentTitle(session, language) }, language))
@@ -667,13 +692,14 @@ export async function chatAction(agentArg, options = {}) {
       onWait: () => console.log(c.dim(`  ${say('chat.repl.busy')}`)),
     });
     if (!free) {
-      console.log(c.red('  Your message was NOT sent: the agent is still busy after 3 minutes.'));
-      console.log(c.dim(`  Send it again when it has answered (/read shows the answer). Your text: ${msg.length > 80 ? msg.slice(0, 80) + '…' : msg}`));
+      console.log(c.red(`  ${say('chat.repl.still_busy')}`));
+      console.log(c.dim(`  ${say('chat.repl.still_busy_fix', { text: msg.length > 80 ? msg.slice(0, 80) + '…' : msg })}`));
       return false;
     }
     const r = sendMessage(session, msg, { fromPerson: true });
     if (!r.ok) {
-      console.log(c.red(`  : Failed sending: ${(r.error || '').split('\n')[0]}`));
+      console.log(c.red(`  ${say('chat.repl.send_failed', { why: sendFailure(r) })}`));
+      if (r.code === 3 || r.code === 5) console.log(c.dim(`  ${say('chat.repl.send_failed_fix', { agent: String(agentArg).toLowerCase() })}`));
       return false;
     }
     if (agent) rememberAsked(agent, msg);
@@ -692,6 +718,18 @@ export async function chatAction(agentArg, options = {}) {
     return true;
   };
 
+  // A text longer than a message (a pasted CV) does not go through the agent's prompt: it becomes a document of the person's, and
+  // the agent is told where it is.
+  const handOver = async (text) => {
+    const saved = uploadBytesToTeam(pastedFileName(), Buffer.from(`${text.replace(CONTROLS, '')}\n`, 'utf8'));
+    if (!saved.ok) {
+      console.log(c.red(`  ${say('chat.repl.text_not_saved')}`));
+      return;
+    }
+    console.log(c.dim(`  ${say('chat.repl.text_saved', { path: documentOnTheComputer(saved.parsed.path) })}`));
+    await ask(say('chat.repl.text_in_file', { n: text.length, path: saved.parsed.path }));
+  };
+
   try {
     if (lost) {
       console.log(c.dim(`  ${say('chat.repl.asked_again', { text: lost.length > 80 ? lost.slice(0, 80) + '…' : lost }, language)}`));
@@ -705,8 +743,11 @@ export async function chatAction(agentArg, options = {}) {
       const line = await next;
       if (line === null) break;
       restart.sent();
-      const msg = line.trim();
-      if (!msg) continue;
+      const text = line.trim();
+      if (!text) continue;
+      if (text.length > MESSAGE_MAX_CHARS) { await handOver(text); continue; }
+      // a short text of several lines is one message: the agent's prompt takes one line
+      const msg = text.split(/\s*\n\s*/).join(' ');
       if (msg === '/exit' || msg === '/quit') break;
       if (msg === '/pane') { showPane(30); continue; }
       if (msg === '/read') {
@@ -721,10 +762,6 @@ export async function chatAction(agentArg, options = {}) {
         continue;
       }
       if (msg === '/clear') { console.clear(); continue; }
-      if (msg.length > 1000) {
-        console.log(c.red('  Message too long (max 1000 characters)'));
-        continue;
-      }
       const typed = answerTyped(session, msg, { usingContainer: usingContainer() });
       if (typed.result !== 'chat') {
         const said = describeAnswer(typed);
@@ -738,6 +775,7 @@ export async function chatAction(agentArg, options = {}) {
     if (restartTimer) clearInterval(restartTimer);
     // a chat the person closes leaves nothing; one the switch of the tools ends keeps the line for the chat that comes back
     if (!toolsSwitch()) restart.sent();
+    unmarkPastes();
     rl.close();
     console.log(c.dim(`  ${say('chat.repl.closed')}`));
   }
