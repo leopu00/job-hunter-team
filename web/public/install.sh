@@ -459,6 +459,7 @@ ts_table() {
     en:installer.enabling_linger) printf '%s' 'Enabling linger for %s...' ;;
     en:installer.existing_podman_machine_has) printf '%s' 'Existing Podman machine '\''%s'\'' has resources '\''%s'\''; JHT recommends %s CPU, %s MiB RAM and %s GiB disk. The existing machine was not changed.' ;;
     en:installer.extras_image_pinned_ghcr) printf '%s' 'extras image pinned: ghcr.io/leopu00/jht@%s (pulled when a tool is asked for)' ;;
+    en:installer.folder_not_writable) printf '%s' 'the folder %s cannot be written by this user: check who it belongs to, then run this installer again.' ;;
     en:installer.giving_subordinate_uid_gid) printf '%s' 'Giving %s the subordinate uid/gid range %s-%s...' ;;
     en:installer.helper_download_failed) printf '%s' '%s download or validation failed: %s/scripts/%s' ;;
     en:installer.host_file_tmp_failed) printf '%s' 'cannot create a temporary file in %s: not writing %s' ;;
@@ -522,6 +523,7 @@ ts_table() {
     en:installer.podman.compose_not_downloaded) printf '%s' 'the podman-compose that JHT uses could not be downloaded. Check the connection and run this installer again.' ;;
     en:installer.podman.distribution_too_old) printf '%s' 'this distribution would install %s %s, and Job Hunter Team 0.4.0 needs %s %s or later: nothing was installed. Distributions it runs on: Ubuntu 24.04 and 26.04 LTS, Debian 13, Fedora 43 or later.' ;;
     en:installer.podman.dnf_failed) printf '%s' 'dnf install%s failed (dnf removes nothing: a conflict with an installed package stops it). To see why, run: sudo dnf install%s' ;;
+    en:installer.podman.folders_of_another_user) printf '%s' 'these folders of yours belong to another user of this computer:%s. JHT 0.3 on Docker had given them to its container. Your data is all there and nothing was changed. To have them back, run: sudo chown -R %s%s  Then run this installer again.' ;;
     en:installer.podman.info_fails) printf '%s' ''\''podman info'\'' fails for %s, so the rootless storage or runtime is not ready. Run it by hand to see why.' ;;
     en:installer.podman.linger_failed) printf '%s' 'loginctl enable-linger %s failed.' ;;
     en:installer.podman.linger_missing) printf '%s' 'the containers of %s would stop when the session ends. Ask the administrator of this server to run, as root: loginctl enable-linger %s' ;;
@@ -620,6 +622,7 @@ ts_table() {
     it:installer.enabling_linger) printf '%s' 'Attivo il linger per %s...' ;;
     it:installer.existing_podman_machine_has) printf '%s' 'La macchina Podman '\''%s'\'' che c'\''e'\'' gia'\'' ha le risorse '\''%s'\''; JHT consiglia %s CPU, %s MiB di RAM e %s GiB di disco. La macchina non e'\'' stata cambiata.' ;;
     it:installer.extras_image_pinned_ghcr) printf '%s' 'immagine extras fissata: ghcr.io/leopu00/jht@%s (si scarica quando serve uno strumento)' ;;
+    it:installer.folder_not_writable) printf '%s' 'questo utente non puo'\'' scrivere nella cartella %s: controlla di chi e'\'', poi rilancia questo installer.' ;;
     it:installer.giving_subordinate_uid_gid) printf '%s' 'Assegno a %s l'\''intervallo di uid/gid subordinati %s-%s...' ;;
     it:installer.helper_download_failed) printf '%s' 'download o verifica di %s non riusciti: %s/scripts/%s' ;;
     it:installer.host_file_tmp_failed) printf '%s' 'non riesco a creare un file temporaneo in %s: non scrivo %s' ;;
@@ -683,6 +686,7 @@ ts_table() {
     it:installer.podman.compose_not_downloaded) printf '%s' 'non sono riuscito a scaricare il podman-compose che JHT usa. Controlla la connessione e rilancia questo installer.' ;;
     it:installer.podman.distribution_too_old) printf '%s' 'questa distribuzione installerebbe %s %s, ma Job Hunter Team 0.4.0 vuole %s %s o successivo: non ho installato niente. Distribuzioni su cui funziona: Ubuntu 24.04 e 26.04 LTS, Debian 13, Fedora 43 o successive.' ;;
     it:installer.podman.dnf_failed) printf '%s' 'dnf install%s non e'\'' riuscito (dnf non toglie niente: lo ferma un conflitto con un pacchetto installato). Per vedere perche'\'', lancia: sudo dnf install%s' ;;
+    it:installer.podman.folders_of_another_user) printf '%s' 'queste tue cartelle risultano di un altro utente del computer:%s. JHT 0.3 su Docker le aveva date al suo container. I tuoi dati ci sono tutti e non ho cambiato niente. Per riaverle, lancia: sudo chown -R %s%s  Poi rilancia questo installer.' ;;
     it:installer.podman.info_fails) printf '%s' ''\''podman info'\'' non riesce per %s, quindi lo spazio o il runtime rootless non sono pronti. Lancialo a mano per vedere perche'\''.' ;;
     it:installer.podman.linger_failed) printf '%s' 'loginctl enable-linger %s non e'\'' riuscito.' ;;
     it:installer.podman.linger_missing) printf '%s' 'i container di %s si fermerebbero alla fine della sessione. Chiedi all'\''amministratore di questo server di lanciare, come root: loginctl enable-linger %s' ;;
@@ -781,6 +785,7 @@ ts_table() {
     hu:installer.enabling_linger) printf '%s' 'A linger bekapcsolása ehhez: %s...' ;;
     hu:installer.existing_podman_machine_has) printf '%s' 'A meglévő '\''%s'\'' Podman-gép erőforrásai: '\''%s'\''; a JHT %s CPU-t, %s MiB RAM-ot és %s GiB lemezt javasol. A meglévő gép nem változott.' ;;
     hu:installer.extras_image_pinned_ghcr) printf '%s' 'rögzített kiegészítő kép: ghcr.io/leopu00/jht@%s (akkor töltődik le, amikor egy eszközt kérnek)' ;;
+    hu:installer.folder_not_writable) printf '%s' 'ez a felhasználó nem írhat ebbe a mappába: %s. Nézd meg, kihez tartozik, majd futtasd újra ezt a telepítőt.' ;;
     hu:installer.giving_subordinate_uid_gid) printf '%s' 'Alárendelt uid/gid tartományt adok ennek: %s, %s-%s...' ;;
     hu:installer.helper_download_failed) printf '%s' 'a(z) %s letöltése vagy ellenőrzése nem sikerült: %s/scripts/%s' ;;
     hu:installer.host_file_tmp_failed) printf '%s' 'nem tudok ideiglenes fájlt létrehozni itt: %s; a(z) %s nem lesz megírva' ;;
@@ -844,6 +849,7 @@ ts_table() {
     hu:installer.podman.compose_not_downloaded) printf '%s' 'nem sikerült letölteni a podman-compose-t, amelyet a JHT használ. Ellenőrizd a kapcsolatot, és futtasd újra ezt a telepítőt.' ;;
     hu:installer.podman.distribution_too_old) printf '%s' 'ez a disztribúció ezt telepítené: %s %s, a Job Hunter Team 0.4.0-nak pedig %s %s vagy újabb kell: semmi sem lett telepítve. Disztribúciók, amelyeken működik: Ubuntu 24.04 és 26.04 LTS, Debian 13, Fedora 43 vagy újabb.' ;;
     hu:installer.podman.dnf_failed) printf '%s' 'a dnf install%s nem sikerült (a dnf semmit sem távolít el: egy telepített csomaggal való ütközés megállítja). Hogy lásd, miért, futtasd: sudo dnf install%s' ;;
+    hu:installer.podman.folders_of_another_user) printf '%s' 'ezek a mappáid a számítógép egy másik felhasználójához tartoznak:%s. A Dockeren futó JHT 0.3 a saját konténerének adta őket. Az adataid mind megvannak, és semmi sem változott. A visszavételükhöz futtasd: sudo chown -R %s%s  Utána futtasd újra ezt a telepítőt.' ;;
     hu:installer.podman.info_fails) printf '%s' 'a '\''podman info'\'' hibát ad ennek: %s, tehát a rootless tárhely vagy futtatókörnyezet nincs kész. Futtasd kézzel, hogy lásd, miért.' ;;
     hu:installer.podman.linger_failed) printf '%s' 'a loginctl enable-linger %s nem sikerült.' ;;
     hu:installer.podman.linger_missing) printf '%s' 'a(z) %s konténerei leállnának a munkamenet végén. Kérd meg a szerver rendszergazdáját, hogy futtassa rootként: loginctl enable-linger %s' ;;
@@ -942,6 +948,7 @@ ts_table() {
     es:installer.enabling_linger) printf '%s' 'Activando el linger para %s...' ;;
     es:installer.existing_podman_machine_has) printf '%s' 'La máquina Podman '\''%s'\'' que ya existe tiene los recursos '\''%s'\''; JHT recomienda %s CPU, %s MiB de RAM y %s GiB de disco. No se ha cambiado la máquina.' ;;
     es:installer.extras_image_pinned_ghcr) printf '%s' 'imagen extras fijada: ghcr.io/leopu00/jht@%s (se descarga cuando se pide una herramienta)' ;;
+    es:installer.folder_not_writable) printf '%s' 'este usuario no puede escribir en la carpeta %s: comprueba de quién es y vuelve a ejecutar este instalador.' ;;
     es:installer.giving_subordinate_uid_gid) printf '%s' 'Asignando a %s el rango de uid/gid subordinados %s-%s...' ;;
     es:installer.helper_download_failed) printf '%s' 'la descarga o la verificación de %s ha fallado: %s/scripts/%s' ;;
     es:installer.host_file_tmp_failed) printf '%s' 'no puedo crear un archivo temporal en %s: no escribo %s' ;;
@@ -1005,6 +1012,7 @@ ts_table() {
     es:installer.podman.compose_not_downloaded) printf '%s' 'no se ha podido descargar el podman-compose que JHT usa. Comprueba la conexión y vuelve a ejecutar este instalador.' ;;
     es:installer.podman.distribution_too_old) printf '%s' 'esta distribución instalaría %s %s, y Job Hunter Team 0.4.0 necesita %s %s o posterior: no se ha instalado nada. Distribuciones en las que funciona: Ubuntu 24.04 y 26.04 LTS, Debian 13, Fedora 43 o posteriores.' ;;
     es:installer.podman.dnf_failed) printf '%s' 'dnf install%s ha fallado (dnf no quita nada: lo detiene un conflicto con un paquete instalado). Para ver por qué, ejecuta: sudo dnf install%s' ;;
+    es:installer.podman.folders_of_another_user) printf '%s' 'estas carpetas tuyas pertenecen a otro usuario de este ordenador:%s. JHT 0.3 en Docker se las había dado a su contenedor. Tus datos están todos ahí y no se ha cambiado nada. Para recuperarlas, ejecuta: sudo chown -R %s%s  Después vuelve a ejecutar este instalador.' ;;
     es:installer.podman.info_fails) printf '%s' ''\''podman info'\'' falla para %s, así que el almacenamiento o el runtime rootless no están listos. Ejecútalo a mano para ver por qué.' ;;
     es:installer.podman.linger_failed) printf '%s' 'loginctl enable-linger %s ha fallado.' ;;
     es:installer.podman.linger_missing) printf '%s' 'los contenedores de %s se detendrían al terminar la sesión. Pide al administrador de este servidor que ejecute, como root: loginctl enable-linger %s' ;;
@@ -1103,6 +1111,7 @@ ts_table() {
     de:installer.enabling_linger) printf '%s' 'Aktiviere linger für %s...' ;;
     de:installer.existing_podman_machine_has) printf '%s' 'Die vorhandene Podman-Maschine '\''%s'\'' hat die Ressourcen '\''%s'\''; JHT empfiehlt %s CPU, %s MiB RAM und %s GiB Festplatte. Die vorhandene Maschine wurde nicht geändert.' ;;
     de:installer.extras_image_pinned_ghcr) printf '%s' 'Extras-Image festgelegt: ghcr.io/leopu00/jht@%s (wird geladen, wenn ein Werkzeug angefordert wird)' ;;
+    de:installer.folder_not_writable) printf '%s' 'dieser Benutzer kann nicht in den Ordner %s schreiben: Prüfe, wem er gehört, und starte diesen Installer dann erneut.' ;;
     de:installer.giving_subordinate_uid_gid) printf '%s' 'Gebe %s den untergeordneten uid/gid-Bereich %s-%s...' ;;
     de:installer.helper_download_failed) printf '%s' 'Download oder Prüfung von %s fehlgeschlagen: %s/scripts/%s' ;;
     de:installer.host_file_tmp_failed) printf '%s' 'kann in %s keine temporäre Datei anlegen: %s wird nicht geschrieben' ;;
@@ -1166,6 +1175,7 @@ ts_table() {
     de:installer.podman.compose_not_downloaded) printf '%s' 'das podman-compose, das JHT verwendet, konnte nicht heruntergeladen werden. Prüfe die Verbindung und starte diesen Installer erneut.' ;;
     de:installer.podman.distribution_too_old) printf '%s' 'diese Distribution würde %s %s installieren, und Job Hunter Team 0.4.0 braucht %s %s oder neuer: Nichts wurde installiert. Distributionen, auf denen es läuft: Ubuntu 24.04 und 26.04 LTS, Debian 13, Fedora 43 oder neuer.' ;;
     de:installer.podman.dnf_failed) printf '%s' 'dnf install%s fehlgeschlagen (dnf entfernt nichts: Ein Konflikt mit einem installierten Paket hält es auf). Um zu sehen, warum, führe aus: sudo dnf install%s' ;;
+    de:installer.podman.folders_of_another_user) printf '%s' 'diese Ordner von dir gehören einem anderen Benutzer dieses Computers:%s. JHT 0.3 auf Docker hatte sie seinem Container gegeben. Deine Daten sind alle da und nichts wurde geändert. Um sie zurückzubekommen, führe aus: sudo chown -R %s%s  Starte danach diesen Installer erneut.' ;;
     de:installer.podman.info_fails) printf '%s' ''\''podman info'\'' schlägt für %s fehl, also ist der rootless Speicher oder die Runtime nicht bereit. Führe es von Hand aus, um zu sehen, warum.' ;;
     de:installer.podman.linger_failed) printf '%s' 'loginctl enable-linger %s fehlgeschlagen.' ;;
     de:installer.podman.linger_missing) printf '%s' 'die Container von %s würden stoppen, wenn die Sitzung endet. Bitte den Administrator dieses Servers, als root auszuführen: loginctl enable-linger %s' ;;
@@ -1264,6 +1274,7 @@ ts_table() {
     fr:installer.enabling_linger) printf '%s' 'Activation du linger pour %s...' ;;
     fr:installer.existing_podman_machine_has) printf '%s' 'La machine Podman '\''%s'\'' déjà présente a les ressources '\''%s'\'' ; JHT recommande %s CPU, %s MiB de RAM et %s GiB de disque. La machine existante n'\''a pas été modifiée.' ;;
     fr:installer.extras_image_pinned_ghcr) printf '%s' 'image extras fixée : ghcr.io/leopu00/jht@%s (téléchargée quand un outil est demandé)' ;;
+    fr:installer.folder_not_writable) printf '%s' 'cet utilisateur ne peut pas écrire dans le dossier %s : vérifie à qui il appartient, puis relance cet installeur.' ;;
     fr:installer.giving_subordinate_uid_gid) printf '%s' 'J'\''attribue à %s la plage d'\''uid/gid subordonnés %s-%s...' ;;
     fr:installer.helper_download_failed) printf '%s' 'échec du téléchargement ou de la vérification de %s : %s/scripts/%s' ;;
     fr:installer.host_file_tmp_failed) printf '%s' 'impossible de créer un fichier temporaire dans %s : je n'\''écris pas %s' ;;
@@ -1327,6 +1338,7 @@ ts_table() {
     fr:installer.podman.compose_not_downloaded) printf '%s' 'le podman-compose que JHT utilise n'\''a pas pu être téléchargé. Vérifie la connexion et relance cet installeur.' ;;
     fr:installer.podman.distribution_too_old) printf '%s' 'cette distribution installerait %s %s, et Job Hunter Team 0.4.0 a besoin de %s %s ou plus récent : rien n'\''a été installé. Distributions sur lesquelles il fonctionne : Ubuntu 24.04 et 26.04 LTS, Debian 13, Fedora 43 ou plus récentes.' ;;
     fr:installer.podman.dnf_failed) printf '%s' 'échec de dnf install%s (dnf ne supprime rien : un conflit avec un paquet installé l'\''arrête). Pour voir pourquoi, lance : sudo dnf install%s' ;;
+    fr:installer.podman.folders_of_another_user) printf '%s' 'ces dossiers à toi appartiennent à un autre utilisateur de cet ordinateur :%s. JHT 0.3 sur Docker les avait donnés à son conteneur. Tes données sont toutes là et rien n'\''a été modifié. Pour les récupérer, lance : sudo chown -R %s%s  Relance ensuite cet installeur.' ;;
     fr:installer.podman.info_fails) printf '%s' ''\''podman info'\'' échoue pour %s, donc le stockage ou le runtime rootless n'\''est pas prêt. Lance-le à la main pour voir pourquoi.' ;;
     fr:installer.podman.linger_failed) printf '%s' 'échec de loginctl enable-linger %s.' ;;
     fr:installer.podman.linger_missing) printf '%s' 'les conteneurs de %s s'\''arrêteraient à la fin de la session. Demande à l'\''administrateur de ce serveur de lancer, en root : loginctl enable-linger %s' ;;
@@ -1425,6 +1437,7 @@ ts_table() {
     pt:installer.enabling_linger) printf '%s' 'A ativar o linger para %s...' ;;
     pt:installer.existing_podman_machine_has) printf '%s' 'A máquina Podman '\''%s'\'' que já existe tem os recursos '\''%s'\''; o JHT recomenda %s CPU, %s MiB de RAM e %s GiB de disco. A máquina existente não foi alterada.' ;;
     pt:installer.extras_image_pinned_ghcr) printf '%s' 'imagem extras fixada: ghcr.io/leopu00/jht@%s (é descarregada quando é pedida uma ferramenta)' ;;
+    pt:installer.folder_not_writable) printf '%s' 'este utilizador não pode escrever na pasta %s: verifica de quem é e corre este instalador outra vez.' ;;
     pt:installer.giving_subordinate_uid_gid) printf '%s' 'A dar a %s o intervalo de uid/gid subordinados %s-%s...' ;;
     pt:installer.helper_download_failed) printf '%s' 'o descarregamento ou a verificação de %s falhou: %s/scripts/%s' ;;
     pt:installer.host_file_tmp_failed) printf '%s' 'não é possível criar um ficheiro temporário em %s: não vou escrever %s' ;;
@@ -1488,6 +1501,7 @@ ts_table() {
     pt:installer.podman.compose_not_downloaded) printf '%s' 'não foi possível transferir o podman-compose que o JHT usa. Verifica a ligação e corre este instalador outra vez.' ;;
     pt:installer.podman.distribution_too_old) printf '%s' 'esta distribuição instalaria %s %s, e o Job Hunter Team 0.4.0 precisa de %s %s ou posterior: não foi instalado nada. Distribuições em que funciona: Ubuntu 24.04 e 26.04 LTS, Debian 13, Fedora 43 ou posteriores.' ;;
     pt:installer.podman.dnf_failed) printf '%s' 'dnf install%s falhou (o dnf não remove nada: um conflito com um pacote instalado trava-o). Para ver porquê, corre: sudo dnf install%s' ;;
+    pt:installer.podman.folders_of_another_user) printf '%s' 'estas pastas tuas pertencem a outro utilizador deste computador:%s. O JHT 0.3 no Docker tinha-as dado ao seu contentor. Os teus dados estão todos lá e nada foi alterado. Para as recuperares, corre: sudo chown -R %s%s  Depois corre este instalador outra vez.' ;;
     pt:installer.podman.info_fails) printf '%s' ''\''podman info'\'' falha para %s, por isso o armazenamento ou o runtime rootless não estão prontos. Corre-o à mão para ver porquê.' ;;
     pt:installer.podman.linger_failed) printf '%s' 'loginctl enable-linger %s falhou.' ;;
     pt:installer.podman.linger_missing) printf '%s' 'os contentores de %s parariam quando a sessão terminasse. Pede ao administrador deste servidor que corra, como root: loginctl enable-linger %s' ;;
@@ -1646,7 +1660,7 @@ detect_os() {
 # old engine's volumes: the API key kept by the setup and the provider tools (jht-deps), the mail password and the broker state,
 # the Telegram tokens. Moving volumes between engines is not available: the way is `jht uninstall --confirm` (it keeps the two
 # folders) and this installer again, then `jht setup` with the key. A line `JHT_ERROR runtime_change_requires_migration` on stderr,
-# then exit 85 (the Linux Podman codes are 88-97).
+# then exit 85 (the Linux Podman codes are 88-98).
 RUNTIME_CHANGE_REQUIRES_MIGRATION_EXIT=85
 # The language the person already chose: the choice saved by an earlier setup or the picker (~/.jht/i18n-prefs.json), then JHT_LANG
 # as set in this terminal, then the one in ~/.jht/host.env. Nothing printed and 1 when there is none (or it is not one of the 7).
@@ -1784,6 +1798,7 @@ detect_system() {
 #   92 podman_compose_missing     93 podman_version_unsupported
 #   94 podman_linger_missing      95 podman_runtime_dir_missing
 #   96 podman_subuid_missing      97 podman_rootless_unavailable
+#   98 data_folders_of_another_user
 # The lowest versions the Linux wrapper is known to need. Only the Mac and
 # Windows runtimes keep the one exact pair.
 PODMAN_MIN_VERSION="5.0.0"
@@ -3525,6 +3540,29 @@ refuse_foreign_bind_uid() {
   fail "$(tsf installer.uid_1001_taken 'uid 1001 on this computer is the account '\''%s'\''. The Job Hunter Team container runs as uid 1001, so that account would own ~/.jht (your data and the portal credentials). Nothing was changed. Run JHT from the account '\''%s'\'', or give '\''%s'\'' another uid, then try again.' "$name" "$name" "$name")"
 }
 
+# JHT 0.3 on Docker gave ~/.jht and ~/Documents/Job Hunter Team to its container (uid 1001), and `jht uninstall` keeps them as they
+# are. On rootless Podman they have to be this user's: with somebody else's the install went on to its last step and ended on a
+# `mkdir` with nothing said. Asked before anything is installed; the folders are never changed from here.
+folder_is_mine() { [ -O "$1" ]; }
+folder_left_to_docker() {
+  local entry
+  [ -e "$1" ] || return 1
+  folder_is_mine "$1" || return 0
+  for entry in "$1"/* "$1"/.[!.]*; do
+    [ -e "$entry" ] && ! folder_is_mine "$entry" && [ "$(stat -c %u "$entry" 2>/dev/null)" = 1001 ] && return 0
+  done
+  return 1
+}
+refuse_folders_left_to_docker() {
+  podman_native_mode && [ "$(id -u)" -ne 0 ] || return 0
+  local folder folders=""
+  for folder in "$HOME/.jht" "$HOME/Documents/Job Hunter Team"; do
+    folder_left_to_docker "$folder" && folders="$folders \"$folder\""
+  done
+  [ -n "$folders" ] || return 0
+  podman_refuse data_folders_of_another_user 98 "$(tsf installer.podman.folders_of_another_user 'these folders of yours belong to another user of this computer:%s. JHT 0.3 on Docker had given them to its container. Your data is all there and nothing was changed. To have them back, run: sudo chown -R %s%s  Then run this installer again.' "$folders" "$(id -u):$(id -g)" "$folders")"
+}
+
 # Align the ownership of ~/.jht and ~/Documents/Job Hunter Team with the
 # `jht` container UID (1001, see Dockerfile `useradd jht`). Without this,
 # the container starts as UID 1001 and fails at two distinct points:
@@ -3537,17 +3575,18 @@ align_bind_ownership() {
   if podman_native_mode; then
     # Rootless Podman maps the host user onto the container's uid (keep-id):
     # the user stays the owner, and a chown to 1001 would take it away.
-    mkdir -p "$jht_user_dir/allegati" 2>/dev/null   # the folder the welcome names for the CV
+    mkdir -p "$jht_user_dir/allegati" 2>/dev/null \
+      || fail "$(tsf installer.folder_not_writable 'the folder %s cannot be written by this user: check who it belongs to, then run this installer again.' "$jht_user_dir")"   # the folder the welcome names for the CV
     ok "$(tsf installer.ownership_stays_user_rootless 'Ownership of %s and %s stays with this user (rootless Podman)' "$jht_home" "$jht_user_dir")"
   elif [ "${OS:-}" = "macos" ]; then
     # The Mac shares the two folders with the container's VM, which shows
     # them as this user's and lets the container write: nothing needs
     # aligning. A chown to 1001 cannot work for a normal user (EPERM, on every
     # Mac) and, under sudo, would hand ~/.jht to a uid that is nobody here.
-    mkdir -p "$jht_user_dir/allegati" 2>/dev/null   # the folder the welcome names for the CV
+    mkdir -p "$jht_user_dir/allegati" 2>/dev/null || true   # the folder the welcome names for the CV
     ok "$(tsf installer.ownership_stays_user_macos 'Ownership of %s and %s stays with this user (macOS)' "$jht_home" "$jht_user_dir")"
   elif command -v chown >/dev/null 2>&1; then
-    mkdir -p "$jht_user_dir/allegati" 2>/dev/null   # the folder the welcome names for the CV
+    mkdir -p "$jht_user_dir/allegati" 2>/dev/null || true   # the folder the welcome names for the CV
     if chown -R 1001:1001 "$jht_home" "$jht_user_dir" 2>/dev/null; then
       ok "$(tsf installer.ownership_1001_1001_container 'Ownership %s and %s → 1001:1001 (container UID)' "$jht_home" "$jht_user_dir")"
     elif repair_bind_ownership_in_container "$jht_home" "$jht_user_dir"; then
@@ -4050,6 +4089,7 @@ verify_test_image() {
 
 main_docker() {
   detect_system "$TOTAL_STEPS_DOCKER"
+  refuse_folders_left_to_docker
   check_free_disk
   install_container_runtime
   verify_docker_works
