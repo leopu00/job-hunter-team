@@ -34,7 +34,7 @@
 
 Job hunting is a second job on top of your job: scanning boards daily, qualifying listings, tailoring every application. JHT hands that grind to a team of AI agents running around the clock — Scout finds positions, Analyst verifies them, Scorer ranks them against your profile, Writer prepares tailored documents, Critic blind-reviews everything — orchestrated by a **Captain**. You only review applications that clear the quality bar.
 
-Everything runs **in your container** — on your Mac (Apple silicon) or on your VPS, with your profile, your data and your provider account. JHT itself is **free (MIT)**; the agents run on a provider you pay for: in 0.4.0, **GLM (Z.ai), Kimi (Moonshot), OpenAI or Claude (Anthropic) with an API key** on the Pi harness (the ChatGPT subscription is not in this version) — see [Install](#install). A local model can currently shadow or replace the Scorer only.
+Everything runs **in your container** — on your Mac (Apple silicon) or on your VPS, with your profile, your data and your provider account. JHT itself is **free (MIT)**; the agents run on a provider you pay for: in 0.4.0, **OpenAI or Claude (Anthropic) with an API key, or OpenAI with a ChatGPT subscription**, on the Pi harness (GLM and Kimi are paused) — see [Install](#install). A local model can currently shadow or replace the Scorer only.
 
 I built JHT for my own job hunt — ~200 offers analyzed, ~20 tailored applications, **5 interview invites in a few weeks** ([story](docs/about/STORY.md)). Then I rebuilt it as open source. On the public stack, a Codex team ran **one month unattended**: 658 positions found, 520 scored, 307 strong matches, weekly budget self-managed at 99–100% ([results](docs/about/RESULTS.md)).
 
@@ -92,7 +92,7 @@ Live dashboards with real, anonymized field data: [jobhunterteam.ai/case-studies
                                                                      👨‍⚖️ Critic (3 blind rounds)
 ```
 
-Each agent is an autonomous AI session on the Pi harness, with the API key of the provider you chose; a shared SQLite database keeps state in sync. Monitoring details: [`docs/about/MONITORING.md`](docs/about/MONITORING.md).
+Each agent is an autonomous AI session on the Pi harness, with the API key or the ChatGPT sign-in you gave it; a shared SQLite database keeps state in sync. Monitoring details: [`docs/about/MONITORING.md`](docs/about/MONITORING.md).
 
 ## Install
 
@@ -106,10 +106,11 @@ team.
   **The desktop app is not in 0.4.0**: the team is driven from the `jht` CLI. **Linux**: CLI only, experimental. **Windows**: preview, CLI only
   (PowerShell installer, Podman inside WSL), tested on Windows 10, not on Windows 11 — see
   [QUICKSTART](docs/guides/QUICKSTART.md).
-- **A provider for the agents**: in 0.4.0, **GLM (Z.ai)**, **Kimi (Moonshot)**, **OpenAI** or **Claude (Anthropic)** on the Pi harness, with an **API key**
+- **A provider for the agents**: in 0.4.0, **OpenAI** or **Claude (Anthropic)** on the Pi harness, with an **API key**
   that `jht setup` asks for (typed hidden) or takes from a file or standard input
-  (`jht setup --non-interactive --provider glm --api-key-stdin`), never on the command line.
-  The ChatGPT subscription (Codex) is no longer offered to new users from 0.4.0: a team set up on it with 0.3.9 keeps working, with a warning that says how to move to an API key (`jht setup`).
+  (`jht setup --non-interactive --provider claude --api-key-stdin`), never on the command line;
+  or **OpenAI** with a **ChatGPT subscription**, signed in to Pi during `jht setup`. GLM (Z.ai) and Kimi (Moonshot) are paused: `jht setup` does not offer them.
+  The Codex CLI with a ChatGPT subscription is no longer offered to new users from 0.4.0: a team set up on it with 0.3.9 keeps working, with a warning that says how to move to an API key (`jht setup`).
 - **A container engine**: Podman, the only one since 0.4. On a Mac the installer sets it up with
   Homebrew (which must already be there), so there is no Docker Desktop to install.
   On Linux: rootless Podman 5.0 or later.
@@ -119,19 +120,18 @@ team.
 Not sure where the team should live? Compare a
 [local PC, dedicated Linux PC on the LAN and VPS](docs/guides/CHOOSE-WHERE-TO-RUN.md).
 
-**What it costs** — with an API key (GLM, Kimi, OpenAI or Claude) you pay per call: measured on GLM only, about 0.10 USD per
-scored position. Set a daily ceiling and the team pauses there; without one nothing stops the spending. JHT counts that ceiling itself, so it is not a hard limit: the safe one is the limit you set with the provider. (The month-long run we measured used a
+**What it costs** — with an API key (OpenAI or Claude) you pay per call. The only cost published so far, about 0.10 USD per
+scored position, was measured on GLM, which is paused: it is not the cost of OpenAI or Claude. Set a daily ceiling and the team pauses there; without one nothing stops the spending. JHT counts that ceiling itself, so it is not a hard limit: the safe one is the limit you set with the provider. (The month-long run we measured used a
 Codex Pro subscription, about €100/month — [results](docs/about/RESULTS.md); Codex is not in this
 version.) Details:
 [`docs/about/PROVIDERS.md`](docs/about/PROVIDERS.md).
 
 | Provider | Plan | Cost | Status in 0.4.0 |
 |---|---|---|---|
-| **GLM** (Z.ai, on Pi) | API key | per call | Offered — measured in short runs |
-| **Kimi** (Moonshot, on Pi) | API key | per call | Offered |
 | **OpenAI** (on Pi) | API key | per call | Offered |
 | **OpenAI** (on Pi) | ChatGPT subscription, Pi's own login | by your plan | Offered, new: not yet measured; JHT promises nothing about OpenAI's terms for this use or about what a given plan covers |
 | **Claude** (Anthropic, on Pi) | API key | per call | Offered |
+| GLM (Z.ai) and Kimi (Moonshot) | — | — | Paused: not offered by `jht setup` |
 | Claude subscription; Codex with the ChatGPT subscription | — | — | Not in this version |
 
 **The desktop app is not in 0.4.0.** Install the CLI.

@@ -25,8 +25,8 @@ with your infrastructure provider before you start.
 - A Google sign-in in the app. A new team on a VPS is paired with your
   account during the preparation; a local profile has no account to pair it
   with.
-- An API key for GLM (Z.ai), Kimi (Moonshot), OpenAI or Claude (Anthropic): 0.4.0 runs the team only on Pi with one of them. The
-  ChatGPT subscription with Codex and the other services are not in 0.4.0 (OpenAI on Pi with the subscription is: `jht setup` asks how Pi signs in).
+- An API key for OpenAI or Claude (Anthropic), or a ChatGPT subscription for OpenAI: 0.4.0 runs the team only on Pi with one of them
+  (`jht setup` asks how Pi signs in). GLM (Z.ai) and Kimi (Moonshot) are paused; the Codex CLI with the subscription is not in 0.4.0.
 
 ## Guided path
 
