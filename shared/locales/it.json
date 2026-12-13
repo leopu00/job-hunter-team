@@ -679,7 +679,6 @@
   "wizard.budget.amount_prompt": "Quanti dollari in tutto?",
   "wizard.budget.amount_invalid": "Scrivi un importo in dollari maggiore di zero, per esempio 10 o 7,5.",
   "wizard.budget.daily_least": "Meno di %s al giorno non bastano nemmeno a risvegliare la squadra la mattina: scrivi quella cifra o di più.",
-  "wizard.budget.daily_few_scores": "Con questo importo la squadra di solito non arriva ai punteggi: la maggior parte se ne va per risvegliarla. Lo salvo lo stesso.",
   "wizard.budget.amount_confirm": "%s sono tanti per la squadra: è l'importo che vuoi?",
   "wizard.budget.day_one": "%s giorno",
   "wizard.budget.day_many": "%s giorni",

@@ -333,7 +333,7 @@ export default {
   "budget.error_pace_no_budget": "Il n'y a pas de budget à répartir : fixes-en un avec --usd et une période.",
   "budget.error_pace_no_period": "Un budget sans échéance n'a pas de période sur laquelle le répartir : donne une période, ou retire --pace.",
   "budget.error_daily_least": "Moins de {least} $ par jour ne suffisent même pas à réveiller l'équipe le matin : donne --daily-usd {least} ou plus, ou none.",
-  "budget.daily_few_scores": "Avec ce montant, l'équipe n'arrive en général pas jusqu'aux scores : l'essentiel part dans son réveil. Il est enregistré quand même.",
+  "budget.line_daily_below_least": "Ce plafond est sous le minimum de {least} $ par jour : la dépense peut le dépasser, et l'équipe n'arrive en général pas jusqu'aux scores. Pour le relever : jht budget set --daily-usd {least}",
   "budget.both_limits": "Le plafond de {usd} $ par jour reste : l'équipe s'arrête au premier des deux qu'elle atteint. Pour dépenser plus aujourd'hui, relève le plafond avec : jht budget set --daily-usd <dollars>",
   "budget.error_config": "Aucune configuration trouvée : lance d'abord jht setup.",
   "budget.error_unreadable": "La configuration (jht.config.json) est illisible : rien n'a été modifié.",

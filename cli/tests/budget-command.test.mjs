@@ -31,8 +31,8 @@ test('the ceiling per day is no_quota_cap.usd, the one the brake applies; none r
   assert.deepEqual(applySet(r.config, { dailyUsd: 'none' }, { now: NOW }).config.no_quota_cap, { tokens_per_hour: 500000 });
   assert.equal('no_quota_cap' in applySet({ ...BASE, no_quota_cap: { usd: 3 } }, { dailyUsd: 'none' }, { now: NOW }).config, false);
   assert.ok(applySet(BASE, { dailyUsd: 'lots' }, { now: NOW }).error);
-  assert.match(applySet(BASE, { dailyUsd: '0.5' }, { now: NOW }).error, /--daily-usd 2 or more/, 'too little to wake the team up');
-  assert.equal(applySet(BASE, { dailyUsd: '2' }, { now: NOW }).config.no_quota_cap.usd, 2, 'a small amount is the choice of the person');
+  assert.match(applySet(BASE, { dailyUsd: '2.9' }, { now: NOW }).error, /--daily-usd 3 or more/, 'too little to wake the team up');
+  assert.equal(applySet(BASE, { dailyUsd: '3' }, { now: NOW }).config.no_quota_cap.usd, 3);
 });
 
 test('working hours of the person\'s choice, or always; days without a time are refused', () => {
@@ -111,17 +111,17 @@ function jht(b, args, lang = 'en') {
 
 test('the command: set, show in the language of the person, --json, clear; a wrong option changes nothing', () => {
   const b = box();
-  const set = jht(b, ['set', '--usd', '3', '--minutes', '15', '--daily-usd', '2'], 'it');
+  const set = jht(b, ['set', '--usd', '3', '--minutes', '15', '--daily-usd', '4'], 'it');
   assert.equal(set.status, 0, set.out);
   assert.match(set.out, /Budget: 3 \$ in tutto/);
   assert.match(set.out, /Periodo: 15 minuti dal primo lavoro della squadra/);
   assert.match(set.out, /jht budget, oppure jht team status/);
-  assert.match(set.out, /Il tetto di 2 \$ al giorno resta: .*jht budget set --daily-usd/, 'two limits at once: which one stops the team is said');
-  assert.match(set.out, /di solito non arriva ai punteggi/);
+  assert.match(set.out, /Il tetto di 4 \$ al giorno resta: .*jht budget set --daily-usd/, 'two limits at once: which one stops the team is said');
+  assert.doesNotMatch(set.out, /sotto il minimo/);
   const saved = JSON.parse(readFileSync(join(b.home, 'jht.config.json'), 'utf8'));
-  assert.deepEqual([saved.team.budget.usd, saved.team.budget.duration_minutes, saved.no_quota_cap.usd], [3, 15, 2]);
+  assert.deepEqual([saved.team.budget.usd, saved.team.budget.duration_minutes, saved.no_quota_cap.usd], [3, 15, 4]);
   const json = JSON.parse(jht(b, ['--json']).out);
-  assert.deepEqual([json.budget.usd, json.budget.starts_at, json.daily.usd, json.working_hours], [3, null, 2, null]);
+  assert.deepEqual([json.budget.usd, json.budget.starts_at, json.daily.usd, json.working_hours], [3, null, 4, null]);
   const before = readFileSync(join(b.home, 'jht.config.json'), 'utf8');
   const bad = jht(b, ['set', '--work-days', 'mon-fri']);
   assert.equal(bad.status, 1);
@@ -138,6 +138,26 @@ test('the command: --no-period saves a budget with no end in time, said with no 
   assert.deepEqual([saved.usd, saved.no_period, saved.duration_minutes, saved.set_by], [5, true, undefined, 'jht budget']);
   assert.match(set.out, /Period: none, the budget has no end in time/);
   assert.equal(jht(b, ['set', '--usd', '5', '--no-period', '--minutes', '30']).status, 1, 'no period and a period: refused');
+});
+
+test('a ceiling a day below the least, saved before there was one, stays and is said to be one the spending can pass (JHT-T345)', () => {
+  const b = box();
+  const path = join(b.home, 'jht.config.json');
+  for (const cap of [{ usd: 2 }, { eur: 2, eur_to_usd: 1.1 }]) {
+    writeFileSync(path, JSON.stringify({ ...BASE, no_quota_cap: cap }));
+    const before = readFileSync(path, 'utf8');
+    const shown = jht(b, []);
+    assert.equal(shown.status, 0, shown.out);
+    assert.match(shown.out, /below the least, \$3 a day: the spending can go past it.*jht budget set --daily-usd 3/);
+    assert.equal(readFileSync(path, 'utf8'), before, 'looking changes nothing');
+    // another change is not refused for it, keeps it, and says it again
+    const hours = jht(b, ['set', '--work-days', 'mon-fri', '--work-time', '09:00-18:00'], 'it');
+    assert.equal(hours.status, 0, hours.out);
+    assert.match(hours.out, /sotto il minimo di 3 \$ al giorno: la spesa può superarlo/);
+    assert.deepEqual(JSON.parse(readFileSync(path, 'utf8')).no_quota_cap, cap);
+  }
+  assert.equal(jht(b, ['set', '--daily-usd', '3']).status, 0);
+  assert.doesNotMatch(jht(b, []).out, /below the least/);
 });
 
 test('with no configuration the command says to run the setup', () => {

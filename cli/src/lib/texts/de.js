@@ -333,7 +333,7 @@ export default {
   "budget.error_pace_no_budget": "Es gibt kein Budget zum Verteilen: Lege eins mit --usd und einem Zeitraum fest.",
   "budget.error_pace_no_period": "Ein Budget ohne Enddatum hat keinen Zeitraum zum Verteilen: Gib einen Zeitraum an oder lass --pace weg.",
   "budget.error_daily_least": "Weniger als {least} $ pro Tag reichen nicht einmal, um das Team morgens zu wecken: Gib --daily-usd {least} oder mehr an, oder none.",
-  "budget.daily_few_scores": "Mit diesem Betrag kommt das Team meist nicht bis zu den Bewertungen: Das meiste geht dafür drauf, es zu wecken. Er wird trotzdem gespeichert.",
+  "budget.line_daily_below_least": "Diese Obergrenze liegt unter dem Minimum von {least} $ pro Tag: Die Ausgaben können darüber hinausgehen, und das Team kommt meist nicht bis zu den Bewertungen. Zum Erhöhen: jht budget set --daily-usd {least}",
   "budget.both_limits": "Die Tagesobergrenze von {usd} $ bleibt: Das Team stoppt bei der Grenze, die es zuerst erreicht. Um heute mehr auszugeben, erhöhe die Obergrenze mit: jht budget set --daily-usd <Dollar>",
   "budget.error_config": "Keine Konfiguration gefunden: Führe zuerst jht setup aus.",
   "budget.error_unreadable": "Die Konfiguration (jht.config.json) ist nicht lesbar: Es wurde nichts geändert.",

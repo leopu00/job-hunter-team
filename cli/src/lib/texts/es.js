@@ -333,7 +333,7 @@ export default {
   "budget.error_pace_no_budget": "No hay presupuesto que repartir: fija uno con --usd y un periodo.",
   "budget.error_pace_no_period": "Un presupuesto sin fecha de fin no tiene un periodo en el que repartirlo: indica un periodo o quita --pace.",
   "budget.error_daily_least": "Menos de {least} $ al día no alcanzan ni para despertar al equipo por la mañana: indica --daily-usd {least} o más, o none.",
-  "budget.daily_few_scores": "Con esta cantidad el equipo normalmente no llega a las puntuaciones: la mayor parte se va en despertarlo. Se guarda igualmente.",
+  "budget.line_daily_below_least": "Este tope está por debajo del mínimo de {least} $ al día: el gasto puede superarlo, y el equipo normalmente no llega a las puntuaciones. Para subirlo: jht budget set --daily-usd {least}",
   "budget.both_limits": "El tope de {usd} $ al día sigue: el equipo se detiene en el primero de los dos que alcance. Para gastar más hoy, sube el tope con: jht budget set --daily-usd <dólares>",
   "budget.error_config": "No se encontró ninguna configuración: ejecuta primero jht setup.",
   "budget.error_unreadable": "La configuración (jht.config.json) no se puede leer: no se ha cambiado nada.",

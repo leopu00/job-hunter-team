@@ -3,6 +3,7 @@ import json
 import math
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import time
@@ -124,7 +125,7 @@ def test_r1_real_host_fallback_without_gnu_timeout(home):
     tools = home / 'bin'
     tools.mkdir()
     # No timeout/gtimeout in PATH. Use the real supervisor's documented host fallback.
-    for name, target in [('python3',sys.executable), ('date','/bin/date'), ('mkdir','/bin/mkdir')]:
+    for name, target in [('python3',sys.executable), ('date','/bin/date'), ('mkdir','/bin/mkdir'), ('dirname',shutil.which('dirname'))]:
         (tools/name).symlink_to(target)
     shell = f'''set -eu
 source {ROOT}/.launcher/daemon-lib.sh

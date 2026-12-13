@@ -130,6 +130,8 @@ export function describeState(state) {
   if (!d) lines.push(say('budget.line_no_daily'));
   else if (d.currency === 'EUR') lines.push(say('budget.line_daily_eur', { declared: d.declared, usd: d.usd }));
   else lines.push(say('budget.line_daily', { usd: d.usd }));
+  // a ceiling saved before there was a least: it stays as the person chose it, and what it means is said
+  if (d && d.usd < BUDGET_SETUP.leastDailyUsd) lines.push(say('budget.line_daily_below_least', { least: BUDGET_SETUP.leastDailyUsd }));
   // the pace of the ceiling a day applies only without a budget of a period (the brake reads one or the other)
   if (d && d.pace && !b) lines.push(say('budget.line_daily_pace_on'));
   const w = state.working_hours?.windows?.[0];
@@ -292,7 +294,6 @@ export function registerBudgetCommand(program) {
       console.log(result.newBudget ? say('budget.saved') : say('budget.updated'));
       const state = budgetState(result.config, null);
       for (const line of describeState(state)) console.log(`  ${line}`);
-      if (opts.dailyUsd !== undefined && state.daily && state.daily.usd < BUDGET_SETUP.fewScoresBelowUsd) console.log(say('budget.daily_few_scores'));
       if (result.newBudget && state.daily) console.log(say('budget.both_limits', { usd: state.daily.usd }));
       console.log(say('budget.verify'));
     });
