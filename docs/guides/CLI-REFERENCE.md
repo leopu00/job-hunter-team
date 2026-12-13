@@ -165,6 +165,12 @@ The new value counts from the next application, with no restart. The
 applications authorised from the website keep their own limit too
 (`max_web_per_day`, 5 a day when it is not in the file).
 
+The limit is for applications. The emails an agent writes for you in the chat
+are not applications and do not count: each one waits as a draft
+(`jht mail drafts`), and `jht mail approve <id>` shows every recipient and the
+text, then asks before sending it. If the mail server does not say whether it
+took the email, JHT does not send it again and tells you to check.
+
 ## Working mode
 
 `jht coordinator <action>` — the **working mode**: the one decision that
