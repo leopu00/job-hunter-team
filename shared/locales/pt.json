@@ -1582,6 +1582,7 @@
   "chatgpt_login.device_unavailable": "O início de sessão por código de dispositivo não está disponível. Continua com a ligação do ChatGPT no navegador.",
   "chatgpt_login.success": "Sessão no ChatGPT iniciada.",
   "chatgpt_login.cancelled": "Início de sessão no ChatGPT cancelado. Tenta novamente com jht login chatgpt.",
+  "chatgpt_login.pi_not_loaded": "O início de sessão no ChatGPT não pode começar: uma parte do Pi, o programa que executa os agentes, não carrega nesta versão do JHT. Atualiza com jht upgrade e volta a executar jht login chatgpt. O detalhe está em ~/.jht/logs/chatgpt-login.log.",
   "chatgpt_login.failed": "Falha ao iniciar sessão no ChatGPT. Tenta novamente com jht login chatgpt.",
   "chatgpt_login.model": "Modelo: %s",
   "chatgpt_login.next_step": "Depois inicia sessão no ChatGPT: jht login chatgpt.",

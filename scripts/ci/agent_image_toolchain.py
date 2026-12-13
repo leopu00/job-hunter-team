@@ -18,7 +18,9 @@ image's own user and with no network:
     it fall back to `latest`, which is the drift the pin exists to prevent;
   - pi (the harness baked into the image, from the reviewed lock) runs, says the
     version the launcher demands (JHT_PI_VERSION), accepts the flags jht_pi_args
-    gives it, and fd and rg are on the PATH so it downloads nothing at its first start.
+    gives it, and fd and rg are on the PATH so it downloads nothing at its first start;
+  - `jht login chatgpt` loads its two modules from that pi, shows the code and saves the
+    credential, against an invented network (cli/src/auth/chatgpt-login-check.js).
 
 The other provider CLIs are not baked into the image (Dockerfile: they install on
 first start into /opt/jht-deps). With `--install codex` a second container,
@@ -123,6 +125,9 @@ if [ -r "$app/.launcher/spawn-lib.sh" ]; then
 else
   echo "pi: not checked, the launcher library is absent (reported above)"
 fi
+# The ChatGPT sign-in, with the modules of that Pi and an invented network, up to the saved credential.
+signin="$(node "$app/cli/src/auth/chatgpt-login-check.js" 2>&1)" \
+  && echo "chatgpt sign-in: reaches its code" || fail chatgpt-login "jht login chatgpt does not work with the pi of the image: $signin"
 command -v rg >/dev/null 2>&1 || fail pi-tools "rg is not on PATH: pi would download it at its first start"
 command -v fdfind >/dev/null 2>&1 || command -v fd >/dev/null 2>&1 \
   || fail pi-tools "fd (fdfind) is not on PATH: pi would download it at its first start"

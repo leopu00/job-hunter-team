@@ -1583,6 +1583,7 @@
   "chatgpt_login.device_unavailable": "Az eszközkódos bejelentkezés nem érhető el. Folytasd a ChatGPT hivatkozásával a böngészőben.",
   "chatgpt_login.success": "A ChatGPT-bejelentkezés kész.",
   "chatgpt_login.cancelled": "A ChatGPT-bejelentkezés megszakítva. Újrapróbálás: jht login chatgpt.",
+  "chatgpt_login.pi_not_loaded": "A ChatGPT-bejelentkezés nem tud elindulni: a Pi, az ügynököket futtató program egyik része nem töltődik be a JHT ezen verziójában. Frissíts a jht upgrade paranccsal, majd futtasd újra: jht login chatgpt. A részletek itt vannak: ~/.jht/logs/chatgpt-login.log.",
   "chatgpt_login.failed": "A ChatGPT-bejelentkezés sikertelen. Újrapróbálás: jht login chatgpt.",
   "chatgpt_login.model": "Modell: %s",
   "chatgpt_login.next_step": "Ezután jelentkezz be a ChatGPT-be: jht login chatgpt.",
