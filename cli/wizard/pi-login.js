@@ -72,7 +72,7 @@ export async function runPiLoginStep({
   prompter, t, tf, find, login, report = recordLoginFailure, provider, model, read = null,
 }) {
   if (['openai', 'codex'].includes(provider)) {
-    const result = await (login || loginChatGpt)();
+    const result = await (login || loginChatGpt)({ model });
     const found = result.status === 0 ? find('pi') : null;
     if (found) await announcePiLogin({ prompter, tf, provider, model, path: found, read });
     return found;
