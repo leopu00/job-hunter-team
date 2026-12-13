@@ -50,10 +50,6 @@ const T: Record<
     step4Li1Post: string;
     step4Li2Pre: string;
     step4Li2Post: string;
-    calloutDesktopLabel: string;
-    calloutDesktopPre: string;
-    calloutDesktopLink: string;
-    calloutDesktopPost: string;
     calloutOneTeamLabel: string;
     calloutOneTeamBody: string;
   }
@@ -63,10 +59,10 @@ const T: Record<
     tagline: "A small cloud server so the team works while you sleep",
     intro:
       "A Local PC is the simplest complete way to start. Choose a VPS when you want the team to keep running while that PC is off: it costs about €6–10/mo on top of your AI provider, and you administer the server, SSH access, Podman, network, and storage.",
-    validatedLabel: "Validated end-to-end",
-    validatedBody1: "on a Hetzner",
+    validatedLabel: "Reference size:",
+    validatedBody1: "a Hetzner",
     validatedBody2:
-      "(4 GB RAM / 2 vCPU / 80 GB SSD, ~€9.75/mo). Any provider with a 4 GB-RAM Ubuntu 24.04 box works the same way.",
+      "(4 GB RAM / 2 vCPU / 80 GB SSD, ~€9.75/mo). Any provider with a 4 GB-RAM Ubuntu 24.04 box will do.",
     shortTitle: "⚡ The whole thing, in short",
     shortBody:
       "From provisioning to the first scored jobs is about 15–30 minutes, mostly SSH-key setup. The full sequence, first on the server as root:",
@@ -98,14 +94,9 @@ const T: Record<
       "— optionally pairs the server to your web account so you can see copied results from any browser. If you enable it, the",
     step4Dashboard: "web dashboard",
     step4Li1Post:
-      "is an additional view; the desktop app still controls the VPS runtime over SSH.",
+      "is an additional view; you drive the team from the terminal, over SSH.",
     step4Li2Pre: "The container runs",
     step4Li2Post: ", so the team survives reboots automatically.",
-    calloutDesktopLabel: "Prefer no terminal?",
-    calloutDesktopPre:
-      "The desktop app can connect to and control a team running on a VPS — start, stop and monitor it from your computer. See",
-    calloutDesktopLink: "how to run it",
-    calloutDesktopPost: ".",
     calloutOneTeamLabel: "One team per user.",
     calloutOneTeamBody:
       "Don't run a local team and a VPS team at the same time — it splits the source of truth and breaks sync. Pick one location per session.",
@@ -115,10 +106,10 @@ const T: Record<
     tagline: "Un piccolo server cloud così il team lavora mentre dormi",
     intro:
       "Il PC locale è il modo completo più semplice per iniziare. Scegli un VPS se vuoi che il team continui quando quel PC è spento: costa circa €6–10/mese oltre al provider AI e sei tu ad amministrare server, accesso SSH, Podman, rete e spazio di archiviazione.",
-    validatedLabel: "Validato end-to-end",
-    validatedBody1: "su un Hetzner",
+    validatedLabel: "Misura di riferimento:",
+    validatedBody1: "un Hetzner",
     validatedBody2:
-      "(4 GB RAM / 2 vCPU / 80 GB SSD, ~€9,75/mese). Qualsiasi provider con una macchina Ubuntu 24.04 da 4 GB di RAM funziona allo stesso modo.",
+      "(4 GB RAM / 2 vCPU / 80 GB SSD, ~€9,75/mese). Va bene qualsiasi provider con una macchina Ubuntu 24.04 da 4 GB di RAM.",
     shortTitle: "⚡ Tutto, in breve",
     shortBody:
       "Dal provisioning ai primi annunci con punteggio passano circa 15–30 minuti, per lo più la configurazione della chiave SSH. La sequenza completa, prima sul server come root:",
@@ -151,14 +142,9 @@ const T: Record<
       "— collega facoltativamente il server al tuo account web per vedere i risultati copiati da qualsiasi browser. Se lo attivi, la",
     step4Dashboard: "dashboard web",
     step4Li1Post:
-      "è una vista aggiuntiva; l'app desktop continua a controllare il runtime VPS via SSH.",
+      "è una vista aggiuntiva; il team lo guidi dal terminale, via SSH.",
     step4Li2Pre: "Il container gira con",
     step4Li2Post: ", così il team sopravvive automaticamente ai riavvii.",
-    calloutDesktopLabel: "Preferisci niente terminale?",
-    calloutDesktopPre:
-      "L'app desktop può connettersi a un team in esecuzione su un VPS e controllarlo — avvialo, fermalo e monitoralo dal tuo computer. Vedi",
-    calloutDesktopLink: "come eseguirlo",
-    calloutDesktopPost: ".",
     calloutOneTeamLabel: "Un team per utente.",
     calloutOneTeamBody:
       "Non far girare un team locale e un team su VPS contemporaneamente — divide la fonte di verità e rompe la sincronizzazione. Scegli un'unica posizione per sessione.",
@@ -169,10 +155,10 @@ const T: Record<
       "Un pequeño servidor en la nube para que el equipo trabaje mientras duermes",
     intro:
       "El PC local es la forma completa más sencilla de empezar. Elige una VPS si quieres que el equipo continúe cuando ese PC esté apagado: cuesta unos €6–10/mes además del proveedor de IA y tú administras el servidor, el acceso SSH, Podman, la red y el almacenamiento.",
-    validatedLabel: "Validado de extremo a extremo",
-    validatedBody1: "en un Hetzner",
+    validatedLabel: "Tamaño de referencia:",
+    validatedBody1: "un Hetzner",
     validatedBody2:
-      "(4 GB RAM / 2 vCPU / 80 GB SSD, ~€9,75/mes). Cualquier proveedor con una máquina Ubuntu 24.04 de 4 GB de RAM funciona igual.",
+      "(4 GB RAM / 2 vCPU / 80 GB SSD, ~€9,75/mes). Sirve cualquier proveedor con una máquina Ubuntu 24.04 de 4 GB de RAM.",
     shortTitle: "⚡ Todo, en resumen",
     shortBody:
       "Desde el aprovisionamiento hasta los primeros empleos puntuados pasan unos 15–30 minutos, sobre todo la configuración de la clave SSH. La secuencia completa, primero en el servidor como root:",
@@ -205,15 +191,10 @@ const T: Record<
       "— vincula opcionalmente el servidor a tu cuenta web para ver los resultados copiados desde cualquier navegador. Si lo activas, el",
     step4Dashboard: "panel web",
     step4Li1Post:
-      "es una vista adicional; la app de escritorio sigue controlando el runtime de la VPS mediante SSH.",
+      "es una vista adicional; el equipo lo manejas desde la terminal, por SSH.",
     step4Li2Pre: "El contenedor se ejecuta con",
     step4Li2Post:
       ", así que el equipo sobrevive a los reinicios automáticamente.",
-    calloutDesktopLabel: "¿Prefieres sin terminal?",
-    calloutDesktopPre:
-      "La app de escritorio puede conectarse a un equipo que se ejecuta en una VPS y controlarlo — iniciarlo, detenerlo y monitorizarlo desde tu ordenador. Mira",
-    calloutDesktopLink: "cómo ejecutarlo",
-    calloutDesktopPost: ".",
     calloutOneTeamLabel: "Un equipo por usuario.",
     calloutOneTeamBody:
       "No ejecutes un equipo local y un equipo en VPS al mismo tiempo — divide la fuente de verdad y rompe la sincronización. Elige una única ubicación por sesión.",
@@ -224,10 +205,10 @@ const T: Record<
       "Un petit serveur cloud pour que l'équipe travaille pendant que vous dormez",
     intro:
       "Le PC local est le moyen complet le plus simple de commencer. Choisissez un VPS si vous voulez que l'équipe continue lorsque ce PC est éteint : il coûte environ 6–10 €/mois en plus du fournisseur d'IA, et vous administrez le serveur, l'accès SSH, Podman, le réseau et le stockage.",
-    validatedLabel: "Validé de bout en bout",
-    validatedBody1: "sur un Hetzner",
+    validatedLabel: "Taille de référence:",
+    validatedBody1: "un Hetzner",
     validatedBody2:
-      "(4 Go RAM / 2 vCPU / 80 Go SSD, ~9,75 €/mois). N'importe quel fournisseur avec une machine Ubuntu 24.04 de 4 Go de RAM fonctionne de la même manière.",
+      "(4 Go RAM / 2 vCPU / 80 Go SSD, ~9,75 €/mois). N'importe quel fournisseur avec une machine Ubuntu 24.04 de 4 Go de RAM convient.",
     shortTitle: "⚡ Le tout, en bref",
     shortBody:
       "Du provisionnement aux premières offres notées, il faut environ 15–30 minutes, surtout la configuration de la clé SSH. La séquence complète, d'abord sur le serveur en root :",
@@ -261,14 +242,9 @@ const T: Record<
       "— associe facultativement le serveur à votre compte web pour voir les résultats copiés depuis n'importe quel navigateur. Si vous l'activez, le",
     step4Dashboard: "tableau de bord web",
     step4Li1Post:
-      "est une vue supplémentaire ; l'application de bureau continue à contrôler le runtime VPS via SSH.",
+      "est une vue supplémentaire ; vous pilotez l'équipe depuis le terminal, en SSH.",
     step4Li2Pre: "Le conteneur tourne avec",
     step4Li2Post: ", donc l'équipe survit automatiquement aux redémarrages.",
-    calloutDesktopLabel: "Vous préférez sans terminal ?",
-    calloutDesktopPre:
-      "L'application de bureau peut se connecter à une équipe tournant sur un VPS et la contrôler — la démarrer, l'arrêter et la surveiller depuis votre ordinateur. Voir",
-    calloutDesktopLink: "comment l'exécuter",
-    calloutDesktopPost: ".",
     calloutOneTeamLabel: "Une équipe par utilisateur.",
     calloutOneTeamBody:
       "N'exécutez pas une équipe locale et une équipe sur VPS en même temps — cela divise la source de vérité et casse la synchronisation. Choisissez un seul emplacement par session.",
@@ -279,10 +255,10 @@ const T: Record<
       "Ein kleiner Cloud-Server, damit das Team arbeitet, während du schläfst",
     intro:
       "Der lokale PC ist der einfachste vollständige Einstieg. Wähle einen VPS, wenn das Team bei ausgeschaltetem PC weiterarbeiten soll: Er kostet etwa 6–10 €/Monat zusätzlich zum KI-Anbieter, und du verwaltest Server, SSH-Zugang, Podman, Netzwerk und Speicher.",
-    validatedLabel: "End-to-end validiert",
-    validatedBody1: "auf einem Hetzner",
+    validatedLabel: "Referenzgröße:",
+    validatedBody1: "ein Hetzner",
     validatedBody2:
-      "(4 GB RAM / 2 vCPU / 80 GB SSD, ~9,75 €/Monat). Jeder Anbieter mit einer Ubuntu-24.04-Maschine mit 4 GB RAM funktioniert genauso.",
+      "(4 GB RAM / 2 vCPU / 80 GB SSD, ~9,75 €/Monat). Jeder Anbieter mit einer Ubuntu-24.04-Maschine mit 4 GB RAM ist geeignet.",
     shortTitle: "⚡ Das Ganze, in Kürze",
     shortBody:
       "Vom Bereitstellen bis zu den ersten bewerteten Jobs sind es etwa 15–30 Minuten, größtenteils das Einrichten des SSH-Schlüssels. Die vollständige Abfolge, zuerst auf dem Server als root:",
@@ -316,14 +292,9 @@ const T: Record<
       "— koppelt den Server optional an dein Web-Konto, damit du kopierte Ergebnisse in jedem Browser sehen kannst. Wenn du dies aktivierst, ist das",
     step4Dashboard: "Web-Dashboard",
     step4Li1Post:
-      "eine zusätzliche Ansicht; die Desktop-App steuert die VPS-Laufzeit weiterhin über SSH.",
+      "eine zusätzliche Ansicht; gesteuert wird das Team im Terminal, über SSH.",
     step4Li2Pre: "Der Container läuft mit",
     step4Li2Post: ", sodass das Team Neustarts automatisch übersteht.",
-    calloutDesktopLabel: "Lieber ohne Terminal?",
-    calloutDesktopPre:
-      "Die Desktop-App kann sich mit einem Team verbinden, das auf einem VPS läuft, und es steuern — starten, stoppen und von deinem Computer aus überwachen. Siehe",
-    calloutDesktopLink: "wie man es ausführt",
-    calloutDesktopPost: ".",
     calloutOneTeamLabel: "Ein Team pro Benutzer.",
     calloutOneTeamBody:
       "Betreibe nicht gleichzeitig ein lokales Team und ein VPS-Team — das teilt die Quelle der Wahrheit und bricht die Synchronisierung. Wähle pro Sitzung einen einzigen Standort.",
@@ -334,10 +305,10 @@ const T: Record<
       "Egy kis felhőszerver, hogy a csapat akkor is dolgozzon, amikor alszol",
     intro:
       "A helyi PC a legegyszerűbb teljes kiindulópont. Válassz VPS-t, ha azt szeretnéd, hogy a csapat a PC kikapcsolása után is működjön: ez havi körülbelül €6–10 az AI-szolgáltató díján felül, a szervert, az SSH-hozzáférést, a Podmant, a hálózatot és a tárhelyet pedig te kezeled.",
-    validatedLabel: "Végpontok közt validálva",
+    validatedLabel: "Viszonyítási méret:",
     validatedBody1: "egy Hetzner",
     validatedBody2:
-      "gépen (4 GB RAM / 2 vCPU / 80 GB SSD, ~havi €9,75). Bármelyik szolgáltató egy 4 GB RAM-os Ubuntu 24.04 géppel ugyanígy működik.",
+      "(4 GB RAM / 2 vCPU / 80 GB SSD, ~havi €9,75). Bármelyik szolgáltató megfelel, amelynek van 4 GB RAM-os Ubuntu 24.04 gépe.",
     shortTitle: "⚡ Az egész, röviden",
     shortBody:
       "A kiépítéstől az első pontozott állásokig körülbelül 15–30 perc, főként az SSH-kulcs beállítása. A teljes sorozat, először a szerveren rootként:",
@@ -370,14 +341,9 @@ const T: Record<
       "— opcionálisan összepárosítja a szervert a webes fiókoddal, így bármelyik böngészőből láthatod a másolt eredményeket. Ha bekapcsolod, a",
     step4Dashboard: "webes irányítópult",
     step4Li1Post:
-      "egy további nézet; az asztali alkalmazás továbbra is SSH-n keresztül vezérli a VPS futtatási környezetét.",
+      "egy további nézet; a csapatot a terminálból irányítod, SSH-n keresztül.",
     step4Li2Pre: "A konténer így fut:",
     step4Li2Post: ", így a csapat automatikusan túléli az újraindításokat.",
-    calloutDesktopLabel: "Inkább terminál nélkül?",
-    calloutDesktopPre:
-      "Az asztali alkalmazás csatlakozhat egy VPS-en futó csapathoz és vezérelheti azt — a saját számítógépedről indíthatod, leállíthatod és figyelheted. Lásd:",
-    calloutDesktopLink: "hogyan futtasd",
-    calloutDesktopPost: ".",
     calloutOneTeamLabel: "Egy csapat felhasználónként.",
     calloutOneTeamBody:
       "Ne futtass egyszerre helyi csapatot és VPS-csapatot — ez kettéosztja az igazság forrását és megtöri a szinkronizációt. Munkamenetenként egyetlen helyet válassz.",
@@ -388,10 +354,10 @@ const T: Record<
       "Um pequeno servidor na nuvem para a equipa trabalhar enquanto dormes",
     intro:
       "O PC local é a forma completa mais simples de começar. Escolhe uma VPS se quiseres que a equipa continue quando esse PC estiver desligado: custa cerca de €6–10/mês além do fornecedor de IA e és tu que administras o servidor, o acesso SSH, o Podman, a rede e o armazenamento.",
-    validatedLabel: "Validado de ponta a ponta",
-    validatedBody1: "num Hetzner",
+    validatedLabel: "Tamanho de referência:",
+    validatedBody1: "um Hetzner",
     validatedBody2:
-      "(4 GB RAM / 2 vCPU / 80 GB SSD, ~€9,75/mês). Qualquer fornecedor com uma máquina Ubuntu 24.04 de 4 GB de RAM funciona da mesma forma.",
+      "(4 GB RAM / 2 vCPU / 80 GB SSD, ~€9,75/mês). Serve qualquer fornecedor com uma máquina Ubuntu 24.04 de 4 GB de RAM.",
     shortTitle: "⚡ Tudo, em resumo",
     shortBody:
       "Do provisionamento às primeiras vagas pontuadas são cerca de 15–30 minutos, sobretudo a configuração da chave SSH. A sequência completa, primeiro no servidor como root:",
@@ -424,15 +390,10 @@ const T: Record<
       "— emparelha opcionalmente o servidor com a tua conta web para veres os resultados copiados em qualquer navegador. Se o ativares, o",
     step4Dashboard: "painel web",
     step4Li1Post:
-      "é uma vista adicional; a aplicação de desktop continua a controlar o runtime da VPS por SSH.",
+      "é uma vista adicional; conduzes a equipa a partir do terminal, por SSH.",
     step4Li2Pre: "O contentor corre com",
     step4Li2Post:
       ", por isso a equipa sobrevive automaticamente aos reinícios.",
-    calloutDesktopLabel: "Preferes sem terminal?",
-    calloutDesktopPre:
-      "A aplicação de desktop pode ligar-se a uma equipa a correr numa VPS e controlá-la — iniciá-la, pará-la e monitorizá-la a partir do teu computador. Vê",
-    calloutDesktopLink: "como a executar",
-    calloutDesktopPost: ".",
     calloutOneTeamLabel: "Uma equipa por utilizador.",
     calloutOneTeamBody:
       "Não corras uma equipa local e uma equipa em VPS ao mesmo tempo — divide a fonte da verdade e quebra a sincronização. Escolhe um único local por sessão.",
@@ -450,7 +411,7 @@ export default async function RunOnAVpsPage() {
       </DocHeader>
 
       <Callout>
-        ✅ <strong>{t.validatedLabel}</strong> {t.validatedBody1}{" "}
+        📏 <strong>{t.validatedLabel}</strong> {t.validatedBody1}{" "}
         <strong>CPX22</strong> {t.validatedBody2}
       </Callout>
 
@@ -529,17 +490,6 @@ exit`}
           {t.step4Li2Post}
         </LI>
       </UL>
-
-      <Callout>
-        🖥️ <strong>{t.calloutDesktopLabel}</strong> {t.calloutDesktopPre}{" "}
-        <Link
-          href="/run"
-          className="font-semibold text-[var(--color-green)] no-underline hover:opacity-80"
-        >
-          {t.calloutDesktopLink}
-        </Link>
-        {t.calloutDesktopPost}
-      </Callout>
 
       <Callout>
         🔒 <strong>{t.calloutOneTeamLabel}</strong> {t.calloutOneTeamBody}
