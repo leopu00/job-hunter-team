@@ -37,6 +37,7 @@ GUIDES = [
     "docs/guides/CHOOSE-WHERE-TO-RUN.md",
     "docs/guides/CLI-INSTALL.md",
     "docs/guides/CLI-REFERENCE.md",
+    "docs/guides/QUICKSTART.md",
     "docs/guides/VPS-SETUP-WIZARD.md",
     "docs/guides/VPS-SETUP.md",
 ]
@@ -186,10 +187,9 @@ def test_the_guides_and_the_changelog_say_what_the_release_offers():
     quickstart = text("docs/guides/QUICKSTART.md")
     table = quickstart[quickstart.index("| Provider   |"):]
     table = table[:table.index("\n\n")]
-    for name in ("**GLM (Z.ai)**", "**Kimi (Moonshot)**", "**OpenAI**", "**Claude (Anthropic)**"):
+    for name in ("**OpenAI**", "**Claude (Anthropic)**"):
         assert "| 🟢  | %s on the Pi harness | API key, per call | ✅ Offered in 0.4.0" % name in table, name
     assert "Not in 0.4.0" in table.split("Codex")[1].split("\n")[0]
-    assert "providers use claude" not in quickstart
     providers = text("docs/about/PROVIDERS.md")
     assert "**0.4.0 offers three ways to power the team, all on Pi: an API key from OpenAI, an API key from Claude (Anthropic), or OpenAI with a ChatGPT subscription.**" in providers
     assert "| 🔵 Codex (OpenAI) with a ChatGPT subscription | subscription | Codex CLI | ⏳ not in 0.4.0 |" in providers

@@ -12,11 +12,10 @@ JHT runs many agents in parallel, around the clock. In 0.4.0 you need:
 
 |     | Provider   | How you pay | Status |
 | --- | ---------- | ----------- | ------ |
-| 🟢  | **GLM (Z.ai)** on the Pi harness | API key, per call | ✅ Offered in 0.4.0 — measured in short runs (~0.10 USD per scored position); `jht setup` asks for the key (typed hidden) |
-| 🟢  | **Kimi (Moonshot)** on the Pi harness | API key, per call | ✅ Offered in 0.4.0; `jht setup` asks for the key (typed hidden) |
 | 🟢  | **OpenAI** on the Pi harness | API key, per call | ✅ Offered in 0.4.0; `jht setup` asks for the key (typed hidden) |
 | 🟢  | **OpenAI** on the Pi harness | ChatGPT subscription, Pi's own login | ✅ Offered in 0.4.0, new: `jht setup` asks how Pi signs in and opens Pi for its `/login` (not yet measured; JHT promises nothing about OpenAI's terms for this use or about what a given plan covers) |
 | 🟢  | **Claude (Anthropic)** on the Pi harness | API key, per call | ✅ Offered in 0.4.0; `jht setup` asks for the key (typed hidden) |
+| ⏸️  | GLM (Z.ai) and Kimi (Moonshot) | — | ⏸️ Paused in 0.4.0: `jht setup` does not offer them |
 | 🔵  | Codex with a ChatGPT subscription | — | ⏳ Not in 0.4.0 for new users; a team set up on it with 0.3.9 keeps working, with a warning |
 
 Details and the spending ceiling of an API key: [`docs/about/PROVIDERS.md`](../about/PROVIDERS.md).
@@ -124,15 +123,16 @@ In an interactive terminal, the installer launches the setup wizard
 automatically. If it cannot, or if you skipped onboarding, run:
 
 ```bash
-jht setup          # asks for your GLM API key (typed hidden), checks it, starts the team
+jht setup          # asks for your provider and its API key (typed hidden) or ChatGPT sign-in, starts the team
 jht doctor         # verify configuration and dependencies
 jht team status    # confirm the agents are running
 ```
 
-The wizard asks which provider (GLM, Kimi, OpenAI or Claude) and for its API key, checks it with the provider, keeps it in a private
+The wizard asks which provider (OpenAI or Claude) and for its API key, checks it with the provider, keeps it in a private
 folder of the container (the configuration holds only where it is) and runs
-`jht team start`. There is no sign-in step. Without questions:
-`jht setup --non-interactive --provider glm --api-key-stdin < key.txt`.
+`jht team start`. With OpenAI you can choose
+the ChatGPT subscription instead of a key: the wizard then opens the sign-in. Without questions:
+`jht setup --non-interactive --provider claude --api-key-stdin < key.txt`, then `jht team start`.
 
 > 📖 Full command list — including the host wrapper (`up`/`down`/`upgrade`/`logs`/`shell`/…) vs the Node CLI split, all subcommands and flags: see [`CLI-REFERENCE.md`](CLI-REFERENCE.md).
 
@@ -184,7 +184,7 @@ bash scripts/install.sh --runtime=podman
 If you already use a personal AI assistant (Claude Code, OpenClaw, Codex,
 Cursor), tell it:
 
-> _"Set up Job Hunter Team for me. I have an API key for it (GLM, Kimi, OpenAI or Claude).
+> _"Set up Job Hunter Team for me. I have an API key for it (OpenAI or Claude).
 > Walk me through what you need."_
 
 The `jht` CLI is designed for this use. Follow
@@ -248,9 +248,9 @@ See [`CLI-REFERENCE.md`](CLI-REFERENCE.md) for the full CLI reference.
 
 ## 🚀 First run
 
-`jht setup` is the first-run flow: it takes the API key of GLM (Z.ai), Kimi (Moonshot), OpenAI or Claude (Anthropic) (typed
-hidden, or from a file or the standard input), checks it with the provider and
-starts the team. Run `jht doctor` before considering setup complete. The cloud
+`jht setup` is the first-run flow: it takes the API key of OpenAI or Claude (Anthropic) (typed
+hidden, or from a file or the standard input) and checks it with the provider, or
+signs in to a ChatGPT subscription, and starts the team. Run `jht doctor` before considering setup complete. The cloud
 account, Telegram and VPS paths are optional and documented separately. On a
 team that runs on this computer, CVs and the other documents land in
 `~/Documents/Job Hunter Team/`. You decide what to send.
@@ -317,7 +317,7 @@ jht positions dashboard
 
 # Provider management
 jht providers list
-jht providers use kimi      # set the active provider (glm, kimi, openai or claude in 0.4.0)
+jht providers use claude    # set the active provider (openai or claude in 0.4.0); set its key first with jht setup
 jht providers update        # update CLI versions
 ```
 
@@ -339,7 +339,7 @@ Full CLI reference: [`docs/guides/CLI-INSTALL.md`](CLI-INSTALL.md).
 
 - 📘 [`README.md`](../../README.md) — project overview, story, manifesto
 - 📋 [`docs/about/STORY.md`](../about/STORY.md) — origin story (legacy team results)
-- 💳 [`docs/about/PROVIDERS.md`](../about/PROVIDERS.md) — GLM, Kimi, OpenAI or Claude API key, or OpenAI with a ChatGPT subscription on Pi; Codex with the subscription is not in 0.4.0
+- 💳 [`docs/about/PROVIDERS.md`](../about/PROVIDERS.md) — OpenAI or Claude API key, or OpenAI with a ChatGPT subscription on Pi; GLM and Kimi are paused; Codex with the subscription is not in 0.4.0
 - 🦞 [`docs/guides/AI-AGENT-INTEGRATION.md`](AI-AGENT-INTEGRATION.md) — let your AI assistant drive JHT
 - 🎯 [`docs/about/VISION.md`](../about/VISION.md) — design philosophy, anti-goals, the Mentor
 - 🧪 [`docs/guides/BETA.md`](BETA.md) — testing, feedback and case-study evidence
