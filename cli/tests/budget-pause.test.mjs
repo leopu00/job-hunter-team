@@ -26,9 +26,9 @@ const NOW = new Date('2026-11-15T21:30:00Z');
 const text = (flag, language = 'en') => { const t = budgetPauseText({ home: home(flag), now: NOW }); return t && show(t, language); };
 
 test('the budget spent and the period over: what was spent, and the way on is a new budget', () => {
-  assert.equal(text(cap({ why: 'budget' })), 'The team is paused: it spent $4.93 of its budget of $5.00. To go on, set a new budget with: jht setup');
-  assert.equal(text(cap({ why: 'budget' }), 'it'), 'La squadra è in pausa: ha speso 4.93 $ del suo budget di 5.00 $. Per andare avanti metti un nuovo budget con: jht setup');
-  assert.equal(text(cap({ why: 'period', spent: 3.1 })), 'The team is paused: the period of its budget ended at 16/11 8:00 ($3.10 of $5.00 spent). To go on, set a new budget with: jht setup');
+  assert.equal(text(cap({ why: 'budget' })), 'The team is paused: it spent $4.93 of its budget of $5.00. To go on, set a new budget with: jht budget set');
+  assert.equal(text(cap({ why: 'budget' }), 'it'), 'La squadra è in pausa: ha speso 4.93 $ del suo budget di 5.00 $. Per andare avanti metti un nuovo budget con: jht budget set');
+  assert.equal(text(cap({ why: 'period', spent: 3.1 })), 'The team is paused: the period of its budget ended at 16/11 8:00 ($3.10 of $5.00 spent). To go on, set a new budget with: jht budget set');
 });
 
 test('the pace: it resumes by itself at the hour the brake says, in the zone the brake wrote; or it does not before the end', () => {
@@ -57,27 +57,20 @@ test('every text of the pause is in English and in Italian', () => {
 test('jht doctor says the pause of the budget with the way on, and nothing when the team is not paused on it', () => {
   const doctor = (root) => spawnSync(process.execPath, [JHT, 'doctor'], { encoding: 'utf8', timeout: 60_000,
     env: { ...process.env, JHT_HOME: root, JHT_LANG: 'en', NO_COLOR: '1' } }).stdout;
-  assert.match(doctor(home(cap({ why: 'budget' }))), /The team is paused: it spent \$4\.93 of its budget of \$5\.00\. To go on, set a\s+new budget with: jht setup/);
+  assert.match(doctor(home(cap({ why: 'budget' }))), /The team is paused: it spent \$4\.93 of its budget of \$5\.00\. To go on, set a\s+new budget with: jht budget set/);
   assert.doesNotMatch(doctor(home()), /paused/);
 });
 
-test('most of the budget went to the onboarding: said when what was spent before the first work is over half of THIS budget, in doctor too', () => {
+test('a budget of a duration counts from the first Scout: «it went to the onboarding» is never said for it (JHT-T345b)', () => {
   const { onboardingSpendText } = awaitedModule;
-  const setup = (spentBefore, startSaved = '2026-11-16T09:00:00.000Z') => {
-    const root = home();
-    mkdirSync(join(root, 'state'));
-    writeFileSync(join(root, 'state', 'budget-start.json'), JSON.stringify({ saved_at: startSaved, starts_at: '2026-11-16T09:20:00.000Z', spent_before_usd: spentBefore }));
-    writeFileSync(join(root, 'jht.config.json'), JSON.stringify({ team: { budget: { usd: 2, duration_minutes: 1440, saved_at: '2026-11-16T09:00:00.000Z', set_by: 'setup' } } }));
-    return root;
-  };
-  assert.equal(show(onboardingSpendText({ home: setup(1.71) }), 'en'),
-    '$1.71 of your $2.00 budget went to the onboarding and the Capitano before the Scouts started searching: with a budget this small the team has little left to search with. Raise it with: jht setup');
-  assert.match(show(onboardingSpendText({ home: setup(1.71) }), 'it'), /^1\.71 \$ del tuo budget di 2\.00 \$ sono andati nell'onboarding/);
-  assert.equal(onboardingSpendText({ home: setup(0.9) }), null, 'under half: nothing to say');
-  assert.equal(onboardingSpendText({ home: setup(1.71, '2026-11-15T09:00:00.000Z') }), null, 'the file of another budget is old');
+  const root = home();
+  mkdirSync(join(root, 'state'));
+  writeFileSync(join(root, 'state', 'budget-start.json'), JSON.stringify({ saved_at: '2026-11-16T09:00:00.000Z', starts_at: '2026-11-16T09:20:00.000Z', spent_before_usd: 1.71 }));
+  writeFileSync(join(root, 'jht.config.json'), JSON.stringify({ team: { budget: { usd: 2, duration_minutes: 1440, saved_at: '2026-11-16T09:00:00.000Z', set_by: 'setup' } } }));
+  assert.equal(onboardingSpendText({ home: root }), null);
   assert.equal(onboardingSpendText({ home: home() }), null, 'no file');
-  const doctor = spawnSync(process.execPath, [JHT, 'doctor'], { encoding: 'utf8', timeout: 60_000, env: { ...process.env, JHT_HOME: setup(1.71), JHT_LANG: 'en', NO_COLOR: '1' } }).stdout;
-  assert.match(doctor, /\$1\.71 of your \$2\.00 budget went to the onboarding/);
+  const doctor = spawnSync(process.execPath, [JHT, 'doctor'], { encoding: 'utf8', timeout: 60_000, env: { ...process.env, JHT_HOME: root, JHT_LANG: 'en', NO_COLOR: '1' } }).stdout;
+  assert.doesNotMatch(doctor, /went to the onboarding/);
 });
 
 test('whenOf names the zone of the person after the time', async () => {
@@ -188,4 +181,16 @@ test('a pause of a budget the config no longer has is not said: the setup chose 
   const broken = home(cap({ why: 'budget' }));
   writeFileSync(join(broken, 'jht.config.json'), '{ not json');
   assert.equal(budgetPause({ home: broken }).why, 'budget');
+});
+
+test('the pause of the pace of the ceiling a day is said, though the config has no budget of a period (JHT-T345b)', () => {
+  const root = home(cap({ why: 'pace', spent: 8, ceiling: 7.5, budget_usd: 10, resumes_at: '2026-11-15T23:10:00+01:00' }));
+  writeFileSync(join(root, 'jht.config.json'), JSON.stringify({ version: 1, no_quota_cap: { usd: 10, pace: true } }));
+  assert.equal(budgetPause({ home: root }).why, 'pace');
+});
+
+test('a stop of the brake that could not read its limits is said as such, whatever the config holds (JHT-T345b)', () => {
+  const root = home(cap({ why: 'brake_error' }));
+  writeFileSync(join(root, 'jht.config.json'), JSON.stringify({ version: 1 }));
+  assert.match(show(awaitedModule.budgetPauseText({ home: root }), 'en'), /could not read its limits/);
 });

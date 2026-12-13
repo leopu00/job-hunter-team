@@ -374,11 +374,11 @@ test('the budget in the wizard: Enter keeps $10 a day, saved as the ceiling per 
   assert.deepEqual(ask.options, ['daily', 'daily_other', 'total', 'custom', 'none']);
   assert.equal(events.some((e) => e.kind === 'select' && e.message === 'When should the team work?'), false, 'the old hours question is not asked');
   const config = JSON.parse(configText);
-  assert.deepEqual(config.no_quota_cap, { usd: 10 });
+  assert.deepEqual(config.no_quota_cap, { usd: 10, pace: true }, 'the ceiling a day is spread over the day');
   assert.equal(config.team?.budget, undefined, 'a ceiling per day is no budget of a period');
   assert.equal(config.team?.working_hours, undefined, 'at any hour');
   assert.ok(events.some((e) => e.kind === 'note' && /^You pay your Anthropic account per use\. With \$10 a day/.test(e.message)));
-  assert.ok(events.some((e) => e.kind === 'note' && e.message === 'The team can spend at most $10 a day, at any hour; every day it starts again.\n\nYou can change it whenever you want with jht budget (for example: jht budget set --daily-usd 15).'));
+  assert.ok(events.some((e) => e.kind === 'note' && e.message === 'The team can spend at most $10 a day, at any hour; every day it starts again. It spreads it over the day: when it goes faster it waits a while by itself.\n\nYou can change it whenever you want with jht budget (for example: jht budget set --daily-usd 15).'));
   assert.equal(events.at(-1).ok, true);
 });
 
@@ -394,8 +394,8 @@ test('the budget in the wizard: an amount in all for a period is saved as team.b
   assert.deepEqual([budget.usd, budget.duration_minutes, budget.set_by, budget.starts_at], [15, 72 * 60, 'setup', undefined]);
   assert.equal(budget.timezone, Intl.DateTimeFormat().resolvedOptions().timeZone, 'the zone of the person goes with the budget');
   assert.ok(Date.parse(budget.saved_at) >= t0 - 1000 && Date.parse(budget.saved_at) <= Date.now());
-  assert.ok(events.some((e) => e.kind === 'note' && e.message.startsWith('The team can spend $15 in all, for 3 days from when it starts working, at any hour, then it stops by itself.') && e.message.includes('works until the budget of the period is spent')));
-  assert.equal(budget.pace, undefined, 'the pace is off unless the person says yes');
+  assert.ok(events.some((e) => e.kind === 'note' && e.message.startsWith('The team can spend $15 in all, for 3 days from when it starts working, at any hour, then it stops by itself.') && e.message.includes('spread over the time')), 'the pace is on: the note says the spending is spread');
+  assert.equal(budget.pace, true, 'the pace is on for every budget of a period, with no question (JHT-T345b)');
 });
 
 test('the budget in the wizard: a yes to the pace saves it in the budget and the note says it is spread over the time', () => {

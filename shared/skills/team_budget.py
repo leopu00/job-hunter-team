@@ -118,6 +118,14 @@ def read(config, home=None):
         starts, ends = started if started else (None, None)
         return {"usd": usd, "counts_from": saved, "starts": starts, "ends": ends, "duration": minutes * 60.0,
                 "saved_at": raw.get("saved_at"), "pace": raw.get("pace") is True}
+    if raw.get("no_period") is True:
+        # dollars with no end (JHT-T345b: «5 $ more, no time limit»): from the moment it was saved, no period and no pace; only
+        # the dollars stop the team (and the ceiling a day)
+        saved = _moment(raw.get("saved_at"))
+        if saved is None:
+            return None
+        return {"usd": usd, "counts_from": saved, "starts": None, "ends": None, "duration": None, "saved_at": raw.get("saved_at"),
+                "pace": False, "open": True}
     starts, ends = _moment(raw.get("starts_at")), _moment(raw.get("ends_at"))
     if starts is None or ends is None or ends <= starts:
         return None
@@ -177,6 +185,28 @@ def no_quota_cap_usd(config):
         return None
     rate = _positive_number(cap.get("eur_to_usd")) or EUR_TO_USD
     return {"usd": round(eur * rate, 6), "declared": eur, "currency": "EUR", "rate": rate}
+
+
+def daily_paced(config, now):
+    """The ceiling a day spread over the day (`no_quota_cap.pace` true, JHT-T345b), as a budget of ONE day that starts again at local
+    midnight: {"usd", "counts_from", "starts", "ends", "duration": None, "saved_at": None, "pace": True, "daily": True}, or None.
+
+    The brake applies to it only the pace (the share of the worked time of the day gone by, plus the lead): the stop at the ceiling
+    stays the one of no_quota_cap, which lifts by itself the next day, and the end of the day is no «period over». Only when there
+    is no team.budget: a budget of a period wins and its own pace is the one asked for."""
+    if read(config) is not None:
+        return None
+    cap = config.get("no_quota_cap") if isinstance(config, dict) else None
+    if not isinstance(cap, dict) or cap.get("pace") is not True:
+        return None
+    daily = no_quota_cap_usd(config)
+    if daily is None:
+        return None
+    midnight = datetime.fromtimestamp(now).replace(hour=0, minute=0, second=0, microsecond=0)
+    starts = midnight.timestamp()
+    ends = (midnight + timedelta(days=1)).timestamp()
+    return {"usd": daily["usd"], "counts_from": starts, "starts": starts, "ends": ends, "duration": None, "saved_at": None,
+            "pace": True, "daily": True}
 
 
 def margin(usd):
@@ -281,7 +311,10 @@ def _worked_until(intervals, moment):
 def lead(budget, total):
     """What the pace allows ahead: one working hour of the budget, or FIRST_BURST_SHARE of it when more, so the first burst
     of a small budget (2 $ over a day: one hour is 0.08 $) can still search."""
-    return max(budget["usd"] * LEAD_SECONDS / total, FIRST_BURST_SHARE * budget["usd"])
+    # one hour ahead is the whole of a trial of half an hour: a short budget of a duration (the setup's) gets a quarter of its worked
+    # time ahead, so the pace spreads it too (JHT-T345b)
+    ahead = min(LEAD_SECONDS, total / 4.0) if budget.get("duration") else LEAD_SECONDS
+    return max(budget["usd"] * ahead / total, FIRST_BURST_SHARE * budget["usd"])
 
 
 def allowed(config, budget, now):

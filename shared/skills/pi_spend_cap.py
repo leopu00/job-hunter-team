@@ -28,7 +28,7 @@ The budget of the setup (team_budget.py: `team.budget`, dollars over a period, s
 before `no_quota_cap` and counts from its own start, not from midnight. Three pauses come from it:
 
   budget     spent >= usd - max(2 %, 0.10 $). The brake looks every ~5 minutes and a call in flight is still paid, so it
-             stops a little before. It does not lift by itself: a new budget (jht setup) lifts it.
+             stops a little before. It does not lift by itself: a new budget (jht budget set) lifts it.
   period     the period is over. It does not lift by itself either.
   pace       spent above the share of the budget of the worked time gone by (one working hour ahead): it lifts by itself
              when the worked time catches up, and the person is told when.
@@ -186,10 +186,28 @@ def read_stop_at(home):
             "by": data.get("by") if isinstance(data.get("by"), str) else None}
 
 
+def work_budget(budget):
+    """True for a budget of the work of the team (a duration from the first Scout, or no end at all), whose dollars count from the
+    first call of a Scout and not from the setup: «5 $ for 30 minutes» is 30 minutes of the team's work, and the onboarding (about
+    2 $ of the Assistente on a run of ours) is not in it (JHT-T345b). The ceiling a day counts every dollar of the day, onboarding
+    included."""
+    return bool(budget) and not budget.get("daily") and budget.get("duration") is not None
+
+
+def work_cost(spent, budget):
+    """What the budget has spent: for a budget of the work, from the first Scout (nothing before it); else since its start."""
+    used = float(spent.get("budget_cost") or 0.0)
+    if work_budget(budget):
+        if budget.get("starts") is None and spent.get("first_worker") is None:
+            return 0.0   # no Scout has worked yet: nothing of the work spent (a start not read is found again from the first Scout)
+        return round(max(0.0, used - float(spent.get("before_start") or 0.0)), 6)
+    return used
+
+
 def counted(spent, budget):
-    """The figure the person reads and the stop is set on: since the start of the budget when there is one, else today."""
+    """The figure the person reads and the stop is set on: what the budget has spent when there is one, else today."""
     if budget is not None and spent.get("budget_cost") is not None:
-        return float(spent["budget_cost"]), "budget"
+        return work_cost(spent, budget), "budget"
     return float(spent.get("cost") or 0.0), "today"
 
 
@@ -489,6 +507,16 @@ def _stage_room(config, budget, spent, now):
     if budget is None:
         return float("inf")
     used = spent.get("budget_cost") or 0.0
+    if work_budget(budget):
+        # the dollars of a budget of the work are all for the work: what was spent before the first Scout is not taken off
+        used = work_cost(spent, budget)
+        if budget.get("starts") is None:
+            if not budget.get("duration"):
+                return float("inf")
+            budget = dict(budget, starts=now, ends=now + budget["duration"])
+        allowance = team_budget.allowed(config, budget, now)
+        slack = team_budget.margin(budget["usd"]) if PACE_SLACK else 0.0
+        return max(0.0, allowance - slack - used - (spent.get("reserve_open") or 0.0))
     if budget.get("starts") is None:
         # a budget of a duration that has not started (the unblock after a new one): the period starts with the first work, which is
         # the one these sessions are about to do. The line at that first instant is the lead, not «no line» (retest 19/11: eight
@@ -552,7 +580,7 @@ def _budget_verdict(config, budget, spent, now, held_by_pace=False, restart_esti
     """The pause the budget asks for, or None. `held_by_pace`: the team is paused by the pace right now; it then stays paused until
     the pace leaves the room a restart costs (seven sessions starting together rewrite their cache: 0.85 $ in 86 s, giro Linux
     18/11, with the pace lifted at the very dollar it had stopped on)."""
-    used = spent.get("budget_cost") or 0.0
+    used = work_cost(spent, budget)
     # What the team will have spent by the next look, at the pace of the last minutes: the brake stops BEFORE the budget, not
     # one look after it (with Claude ~0.5 $ a minute, a look a minute late is half a dollar over).
     # after a resume the rate is the team's since then, restart included (the hard stop pays it): not a fifth of it spread over the pause
@@ -569,18 +597,28 @@ def _budget_verdict(config, budget, spent, now, held_by_pace=False, restart_esti
     # with 0.46 $ left, and then «riprende alle 17:41» 37 s later, were two opposite words for one pause. The stop stays the
     # budget's only when the pace has no pause to give.
     over = used + ahead >= budget["usd"] - team_budget.margin(budget["usd"])
+    if budget.get("daily"):
+        # the ceiling a day spread over the day: only the pace pauses here. The stop at the ceiling is no_quota_cap's (it lifts by
+        # itself the next day) and midnight is no «period over»: a new day is a new budget of one day.
+        over = False
     if over and used >= budget["usd"] - team_budget.margin(budget["usd"]):
         return stop
+    if work_budget(budget) and budget["starts"] is None:
+        # before the first Scout a budget of the work has spent nothing of its own; as a backstop, all the dollars since it was saved
+        # (the onboarding, an Analista or a Scorer working before any Scout) never go past it either
+        total = float(spent.get("budget_cost") or 0.0)
+        return dict(stop, spent=total) if total >= budget["usd"] - team_budget.margin(budget["usd"]) else None
     if budget["starts"] is None:
         return stop if over else None  # a budget of a duration that has not started: no period and no pace yet, only the dollars
-    if now + CHECK_EVERY_SEC > budget["ends"]:  # the end falls before the next look: now, not a look late
+    if now + CHECK_EVERY_SEC > budget["ends"] and not budget.get("daily"):  # the end falls before the next look: now, not a look late
         return dict(common, why="period", ceiling=budget["usd"], resumes=None)
     if not budget.get("pace"):
         return stop if over else None   # the pace is the person's to ask for: off, the budget and the end of the period are all that stop the team
     # The pace is the period's: what the onboarding spent before the first worker counts against the budget (above), not
     # against the pace, which spreads what was LEFT at the start over the period (giro Mac 21: 2 $ for a day on Claude, 1.71 $
     # of onboarding, and the pace paused the team the minute the Scouts started).
-    before = min(spent.get("before_start") or 0.0, used)
+    # (a budget of the work counts from the first Scout already: nothing to take off)
+    before = 0.0 if work_budget(budget) else min(spent.get("before_start") or 0.0, used)
     common["before"] = before
     period = dict(budget, usd=budget["usd"] - before)
     if period["usd"] <= 0:
@@ -711,6 +749,8 @@ def user_text(verdict, spent, config=None, now=None):
         return i18n.tf("pi_cap.halt_stop_at", "%s USD" % _money(verdict["spent"]), "%s USD" % _money(verdict["ceiling"]))
     if verdict["why"] == "eur":
         return i18n.tf("pi_cap.halt_eur", "%s USD" % _money(verdict["spent"]), "%s USD" % _money(verdict["ceiling"]))
+    if verdict["why"] == "brake_error":
+        return i18n.t("pi_cap.halt_brake_error")
     return i18n.tf("pi_cap.halt_tokens", "%d" % verdict["spent"], "%d" % verdict["ceiling"])
 
 
@@ -737,11 +777,11 @@ def _budget_captain_text(verdict, config, now):
     if verdict["why"] == "budget":
         head, what, lift = ("BUDGET SPENT", "%s USD spent of the %s USD the person declared for the period"
                             % (_money(verdict["spent"]), _money(verdict["usd"])),
-                            "It does NOT lift by itself: it lifts when the person sets a new budget (jht setup).")
+                            "It does NOT lift by itself: it lifts when the person sets a new budget (jht budget set).")
     elif verdict["why"] == "period":
         head, what, lift = ("BUDGET PERIOD OVER", "the period the person declared ended at %s (%s USD spent of %s USD)"
                             % (clock(verdict["ends"], config, now), _money(verdict["spent"]), _money(verdict["usd"])),
-                            "It does NOT lift by itself: it lifts when the person sets a new period (jht setup).")
+                            "It does NOT lift by itself: it lifts when the person sets a new period (jht budget set).")
     else:
         head = "BUDGET PACE"
         what = ("%s USD spent of %s USD, ahead of the pace (the share of the budget of the worked time gone by, one working "
@@ -750,7 +790,7 @@ def _budget_captain_text(verdict, config, now):
         lift = ("It lifts by itself at %s, when the worked time catches up." % clock(verdict["resumes"], config, now))
         if verdict.get("stays"):
             lift = ("It does NOT lift by itself before the period ends (%s): what is left of the budget does not cover the reload of the "
-                    "contexts of the sessions. It lifts when the person raises the budget (jht setup)." % clock(verdict["ends"], config, now))
+                    "contexts of the sessions. It lifts when the person raises the budget (jht budget set)." % clock(verdict["ends"], config, now))
     return head, what, lift
 
 
@@ -758,7 +798,7 @@ def captain_text(verdict, spent, burst=None, config=None, now=None):
     if verdict["action"] == "warn":
         return ("[BRIDGE INFO] pi spent %s USD today (its own estimate) and no spending ceiling is declared "
                 "(no budget, no no_quota_cap in the configuration): this access has no quota data, so nothing else stops the "
-                "spending. INTERNAL: the person has been asked once by the system whether to set a budget (jht setup); do not "
+                "spending. INTERNAL: the person has been asked once by the system whether to set a budget (jht budget set); do not "
                 "pass this on to them, and never in these words." % _money(spent["cost"]))
     if verdict["why"] == "credit":
         return ("[BRIDGE ALERT] PROVIDER CREDIT GONE (pi harness): %s answered that the credit of the account is exhausted. "
@@ -772,7 +812,12 @@ def captain_text(verdict, spent, burst=None, config=None, now=None):
                 "is told by the system: do not repeat it to them." % (_money(verdict["spent"]), _money(verdict["ceiling"])))
     if verdict["why"] in ("budget", "period", "pace"):
         head, what, lift = _budget_captain_text(verdict, config, now)
-        raise_it = "a new budget (jht setup)"
+        raise_it = "a new budget (jht budget set)"
+    elif verdict["why"] == "brake_error":
+        head = "SPENDING BRAKE CANNOT READ ITS LIMITS"
+        what = "the configuration or the spending could not be read, so the budget and the ceiling a day cannot be judged"
+        lift = "It lifts by itself at the first look that reads them again."
+        raise_it = "nothing"
     else:
         head = "SPENDING CEILING REACHED"
         what = ("%s USD today against a ceiling of %s USD%s" % (_money(verdict["spent"]), _money(verdict["ceiling"]),
@@ -956,7 +1001,7 @@ def _resume_moved(api, run, verdict, spent, day, notify_user, config, now, flag)
 
 def _held_by_the_budget(flag, budget):
     """True when the flag is the pause of a spent budget or an ended period of THIS budget: it does not lift by itself, only a new
-    budget (jht setup) lifts it. The verdict that raised it can stop being one with no new budget at all: the stop looks AHEAD
+    budget (jht budget set) lifts it. The verdict that raised it can stop being one with no new budget at all: the stop looks AHEAD
     at the pace of the last minutes, and a team that has stopped has no pace, so the next look finds 4.77 $ of 5 under the line
     and would clear it, the team would work again and stop a second time at 4.93 $ (giro Windows 16/11: 13:00 stop, 13:02 «cleared»,
     14 more calls). The budget is the same when the flag names the moment its dollars count from (`counts_from`); a flag written
@@ -1202,7 +1247,7 @@ def stage_fit(home, now, sessions):
     names = [x for x in (sessions or []) if isinstance(x, str)]
     try:
         config = _read_state(Path(home) / "jht.config.json", FLAG_MAX_BYTES)
-        budget = team_budget.read(config, home) if isinstance(config, dict) else None
+        budget = (team_budget.read(config, home) or team_budget.daily_paced(config, now)) if isinstance(config, dict) else None
     except Exception:  # noqa: BLE001
         return {"taken": [], "waiting": names, "estimate": 0.0, "costs": {}}
     if budget is None or not budget.get("pace"):
@@ -1222,7 +1267,8 @@ def _start(home, budget, moment, run, api=None, spent_before=0.0):
     the next tick, `jht team status` and a restarted bridge find it. A write that fails is a warning: this tick still
     counts from it, the next one tries again. When the onboarding spent more than half the budget the Captain is told, to
     say it to the person: they gave the money for the search."""
-    if api is not None and spent_before > budget["usd"] / 2:
+    # a budget of the work does not count what came before its first Scout: nothing of it was eaten, nothing to tell
+    if api is not None and spent_before > budget["usd"] / 2 and not work_budget(budget):
         _tell_onboarding(api, run, budget, spent_before)
     try:
         starts, ends = team_budget.record_start(home, budget, moment, spent_before)
@@ -1242,7 +1288,7 @@ def _tell_onboarding(api, run, budget, spent_before):
     text = ("[BRIDGE INFO] MOST OF THE BUDGET WENT TO THE ONBOARDING: %s USD of the %s USD budget were spent before the first "
             "Scout worked, %s USD are left for the search, spread over the period. Not a fault. Tell the person once, in their "
             "language, in plain words: how much the setup and the first talk cost, how much is left for the search, and that a "
-            "larger budget (jht setup) gives the search more." % (_money(spent_before), _money(budget["usd"]), _money(left)))
+            "larger budget (jht budget set) gives the search more." % (_money(spent_before), _money(budget["usd"]), _money(left)))
     done = run.state.setdefault("pi_spend_cap", {})
     key = "onboarding:%s" % budget.get("saved_at")
     if not done.get(key):
@@ -1250,13 +1296,15 @@ def _tell_onboarding(api, run, budget, spent_before):
 
 
 def _tell_budget_changed(api, run, budget, config, now):
-    """The person saved another budget (jht setup) while the team was running: the Capitano is told the new figures once. Its memory
+    """The person saved another budget (jht budget set) while the team was running: the Capitano is told the new figures once. Its memory
     still holds the old ones and it decided on them (retest 25395266b: «Scout: per ora nessuno, il tetto è 3 USD» with 2 USD set an
     hour before). The first budget the bridge sees is not a change."""
     from sentinel_delivery import notice
 
     done = run.state.setdefault("pi_spend_cap", {})
     saved = budget.get("saved_at") or "%s:%s:%s" % (budget["usd"], budget.get("starts"), budget.get("ends"))   # a fixed period has no stamp
+    if budget.get("daily"):
+        saved = "daily:%s" % budget["usd"]   # a new day is not a new budget: the Capitano is told only when the ceiling changes
     seen = done.get("budget_seen")
     if seen == saved:
         return
@@ -1289,14 +1337,15 @@ def step(api, run, notify_user=None):
         now = api.time.time()
         home = api._path("JHT_HOME")
         config = api._read_config_json()
-        budget = team_budget.read(config, home)
+        budget = team_budget.read(config, home) or team_budget.daily_paced(config, now)
         if budget is not None:
             try:    # a notice that fails is a notice lost, never a look of the brake lost
                 _tell_budget_changed(api, run, budget, config, now)
             except Exception as error:  # noqa: BLE001
                 print("[bridge V6] WARN pi spend cap budget notice: %s" % error)
         spent = spend(home, now, budget["counts_from"] if budget else None, budget["starts"] if budget else None)
-        if budget is not None and budget["starts"] is None and spent["first_worker"] is not None:
+        # only a budget of a duration has a period to start: one with no end (no_period) or with dates has none (JHT-T345b)
+        if budget is not None and budget["starts"] is None and budget.get("duration") and spent["first_worker"] is not None:
             budget = _start(home, budget, spent["first_worker"], run, api, spent.get("before_start") or 0.0)
         day = datetime.fromtimestamp(now).strftime("%Y-%m-%d")
         stop = read_stop_at(home)
@@ -1331,7 +1380,7 @@ def step(api, run, notify_user=None):
             elif mine and verdict["why"] == "pace":
                 _resume_moved(api, run, verdict, spent, day, notify_user, config, now, flag)
         elif mine and (budget is not None or run.state.get("no_quota_declared")
-                       or (flag.get("pi_spend_cap") or {}).get("why") == "stop_at") and not _held_by_the_budget(flag, budget):
+                       or (flag.get("pi_spend_cap") or {}).get("why") in ("stop_at", "brake_error")) and not _held_by_the_budget(flag, budget):
             # Lifted only by a tick that looked: without a budget and before the no-quota mode is declared (the first tick
             # of a bridge started again) the ceilings were not read, and «nothing to stop» is not «back under».
             _resume(api, run, day, notify_user, ctx)
@@ -1348,6 +1397,51 @@ def step(api, run, notify_user=None):
                 done["warn"] = True
     except Exception as error:  # noqa: BLE001 - a brake that fails to read must not stop the Sentinella
         print("[bridge V6] WARN pi spend cap: %s" % error)
+        _fallback(api, run, notify_user)
+
+
+def _fallback(api, run, notify_user=None):
+    """A look that failed half way (JHT-T345b): the total of the budget and the ceilings a day are judged all the same, on the plainest
+    reading (every dollar since the budget was saved; the day's dollars), and a halt they ask for is raised. A failure here too stops
+    the team: a brake that cannot judge its ceilings never leaves the team running past them."""
+    try:
+        notify_user = notify_user or quota_data._notify_user
+        now = api.time.time()
+        home = api._path("JHT_HOME")
+        config = api._read_config_json()
+        budget = team_budget.read(config, home)
+        spent = spend(home, now, budget["counts_from"] if budget else None, None)
+        verdict = {"action": "none"}
+        total = float(spent.get("budget_cost") or 0.0)
+        if budget is not None and total >= budget["usd"] - team_budget.margin(budget["usd"]):
+            verdict = {"action": "halt", "why": "budget", "spent": total, "usd": budget["usd"], "ceiling": budget["usd"],
+                       "starts": budget.get("starts"), "ends": budget.get("ends"), "counts_from": budget["counts_from"], "resumes": None}
+        else:
+            verdict = _ceilings_verdict(config, spent, bool(run.state.get("no_quota_declared")))
+        if verdict["action"] == "halt" and not api._daily_halt_active():
+            day = datetime.fromtimestamp(now).strftime("%Y-%m-%d")
+            _halt(api, run, verdict, spent, day, notify_user, config, now)
+    except Exception as error:  # noqa: BLE001
+        print("[bridge V6] ERROR pi spend cap: the ceilings could not be judged (%s): the team is stopped" % error)
+        try:
+            if not api._daily_halt_active():
+                _halt(api, run, {"action": "halt", "why": "brake_error", "spent": 0.0, "ceiling": 0.0}, {"cost": 0.0, "calls": 0},
+                      datetime.fromtimestamp(api.time.time()).strftime("%Y-%m-%d"), notify_user or quota_data._notify_user,
+                      None, api.time.time())
+        except Exception as again:  # noqa: BLE001
+            print("[bridge V6] ERROR pi spend cap: the stop could not be raised either (%s)" % again)
+
+
+def _ceilings_verdict(config, spent, no_quota_mode):
+    """The ceilings a day (no_quota_cap: dollars, tokens an hour) alone, as decide applies them in the no-quota mode."""
+    if not no_quota_mode:
+        return {"action": "none"}
+    eur, tokens = ceilings(config)
+    if eur is not None and spent["cost"] >= eur:
+        return {"action": "halt", "why": "eur", "spent": spent["cost"], "ceiling": eur}
+    if tokens is not None and spent["hour_tokens"] >= tokens:
+        return {"action": "halt", "why": "tokens", "spent": spent["hour_tokens"], "ceiling": tokens}
+    return {"action": "none"}
 
 
 # --- the Captain's tool: the measured spending and the stop he commits to (JHT-T349) -------------------------------------
