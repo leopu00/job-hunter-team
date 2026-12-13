@@ -55,7 +55,8 @@ The desktop app is not in 0.4.0. The release notes say which of this was tested 
 - **Tested for 0.4.0: Pi with Claude (Anthropic)** and **Pi with OpenAI**, each with an **API key** that `jht setup`
   asks for (typed hidden) or takes from a file or from standard input. Its cost is yours: set a spending ceiling
   (`no_quota_cap`, see PROVIDERS) and the team pauses there; without one nothing stops the spending.
-- **The ChatGPT subscription on Pi** is offered through Pi's own **OpenAI** sign-in, without an API key.
+- **The ChatGPT subscription on Pi** is offered without an API key, with one command: `jht login chatgpt`. It opens the sign-in page
+  in your browser and finishes by itself; on a computer without a screen, such as a VPS, it gives you a code to type on any other device.
 - **Teams set up with 0.3.x on Codex keep working**, with one warning (in `jht team start`, `jht doctor`, `jht status`
   and `jht providers`); Codex is no longer offered for new teams.
 - **The Claude subscription is not part of 0.4.0.** Pi itself warns that using a Claude subscription from Pi may be billed
@@ -85,6 +86,13 @@ The desktop app is not in 0.4.0. The release notes say which of this was tested 
 
 - The Scout covers the national portals of the profile's languages first, reads Platsbanken through its public
   API, and keeps the search inside the area of a person who does not relocate.
+- **Where you live and how far you travel.** You can say the way to the office in your own words («20 minutes by car»). JHT turns
+  them into a distance only when they are clear, and asks you again when they are not. A distance that JHT could not check is marked
+  «not verified» and costs a position a few points, never as many as one measured beyond your limit.
+- **Only big cities**, if you ask for it, for jobs on site and hybrid. The list is complete for Italy and has only the main cities
+  for the other countries.
+- **The roles have a name in your language** in the CLI, the chat and the notices: Captain, Capitano, Kapitány. Commands and folders
+  keep the same ids.
 
 ### Security
 
