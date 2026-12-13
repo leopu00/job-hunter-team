@@ -9095,11 +9095,14 @@ chatgpt_bridge_cleanup() {
   chatgpt_relay_stop || true
 }
 chatgpt_relay_start() {
-  local image n language
+  local image n language scratch
   language="$(docker exec "$ATTESTED_CONTAINER_ID" node "$CHATGPT_LOGIN_HELPER" --language 2>/dev/null)" || language=en
   case "$language" in en|it|hu|de|es|fr|pt) ;; *) language=en ;; esac
   image="$(docker inspect "$ATTESTED_CONTAINER_ID" --format '{{.Image}}')" || return 1
-  if docker run -d --rm --pull=never -e "JHT_LANG=$language" --name "$CHATGPT_RELAY" --publish 127.0.0.1:1455:1455 --read-only --tmpfs /tmp:rw,noexec,nosuid,size=1m --cap-drop ALL --security-opt no-new-privileges --log-driver none --user 1001:1001 --entrypoint node "$image" "$CHATGPT_LOGIN_HELPER" --relay >/dev/null 2>&1; then
+  # Podman copies what the image has in /tmp into the new one, which is too small for it: the relay died at its start.
+  scratch=/tmp:rw,noexec,nosuid,size=1m
+  [ "${CONTAINER_RUNTIME:-docker}" != podman ] || scratch="$scratch,notmpcopyup"
+  if docker run -d --rm --pull=never -e "JHT_LANG=$language" --name "$CHATGPT_RELAY" --publish 127.0.0.1:1455:1455 --read-only --tmpfs "$scratch" --cap-drop ALL --security-opt no-new-privileges --log-driver none --user 1001:1001 --entrypoint node "$image" "$CHATGPT_LOGIN_HELPER" --relay >/dev/null 2>&1; then
     for n in 1 2 3 4 5; do
       docker exec "$CHATGPT_RELAY" node "$CHATGPT_LOGIN_HELPER" --health >/dev/null 2>&1 && return 0
       sleep 0.2
