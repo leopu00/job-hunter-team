@@ -232,9 +232,9 @@ const translations = {
     hu: "Nem ebben a verzióban",
   },
   dl_windows_cli_preview: {
-    it: "Windows: anteprima nella 0.4.0, solo CLI (installer PowerShell, Podman in WSL), provato su Windows 10, non su Windows 11. I passi sono nel Quickstart del repository.",
-    en: "Windows: a preview in 0.4.0, CLI only (PowerShell installer, Podman inside WSL), tested on Windows 10, not on Windows 11. The steps are in the Quickstart of the repository.",
-    hu: "Windows: előzetes változat a 0.4.0-ban, csak CLI (PowerShell-telepítő, Podman WSL-ben), Windows 10-en kipróbálva, Windows 11-en nem. A lépések a repository Quickstart leírásában vannak.",
+    it: "Per ora la 0.4.0 si installa da zero solo su Linux. Su Mac e Windows l'installer lo dice e si ferma senza cambiare niente; un Job Hunter Team che hai già lì resta com'è, e puoi continuare a usarlo.",
+    en: "For now 0.4.0 installs from scratch on Linux only. On a Mac and on Windows the installer says so and stops without changing anything; a Job Hunter Team you already have there stays as it is, and you can keep using it.",
+    hu: "A 0.4.0 egyelőre csak Linuxra telepíthető újonnan. Macen és Windowson a telepítő ezt jelzi, és leáll anélkül, hogy bármit változtatna; az ott már meglévő Job Hunter Team úgy marad, ahogy van, és tovább használhatod.",
   },
   dl_help_text: {
     it: "Hai installato la CLI?",

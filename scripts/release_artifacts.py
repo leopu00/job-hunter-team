@@ -317,23 +317,25 @@ def render_release_notes(
     if MACOS_DMG in names:
         macos_app = (
             f"`{MACOS_DMG}` is a Tauri 2 build for Apple silicon (M1 and later) signed with Developer ID, notarized by "
-            "Apple and stapled. The file name says \"universal\" but it holds only the Apple silicon build."
+            "Apple and stapled. The file name says \"universal\" but it holds only the Apple silicon build.\n\n"
+            "On a Mac the team runs in a Podman machine of 4 GiB of memory: a Mac with at least 16 GB of RAM is recommended."
         )
     else:
-        macos_app = "There is no desktop app in this version: on a Mac use the command-line install (`install.sh`)."
+        macos_app = (
+            "This version installs on Linux only, for now: on a Mac `install.sh` says so and stops before it changes anything. "
+            "A Job Hunter Team already on your Mac stays as it is. There is no desktop app in this version."
+        )
     body = f"""## What's new in {tag}
 
 {curated}
 
 ### Windows
 
-Windows is a preview in this version, command line only: install it with the PowerShell installer (`install.ps1`, its SHA-256 is published) and the team runs in Podman inside WSL. Tested on Windows 10, not yet on Windows 11. There is no Windows desktop app.
+This version installs on Linux only, for now: on Windows `install.ps1` says so and stops before it changes anything. A Job Hunter Team already on your computer stays as it is. There is no Windows desktop app.
 
 ### macOS
 
 {macos_app}
-
-On a Mac the team runs in a Podman machine of 4 GiB of memory: a Mac with at least 16 GB of RAM is recommended.
 
 ### Linux
 

@@ -107,7 +107,7 @@ jht team status   # confirm it's running`}
       </Pre>
       <P>
         {t.requirementA}
-        <strong>Homebrew</strong>
+        <strong>Linux</strong>
         {t.requirementB}
       </P>
 

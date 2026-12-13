@@ -89,7 +89,7 @@ async function DownloadJsonLd() {
     "@type": "SoftwareApplication",
     name: "Job Hunter Team",
     applicationCategory: "BusinessApplication",
-    operatingSystem: "macOS, Windows, Linux",
+    operatingSystem: "Linux",
     offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
     installUrl: `${SITE_URL}/download`,
     description: m.jsonLdDescription,
