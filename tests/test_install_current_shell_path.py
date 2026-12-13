@@ -110,6 +110,43 @@ def test_the_last_instruction_follows_the_wizard_and_preserves_its_exit_code(tmp
         assert checked.stdout.startswith(str(tmp_path / "bin with spaces") + ":")
 
 
+@pytest.mark.parametrize(("wizard_exit", "goes_on_with"), [(7, "jht setup"), (130, "jht setup"), (3, "jht team start")])
+def test_a_setup_that_did_not_finish_leaves_a_line_this_terminal_can_run(tmp_path, wizard_exit, goes_on_with):
+    # «Next step: run jht setup», and then «command not found»: under `set -e` the installer ended before its last line.
+    script = (
+        f'JHT_INSTALLER_SOURCE_ONLY=1 . {shlex.quote(str(INSTALLERS[0]))}\n'
+        f'BIN_DIR={shlex.quote(str(tmp_path / "bin"))}; USE_DOCKER=1; RUNTIME_CHOICE=""; OS=linux\n'
+        'keep_chosen_runtime() { :; }; header() { :; }; main_docker() { PATH_NEW_SHELL=1; PATH_READY=1; }\n'
+        'refuse_foreign_bind_uid() { :; }; save_pairing_token() { :; }; run_host_setup() { :; }\n'
+        'will_auto_onboard() { return 0; }\n'
+        f'maybe_onboard() {{ printf "WIZARD_FINISHED\\n"; return {wizard_exit}; }}\n'
+        'main\n'
+    )
+    done = subprocess.run(["bash", "-c", script], env={**os.environ, "HOME": str(tmp_path), "NO_COLOR": "1"},
+                          capture_output=True, text=True, timeout=10)
+    assert done.returncode == wizard_exit, done.stdout + done.stderr
+    after = done.stdout[done.stdout.index("WIZARD_FINISHED"):]
+    assert f'export PATH={tmp_path / "bin"}:"$PATH" && {goes_on_with}\n' in after, done.stdout
+    assert "jht team chat" not in after
+
+
+@pytest.mark.parametrize(("token", "goes_on_with"), [("", "jht setup"), ("from-the-app", "jht team chat assistente")], ids=["alone", "pairing"])
+def test_without_a_terminal_for_the_wizard_the_setup_is_what_comes_next(tmp_path, token, goes_on_with):
+    # «Next steps: jht setup», and in the box the chat of a team nobody had set up. With a pairing the app does the setup.
+    script = (
+        f'JHT_INSTALLER_SOURCE_ONLY=1 . {shlex.quote(str(INSTALLERS[0]))}\n'
+        f'BIN_DIR={shlex.quote(str(tmp_path / "bin"))}; USE_DOCKER=1; RUNTIME_CHOICE=""; OS=linux; PAIRING_TOKEN={shlex.quote(token)}\n'
+        'keep_chosen_runtime() { :; }; header() { :; }; main_docker() { PATH_NEW_SHELL=1; PATH_READY=1; }\n'
+        'refuse_foreign_bind_uid() { :; }; save_pairing_token() { :; }; run_host_setup() { :; }\n'
+        'will_auto_onboard() { return 1; }; maybe_onboard() { return 0; }\n'
+        'main\n'
+    )
+    done = subprocess.run(["bash", "-c", script], env={**os.environ, "HOME": str(tmp_path), "NO_COLOR": "1"},
+                          capture_output=True, text=True, timeout=10)
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert f'export PATH={tmp_path / "bin"}:"$PATH" && {goes_on_with}\n' in done.stdout, done.stdout
+
+
 @pytest.mark.parametrize("wizard_exit", [0, 7])
 def test_a_shell_that_already_has_the_bin_folder_gets_no_export_line(tmp_path, wizard_exit):
     # Linux round of build6 (known defect #13): «~/.local/bin ist schon im PATH» and then «Führe in diesem Terminal aus:

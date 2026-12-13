@@ -4074,8 +4074,10 @@ main_native() {
 # person pasted «jht team chat assistente» first). One line to paste, which also opens the chat; and whether new terminals find
 # jht by themselves (a profile file was written) or not.
 path_box() {
-  local line
-  line="$(printf 'export PATH=%q:"$PATH" && jht team chat assistente' "$BIN_DIR")"
+  local line next="jht team chat assistente"
+  # After a wizard that did not finish the command is the one that goes on from there (3: set up, the team waits for disk space).
+  case "${1:-0}" in 0) ;; 3) next="jht team start" ;; *) next="jht setup" ;; esac
+  line="$(printf 'export PATH=%q:"$PATH" && %s' "$BIN_DIR" "$next")"
   printf "\n${YELLOW}${BOLD}══════════════════════════════════════════${RESET}\n"
   printf "  ${BOLD}%s${RESET}\n\n" "$(ts installer.path_box_title 'This terminal does not know jht yet. Paste this line here:')"
   printf "      ${BOLD}%s${RESET}\n\n" "$line"
@@ -4108,8 +4110,14 @@ main() {
   save_pairing_token
   run_host_setup
   final_message
-  maybe_onboard; local wizard_result=$?
-  [ "$path_had_bin" -eq 1 ] || [ "$DRY_RUN" -eq 1 ] || path_box
+  # `||`, not `;`: under `set -e` a wizard that failed ended the installer there, and the person was told to run a `jht` that this
+  # terminal does not find.
+  local wizard_result=0
+  maybe_onboard || wizard_result=$?
+  if [ "$path_had_bin" -eq 0 ] && [ "$DRY_RUN" -eq 0 ]; then
+    # No terminal for the wizard: the installer ends well and the setup is still to do (with a pairing it is the app that does it).
+    if [ "$wizard_result" -eq 0 ] && [ -z "$PAIRING_TOKEN" ] && ! will_auto_onboard; then path_box 1; else path_box "$wizard_result"; fi
+  fi
   return "$wizard_result"
 }
 
