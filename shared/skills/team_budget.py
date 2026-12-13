@@ -38,12 +38,13 @@ import json
 import math
 import os
 import sys
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 _HERE = str(Path(__file__).resolve().parent)
 if _HERE not in sys.path:
     sys.path.insert(0, _HERE)
+import format_time  # noqa: E402
 import working_hours  # noqa: E402
 from plain_file import read_plain  # noqa: E402
 
@@ -188,8 +189,8 @@ def no_quota_cap_usd(config):
 
 
 def daily_paced(config, now):
-    """The ceiling a day spread over the day (`no_quota_cap.pace` true, JHT-T345b), as a budget of ONE day that starts again at local
-    midnight: {"usd", "counts_from", "starts", "ends", "duration": None, "saved_at": None, "pace": True, "daily": True}, or None.
+    """The ceiling a day spread over the day (`no_quota_cap.pace` true, JHT-T345b), as a budget of ONE day that starts again at the
+    person's midnight: {"usd", "counts_from", "starts", "ends", "duration": None, "saved_at": None, "pace": True, "daily": True}, or None.
 
     The brake applies to it only the pace (the share of the worked time of the day gone by, plus the lead): the stop at the ceiling
     stays the one of no_quota_cap, which lifts by itself the next day, and the end of the day is no «period over». Only when there
@@ -202,9 +203,8 @@ def daily_paced(config, now):
     daily = no_quota_cap_usd(config)
     if daily is None:
         return None
-    midnight = datetime.fromtimestamp(now).replace(hour=0, minute=0, second=0, microsecond=0)
-    starts = midnight.timestamp()
-    ends = (midnight + timedelta(days=1)).timestamp()
+    _day, first, last = format_time.user_day(datetime.fromtimestamp(now, timezone.utc))   # the day of the person, not the container's
+    starts, ends = first.timestamp(), last.timestamp()
     return {"usd": daily["usd"], "counts_from": starts, "starts": starts, "ends": ends, "duration": None, "saved_at": None,
             "pace": True, "daily": True}
 
@@ -224,12 +224,16 @@ def per_day(config):
 
 
 def timezone_of(config):
-    """The person's zone: the budget's own `timezone`, else the one of the working hours; None for the local zone of the
-    machine. The intervals of the working hours are always computed in the zone of the working hours, as the gate does."""
+    """The person's zone: the budget's own `timezone`, else the one written in the working hours, else the one of the setup
+    (format_time.user_timezone: a ceiling a day saves no zone, and the clock of the container is UTC). None only where the machine has
+    no zones. The intervals of the working hours are always computed in the zone of the working hours, as the gate does."""
     team = config.get("team") if isinstance(config, dict) else None
-    budget = team.get("budget") if isinstance(team, dict) else None
-    zone = _zone(budget.get("timezone") if isinstance(budget, dict) else None)
-    return zone if zone is not None else hours_zone(config)
+    for part in ("budget", "working_hours"):
+        raw = team.get(part) if isinstance(team, dict) else None
+        zone = _zone(raw.get("timezone") if isinstance(raw, dict) else None)
+        if zone is not None:
+            return zone
+    return format_time.user_timezone()
 
 
 def _zone(name):
@@ -302,6 +306,13 @@ def worked_intervals(config, starts, ends):
         else:
             merged.append((lo, hi))
     return merged
+
+
+def next_work(config, moment):
+    """The first moment of working time from `moment` on: `moment` itself with no working hours declared, or inside them."""
+    for lo, _hi in worked_intervals(config, moment, moment + 8 * 86400):
+        return lo
+    return moment
 
 
 def _worked_until(intervals, moment):
