@@ -16,7 +16,7 @@ markers: a turn is read from the messages themselves.
   assistant, stopReason error        blocked + turn_end  (Pi retries a transient error: the next
                                      message of the same turn lifts the block, see agent_state.fold)
                                      reason: rete | credito_esaurito | limite_fornitore | accesso_scaduto (401, «No API key»
-                                     inside a run) | errore_fornitore
+                                     inside a run) | permesso_mancante (401 «Missing scopes») | errore_fornitore
 Before a run starts Pi refuses a prompt without a key or a login ON THE SCREEN only (agent_session.prompt throws
 before the user message is written): such an agent has no event and stays «avviato_mai_partito».
 
@@ -40,6 +40,8 @@ PI_TYPES = frozenset({
     "session", "message", "model_change", "thinking_level_change", "usage", "compaction",
     "context_edit", "branch_summary", "custom", "custom_message", "label", "session_info",
 })
+# The provider knows who is calling and does not let it: also a 401, but signing in the same way again gives the same answer.
+_PERMISSION = re.compile(r"missing scopes?|insufficient permissions?", re.I)
 # The credentials, not the quota: Pi records the provider's 401 (or its own «No API key» / «Authentication failed»
 # when a call inside a run cannot get its key); before a run starts the same errors are only on the screen.
 _AUTH = re.compile(r"No API key|Authentication fail|\b401\b|invalid[_ ]authentication|invalid[_ ]api[_ ]key|"
@@ -85,6 +87,8 @@ def block_reason(text) -> str:
     # and that does not free itself like a limit does: the person has to top it up
     if credit_gone(text):
         return "credito_esaurito"
+    if _PERMISSION.search(text):
+        return "permesso_mancante"
     if _AUTH.search(text):
         return "accesso_scaduto"
     if _LIMIT.search(text):
