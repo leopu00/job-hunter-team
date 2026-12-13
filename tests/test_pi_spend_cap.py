@@ -193,7 +193,7 @@ def test_no_ceiling_in_the_no_quota_mode_is_a_declared_warning_not_a_pause(tmp_p
     # JHT-T354: the person reads one plain sentence that asks them to decide, in USD terms, with no figure that goes stale in the
     # chat (W1 F-09), no «pi» and no configuration key
     user = bridge.users[0][0]
-    assert "jht setup" in user and "%s" not in user and " pi " not in user and "no_quota_cap" not in user and "EUR" not in user
+    assert "jht budget set" in user and "%s" not in user and " pi " not in user and "no_quota_cap" not in user and "EUR" not in user
 
 
 def test_the_warning_is_once_a_day_not_once_a_tick(tmp_path):
@@ -2334,7 +2334,7 @@ def test_the_figure_of_the_report_is_never_zero_when_the_scouts_spent_and_the_st
 
 # --- the ceiling a day is the person's day ------------------------------------------------------------------------------------
 
-@pytest.mark.parametrize("usd", [2, 5, 10])
+@pytest.mark.parametrize("usd", [3, 5, 10])
 def test_a_pause_of_the_day_that_says_midnight_ends_at_midnight_with_the_reserve_of_a_restart(tmp_path, usd):
     """JHT-T345b (P2 of the review): told «at midnight», a team on 5 $ a day started again at 07:20 and one on 0.50 $ never: the room a
     restart asks for was asked of the new day too."""
