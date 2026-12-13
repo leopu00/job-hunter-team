@@ -8129,7 +8129,7 @@ Register-JhtRunningCommand $Sub $Rest
 # This observer publishes no port until the CLI asks for a ChatGPT sign-in.
 function Test-SubscriptionLoginUrl {
   param([string]$Url)
-  return ($Url -ceq 'https://auth.openai.com/codex/device' -or $Url -cmatch '^https://auth\.openai\.com/oauth/authorize\?response_type=code&client_id=app_EMoamEEZ73f0CkXaXp7hrann&redirect_uri=http%3A%2F%2Flocalhost%3A1455%2Fauth%2Fcallback&scope=openid\+profile\+email\+offline_access&code_challenge=[A-Za-z0-9_-]{43}&code_challenge_method=S256&state=[a-f0-9]{32}&id_token_add_organizations=true&codex_cli_simplified_flow=true&originator=pi\z')
+  return ($Url -cmatch '^https://auth\.openai\.com/api/accounts/authorize\?client_id=dynamic_agent_client&agent_name_hint=Pi&ext_agent_host_id=urn%3Auuid%3A[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}&response_type=code&redirect_uri=http%3A%2F%2F127\.0\.0\.1%3A1455%2Fauth%2Fcallback&resource=https%3A%2F%2Fapi\.openai\.com%2Fv1&scope=openid\+profile\+email\+offline_access\+resource\.invoke\+chatgpt\.tokens\.use\.direct&state=[A-Za-z0-9_-]{43}&code_challenge=[A-Za-z0-9_-]{43}&code_challenge_method=S256&nonce=[A-Za-z0-9_-]{43}\z')
 }
 
 function Stop-SubscriptionRelay {
@@ -8177,11 +8177,11 @@ function Start-SubscriptionLoginBridge {
       Set-Item Function:Stop-SubscriptionRelay ([ScriptBlock]::Create($StopBody))
       $ErrorActionPreference = 'Continue'
       $OutputEncoding = New-Object System.Text.UTF8Encoding($false)
-      $prepared = $false; $openedAuth = $false; $openedDevice = $false
+      $prepared = $false; $openedAuth = $false; $method = 'paste'
       while ($true) {
         $url = ((& $Engine exec $Team node $Helper --request $Session 2>$null) -join '').Trim()
         if ($url -ceq 'probe' -and -not $prepared) {
-          $prepared = $true; $method = 'device_code'
+          $prepared = $true
           $language = ((& $Engine exec $Team node $Helper --language 2>$null) -join '').Trim()
           if ($language -cnotmatch '^(en|it|hu|de|es|fr|pt)\z') { $language = 'en' }
           $image = ((& $Engine inspect $Team --format '{{.Image}}' 2>$null) -join '').Trim()
@@ -8190,25 +8190,20 @@ function Start-SubscriptionLoginBridge {
             if ($LASTEXITCODE -eq 0) {
               foreach ($attempt in 1..5) {
                 & $Engine exec $Relay node $Helper --health 2>$null | Out-Null
-                if ($LASTEXITCODE -eq 0) { $method = 'browser'; break }
+                if ($LASTEXITCODE -eq 0) { $method = if ($env:SSH_CONNECTION) { 'tunnel' } else { 'browser' }; break }
                 Start-Sleep -Milliseconds 200
               }
             }
           }
-          if ($method -ceq 'device_code') { $null = Stop-SubscriptionRelay -Relay $Relay -Engine $Engine -Runtime $Runtime -Connection $Connection -Text $CleanupText }
+          if ($method -ceq 'paste') { $null = Stop-SubscriptionRelay -Relay $Relay -Engine $Engine -Runtime $Runtime -Connection $Connection -Text $CleanupText }
           & $Engine exec $Team node $Helper --mode $Session $method 2>$null | Out-Null
         }
-        $openUrl = $false
-        if (Test-SubscriptionLoginUrl $url) {
-          if ($url -ceq 'https://auth.openai.com/codex/device') {
-            if (-not $openedDevice) { $openedDevice = $true; $openUrl = $true }
-          } elseif (-not $openedAuth) {
-            $openedAuth = $true; $openUrl = $true
-            $state = (($url -split '&state=')[1] -split '&')[0]
-            & $Engine exec $Relay node $Helper --arm $state 2>$null | Out-Null
-          }
+        if (-not $openedAuth -and (Test-SubscriptionLoginUrl $url)) {
+          $openedAuth = $true
+          $state = (($url -split '&state=')[1] -split '&')[0]
+          if ($method -cne 'paste') { & $Engine exec $Relay node $Helper --arm $state 2>$null | Out-Null }
+          if (-not $env:SSH_CONNECTION) { try { Start-Process -FilePath $url -ErrorAction Stop | Out-Null } catch { } }
         }
-        if ($openUrl) { try { Start-Process -FilePath $url -ErrorAction Stop | Out-Null } catch { } }
         if ($prepared) {
           $callback = ((& $Engine exec $Relay node $Helper --relay-read 2>$null) -join '').Trim()
           if ($callback -cmatch '^[A-Za-z0-9_-]+\z') { $callback | & $Engine exec -i $Team node $Helper --accept $Session 2>$null | Out-Null }
@@ -8218,7 +8213,7 @@ function Start-SubscriptionLoginBridge {
     }
     $script:ChatGptEnv = @('-e', "JHT_CHATGPT_LOGIN_SESSION=$script:ChatGptSession", '-e', 'JHT_CHATGPT_LOGIN_METHOD=bridge')
   } catch {
-    # The CLI defaults to device_code: observer errors never block an API-key or headless setup.
+    # The CLI falls back to the pasted address: observer errors never block an API-key or headless setup.
     $script:ChatGptEnv = @()
   }
 }
