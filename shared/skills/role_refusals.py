@@ -25,6 +25,7 @@ ROLES = frozenset('capitano assistente scout analista scorer scrittore critico c
 UNLOCK = {'profile_open': 'profile_ready', 'onboarding_open': 'onboarding_done',
           'tools_pending': 'tools_ready', 'tools_failed': 'tools_ready',
           'burst-stage': 'downstream_work', 'burst-accounting-unavailable': 'verification',
+          'snapshot-stale': 'verification', 'snapshot-unavailable': 'verification', 'model_not_ready': 'verification',
           'capacity': 'seat_available', 'service_budget': 'budget_reset',
           'budget': 'budget_reset', 'burst-reserve': 'downstream_work',
           'queue_empty': 'queue_ready', 'confirmation': 'user_confirmation', 'unknown': 'verification'}

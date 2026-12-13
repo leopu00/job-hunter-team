@@ -271,3 +271,31 @@ def test_missing_closer_consent_is_a_refusal_and_is_rechecked(home):
     config.write_text(json.dumps({'applications': {'auto_apply': {'enabled': True}}}))
     row, = snap(home)['roles']
     assert row['status'] == 'stopped' and row['action'] == 'start_or_ask'
+
+
+@pytest.mark.parametrize('lang', LANGS)
+@pytest.mark.parametrize('reason', ['snapshot-stale', 'snapshot-unavailable', 'model_not_ready'])
+def test_the_waits_of_the_burst_keep_their_own_reason_and_words(home, monkeypatch, lang, reason):
+    monkeypatch.setenv('JHT_LANG', lang)
+    assert refusals.update('scout', reason, base=home)
+    assert json.loads((home / 'state/role-refusals.json').read_text())['roles']['scout']['reason'] == reason
+    row, = snap(home)['roles']
+    catalog = json.loads((ROOT / 'shared/locales' / (lang + '.json')).read_text())
+    assert row['last_reason'] == reason and row['expected_unlock'] == 'verification'
+    assert row['last_message'] == catalog['role_refusal.' + reason] != catalog['role_refusal.unknown']
+    launcher = (ROOT / '.launcher/start-agent.sh').read_text()
+    assert '_role_refusal_reason=' + reason in launcher
+
+
+def test_only_the_reading_that_asks_for_it_takes_the_one_time_notice(home, monkeypatch):
+    import agent_observer
+
+    seen = []
+    monkeypatch.setattr(agent_observer.Observer, 'sample',
+                        lambda self, *a, refusals=True, **k: seen.append(refusals) or {'ok': True})
+    for argv in ([], ['--refusals']):
+        monkeypatch.setattr(sys, 'argv', ['agent_observer.py', *argv])
+        assert agent_observer.main() == 0
+    assert seen == [False, True]
+    stream = (ROOT / 'shared/skills/agent_observer.py').read_text().split('if args.stream:', 1)[1].split('else:', 1)[0]
+    assert 'sample(refusals=False)' in stream

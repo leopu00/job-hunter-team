@@ -16,7 +16,7 @@ import { spawnFailureTexts } from '../lib/spawn-failed.js';
  */
 export function handleAgents(options = {}, read = readObservation, { pauseOf = teamPause, whereOf = hostWhere, spendOf = spendNow, switchOf = toolsSwitch } = {}) {
   try {
-    const snapshot = read();
+    const snapshot = options.json ? read(undefined, { refusals: true }) : read();
     if (options.json) {
       const moving = switchOf();
       console.log(JSON.stringify({ ...snapshot, pause: pauseOf() ?? null, spend_now: spendOf() ?? null, where: whereOf(),

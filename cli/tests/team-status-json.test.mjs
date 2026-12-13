@@ -79,3 +79,15 @@ test('the system of the host: a VPS is Linux; in the container the share of the 
 test('hostWhere puts the two together', () => {
   assert.deepEqual(hostWhere({ env: { JHT_HOST_TYPE: 'vps' } }), { host_type: 'vps', host_os: 'linux' });
 });
+
+test('only the JSON reading of the Assistente asks for the one-time notice of the refused roles', () => {
+  const asked = [];
+  const read = (run, options) => { asked.push(options?.refusals === true); return EMPTY(); };
+  const log = console.log;
+  console.log = () => {};
+  try {
+    handleAgents({ json: true }, read, { pauseOf: () => null, spendOf: () => null, whereOf: () => ({ host_type: 'vps', host_os: 'linux' }) });
+    handleAgents({}, read, { pauseOf: () => null, spendOf: () => null, whereOf: () => ({ host_type: 'vps', host_os: 'linux' }) });
+  } finally { console.log = log; }
+  assert.deepEqual(asked, [true, false]);
+});

@@ -127,14 +127,16 @@ class Observer:
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--stream", action="store_true")
+    # The change notice of the refused roles is delivered once: only the reader that hands it to the Assistente asks for it.
+    parser.add_argument("--refusals", action="store_true")
     args = parser.parse_args()
     observer = Observer()
     try:
         if args.stream:
             for _ in sys.stdin:
-                print(json.dumps(observer.sample(), allow_nan=False), flush=True)
+                print(json.dumps(observer.sample(refusals=False), allow_nan=False), flush=True)
         else:
-            result = observer.sample()
+            result = observer.sample(refusals=args.refusals)
             print(json.dumps(result, allow_nan=False))
             return 0 if result["ok"] else 1
     except (BrokenPipeError, KeyboardInterrupt):

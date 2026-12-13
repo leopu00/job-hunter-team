@@ -53,6 +53,11 @@ test('transport uses a fixed argv, rejects failures and malformed answers', () =
     return { status: 0, stdout: JSON.stringify(data) };
   });
   assert.deepEqual(actual, data);
+  // the one-time notice of the refused roles is taken only by the reading that asks for it
+  readObservation((command, args) => {
+    assert.deepEqual(args.slice(1), ['--refusals']);
+    return { status: 0, stdout: JSON.stringify(data) };
+  }, { refusals: true });
   assert.throws(() => readObservation(() => ({ status: 2 })), /observer_read_failed/);
   assert.throws(() => readObservation(() => ({ status: 0, stdout: '{}' })), /observer_read_invalid/);
   assert.throws(() => readObservation(() => ({ status: 0, stdout: '{' })), /observer_read_invalid/);
