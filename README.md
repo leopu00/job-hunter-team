@@ -18,6 +18,8 @@
 </p>
 
 <p align="center">
+  <a href="#the-rules">The rules</a> ·
+  <a href="#hard-questions">Hard questions</a> ·
   <a href="#demo">Demo</a> ·
   <a href="#the-team">The Team</a> ·
   <a href="#install">Install</a> ·
@@ -35,6 +37,20 @@ Job hunting is a second job on top of your job: scanning boards daily, qualifyin
 Everything runs **in your container** — on your Mac (Apple silicon) or on your VPS, with your profile, your data and your provider account. JHT itself is **free (MIT)**; the agents run on a provider you pay for: in 0.4.0, **GLM (Z.ai), Kimi (Moonshot), OpenAI or Claude (Anthropic) with an API key** on the Pi harness (the ChatGPT subscription is not in this version) — see [Install](#install). A local model can currently shadow or replace the Scorer only.
 
 I built JHT for my own job hunt — ~200 offers analyzed, ~20 tailored applications, **5 interview invites in a few weeks** ([story](docs/about/STORY.md)). Then I rebuilt it as open source. On the public stack, a Codex team ran **one month unattended**: 658 positions found, 520 scored, 307 strong matches, weekly budget self-managed at 99–100% ([results](docs/about/RESULTS.md)).
+
+## The rules
+
+- **Your yes before an application form is sent.** Sending is off until you turn it on (`applications.auto_apply.enabled` in `~/.jht/jht.config.json`), and then JHT submits a form on a website only for a position you authorised yourself, one position at a time (`jht apply request <id>`). The agents cannot give that yes: it is recorded by a separate broker service that they cannot write to, and the apply flow checks it in code. After your yes the flow fills in the form and sends it without asking a second time; when it cannot answer a question from what you gave it, it asks you.
+- **Your data stays on your machine** — the computer or VPS you run JHT on: profile, documents and database are local files. What leaves it: what the agents send to the AI provider you chose (your profile and CV included), what goes into an application you authorised, the ordinary web requests of the installer and of the agents, and — only if you connect them — the cloud dashboard (positions, applications, profile), Telegram and email.
+- **No invented experience.** The agents are instructed to write and declare only what your profile, your documents and your answers state, and to ask you when something is missing. For cover letters a script also flags numbers and technologies that are not in your profile. These are safeguards, not a guarantee — a language model can get things wrong: read every document before you authorise it.
+
+## Hard questions
+
+**Is it spam?** It is not built to send in bulk: JHT submits a form only for a position you authorised, one at a time, and only positions whose CV is ready can be authorised. How many you authorise is your decision — a recruiter can tell a considered application from a flood, and JHT cannot make that choice for you.
+
+**Does it break LinkedIn's terms?** Assume it can: LinkedIn's User Agreement forbids bots and automated access, and JHT does automate part of LinkedIn. The Scouts search and read job postings there automatically without logging in, and if you sign JHT in to your LinkedIn account, it also opens postings with your session to see whether they are still open. LinkedIn can restrict an account for that, and we do not claim any of it complies with their terms. JHT never sends an application on LinkedIn, not even with your yes: it prepares the answers, the CV and the cover letter, and you open the posting and submit it yourself.
+
+**Which applications can it send, then?** On the web, only for the positions you authorised: company forms and application systems such as Greenhouse, Ashby and Lever. There is also an Oracle path, of which only the first step has been seen on a live site. On Workday it does not submit today. It can also apply by email when the ad asks for that. When a captcha, a verification code it cannot read or an unknown field gets in the way, it stops and tells you.
 
 ## Demo
 
