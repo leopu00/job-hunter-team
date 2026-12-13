@@ -23,6 +23,15 @@ Details and the spending ceiling of an API key: [`docs/about/PROVIDERS.md`](../a
 
 > ⚠️ **The API key should be dedicated to JHT** — not the same account you use for personal/work AI tasks: the team runs around the clock, and its spending is easier to follow on an account of its own.
 
+**For now 0.4.0 installs from scratch on Linux only.** On a Mac and on Windows
+the installer says so and stops before it downloads or changes anything.
+
+**If you already have Job Hunter Team on a Mac or on Windows**, it stays as it
+is and you can keep using it: do not uninstall it to get 0.4.0. From 0.3.4 to
+0.3.9, `jht upgrade` stops by itself before it changes anything; up to 0.3.3,
+do not run it.
+
+What this page says of a Mac and of Windows is for the release that opens them.
 On a Mac you need Apple silicon (M1 and later; Intel Macs are not supported in
 0.4) and macOS 15 or later, and **Homebrew must already be installed**: the
 installer uses it to install Podman. A Mac with at least **16 GB of RAM** is
@@ -30,7 +39,6 @@ recommended. The Podman machine the installer creates uses 2 CPUs and 4 GiB of
 memory, and a disk that grows up to 30 GiB. No minimum of free disk space has
 been measured; leave room for the team's image and persistent data. Linux: CLI
 only, experimental, on rootless Podman 5.0 or later.
-Windows is a preview in 0.4.0, CLI only: tested on Windows 10, not on Windows 11.
 
 Before installing, use [Choose where to run Job Hunter Team](CHOOSE-WHERE-TO-RUN.md)
 to compare a local PC, dedicated Linux PC on the LAN and VPS. The team itself
@@ -54,7 +62,7 @@ Pick the path that fits how you work:
 ## 🖥️ Path 1 — Native app
 
 **The desktop app is not in 0.4.0**: there is no app to download in this
-release. Use the CLI installer (Path 2) on macOS, Linux or Windows.
+release. Use the CLI installer (Path 2), on Linux.
 
 ---
 
@@ -63,7 +71,7 @@ release. Use the CLI installer (Path 2) on macOS, Linux or Windows.
 Use this path for terminal-first setup, automation or remote administration.
 It installs the runtime and the `jht` command.
 
-**Recommended: download, inspect, and preview before running (macOS / Linux):**
+**Recommended: download, inspect, and preview before running (Linux):**
 
 ```bash
 curl -fsSL https://jobhunterteam.ai/install.sh -o install.sh
@@ -78,7 +86,7 @@ The shorter form, after you have reviewed it, is:
 curl -fsSL https://jobhunterteam.ai/install.sh | bash -s -- --runtime podman
 ```
 
-**Windows (PowerShell; WSL must be enabled):** Windows is a preview in 0.4.0, CLI only: tested on Windows 10, not on Windows 11.
+**Windows (PowerShell; WSL must be enabled): not open yet.** In 0.4.0 this command stops and changes nothing; it is here for the release that opens Windows.
 
 Requirements on Windows: WSL enabled, and **winget** (the Windows Package Manager, which comes with "App Installer"): the installer gets Podman through it. Windows 11 has it; on Windows 10 install "App Installer" from the Microsoft Store (<https://apps.microsoft.com/detail/9nblggh4nns1>, or the official link <https://aka.ms/getwinget>). Without winget, and without a Podman already installed, the installer stops at once, before it writes anything, and says so: install App Installer, open a new PowerShell window and run the same command again.
 
@@ -101,7 +109,7 @@ does not change Defender.
 
 The installer:
 
-1. Detects your OS (macOS, or Linux with apt, dnf or pacman)
+1. Detects your OS (Linux with apt, dnf or pacman; on macOS and inside WSL it stops here for now)
 2. Installs the **container runtime**, Podman, the only one since 0.4: on macOS, Podman and its Compose provider through Homebrew (which must already be installed) and a dedicated rootless `jht-podman` machine with 2 CPUs, 4 GiB of memory and a disk of up to 30 GiB; on Linux, rootless Podman 5.0 or later and podman-compose for your user, with `sudo` that asks for no password for what is missing. It never installs Docker or Colima.
 3. Downloads `docker-compose.yml`, the host wrapper and the host preflight helper.
 4. Creates `~/.jht/host.env` and registers the wrapper directory on `PATH` when needed.
@@ -141,7 +149,7 @@ You'll end up with two folders:
 > container boundary and requires Node 22+, tmux, git and the provider CLI on
 > the host. Use it only on a dedicated machine or virtual machine.
 
-**macOS and Podman.** The commands above run the installer with `--runtime podman`
+**macOS and Podman (not open yet).** The commands above run the installer with `--runtime podman`
 (Podman is also what the installer does without the flag).
 Homebrew must already be installed: without it the installer stops before
 installing anything and says how to get it (https://brew.sh, then a new
