@@ -392,8 +392,11 @@ def test_with_a_small_budget_the_first_scout_in_turn_passes_while_the_budget_cov
     """Five Scouts on half a dollar: answering each for all five, all of them waited from 0.15 $ on, with the money there."""
     data = world['snapshot']['pipeline']
     data.update(usd=.5, spent=.2, paid={}, queues={'analista': 0, 'scorer': 0})
-    assert [in_turn(data, turn)['allowed'] for turn in range(5)] == [True, False, False, False, False]
+    # the room under the call kept for each role downstream (0.40) covers four calls of 0.05: four pass, the last waits
+    assert [in_turn(data, turn)['allowed'] for turn in range(5)] == [True, True, True, True, False]
     assert policy(data, active=5)['allowed'] is False  # a caller that gives no turn is the last one, as before
+    data['spent'] = .36   # no room under that line any more: only the first in turn, against the whole budget
+    assert [in_turn(data, turn)['allowed'] for turn in range(5)] == [True, False, False, False, False]
     data['spent'] = .45
     assert in_turn(data, 0)['allowed']
     data['spent'] = .46
@@ -422,7 +425,7 @@ def test_five_sessions_on_a_small_budget_one_has_the_turn_and_the_turn_moves(wor
     now = int(time.time())
     world['config']['team']['budget']['usd'] = .5
     d = world['snapshot']['pipeline']
-    d.update(usd=.5, spent=.2, paid={}, queues={'analista': 0, 'scorer': 0})
+    d.update(usd=.5, spent=.36, paid={}, queues={'analista': 0, 'scorer': 0})
     d['key'][0] = .5
     tmux = world['tools'] / 'tmux'
     tmux.write_text('#!/bin/sh\nprintf "SCOUT-1\\nSCOUT-2\\nSCOUT-3\\nSCOUT-4\\nSCOUT-5\\n"\n')
