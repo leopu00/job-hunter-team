@@ -17,10 +17,23 @@ The desktop app is not in 0.4.0. The release notes say which of this was tested 
   runs JHT on Docker the installer changes nothing and says how to move to Podman.
 - **Mac** (Apple silicon, macOS 15 or later): CLI. The installer sets up Podman and its machine; Podman 6.1 from
   6.1.3 on. Intel Macs are not supported.
-- **Linux**: CLI only, experimental, on rootless Podman 5.0 or later.
+- **Linux is the platform of this release**: CLI only, on rootless Podman 5.0 or later.
 - **Windows**: preview, CLI only — PowerShell installer, Podman inside WSL, tested on Windows 10 and not on
   Windows 11.
 - **The desktop app is not in 0.4.0**; `jht game` and `jht gui` say they were removed.
+
+### Coming from 0.3.x: `jht upgrade` does not move you to 0.4.0
+
+0.3.x runs on Docker and 0.4.0 runs only on Podman, so the move is a new install, not an upgrade.
+
+- **From 0.3.4 to 0.3.9**: JHT may tell you that 0.4.0 is out and to run `jht upgrade`, on a Mac and on Windows too. The command
+  stops before it downloads the new image: it says that JHT 0.4 requires Podman, or only that the remote runtime is not valid.
+  Nothing is replaced and the version you have keeps running. You can stay on it.
+- **Up to 0.3.3: do not run `jht upgrade`.** Those versions have no such check. The command downloads the newest image and starts
+  it on Docker with the old files, a mix that nobody has tested. If you already ran it, move to Podman as below.
+- **To move to 0.4.0 on Linux**, run the installer of the [quick start](docs/guides/QUICKSTART.md). On a computer that runs JHT on
+  Docker it changes nothing and prints the commands for the move. Your folders stay: `~/.jht` (configuration, database, profile)
+  and `~/Documents/Job Hunter Team` (CVs and outputs). You give again the API key, the mail password and the Telegram tokens.
 
 ### Sync with the website: off by default
 
@@ -42,7 +55,8 @@ The desktop app is not in 0.4.0. The release notes say which of this was tested 
 - **Tested for 0.4.0: Pi with Claude (Anthropic)** and **Pi with OpenAI**, each with an **API key** that `jht setup`
   asks for (typed hidden) or takes from a file or from standard input. Its cost is yours: set a spending ceiling
   (`no_quota_cap`, see PROVIDERS) and the team pauses there; without one nothing stops the spending.
-- **The ChatGPT subscription on Pi** is offered through Pi's own **OpenAI** sign-in, without an API key.
+- **The ChatGPT subscription on Pi** is offered without an API key, with one command: `jht login chatgpt`. It opens the sign-in page
+  in your browser and finishes by itself; on a computer without a screen, such as a VPS, it gives you a code to type on any other device.
 - **Teams set up with 0.3.x on Codex keep working**, with one warning (in `jht team start`, `jht doctor`, `jht status`
   and `jht providers`); Codex is no longer offered for new teams.
 - **The Claude subscription is not part of 0.4.0.** Pi itself warns that using a Claude subscription from Pi may be billed
@@ -72,6 +86,13 @@ The desktop app is not in 0.4.0. The release notes say which of this was tested 
 
 - The Scout covers the national portals of the profile's languages first, reads Platsbanken through its public
   API, and keeps the search inside the area of a person who does not relocate.
+- **Where you live and how far you travel.** You can say the way to the office in your own words («20 minutes by car»). JHT turns
+  them into a distance only when they are clear, and asks you again when they are not. A distance that JHT could not check is marked
+  «not verified» and costs a position a few points, never as many as one measured beyond your limit.
+- **Only big cities**, if you ask for it, for jobs on site and hybrid. The list is complete for Italy and has only the main cities
+  for the other countries.
+- **The roles have a name in your language** in the CLI, the chat and the notices: Captain, Capitano, Kapitány. Commands and folders
+  keep the same ids.
 
 ### Security
 

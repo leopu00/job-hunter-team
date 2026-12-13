@@ -591,9 +591,10 @@ def named_countries(profile_path=None) -> frozenset:
         places = list(scope_mod.read_scope(path).places)
         raw = yaml.safe_load(path.read_text(encoding="utf-8")) if path.stat().st_size <= scope_mod.MAX_PROFILE_BYTES else None
         residence = raw.get("residence") if isinstance(raw, dict) else None
-        if isinstance(residence, dict) and isinstance(residence.get("place"), str):
-            places.append(residence["place"])
-        return frozenset(c for c in (scout_area.country_of(place) for place in places) if c)
+        place = residence.get("place") if isinstance(residence, dict) and isinstance(residence.get("place"), str) else None
+        # a lowercase code («pt») counts only when the residence or another place confirms it (scout_area.country_of_entry, F-02)
+        confirmed = scout_area.confirmed_countries(places, place)
+        return frozenset(c for c in (scout_area.country_of_entry(p, None, confirmed) for p in places) if c) | confirmed
     except Exception:  # noqa: BLE001 — nothing readable: no country named, the languages stay the only sign
         return frozenset()
 
