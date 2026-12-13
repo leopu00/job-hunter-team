@@ -43,8 +43,9 @@ one long-running container (`scripts/install.sh`). An expert `--no-docker`
 native mode exists in the installer, but the container is the path that gets
 tested and documented.
 
-Podman is the only engine since 0.4: on macOS the installer sets up a Podman machine (Podman from
-Homebrew), on Linux rootless Podman for your user. Colima, Docker Desktop and Docker Engine are not
+Podman is the only engine since 0.4: the installer sets it up, rootless, for your user. For now 0.4.0 installs from
+scratch on Linux only: on a Mac and on Windows the installer stops before it changes anything, and a Job Hunter Team
+already there stays as it is. Colima, Docker Desktop and Docker Engine are not
 installed; a computer that ran JHT on one of them is told what to do
 ([ADR-0006](../adr/0006-user-choice-container-runtime-macos.md) is the history of that choice).
 

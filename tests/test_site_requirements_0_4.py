@@ -35,10 +35,13 @@ RUN = text("web/app/run/page.tsx")
 def test_the_run_page_asks_for_no_docker_and_says_who_prepares_the_runtime():
     assert "Docker" not in RUN
     assert RUN.count("Podman") >= 7 * 2, "the local mode and the desktop app's description, in seven languages"
+    # a new installation is on Linux only for now: the local mode says so, and what happens on a Mac and on Windows
+    local = [req for req in re.findall(r'req: "([^"\n]*)"', RUN) if "0.4.0" in req]
+    assert len(local) == 7 and all("Linux" in req and "Mac" in req and "Windows" in req and "Podman" in req for req in local)
     assert "Only requirement: Docker" not in RUN
     for lang_text in re.findall(r'req: "([^"\n]*)"', RUN):
         assert "Docker" not in lang_text
-    assert RUN.lower().count("apple silicon") >= 7 * 2
+    assert "apple silicon" not in RUN.lower() and "Homebrew" not in RUN
 
 
 def installer_constant(name: str) -> int:
@@ -55,7 +58,6 @@ def test_the_homebrew_requirement_is_the_one_the_app_enforces_and_the_app_runs_p
     assert "brew install podman" in INSTALL
     # the installer's free-space check is not run on a Mac (the disk is inside the machine): no free-space claim on the pages
     assert "case \"$OS\" in linux|wsl) ;; *) return 0 ;; esac" in INSTALL
-    assert RUN.count("Homebrew") >= 7, "the local mode says Homebrew in every language"
 
 
 # ---- the rest of the guide, the download page and the getting-started guide

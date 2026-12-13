@@ -266,16 +266,17 @@ describe("route pubbliche — il locale non e' una demo e il cloud non e' un hos
     expect(chooseWhere).toContain("advanced topology, not separately validated as a guided path");
   });
 
-  // Fino al 09/10 questo test teneva la promessa opposta («Windows 0.4: solo
-  // VPS»); poi quella della catena Windows (locale in Podman dentro WSL). La 0.4.0
-  // non ha Windows: la guida «dove farlo girare» lo dice e non descrive più WSL.
-  // QUICKSTART e TUTORIALS hanno ancora la frase della catena Windows, da riscrivere
-  // a parte; qui restano controllati come prima.
-  it("la release 0.4 dice Windows come il README (anteprima della CLI) e nessuna guida torna a chiedere Docker Desktop", () => {
+  // La 0.4.0 si installa da zero solo su Linux: su Mac e Windows gli installer si
+  // fermano (tests/test_installer_linux_only.py). La guida «dove farlo girare» lo
+  // dice, e nessuna guida offre più Windows come anteprima.
+  it("la release 0.4 dice che da zero si installa solo su Linux e nessuna guida torna a chiedere Docker Desktop", () => {
     for (const guide of nativeOfficeGuides) {
       expect(guide).not.toMatch(/Windows users must complete\s+Docker Desktop/i);
     }
-    expect(chooseWhere).toContain("Windows is a preview in 0.4.0, CLI only: tested on Windows 10, not on Windows 11.");
+    for (const guide of nativeOfficeGuides.slice(0, 3)) {
+      expect(guide).toContain("For now 0.4.0 installs from scratch on Linux only");
+      expect(guide).not.toContain("Windows is a preview in 0.4.0");
+    }
     expect(chooseWhere).not.toContain("Windows is not in this version");
     expect(chooseWhere).not.toMatch(/WSL/);
     expect(chooseWhere).not.toContain("use a Linux VPS instead");
