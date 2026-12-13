@@ -203,12 +203,39 @@ export async function startRelay({ port = 1455, host = '0.0.0.0', path = '/tmp/j
   return server;
 }
 
-async function loadProvider() {
-  const bin = fs.realpathSync(PI_IMAGE_BIN);
-  const root = dirname(dirname(bin));
-  const ai = join(root, '..', 'pi-ai', 'dist', 'auth', 'oauth', 'openai-codex.js');
+/** The folder of a package of Pi, recognised by the name in its package.json, in the folders above `start` and in their node_modules
+ * (where Node looks). Never a number of folders: the program of Pi has already moved inside its package once. */
+function packageFolder(start, name) {
+  for (let dir = start; ; dir = dirname(dir)) {
+    for (const folder of [dir, join(dir, 'node_modules', name)]) {
+      try { if (JSON.parse(fs.readFileSync(join(folder, 'package.json'), 'utf8')).name === name) return folder; } catch { }
+    }
+    if (dir === dirname(dir)) throw new Error(`${name} not found from ${start}`);
+  }
+}
+
+class PiNotLoaded extends Error {}
+
+/** Why Pi did not load, for who reads the logs; the person is told where it is. Only the load: an error of the sign-in may hold a token. */
+function logPiNotLoaded({ cause }) {
+  try {
+    const path = join(process.env.JHT_HOME || '/jht_home', 'logs', 'chatgpt-login.log');
+    fs.mkdirSync(dirname(path), { recursive: true });
+    fs.appendFileSync(path, `${new Date().toISOString()} Pi did not load: ${cause?.code || cause?.name}: ${cause?.message}\n`, { mode: 0o600 });
+  } catch { /* the person is told anyway */ }
+}
+
+async function piModules(program) {
+  const root = packageFolder(dirname(fs.realpathSync(program)), '@earendil-works/pi-coding-agent');
+  const ai = join(packageFolder(root, '@earendil-works/pi-ai'), 'dist', 'auth', 'oauth', 'openai-codex.js');
   const { openaiCodexOAuth } = await import(pathToFileURL(ai).href);
   const { AuthStorage } = await import(pathToFileURL(join(root, 'dist', 'core', 'auth-storage.js')).href);
+  if (typeof openaiCodexOAuth?.login !== 'function' || typeof AuthStorage?.create !== 'function') throw new Error(`the sign-in of ${root} is not the one expected`);
+  return { openaiCodexOAuth, AuthStorage };
+}
+
+export async function loadProvider(program = PI_IMAGE_BIN) {
+  const { openaiCodexOAuth, AuthStorage } = await piModules(program).catch((cause) => { throw new PiNotLoaded(cause.message, { cause }); });
   return { oauth: openaiCodexOAuth, store: AuthStorage.create(join(process.env.JHT_HOME || '/jht_home', '.pi', 'agent', 'auth.json')) };
 }
 
@@ -301,7 +328,12 @@ export async function loginChatGpt({ load = loadProvider, output = console.log, 
     await store.modify('openai', () => credential, { signal: controller.signal });
     output(t('chatgpt_login.success'));
     return { status: 0 };
-  } catch {
+  } catch (error) {
+    if (error instanceof PiNotLoaded) {
+      logPiNotLoaded(error);
+      output(t('chatgpt_login.pi_not_loaded'));
+      return { status: 1 };
+    }
     output(t(controller.signal.aborted && !notificationFailed ? 'chatgpt_login.cancelled' : 'chatgpt_login.failed'));
     return { status: controller.signal.aborted && !notificationFailed ? 130 : 1 };
   } finally {

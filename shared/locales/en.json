@@ -1564,6 +1564,7 @@
   "chatgpt_login.device_unavailable": "Device sign-in is unavailable. Continue with the ChatGPT browser link.",
   "chatgpt_login.success": "ChatGPT sign-in complete.",
   "chatgpt_login.cancelled": "ChatGPT sign-in cancelled. Run jht login chatgpt to retry.",
+  "chatgpt_login.pi_not_loaded": "ChatGPT sign-in cannot start: a part of Pi, the program that runs the agents, does not load in this version of JHT. Update it with jht upgrade, then run jht login chatgpt again. The detail is in ~/.jht/logs/chatgpt-login.log.",
   "chatgpt_login.failed": "ChatGPT sign-in failed. Run jht login chatgpt to retry.",
   "chatgpt_login.model": "Model: %s",
   "chatgpt_login.next_step": "Then sign in to ChatGPT: jht login chatgpt.",

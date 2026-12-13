@@ -1564,6 +1564,7 @@
   "chatgpt_login.device_unavailable": "Die Anmeldung mit Gerätecode ist nicht verfügbar. Nutze den ChatGPT-Link im Browser.",
   "chatgpt_login.success": "ChatGPT-Anmeldung abgeschlossen.",
   "chatgpt_login.cancelled": "ChatGPT-Anmeldung abgebrochen. Erneut versuchen: jht login chatgpt.",
+  "chatgpt_login.pi_not_loaded": "Die ChatGPT-Anmeldung kann nicht starten: Ein Teil von Pi, dem Programm, das die Agenten ausführt, lädt in dieser JHT-Version nicht. Aktualisiere mit jht upgrade und starte dann jht login chatgpt erneut. Die Einzelheiten stehen in ~/.jht/logs/chatgpt-login.log.",
   "chatgpt_login.failed": "ChatGPT-Anmeldung fehlgeschlagen. Erneut versuchen: jht login chatgpt.",
   "chatgpt_login.model": "Modell: %s",
   "chatgpt_login.next_step": "Danach bei ChatGPT anmelden: jht login chatgpt.",
