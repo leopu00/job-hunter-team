@@ -41,6 +41,9 @@ jobs:
     timeout-minutes: 90
     permissions:
       contents: read
+    env:
+      # install.ps1 stops on Windows for now (Linux only): this job is one of our own tests of it.
+      JHT_ALLOW_UNSUPPORTED_PLATFORM: '1'
     defaults:
       run:
         # Windows PowerShell 5.1: the shell the app runs install.ps1 and jht.ps1 with.

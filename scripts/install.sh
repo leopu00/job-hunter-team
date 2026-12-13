@@ -127,6 +127,7 @@ MIN_NODE_MAJOR=22
 # ── Arguments ─────────────────────────────────────────────────────────────
 USE_DOCKER=1
 DRY_RUN=0
+ALLOW_UNSUPPORTED_PLATFORM=0  # --allow-unsupported-platform (refuse_unsupported_platform)
 PAIRING_TOKEN=""
 # The sync with the site is a choice: a device paired by --pairing-token starts paused unless this is "on".
 CLOUD_SYNC="off"
@@ -172,6 +173,7 @@ while [ $# -gt 0 ]; do
       ;;
     --runtime=*) RUNTIME_CHOICE="${1#*=}"; shift ;;
     --dry-run) DRY_RUN=1; shift ;;
+    --allow-unsupported-platform) ALLOW_UNSUPPORTED_PLATFORM=1; shift ;;
     --publish-runtime-bundle) PUBLISH_RUNTIME_BUNDLE=1; shift ;;
     --expected-installer-sha256)
       [ -n "${2:-}" ] || { printf "%s requires an argument\n" "$1" >&2; exit 2; }
@@ -515,6 +517,7 @@ ts_table() {
     en:installer.path_box_new_terminals) printf '%s' 'It is only for this terminal: the new ones find jht by themselves.' ;;
     en:installer.path_box_no_profile) printf '%s' 'No profile file could be written: new terminals will not find jht either. Add the export line above to your shell profile.' ;;
     en:installer.path_box_title) printf '%s' 'This terminal does not know jht yet. Paste this line here:' ;;
+    en:installer.platform.linux_only) printf '%s' 'for now Job Hunter Team installs on Linux only: installing on Mac and Windows comes later. Nothing was downloaded or changed, and a Job Hunter Team already on this computer stays as it is.' ;;
     en:installer.podman.answers_rootful) printf '%s' 'podman answers as rootful for %s (Rootless=%s): JHT needs Podman rootless.' ;;
     en:installer.podman.apt_failed) printf '%s' 'apt-get install%s failed. To see why, run: sudo apt-get install%s' ;;
     en:installer.podman.apt_would_remove) printf '%s' 'installing%s would REMOVE other packages of this computer (often containerd.io, Docker'\''s): nothing was changed. To see which, run: sudo apt-get -s install%s. Install Podman yourself in a way that keeps them (or decide to remove them), then run this installer again.' ;;
@@ -673,6 +676,7 @@ ts_table() {
     it:installer.path_box_new_terminals) printf '%s' 'Serve solo a questo terminale: quelli nuovi trovano jht da soli.' ;;
     it:installer.path_box_no_profile) printf '%s' 'Non è stato possibile scrivere un file di profilo: neanche i terminali nuovi troveranno jht. Aggiungi la riga export qui sopra al profilo della tua shell.' ;;
     it:installer.path_box_title) printf '%s' 'Questo terminale non conosce ancora jht. Incolla qui questa riga:' ;;
+    it:installer.platform.linux_only) printf '%s' 'per ora Job Hunter Team si installa solo su Linux: Mac e Windows arrivano più avanti. Non è stato scaricato né cambiato niente, e un Job Hunter Team già presente su questo computer resta com'\''è.' ;;
     it:installer.podman.answers_rootful) printf '%s' 'podman risponde come rootful per %s (Rootless=%s): JHT vuole Podman rootless.' ;;
     it:installer.podman.apt_failed) printf '%s' 'apt-get install%s non e'\'' riuscito. Per vedere perche'\'', lancia: sudo apt-get install%s' ;;
     it:installer.podman.apt_would_remove) printf '%s' 'installare%s TOGLIEREBBE altri pacchetti di questo computer (spesso containerd.io, di Docker): non e'\'' stato cambiato niente. Per vedere quali, lancia: sudo apt-get -s install%s. Installa tu Podman in un modo che li tenga (o decidi di toglierli), poi rilancia questo installer.' ;;
@@ -831,6 +835,7 @@ ts_table() {
     hu:installer.path_box_new_terminals) printf '%s' 'Csak erre a terminálra kell: az újak maguktól megtalálják a jht-t.' ;;
     hu:installer.path_box_no_profile) printf '%s' 'Nem sikerült profilfájlt írni: az új terminálok sem fogják megtalálni a jht-t. Add hozzá a fenti export sort a shelled profiljához.' ;;
     hu:installer.path_box_title) printf '%s' 'Ez a terminál még nem ismeri a jht-t. Illeszd be ide ezt a sort:' ;;
+    hu:installer.platform.linux_only) printf '%s' 'a Job Hunter Team egyelőre csak Linuxra telepíthető: a Mac és a Windows később jön. Semmi sem töltődött le és semmi sem változott, a gépen már meglévő Job Hunter Team pedig úgy marad, ahogy van.' ;;
     hu:installer.podman.answers_rootful) printf '%s' 'a podman rootfulként válaszol ennek: %s (Rootless=%s): a JHT-nak Podman rootless kell.' ;;
     hu:installer.podman.apt_failed) printf '%s' 'az apt-get install%s nem sikerült. Hogy lásd, miért, futtasd: sudo apt-get install%s' ;;
     hu:installer.podman.apt_would_remove) printf '%s' 'a(z)%s telepítése ELTÁVOLÍTANA más csomagokat erről a gépről (gyakran a containerd.io-t, a Dockerét): semmi sem változott. Hogy lásd, melyeket, futtasd: sudo apt-get -s install%s. Telepítsd a Podmant magad úgy, hogy azok megmaradjanak (vagy döntsd el, hogy eltávolítod őket), majd futtasd újra ezt a telepítőt.' ;;
@@ -989,6 +994,7 @@ ts_table() {
     es:installer.path_box_new_terminals) printf '%s' 'Solo hace falta en este terminal: los nuevos encuentran jht solos.' ;;
     es:installer.path_box_no_profile) printf '%s' 'No se pudo escribir ningún archivo de perfil: tampoco los terminales nuevos encontrarán jht. Añade la línea export de arriba al perfil de tu shell.' ;;
     es:installer.path_box_title) printf '%s' 'Este terminal todavía no conoce jht. Pega aquí esta línea:' ;;
+    es:installer.platform.linux_only) printf '%s' 'por ahora Job Hunter Team solo se instala en Linux: Mac y Windows llegarán más adelante. No se ha descargado ni cambiado nada, y el Job Hunter Team que ya esté en este ordenador sigue como está.' ;;
     es:installer.podman.answers_rootful) printf '%s' 'podman responde como rootful para %s (Rootless=%s): JHT necesita Podman rootless.' ;;
     es:installer.podman.apt_failed) printf '%s' 'apt-get install%s ha fallado. Para ver por qué, ejecuta: sudo apt-get install%s' ;;
     es:installer.podman.apt_would_remove) printf '%s' 'instalar%s QUITARÍA otros paquetes de este ordenador (a menudo containerd.io, el de Docker): no se ha cambiado nada. Para ver cuáles, ejecuta: sudo apt-get -s install%s. Instala tú Podman de forma que se queden (o decide quitarlos) y luego vuelve a ejecutar este instalador.' ;;
@@ -1147,6 +1153,7 @@ ts_table() {
     de:installer.path_box_new_terminals) printf '%s' 'Das gilt nur für dieses Terminal: Neue Terminals finden jht von selbst.' ;;
     de:installer.path_box_no_profile) printf '%s' 'Es konnte keine Profildatei geschrieben werden: Auch neue Terminals finden jht nicht. Füge die export-Zeile oben in das Profil deiner Shell ein.' ;;
     de:installer.path_box_title) printf '%s' 'Dieses Terminal kennt jht noch nicht. Füge diese Zeile hier ein:' ;;
+    de:installer.platform.linux_only) printf '%s' 'Job Hunter Team lässt sich vorerst nur unter Linux installieren: Mac und Windows folgen später. Es wurde nichts heruntergeladen oder geändert, und ein Job Hunter Team, das schon auf diesem Computer ist, bleibt, wie es ist.' ;;
     de:installer.podman.answers_rootful) printf '%s' 'podman antwortet für %s als rootful (Rootless=%s): JHT braucht Podman rootless.' ;;
     de:installer.podman.apt_failed) printf '%s' 'apt-get install%s fehlgeschlagen. Um zu sehen, warum, führe aus: sudo apt-get install%s' ;;
     de:installer.podman.apt_would_remove) printf '%s' 'die Installation von%s würde ANDERE Pakete dieses Computers ENTFERNEN (oft containerd.io, das von Docker): Nichts wurde geändert. Um zu sehen, welche, führe aus: sudo apt-get -s install%s. Installiere Podman selbst so, dass sie bleiben (oder entscheide dich, sie zu entfernen), dann führe diesen Installer erneut aus.' ;;
@@ -1305,6 +1312,7 @@ ts_table() {
     fr:installer.path_box_new_terminals) printf '%s' 'C'\''est seulement pour ce terminal : les nouveaux trouvent jht tout seuls.' ;;
     fr:installer.path_box_no_profile) printf '%s' 'Aucun fichier de profil n'\''a pu être écrit : les nouveaux terminaux ne trouveront pas jht non plus. Ajoute la ligne export ci-dessus au profil de ton shell.' ;;
     fr:installer.path_box_title) printf '%s' 'Ce terminal ne connaît pas encore jht. Colle ici cette ligne :' ;;
+    fr:installer.platform.linux_only) printf '%s' 'pour l'\''instant, Job Hunter Team s'\''installe uniquement sous Linux : Mac et Windows viendront plus tard. Rien n'\''a été téléchargé ni modifié, et un Job Hunter Team déjà présent sur cet ordinateur reste tel quel.' ;;
     fr:installer.podman.answers_rootful) printf '%s' 'podman répond en rootful pour %s (Rootless=%s) : JHT a besoin de Podman rootless.' ;;
     fr:installer.podman.apt_failed) printf '%s' 'échec de apt-get install%s. Pour voir pourquoi, lance : sudo apt-get install%s' ;;
     fr:installer.podman.apt_would_remove) printf '%s' 'installer%s SUPPRIMERAIT d'\''autres paquets de cet ordinateur (souvent containerd.io, celui de Docker) : rien n'\''a été modifié. Pour voir lesquels, lance : sudo apt-get -s install%s. Installe Podman toi-même d'\''une façon qui les garde (ou décide de les supprimer), puis relance cet installeur.' ;;
@@ -1463,6 +1471,7 @@ ts_table() {
     pt:installer.path_box_new_terminals) printf '%s' 'Só é preciso neste terminal: os novos encontram o jht sozinhos.' ;;
     pt:installer.path_box_no_profile) printf '%s' 'Não foi possível escrever nenhum ficheiro de perfil: também os terminais novos não vão encontrar o jht. Acrescenta a linha export acima ao perfil da tua shell.' ;;
     pt:installer.path_box_title) printf '%s' 'Este terminal ainda não conhece o jht. Cola aqui esta linha:' ;;
+    pt:installer.platform.linux_only) printf '%s' 'por agora o Job Hunter Team só se instala no Linux: Mac e Windows chegam mais tarde. Não foi descarregado nem alterado nada, e um Job Hunter Team que já esteja neste computador fica como está.' ;;
     pt:installer.podman.answers_rootful) printf '%s' 'o podman responde como rootful para %s (Rootless=%s): o JHT precisa do Podman rootless.' ;;
     pt:installer.podman.apt_failed) printf '%s' 'apt-get install%s falhou. Para ver porquê, corre: sudo apt-get install%s' ;;
     pt:installer.podman.apt_would_remove) printf '%s' 'instalar%s REMOVERIA outros pacotes deste computador (muitas vezes containerd.io, do Docker): não foi alterado nada. Para ver quais, corre: sudo apt-get -s install%s. Instala tu o Podman de uma forma que os mantenha (ou decide removê-los) e depois corre este instalador de novo.' ;;
@@ -1720,6 +1729,23 @@ keep_chosen_runtime() {
   jht_error_marker runtime_change_requires_migration
   printf "  ${RED}✗${RESET} %s%s\n" "$(jht_code_prefix runtime_change_requires_migration)" "$(tsf installer.migration.refused 'this computer runs JHT on Docker (Colima, Docker Desktop or Docker Engine). Since 0.4 JHT runs only on Podman, and nothing was changed. Your data stays: ~/.jht (configuration, database, profile) and ~/Documents/Job Hunter Team (CVs, outputs) are folders of this computer. What stays behind in Docker'\''s volumes and has to be given again: the API key kept by the setup, the mail password, the Telegram tokens. To move to Podman: %s, run this installer again, then «jht setup» with your API key.%s' "$uninstall" "$colima_line")" >&2
   exit "$RUNTIME_CHANGE_REQUIRES_MIGRATION_EXIT"
+}
+
+# ── Linux only, for now ───────────────────────────────────────────────────
+# The public command is the same for every system, and this release was tried on Linux only: on a Mac, and inside WSL (which is
+# Windows: install.ps1 stops the same way), a run stops before anything is read from the network, written or started, whatever is
+# already on the computer. Before keep_chosen_runtime: a team on Docker must not be told to uninstall itself for an install that
+# would then stop here. --allow-unsupported-platform, or JHT_ALLOW_UNSUPPORTED_PLATFORM=1, is for our own tests on those systems
+# and for the release that brings them. The sentence does not name it.
+PLATFORM_NOT_SUPPORTED_EXIT=83  # 84-97 have a meaning of their own in the app
+refuse_unsupported_platform() {
+  [ "${ALLOW_UNSUPPORTED_PLATFORM:-0}" -eq 1 ] && return 0
+  [ "${JHT_ALLOW_UNSUPPORTED_PLATFORM:-}" = 1 ] && return 0
+  [ -n "${OS:-}" ] || detect_os
+  [ "$OS" = linux ] && return 0
+  jht_error_marker platform_not_supported
+  printf "  ${RED}✗${RESET} %s%s\n" "$(jht_code_prefix platform_not_supported)" "$(ts installer.platform.linux_only 'for now Job Hunter Team installs on Linux only: installing on Mac and Windows comes later. Nothing was downloaded or changed, and a Job Hunter Team already on this computer stays as it is.')" >&2
+  exit "$PLATFORM_NOT_SUPPORTED_EXIT"
 }
 
 # ── Package manager detection (Linux) ─────────────────────────────────────
@@ -3953,6 +3979,7 @@ main() {
   # works there and the last line has nothing to say.
   local path_had_bin=0
   case ":$PATH:" in *":$BIN_DIR:"*) path_had_bin=1 ;; esac
+  refuse_unsupported_platform
   installer_ask_language
   [ "$USE_DOCKER" -eq 1 ] && keep_chosen_runtime
   header

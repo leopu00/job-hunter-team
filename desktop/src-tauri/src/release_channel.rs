@@ -87,6 +87,8 @@ pub(crate) fn install_digest<'a>(channel: Option<&'a TestChannel>, production: &
 pub(crate) fn installer_args(channel: Option<&TestChannel>) -> Vec<String> {
     channel.map_or_else(Vec::new, |test| {
         let mut args = vec![
+            // For now the installers stop on a Mac and on Windows: a test build is one of our own tests there.
+            "--allow-unsupported-platform".to_owned(),
             "--source-sha".to_owned(),
             test.source_sha.clone(),
             "--image".to_owned(),
@@ -134,6 +136,7 @@ pub(crate) fn install_ps1_digest<'a>(
 pub(crate) fn install_ps1_args(channel: Option<&TestChannel>) -> Vec<String> {
     channel.map_or_else(Vec::new, |test| {
         let mut args = vec![
+            "-AllowUnsupportedPlatform".to_owned(),
             "-SourceSha".to_owned(),
             test.source_sha.clone(),
             "-Image".to_owned(),
@@ -226,6 +229,7 @@ mod tests {
         assert_eq!(
             installer_args(Some(&test)),
             [
+                "--allow-unsupported-platform",
                 "--source-sha",
                 SHA,
                 "--image",
@@ -242,6 +246,7 @@ mod tests {
         assert_eq!(
             install_ps1_args(Some(&test)),
             [
+                "-AllowUnsupportedPlatform",
                 "-SourceSha",
                 SHA,
                 "-Image",

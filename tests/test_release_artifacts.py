@@ -227,16 +227,17 @@ def test_release_notes_render_every_verified_asset_without_a_second_list(
     assert output.read_text(encoding="utf-8") == body
     assert "### SHA-256 checksums" in body
     # D13: the notes say what the release really holds
-    # Windows as the CHANGELOG says it: a preview, command line only, with the PowerShell installer
-    assert "Windows is a preview in this version, command line only" in body and "install.ps1" in body
+    # The installers stop on Windows and on a Mac for now: the notes send nobody to them there
+    assert "on Windows `install.ps1` says so and stops before it changes anything" in body
+    assert "on a Mac `install.sh` says so and stops before it changes anything" in body
+    assert body.count("This version installs on Linux only, for now") == 2 and "preview" not in body
     assert "Windows is not part of 0.4.0" not in body and "coming soon" not in body
     assert "Windows protected your PC" not in body and "windows-x64-setup" not in body
     assert "There is no desktop app for Linux in this version: use the command-line install" in body
     assert "experimental" not in body and "AppImage" not in body and ".deb" not in body
     # no dmg among the assets (0.4.0 builds no desktop app): the notes do not promise one
     assert "holds only the Apple silicon build" not in body
-    assert "There is no desktop app in this version: on a Mac use the command-line install" in body
-    assert "at least 16 GB of RAM is recommended" in body and "4 GiB of memory" in body
+    assert "16 GB of RAM" not in body
     assert "- Curated change" in body
     for asset in assets:
         line = f'{asset["sha256"]}  {asset["asset"]}'

@@ -890,6 +890,7 @@
   "installer.wrapper_dir_bad_ancestor": "A pasta do wrapper no anfitrião tem acima de si uma ligação simbólica ou um caminho não canónico: %s",
   "installer.wrapper_dir_in_mount": "A pasta do wrapper no anfitrião tem de ficar fora das pastas em que o contentor pode escrever: %s",
   "installer.wsl_not_supported": "no Windows, instala o JHT a partir do PowerShell com install.ps1 (vê docs/guides/QUICKSTART.md), não a partir do WSL. Não foi alterado nada.",
+  "installer.platform.linux_only": "por agora o Job Hunter Team só se instala no Linux: Mac e Windows chegam mais tarde. Não foi descarregado nem alterado nada, e um Job Hunter Team que já esteja neste computador fica como está.",
   "installer.runtime_not_supported": "--runtime %s: desde a 0.4 o JHT só corre no Podman (uma máquina no macOS, rootless no Linux). Corre o instalador sem --runtime.",
   "installer.mac.homebrew_missing": "O JHT instala o Podman com o Homebrew, que não está neste Mac. Não foi alterado nada. Instala o Homebrew a partir de https://brew.sh (um comando no Terminal; pede a palavra-passe do Mac), abre uma nova janela do Terminal e corre este instalador de novo.",
   "installer.mac.other_machine_any": "outra máquina Podman está ligada (encontra-a com 'podman machine list')",
