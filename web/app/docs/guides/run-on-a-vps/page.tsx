@@ -26,6 +26,7 @@ const T: Record<
     validatedBody2: string;
     shortTitle: string;
     shortBody: string;
+    shortAsUser: string;
     stepByStep: string;
     step1Title: string;
     step1Body1Pre: string;
@@ -39,6 +40,9 @@ const T: Record<
     step2TipPost: string;
     step3Title: string;
     step3Body: string;
+    userTitle: string;
+    userBody: string;
+    userAfter: string;
     step4Title: string;
     step4Body: string;
     step4Li1Pre: string;
@@ -65,7 +69,8 @@ const T: Record<
       "(4 GB RAM / 2 vCPU / 80 GB SSD, ~€9.75/mo). Any provider with a 4 GB-RAM Ubuntu 24.04 box works the same way.",
     shortTitle: "⚡ The whole thing, in short",
     shortBody:
-      "From provisioning to the first scored jobs is about 15–30 minutes, mostly SSH-key setup. The full sequence on the server:",
+      "From provisioning to the first scored jobs is about 15–30 minutes, mostly SSH-key setup. The full sequence, first on the server as root:",
+    shortAsUser: "Then as the new user:",
     stepByStep: "🪜 Step by step",
     step1Title: "1. Provision the server",
     step1Body1Pre: "On your cloud console (e.g. Hetzner), create an",
@@ -81,9 +86,14 @@ const T: Record<
     step3Title: "3. Add a little swap (recommended)",
     step3Body:
       "Eight agents can spike RAM. 2 GB of preventive swap avoids an OOM kill:",
-    step4Title: "4. Install, configure, start",
+    userTitle: "4. Create the user the team runs as",
+    userBody:
+      "The installer refuses root: the team runs as a normal user, with sudo for what the installer has to set up. Still as root, create it, give it your SSH key and leave:",
+    userAfter:
+      "Then sign in again as that user, over SSH (not with su, which has no user session for Podman):",
+    step4Title: "5. Install, configure, start",
     step4Body:
-      "Run the one-liner and the commands from the short version above. Two things matter on a VPS specifically:",
+      "As the new user, run the last commands of the short version above: the installer opens the setup, which asks for the provider and starts the team. Two things matter on a VPS specifically:",
     step4Li1Pre:
       "— optionally pairs the server to your web account so you can see copied results from any browser. If you enable it, the",
     step4Dashboard: "web dashboard",
@@ -111,7 +121,8 @@ const T: Record<
       "(4 GB RAM / 2 vCPU / 80 GB SSD, ~€9,75/mese). Qualsiasi provider con una macchina Ubuntu 24.04 da 4 GB di RAM funziona allo stesso modo.",
     shortTitle: "⚡ Tutto, in breve",
     shortBody:
-      "Dal provisioning ai primi annunci con punteggio passano circa 15–30 minuti, per lo più la configurazione della chiave SSH. La sequenza completa sul server:",
+      "Dal provisioning ai primi annunci con punteggio passano circa 15–30 minuti, per lo più la configurazione della chiave SSH. La sequenza completa, prima sul server come root:",
+    shortAsUser: "Poi con il nuovo utente:",
     stepByStep: "🪜 Passo dopo passo",
     step1Title: "1. Crea il server",
     step1Body1Pre: "Nella console cloud (es. Hetzner), crea una macchina",
@@ -128,9 +139,14 @@ const T: Record<
     step3Title: "3. Aggiungi un po' di swap (consigliato)",
     step3Body:
       "Otto agenti possono far impennare la RAM. 2 GB di swap preventivo evitano un OOM kill:",
-    step4Title: "4. Installa, configura, avvia",
+    userTitle: "4. Crea l'utente con cui gira il team",
+    userBody:
+      "L'installer rifiuta root: il team gira con un utente normale, che usa sudo per ciò che l'installer deve preparare. Ancora come root, crealo, dagli la tua chiave SSH ed esci:",
+    userAfter:
+      "Poi rientra con quell'utente, via SSH (non con su, che non apre la sessione utente che serve a Podman):",
+    step4Title: "5. Installa, configura, avvia",
     step4Body:
-      "Esegui la one-liner e i comandi della versione breve qui sopra. Due cose contano in particolare su un VPS:",
+      "Con il nuovo utente, esegui gli ultimi comandi della versione breve qui sopra: l'installer apre il setup, che chiede il provider e avvia il team. Due cose contano in particolare su un VPS:",
     step4Li1Pre:
       "— collega facoltativamente il server al tuo account web per vedere i risultati copiati da qualsiasi browser. Se lo attivi, la",
     step4Dashboard: "dashboard web",
@@ -159,7 +175,8 @@ const T: Record<
       "(4 GB RAM / 2 vCPU / 80 GB SSD, ~€9,75/mes). Cualquier proveedor con una máquina Ubuntu 24.04 de 4 GB de RAM funciona igual.",
     shortTitle: "⚡ Todo, en resumen",
     shortBody:
-      "Desde el aprovisionamiento hasta los primeros empleos puntuados pasan unos 15–30 minutos, sobre todo la configuración de la clave SSH. La secuencia completa en el servidor:",
+      "Desde el aprovisionamiento hasta los primeros empleos puntuados pasan unos 15–30 minutos, sobre todo la configuración de la clave SSH. La secuencia completa, primero en el servidor como root:",
+    shortAsUser: "Después, con el nuevo usuario:",
     stepByStep: "🪜 Paso a paso",
     step1Title: "1. Aprovisiona el servidor",
     step1Body1Pre: "En tu consola cloud (p. ej. Hetzner), crea una máquina",
@@ -176,9 +193,14 @@ const T: Record<
     step3Title: "3. Añade un poco de swap (recomendado)",
     step3Body:
       "Ocho agentes pueden disparar la RAM. 2 GB de swap preventivo evitan un OOM kill:",
-    step4Title: "4. Instala, configura, inicia",
+    userTitle: "4. Crea el usuario con el que funciona el equipo",
+    userBody:
+      "El instalador rechaza root: el equipo funciona con un usuario normal, que usa sudo para lo que el instalador tiene que preparar. Todavía como root, créalo, dale tu clave SSH y sal:",
+    userAfter:
+      "Después vuelve a entrar con ese usuario, por SSH (no con su, que no abre la sesión de usuario que necesita Podman):",
+    step4Title: "5. Instala, configura, inicia",
     step4Body:
-      "Ejecuta la one-liner y los comandos de la versión breve de arriba. Dos cosas importan en concreto en un VPS:",
+      "Con el nuevo usuario, ejecuta los últimos comandos de la versión breve de arriba: el instalador abre el setup, que pregunta por el proveedor e inicia el equipo. Dos cosas importan en concreto en un VPS:",
     step4Li1Pre:
       "— vincula opcionalmente el servidor a tu cuenta web para ver los resultados copiados desde cualquier navegador. Si lo activas, el",
     step4Dashboard: "panel web",
@@ -208,7 +230,8 @@ const T: Record<
       "(4 Go RAM / 2 vCPU / 80 Go SSD, ~9,75 €/mois). N'importe quel fournisseur avec une machine Ubuntu 24.04 de 4 Go de RAM fonctionne de la même manière.",
     shortTitle: "⚡ Le tout, en bref",
     shortBody:
-      "Du provisionnement aux premières offres notées, il faut environ 15–30 minutes, surtout la configuration de la clé SSH. La séquence complète sur le serveur :",
+      "Du provisionnement aux premières offres notées, il faut environ 15–30 minutes, surtout la configuration de la clé SSH. La séquence complète, d'abord sur le serveur en root :",
+    shortAsUser: "Puis avec le nouvel utilisateur :",
     stepByStep: "🪜 Étape par étape",
     step1Title: "1. Provisionnez le serveur",
     step1Body1Pre:
@@ -226,9 +249,14 @@ const T: Record<
     step3Title: "3. Ajoutez un peu de swap (recommandé)",
     step3Body:
       "Huit agents peuvent faire grimper la RAM. 2 Go de swap préventif évitent un OOM kill :",
-    step4Title: "4. Installez, configurez, démarrez",
+    userTitle: "4. Créez l'utilisateur avec lequel l'équipe fonctionne",
+    userBody:
+      "L'installateur refuse root : l'équipe fonctionne avec un utilisateur normal, qui utilise sudo pour ce que l'installateur doit préparer. Toujours en root, créez-le, donnez-lui votre clé SSH et sortez :",
+    userAfter:
+      "Puis reconnectez-vous avec cet utilisateur, en SSH (pas avec su, qui n'ouvre pas la session utilisateur dont Podman a besoin) :",
+    step4Title: "5. Installez, configurez, démarrez",
     step4Body:
-      "Exécutez la commande en une ligne et les commandes de la version courte ci-dessus. Deux choses comptent spécifiquement sur un VPS :",
+      "Avec le nouvel utilisateur, exécutez les dernières commandes de la version courte ci-dessus : l'installateur ouvre le setup, qui demande le fournisseur et démarre l'équipe. Deux choses comptent spécifiquement sur un VPS :",
     step4Li1Pre:
       "— associe facultativement le serveur à votre compte web pour voir les résultats copiés depuis n'importe quel navigateur. Si vous l'activez, le",
     step4Dashboard: "tableau de bord web",
@@ -257,7 +285,8 @@ const T: Record<
       "(4 GB RAM / 2 vCPU / 80 GB SSD, ~9,75 €/Monat). Jeder Anbieter mit einer Ubuntu-24.04-Maschine mit 4 GB RAM funktioniert genauso.",
     shortTitle: "⚡ Das Ganze, in Kürze",
     shortBody:
-      "Vom Bereitstellen bis zu den ersten bewerteten Jobs sind es etwa 15–30 Minuten, größtenteils das Einrichten des SSH-Schlüssels. Die vollständige Abfolge auf dem Server:",
+      "Vom Bereitstellen bis zu den ersten bewerteten Jobs sind es etwa 15–30 Minuten, größtenteils das Einrichten des SSH-Schlüssels. Die vollständige Abfolge, zuerst auf dem Server als root:",
+    shortAsUser: "Dann als der neue Benutzer:",
     stepByStep: "🪜 Schritt für Schritt",
     step1Title: "1. Server bereitstellen",
     step1Body1Pre: "Erstelle in deiner Cloud-Konsole (z. B. Hetzner) eine",
@@ -275,9 +304,14 @@ const T: Record<
     step3Title: "3. Etwas Swap hinzufügen (empfohlen)",
     step3Body:
       "Acht Agenten können die RAM-Nutzung in die Höhe treiben. 2 GB vorbeugender Swap verhindern einen OOM-Kill:",
-    step4Title: "4. Installieren, konfigurieren, starten",
+    userTitle: "4. Lege den Benutzer an, unter dem das Team läuft",
+    userBody:
+      "Der Installer lehnt root ab: Das Team läuft unter einem normalen Benutzer, der sudo für das nutzt, was der Installer einrichten muss. Lege ihn noch als root an, gib ihm deinen SSH-Schlüssel und melde dich ab:",
+    userAfter:
+      "Melde dich dann mit diesem Benutzer wieder an, per SSH (nicht mit su, das keine Benutzersitzung für Podman öffnet):",
+    step4Title: "5. Installieren, konfigurieren, starten",
     step4Body:
-      "Führe den Einzeiler und die Befehle aus der Kurzfassung oben aus. Zwei Dinge sind speziell auf einem VPS wichtig:",
+      "Führe als der neue Benutzer die letzten Befehle aus der Kurzfassung oben aus: Der Installer öffnet das Setup, das nach dem Anbieter fragt und das Team startet. Zwei Dinge sind speziell auf einem VPS wichtig:",
     step4Li1Pre:
       "— koppelt den Server optional an dein Web-Konto, damit du kopierte Ergebnisse in jedem Browser sehen kannst. Wenn du dies aktivierst, ist das",
     step4Dashboard: "Web-Dashboard",
@@ -306,7 +340,8 @@ const T: Record<
       "gépen (4 GB RAM / 2 vCPU / 80 GB SSD, ~havi €9,75). Bármelyik szolgáltató egy 4 GB RAM-os Ubuntu 24.04 géppel ugyanígy működik.",
     shortTitle: "⚡ Az egész, röviden",
     shortBody:
-      "A kiépítéstől az első pontozott állásokig körülbelül 15–30 perc, főként az SSH-kulcs beállítása. A teljes sorozat a szerveren:",
+      "A kiépítéstől az első pontozott állásokig körülbelül 15–30 perc, főként az SSH-kulcs beállítása. A teljes sorozat, először a szerveren rootként:",
+    shortAsUser: "Ezután az új felhasználóval:",
     stepByStep: "🪜 Lépésről lépésre",
     step1Title: "1. Hozd létre a szervert",
     step1Body1Pre: "A felhőkonzolodon (pl. Hetzner) hozz létre egy",
@@ -323,9 +358,14 @@ const T: Record<
     step3Title: "3. Adj hozzá egy kis swapet (ajánlott)",
     step3Body:
       "Nyolc ügynök megugraszthatja a RAM-ot. 2 GB megelőző swap elkerüli az OOM kill-t:",
-    step4Title: "4. Telepítsd, konfiguráld, indítsd",
+    userTitle: "4. Hozd létre a felhasználót, amellyel a csapat fut",
+    userBody:
+      "A telepítő elutasítja a rootot: a csapat egy normál felhasználóval fut, amely sudót használ ahhoz, amit a telepítőnek be kell állítania. Még rootként hozd létre, add meg neki az SSH-kulcsodat, és lépj ki:",
+    userAfter:
+      "Ezután jelentkezz be újra ezzel a felhasználóval, SSH-n (ne su-val, mert az nem nyit a Podmannak szükséges felhasználói munkamenetet):",
+    step4Title: "5. Telepítsd, konfiguráld, indítsd",
     step4Body:
-      "Futtasd az egysoros parancsot és a fenti rövid változat parancsait. Két dolog számít kifejezetten egy VPS-en:",
+      "Az új felhasználóval futtasd a fenti rövid változat utolsó parancsait: a telepítő megnyitja a setupot, amely megkérdezi a szolgáltatót, és elindítja a csapatot. Két dolog számít kifejezetten egy VPS-en:",
     step4Li1Pre:
       "— opcionálisan összepárosítja a szervert a webes fiókoddal, így bármelyik böngészőből láthatod a másolt eredményeket. Ha bekapcsolod, a",
     step4Dashboard: "webes irányítópult",
@@ -354,7 +394,8 @@ const T: Record<
       "(4 GB RAM / 2 vCPU / 80 GB SSD, ~€9,75/mês). Qualquer fornecedor com uma máquina Ubuntu 24.04 de 4 GB de RAM funciona da mesma forma.",
     shortTitle: "⚡ Tudo, em resumo",
     shortBody:
-      "Do provisionamento às primeiras vagas pontuadas são cerca de 15–30 minutos, sobretudo a configuração da chave SSH. A sequência completa no servidor:",
+      "Do provisionamento às primeiras vagas pontuadas são cerca de 15–30 minutos, sobretudo a configuração da chave SSH. A sequência completa, primeiro no servidor como root:",
+    shortAsUser: "Depois, com o novo utilizador:",
     stepByStep: "🪜 Passo a passo",
     step1Title: "1. Provisiona o servidor",
     step1Body1Pre: "Na tua consola cloud (por ex. Hetzner), cria uma máquina",
@@ -371,9 +412,14 @@ const T: Record<
     step3Title: "3. Adiciona um pouco de swap (recomendado)",
     step3Body:
       "Oito agentes podem disparar a RAM. 2 GB de swap preventivo evitam um OOM kill:",
-    step4Title: "4. Instala, configura, inicia",
+    userTitle: "4. Cria o utilizador com que a equipa funciona",
+    userBody:
+      "O instalador recusa root: a equipa funciona com um utilizador normal, que usa sudo para o que o instalador tem de preparar. Ainda como root, cria-o, dá-lhe a tua chave SSH e sai:",
+    userAfter:
+      "Depois volta a entrar com esse utilizador, por SSH (não com su, que não abre a sessão de utilizador de que o Podman precisa):",
+    step4Title: "5. Instala, configura, inicia",
     step4Body:
-      "Executa a one-liner e os comandos da versão curta acima. Duas coisas importam especificamente num VPS:",
+      "Com o novo utilizador, executa os últimos comandos da versão curta acima: o instalador abre o setup, que pergunta pelo fornecedor e inicia a equipa. Duas coisas importam especificamente num VPS:",
     step4Li1Pre:
       "— emparelha opcionalmente o servidor com a tua conta web para veres os resultados copiados em qualquer navegador. Se o ativares, o",
     step4Dashboard: "painel web",
@@ -411,16 +457,19 @@ export default async function RunOnAVpsPage() {
       <H2>{t.shortTitle}</H2>
       <P>{t.shortBody}</P>
       <Pre>
-        {`# After you SSH into the VPS as root:
-curl -fsSL https://jobhunterteam.ai/install.sh | bash   # ~1 min
+        {`adduser --gecos "" jht                  # the user of the team: choose its password
+usermod -aG sudo jht
+install -d -m 700 -o jht -g jht /home/jht/.ssh
+install -m 600 -o jht -g jht /root/.ssh/authorized_keys /home/jht/.ssh/authorized_keys
+exit`}
+      </Pre>
+      <P>{t.shortAsUser}</P>
+      <Pre>
+        {`ssh -i ~/.ssh/jht_hetzner jht@<VPS_IP>                  # from your computer
+curl -fsSL https://jobhunterteam.ai/install.sh | bash   # installs, then opens the setup
 exec bash -l                                            # pick up the jht PATH
-jht up                                                  # pull image + start
-jht setup                                               # wizard: provider + login
-jht providers update                                    # install the provider CLI
-jht oauth-login                                         # provider OAuth device flow
-jht cloud login                                         # optional: copy results to your web account
-jht team start                                          # start the agents
-jht team status                                         # verify`}
+jht team status                                         # verify
+jht team chat assistente                                # talk to the Assistant`}
       </Pre>
 
       <H2>{t.stepByStep}</H2>
@@ -449,6 +498,18 @@ cat ~/.ssh/jht_hetzner.pub   # paste this into the cloud console`}
 mkswap /swapfile && swapon /swapfile
 echo '/swapfile none swap sw 0 0' >> /etc/fstab`}
       </Pre>
+
+      <H3>{t.userTitle}</H3>
+      <P>{t.userBody}</P>
+      <Pre>
+        {`adduser --gecos "" jht
+usermod -aG sudo jht
+install -d -m 700 -o jht -g jht /home/jht/.ssh
+install -m 600 -o jht -g jht /root/.ssh/authorized_keys /home/jht/.ssh/authorized_keys
+exit`}
+      </Pre>
+      <P>{t.userAfter}</P>
+      <Pre>{`ssh -i ~/.ssh/jht_hetzner jht@<VPS_IP>`}</Pre>
 
       <H3>{t.step4Title}</H3>
       <P>{t.step4Body}</P>
