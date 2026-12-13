@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { loginUrl, loginChatGpt, readLoginRequest, acceptRedirect, startRelay } from '../src/auth/chatgpt-login.js';
+import { copyCommand, loginUrl, loginChatGpt, readLoginRequest, acceptRedirect, startRelay } from '../src/auth/chatgpt-login.js';
 
 const authorize = (state = 'b'.repeat(32)) => 'https://auth.openai.com/oauth/authorize?response_type=code&client_id=app_EMoamEEZ73f0CkXaXp7hrann&redirect_uri=http%3A%2F%2Flocalhost%3A1455%2Fauth%2Fcallback&scope=openid+profile+email+offline_access&code_challenge=' + 'a'.repeat(43) + '&code_challenge_method=S256&state=' + state + '&id_token_add_organizations=true&codex_cli_simplified_flow=true&originator=pi';
 
@@ -173,5 +173,37 @@ test('all seven catalogs contain every login message', () => {
   for (const lang of ['en', 'it', 'hu', 'es', 'de', 'fr', 'pt']) {
     const catalog = read(lang);
     for (const key of keys) assert.ok(typeof catalog[key] === 'string' && catalog[key].length > 0, `${lang}: ${key}`);
+  }
+});
+
+test('the copy command is one the host has: a Linux tool on Linux, none when there is none, PowerShell only where no host named one', async () => {
+  const url = authorize();
+  assert.equal(copyCommand(url, 'pbcopy'), `printf '%s' '${url}' | pbcopy`);
+  assert.equal(copyCommand(url, 'wl-copy'), `printf '%s' '${url}' | wl-copy`);
+  assert.equal(copyCommand(url, 'xclip'), `printf '%s' '${url}' | xclip -selection clipboard`);
+  assert.equal(copyCommand(url, 'xsel'), `printf '%s' '${url}' | xsel --clipboard --input`);
+  assert.equal(copyCommand("a'b", 'xclip'), `printf '%s' 'a'\\''b' | xclip -selection clipboard`);
+  assert.equal(copyCommand(url, 'none'), '');
+  for (const tool of [undefined, 'clipboard', 'constructor']) assert.equal(copyCommand(url, tool), `Set-Clipboard -Value '${url}'`);
+
+  const home = fs.mkdtempSync(join(tmpdir(), 'jht-signin-copy-'));
+  const old = process.env.JHT_HOME, oldTool = process.env.JHT_LOGIN_CLIPBOARD;
+  process.env.JHT_HOME = home;
+  try {
+    for (const [tool, expected] of [['none', null], ['xclip', '| xclip -selection clipboard']]) {
+      process.env.JHT_LOGIN_CLIPBOARD = tool;
+      const output = [];
+      await loginChatGpt({ input: { isTTY: true }, output: (line) => output.push(line), method: 'browser',
+        question: async () => `http://localhost:1455/auth/callback?code=synthetic&state=${'b'.repeat(32)}`,
+        load: async () => ({ oauth: { async login(i) { i.notify({ type: 'auth_url', url }); await i.prompt({ type: 'manual_code' }); return { type: 'oauth' }; } },
+          store: { async modify() {} } }) });
+      assert.ok(output.includes(url));
+      assert.equal(output.some((line) => line.includes('Set-Clipboard')), false);
+      assert.equal(output.some((line) => line.includes('| xclip')), expected !== null);
+    }
+  } finally {
+    if (old === undefined) delete process.env.JHT_HOME; else process.env.JHT_HOME = old;
+    if (oldTool === undefined) delete process.env.JHT_LOGIN_CLIPBOARD; else process.env.JHT_LOGIN_CLIPBOARD = oldTool;
+    fs.rmSync(home, { recursive: true });
   }
 });

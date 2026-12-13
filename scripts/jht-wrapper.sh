@@ -9133,7 +9133,9 @@ chatgpt_bridge_watch() {
     if [ "$open_url" -eq 1 ]; then
       case "$(uname -s)" in
         Darwin) open "$url" >/dev/null 2>&1 || true ;;
-        *) [ -z "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ] || xdg-open "$url" >/dev/null 2>&1 || true ;;
+        # In the background, away from input and output: an xdg-open that stays in the foreground (the first window of a
+        # browser, a desktop with no handler) must not hold the loop that hands the callback over.
+        *) [ -z "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ] || { xdg-open "$url" </dev/null >/dev/null 2>&1 & } 2>/dev/null || true ;;
       esac
     fi
     if [ "$prepared" -eq 1 ] && [ -n "$CHATGPT_RELAY" ]; then
@@ -9143,12 +9145,20 @@ chatgpt_bridge_watch() {
     sleep 1
   done
 }
+# The copy command the sign-in suggests is one this computer has: none is better than one that is not there.
+chatgpt_login_clipboard() {
+  if [ "$(uname -s)" = Darwin ]; then printf pbcopy; return 0; fi
+  if [ -n "${WAYLAND_DISPLAY:-}" ] && command -v wl-copy >/dev/null 2>&1; then printf wl-copy
+  elif [ -n "${DISPLAY:-}" ] && command -v xclip >/dev/null 2>&1; then printf xclip
+  elif [ -n "${DISPLAY:-}" ] && command -v xsel >/dev/null 2>&1; then printf xsel
+  else printf none; fi
+}
 chatgpt_bridge_start() {
   CHATGPT_LOGIN_SESSION="$(od -An -N16 -tx1 /dev/urandom 2>/dev/null | tr -d ' \n')" || CHATGPT_LOGIN_SESSION=''
   case "$CHATGPT_LOGIN_SESSION" in ''|*[!a-f0-9]*) return 0 ;; esac
   [ "${#CHATGPT_LOGIN_SESSION}" -eq 32 ] || return 0
   CHATGPT_RELAY="jht-chatgpt-$CHATGPT_LOGIN_SESSION"
-  CHATGPT_LOGIN_ENV=(-e "JHT_LOGIN_CLIPBOARD=$(if [ "$(uname -s)" = Darwin ]; then printf pbcopy; else printf clipboard; fi)" -e "JHT_CHATGPT_LOGIN_SESSION=$CHATGPT_LOGIN_SESSION" -e JHT_CHATGPT_LOGIN_METHOD=bridge)
+  CHATGPT_LOGIN_ENV=(-e "JHT_LOGIN_CLIPBOARD=$(chatgpt_login_clipboard)" -e "JHT_CHATGPT_LOGIN_SESSION=$CHATGPT_LOGIN_SESSION" -e JHT_CHATGPT_LOGIN_METHOD=bridge)
   chatgpt_bridge_watch &
   CHATGPT_WATCH_PID=$!
   trap 'chatgpt_bridge_cleanup' EXIT
