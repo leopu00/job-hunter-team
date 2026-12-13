@@ -57,6 +57,7 @@ only when the command exits `0`.
 | `authorisation_not_from_user` | the flag was not set by a user channel. A flag set by a process is not an authorisation |
 | `position_not_ready` | the position is no longer `ready` |
 | `earlier_send_unknown` | an earlier run started to send this application and its outcome is unknown: it may already have gone out, so JHT never sends it again, not even with a new yes. The user is told by the code: never say that nothing was sent |
+| `web_sync_paused` / `web_sync_waiting` | the yes was given on the website and the website sync is paused, or has not answered yet after the resume. The code tells the user where to give it again: nothing for you to do |
 | `url_missing` / `cv_pdf_missing` | there is nothing to fill the form with |
 | `checkpoint_blocked_human` | the flow already stopped on this position and asked the user. It comes back only when the user authorises it again |
 | `checkpoint_dry_run` | already filled in diagnostic mode |

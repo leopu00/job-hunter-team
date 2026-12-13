@@ -57,8 +57,8 @@ HANDLERS = {
     "mail.count": mailops.count,
     "mail.poll": mailops.poll,
     "mail.send": mailops.send,
-    "apply.check": lambda args, _role: notary.check(args["position_id"]),
-    "apply.claim": lambda args, _role: notary.claim(args["position_id"], args["destination"]),
+    "apply.check": lambda args, _role: webauth.check(args["position_id"]),
+    "apply.claim": lambda args, _role: webauth.claim(args["position_id"], args["destination"]),
     "apply.revoke": lambda args, _role: notary.revoke(args["position_id"], args["instant"]),
     "web.pause": webauth.pause_sync,
 }

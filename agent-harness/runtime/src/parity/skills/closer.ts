@@ -609,6 +609,14 @@ function positionVerdict(db: Database, rule: Rule, rulePath: string, pid: number
     );
   }
   const held = notaryCheck(notary, pid);
+  if (held.why === "web_sync_paused" || held.why === "web_sync_waiting") {
+    return verdict(
+      false,
+      held.why,
+      "the yes was given on the website and the website sync is paused, or has not answered since the resume: a withdrawal made there could not be known, so nothing goes out",
+      { position_id: pid },
+    );
+  }
   if (!held.proven) {
     return verdict(
       false,

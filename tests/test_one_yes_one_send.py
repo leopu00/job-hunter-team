@@ -281,3 +281,23 @@ def test_the_command_refuses_an_address_that_is_not_the_one_of_the_position(home
     code = apply_flow.main(["--position-id", "41", "--url", URL.replace("/example/", "/another/"), "--profile", str(profile),
                             "--cv", str(cv_path), "--db", str(home / "jobs.db")])
     assert (code, json.loads(capsys.readouterr().out)["reason"]) == (1, "position_changed")
+
+
+# ── 5. a yes of the website while the sync is paused ─────────────────────────
+
+
+@pytest.mark.parametrize("lang", ("en", "it", "es", "fr", "de", "pt", "hu"))
+def test_a_yes_of_the_website_held_by_the_pause_is_explained_once(home, monkeypatch, lang):
+    monkeypatch.setenv("JHT_LANG", lang)
+    why = ["web_sync_paused"]
+    monkeypatch.setattr(apply_notary, "check", lambda _pid: (False, why[0], {}))
+    sent = []
+    tell = lambda **kwargs: sent.append(kwargs["message"])  # noqa: E731
+    queue = lambda: apply_gate.application_queue(db_path=str(home / "jobs.db"))  # noqa: E731
+    assert {item["reason"] for item in queue()["held"]} == {"web_sync_paused"}
+    assert [closer_notices.notify_paused_website_yes(tell, queue=queue()) for _ in range(2)] == [1, 0]
+    assert all(part in sent[0] for part in ("#41", "#42", "#43", "Telegram", "jht apply request", "jht cloud resume"))
+    assert apply_gate.authorisation_unproven_notices(queue(), home, str(home / "jobs.db")) == []
+    rows(home, "UPDATE positions SET apply_requested_at = ? WHERE id = 41", later())
+    why[0] = "web_sync_waiting"  # the first minutes after a resume: nothing to say
+    assert closer_notices.notify_paused_website_yes(tell, queue=queue()) == 0

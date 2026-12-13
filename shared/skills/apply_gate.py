@@ -547,6 +547,14 @@ def position_verdict(
     # broker's register (`shared/broker/notary.py`), which records it from the person's own
     # channels. Read only here; `claim_verdict` spends it right before the send.
     proven, why, held = _notary().check(pid)
+    if why in WEBSITE_YES_WAITS:
+        return Verdict(
+            False,
+            why,
+            "the yes was given on the website and the website sync is paused, or has not answered since the resume: a "
+            "withdrawal made there could not be known, so nothing goes out",
+            {"position_id": pid},
+        )
     if not proven:
         return Verdict(
             False,
@@ -1023,6 +1031,8 @@ CAP_RESERVATIONS_TABLE = "apply_cap_reservations"
 CAP_CHANNELS = ("email", "browser")
 
 
+# The broker holds a yes of the website that does not count now (shared/broker/webauth.py: web_yes_waits_for).
+WEBSITE_YES_WAITS = ("web_sync_paused", "web_sync_waiting")
 # A send may have started for this position and nobody knows how it ended: no channel sends it again.
 EARLIER_SEND = "earlier_send_unknown"
 _EARLIER_SEND_DETAIL = (
@@ -1637,7 +1647,8 @@ def _tell_the_person(queue: dict[str, Any]) -> None:
         import closer_notices
     except ImportError:  # pragma: no cover - package import
         from shared.skills import closer_notices
-    for tell in (closer_notices.notify_daily_cap, closer_notices.notify_earlier_sends, closer_notices.notify_withdrawn_yeses):
+    for tell in (closer_notices.notify_daily_cap, closer_notices.notify_earlier_sends, closer_notices.notify_withdrawn_yeses,
+                 closer_notices.notify_paused_website_yes):
         try:
             tell(queue=queue)
         except Exception as err:  # noqa: BLE001

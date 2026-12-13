@@ -490,6 +490,34 @@ def notify_earlier_sends(notifier: Callable[..., Any] | None = None, *, queue: M
     return told
 
 
+def notify_paused_website_yes(notifier: Callable[..., Any] | None = None, *, queue: Mapping[str, Any]) -> int:
+    """Applications authorised on the website while the sync is paused: why they are still, and where to give the yes again.
+    One message for all the new ones, once per yes."""
+    fresh = []
+    sent = set(_read_state(_state_path())["sent"])
+    for item in queue.get("held", []):
+        if item.get("reason") == "web_sync_paused":
+            pid = int(item["position_id"])
+            facts = _position(pid)
+            key = f"web_paused:{pid}:{facts['apply_requested_at']}"
+            if key not in sent:
+                fresh.append((key, pid, _position_label(pid, facts)))
+    if not fresh:
+        return 0
+    shown = ", ".join(label for _, _, label in fresh[:MAX_LINES]) + (" …" if len(fresh) > MAX_LINES else "")
+    keys = [key for key, _, _ in fresh]
+    (notifier or _default_notifier)(
+        message=text("closer.web_paused.message", positions=shown),
+        source_id="closer-" + hashlib.sha256("\n".join(keys).encode("utf-8")).hexdigest()[:24],
+        payload={"position_ids": [pid for _, pid, _ in fresh]},
+    )
+    path = _state_path()
+    state = _read_state(path)
+    state["sent"] = (list(state["sent"]) + keys)[-KEEP_SENT:]
+    _write_state(path, state)
+    return 1
+
+
 def notify_withdrawn_yeses(notifier: Callable[..., Any] | None = None, *, queue: Mapping[str, Any] | None = None) -> int:
     """The yeses the database took back (`apply_yes_withdrawn`): narrowed in the broker too, and told when the vacancy
     changed. An exclusion is the person's own doing: no message. A row stays until both are done."""
