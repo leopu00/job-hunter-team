@@ -50,6 +50,10 @@ BIG_CITIES = Path(__file__).resolve().parent.parent / "data" / "big-cities.json"
 _NUMBER_UNIT_RE = re.compile(r"(\d+(?:[.,]\d+)?)\s*(minuti|minuto|minutes?|minuten|minutos?|perc|mins?|min|ore|ora|hours?|hrs?|"
                              r"stunden?|std|horas?|heures?|óra|h|['′])(?![\w])")
 _HOUR_UNITS = {"ore", "ora", "hour", "hours", "hr", "hrs", "stunde", "stunden", "std", "hora", "horas", "heure", "heures", "óra", "h"}
+# An hour with its minutes behind it («1h30», «1h30min», «1 h 30»), or a time written with a colon («1:30 ore»): the single number
+# with its unit that _NUMBER_UNIT_RE finds there is only a piece of the duration, so it is never read for sure.
+_HOUR_AND_MINUTES_RE = re.compile(r"\d\s*:\s*\d|\d\s*(?:ore|ora|hours?|hrs?|stunden?|std|horas?|heures?|óra|h)\.?"
+                                  r"(?:\d|\s+(?:(?:e|and|und|et|y|és)\s+)?\d{2}(?!\d))")
 # Any word of time in the seven languages: a duration said in words («un'ora», «mezz'ora», «1 ora e mezza») is not read for sure.
 _TIME_WORD_RE = re.compile(r"\b(minut\w*|min|mins|perc\w*|or[ae]|hours?|hrs?|stunden?|std|horas?|heures?|óra\w*|mezz\w*|half|halb\w*|"
                            r"media|demi\w*|meia|fél|quarter|quarto|viertel|cuarto|quart|quarto)\b")
@@ -98,13 +102,15 @@ UNCERTAIN = "uncertain"
 
 def radius_from_words(said):
     """(km, way, minutes) when the person's words hold a duration read WITH CERTAINTY («20 min in auto» → (16.0, "car", 20.0));
-    UNCERTAIN when they speak of time but not certainly (a negation, two ways or none, «un'ora», «1 ora e mezza», two durations);
-    None when they say no time at all (a distance in km, or nothing)."""
+    UNCERTAIN when they speak of time but not certainly (a negation, two ways or none, «un'ora», «1 ora e mezza», «1h30», «1:30 ore»,
+    two durations); None when they say no time at all (a distance in km, or nothing)."""
     if not isinstance(said, str) or not said.strip():
         return None
     text = said.lower()
     found = _NUMBER_UNIT_RE.findall(text)
     rest = _NUMBER_UNIT_RE.sub(" ", text)
+    if _HOUR_AND_MINUTES_RE.search(text):
+        return UNCERTAIN
     if not found and not _TIME_WORD_RE.search(text):
         return None
     ways = [name for name, pattern in _WAYS if pattern.search(text)]
