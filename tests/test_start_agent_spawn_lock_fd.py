@@ -46,7 +46,7 @@ SOURCE = LAUNCHER.read_text(encoding="utf-8")
 LINES = SOURCE.splitlines()
 
 CLOSE_FD = "9>&-"
-SESSION_LOCK = 'exec 9>"${JHT_HOME:-/jht_home}/locks/start-${SESSION}.lock"'
+SESSION_LOCK = 'exec 9>"$_spawn_lock"'
 TG_LOCK = 'exec 9>"${JHT_HOME:-/jht_home}/locks/start-tg-bridge.lock"'
 
 # `cmd &` (fork) e non `cmd &&` (and-list): il `&` deve essere l'ultimo

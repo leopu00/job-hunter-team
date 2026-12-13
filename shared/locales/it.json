@@ -1574,5 +1574,22 @@
   "chatgpt_login.callback_return": "Torna a Job Hunter Team per completare l’accesso.",
   "wrapper.chatgpt_login.cleanup_failed": "Il relay del login ChatGPT potrebbe essere ancora acceso. Fermalo con: %s",
   "wrapper.chatgpt_login.usage": "Uso: jht login chatgpt",
-  "wrapper.chatgpt_login.attestation_failed": "Non posso verificare il container del team per l’accesso a ChatGPT."
+  "wrapper.chatgpt_login.attestation_failed": "Non posso verificare il container del team per l’accesso a ChatGPT.",
+  "role_refusal.profile_open": "Il profilo non è ancora pronto per assegnare i punteggi.",
+  "role_refusal.onboarding_open": "La preparazione iniziale del profilo non è completa.",
+  "role_refusal.tools_pending": "Gli strumenti necessari per questo lavoro non sono ancora pronti.",
+  "role_refusal.tools_failed": "Non è stato possibile scaricare gli strumenti necessari per questo lavoro.",
+  "role_refusal.capacity": "Al momento non c’è capacità libera per questo ruolo.",
+  "role_refusal.service_budget": "I ruoli di supporto hanno usato la loro quota di budget.",
+  "role_refusal.budget": "Il budget disponibile al momento impedisce questo lavoro.",
+  "role_refusal.burst-reserve": "Il budget rimasto è riservato alla verifica e ai punteggi delle posizioni; il budget totale non è esaurito.",
+  "role_refusal.queue_empty": "Questo ruolo aspetta che ci sia lavoro pronto.",
+  "role_refusal.confirmation": "Questo lavoro richiede la tua conferma.",
+  "role_refusal.unknown": "Non posso ancora confermare perché questo ruolo non sia partito.",
+  "role_refusal.stopped": "Questo ruolo è fermo; non posso confermare che il motivo precedente sia ancora valido.",
+  "role_refusal.unavailable": "Non posso ancora verificare lo stato attuale di questo ruolo.",
+  "role_refusal.burst-stage": "Questo ruolo aspetta che ci sia lavoro pronto.",
+  "role_refusal.burst-accounting-unavailable": "Non posso ancora verificare lo stato attuale di questo ruolo.",
+  "role_refusal.guidance.capitano": "## T362-13/15 — Rifiuti attuali dei ruoli\n\nPrima di descrivere progressi o passare lavoro a un ruolo, leggi `role_refusals` nei fatti freschi di `jht team status --json` (Assistente), oppure `[ROLE-REFUSALS]` nei fatti di avvio e nel consueto `bridge_mailbox.py drain` (Capitano). Questa regola prevale sul riuso della risposta precedente. I fatti hanno la stessa fonte e non aggiungono chiamate al modello né turni di interrogazione. Usa `status`, `refused_at`, `checked_at`, `action` e il `message` tradotto: un vecchio rifiuto non prova un blocco attuale. Un ruolo fermo non «parte», non «sta arrivando» e non «ci sta lavorando»; il solo cancello aperto non prova l’avvio. Dichiara con onestà stato o motivo sconosciuti. Spiega all’utente nella sua lingua quale lavoro è trattenuto e perché, con parole comuni, senza nomi di file, codici, `role-refusals` o `rc 75`. I punteggi li dà lo Scorer; l’Analista verifica le posizioni e non produce quei punteggi. Verifica i progressi reali prima di promettere risultati.\n\nQuando il rifiuto è attuale, agisci: risolvi una coda o un requisito del profilo nei tuoi poteri, libera capacità oppure chiedi la conferma o la decisione sul budget che manca. Non aumentare il budget senza permesso né aggirare cancelli. Se il cancello ora è aperto ma il ruolo è fermo e ha lavoro, chiedine l’avvio con il normale percorso di spawn e verifica l’esito prima di dirlo partito. Non ritentare in ciclo un cancello chiuso. `burst-reserve` conserva fondi per Analista/Scorer: non significa budget totale esaurito.",
+  "role_refusal.guidance.assistente": "## T362-13/15 — Rifiuti attuali dei ruoli\n\nPrima di descrivere progressi o passare lavoro a un ruolo, leggi `role_refusals` nei fatti freschi di `jht team status --json` (Assistente), oppure `[ROLE-REFUSALS]` nei fatti di avvio e nel consueto `bridge_mailbox.py drain` (Capitano). Questa regola prevale sul riuso della risposta precedente. I fatti hanno la stessa fonte e non aggiungono chiamate al modello né turni di interrogazione. Usa `status`, `refused_at`, `checked_at`, `action` e il `message` tradotto: un vecchio rifiuto non prova un blocco attuale. Un ruolo fermo non «parte», non «sta arrivando» e non «ci sta lavorando»; il solo cancello aperto non prova l’avvio. Dichiara con onestà stato o motivo sconosciuti. Spiega all’utente nella sua lingua quale lavoro è trattenuto e perché, con parole comuni, senza nomi di file, codici, `role-refusals` o `rc 75`. I punteggi li dà lo Scorer; l’Analista verifica le posizioni e non produce quei punteggi. Verifica i progressi reali prima di promettere risultati."
 }

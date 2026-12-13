@@ -137,10 +137,31 @@ _spawn_lock_holder() {
   return 0
 }
 
+ROLE_REFUSALS_HELPER="/app/shared/skills/role_refusals.py"
+[ -f "$ROLE_REFUSALS_HELPER" ] || ROLE_REFUSALS_HELPER="$DEV_TEAM_DIR/../shared/skills/role_refusals.py"
+CAPTAIN_BOOT_HELPER="/app/shared/skills/captain_boot.py"
+[ -f "$CAPTAIN_BOOT_HELPER" ] || CAPTAIN_BOOT_HELPER="$DEV_TEAM_DIR/../shared/skills/captain_boot.py"
+
+_role_refusal_unavailable() {
+  local marker_dir="${JHT_HOME:-/jht_home}/logs/role-refusals-unavailable"
+  (umask 077; mkdir -p "$marker_dir" && [ ! -L "$marker_dir" ] && [ ! -L "$marker_dir/$ROLE.flag" ] && printf 'unavailable\n' > "$marker_dir/$ROLE.flag") 2>/dev/null || true
+  echo "[role-refusals] notice could not be updated" >&2 || true
+  return 0
+}
+
+jht_role_model_ready() {
+  jht_timeout 3 python3 "$ROLE_REFUSALS_HELPER" ready --session "$SESSION" >/dev/null 2>&1
+}
+
 _spawn_on_exit() {
   local rc=$? now duration timestamp
   # Evita ricorsione se una futura modifica introducesse un `exit` qui.
   trap - EXIT
+  # T362 13/15: only a refused start writes this private, per-role notice.
+  # Fixed reason codes only; never capture stderr or the user's text.
+  if [ "$rc" -eq 75 ] || { [ "$rc" -ne 0 ] && [ -n "${_role_refusal_reason:-}" ]; }; then
+    jht_timeout 3 python3 "$ROLE_REFUSALS_HELPER" record "$ROLE" "${_role_refusal_reason:-unknown}" >/dev/null 2>&1 || _role_refusal_unavailable
+  fi
   # Un solo handler EXIT deve coordinare anche eventuali cleanup aggiunti da
   # altri strati del launcher. Il callback e' opzionale in questo branch e
   # riceve l'rc originale; deve completare prima che la ricevuta venga scritta.
@@ -792,11 +813,13 @@ if [ "$ROLE" = "closer" ]; then
   APPLY_GATE="/app/shared/skills/apply_gate.py"
   [ -f "$APPLY_GATE" ] || APPLY_GATE="$DEV_TEAM_DIR/../shared/skills/apply_gate.py"
   if ! command -v python3 >/dev/null 2>&1 || [ ! -f "$APPLY_GATE" ]; then
+    _role_refusal_reason=unknown
     echo "Refusing to start closer: the apply gate is not available, and an" >&2
     echo "  application gate that cannot answer answers no." >&2
     exit 1
   fi
   if ! python3 "$APPLY_GATE" consent; then
+    _role_refusal_reason=confirmation
     echo "Refusing to start closer: the user has not consented to auto-apply." >&2
     echo "  Set applications.auto_apply.enabled = true in jht.config.json." >&2
     exit 1
@@ -807,6 +830,7 @@ if [ "$ROLE" = "closer" ]; then
   # lettera allo stesso recruiter. Con un tetto di poche candidature al giorno
   # una seconda istanza non compra niente e rischia tutto.
   if [ -n "$INSTANCE" ] && [ "$INSTANCE" != "1" ]; then
+    _role_refusal_reason=unknown
     echo "Refusing to start closer $INSTANCE: the CLOSER runs as a single instance (CLOSER-1)," >&2
     echo "  two of them could submit the same application twice." >&2
     exit 1
@@ -850,12 +874,14 @@ if [ "$ROLE" = "mentor" ] && [ "${JHT_MENTOR_NOW:-}" != "1" ] && ! tmux has-sess
   python3 /app/shared/skills/first_run.py mentor-due >/dev/null 2>&1 || _mentor_rc=$?
   if [ "$_mentor_rc" -eq 1 ]; then
     echo "MENTOR not started: it has nothing to read until the first positions have a score (the watchdog starts it then; JHT_MENTOR_NOW=1 starts it anyway)." >&2
+    _role_refusal_reason=queue_empty
     exit 75
   fi
   # The service roles have used their share of the budget (service_budget.py: exit 3): the money goes to finding and scoring.
   _mentor_rc=0
   python3 /app/shared/skills/service_budget.py allow mentor >/dev/null 2>&1 || _mentor_rc=$?
   if [ "$_mentor_rc" -eq 3 ]; then
+    _role_refusal_reason=service_budget
     echo "MENTOR not started: the service roles (Dottore, Mantenitore, Mentor) have used their share of the budget (JHT_MENTOR_NOW=1 starts it anyway)." >&2
     exit 75
   fi
@@ -875,11 +901,14 @@ if { [ "$ROLE" = "capitano" ] || [ "$ROLE" = "sentinella" ]; } && ! tmux has-ses
   _captain_rc=0
   _captain_answer="$(python3 /app/shared/skills/captain_gate.py 2>/dev/null)" || _captain_rc=$?
   if [ "$_captain_rc" -eq 1 ]; then
+    _role_refusal_reason=onboarding_open
     # the reason picks the words: an onboarding that is over and waits for the tools of the full image is not an open one
     case "$_captain_answer" in
       *'"tools_failed"'*)
+        _role_refusal_reason=tools_failed
         echo "$(echo "$ROLE" | tr a-z A-Z) not started: the onboarding is done, but the download of the tools of the full image failed (the person runs jht tools pull; it starts by itself when they are here)." >&2 ;;
       *'"tools_pending"'*)
+        _role_refusal_reason=tools_pending
         echo "$(echo "$ROLE" | tr a-z A-Z) not started yet: the onboarding is done and the tools of the full image are on their way (it starts by itself when they are ready)." >&2 ;;
       *)
         echo "$(echo "$ROLE" | tr a-z A-Z) not started: the onboarding with the Assistente is not done (it starts by itself when it is; JHT_CAPTAIN_BEFORE_ONBOARDING=1 starts it anyway)." >&2 ;;
@@ -895,6 +924,7 @@ if [ "$ROLE" = "scorer" ] && ! tmux has-session -t "=$SESSION" 2>/dev/null; then
   _scorer_rc=0
   python3 /app/shared/skills/captain_gate.py scorer >/dev/null 2>&1 || _scorer_rc=$?
   if [ "$_scorer_rc" -eq 1 ]; then
+    _role_refusal_reason=profile_open
     echo "SCORER not started: the profile does not pass the validator yet (it starts when it does, when the onboarding is over, or 30 minutes after ready.flag; JHT_SCORER_BEFORE_PROFILE=1 starts it anyway)." >&2
     exit 75
   fi
@@ -904,7 +934,7 @@ fi
 # --- cancello degli strumenti (tools_tier.py): l'immagine core non ha browser ne' pandoc; 1 = il ruolo ne ha bisogno, 75 = «non ora»
 _tools_rc=0
 tmux has-session -t "=$SESSION" 2>/dev/null || python3 /app/shared/skills/tools_tier.py role-ready "$ROLE" >/dev/null 2>&1 || _tools_rc=$?
-if [ "$_tools_rc" -eq 1 ]; then echo "$ROLE not started: it needs the tools of the full image, still on their way." >&2; exit 75; fi
+if [ "$_tools_rc" -eq 1 ]; then _role_refusal_reason=tools_pending; echo "$ROLE not started: it needs the tools of the full image, still on their way." >&2; exit 75; fi
 # --- fine cancello degli strumenti
 
 # --- cancello dei posti (spawn_gate.py)
@@ -926,6 +956,7 @@ case "$ROLE" in
           _gate_rc=0
           python3 /app/shared/skills/spawn_gate.py check --role "$ROLE" || _gate_rc=$?
           if [ "$_gate_rc" -eq 10 ]; then
+            _role_refusal_reason=capacity
             exit 75
           fi
         fi
@@ -945,9 +976,14 @@ esac
 _spawn_stage="lock_wait"
 _spawn_flock_started_s="$(date -u +%s)"
 _spawn_lock="${JHT_HOME:-/jht_home}/locks/start-${SESSION}.lock"
+BURST_BUDGET="/app/shared/runtime/pi-harness/burst-budget.js"
+[ -f "$BURST_BUDGET" ] || BURST_BUDGET="$DEV_TEAM_DIR/../shared/runtime/pi-harness/burst-budget.js"
+if [ "$ROLE" = scout ] && jht_timeout 3 node "$BURST_BUDGET" mode >/dev/null 2>&1 9>&-; then
+  _spawn_lock="${JHT_HOME:-/jht_home}/locks/start-SCOUT.lock"
+fi
 if command -v flock >/dev/null 2>&1; then
   mkdir -p "${JHT_HOME:-/jht_home}/locks"
-  exec 9>"${JHT_HOME:-/jht_home}/locks/start-${SESSION}.lock"
+  exec 9>"$_spawn_lock"
   if ! flock -w "$JHT_SPAWN_LOCK_WAIT_SEC" 9; then
     _spawn_stage="lock_timeout"
     _holder="$(_spawn_lock_holder "$_spawn_lock" 9>&-)"
@@ -1016,6 +1052,28 @@ fi
 if [ "$_hs_rc" -ne 1 ]; then
   echo "  ⚠ 'tmux has-session' for '$SESSION' did not answer (rc=$_hs_rc) — continuing as if the session did not exist; tmux itself will reject a duplicate."
 fi
+# T362: same measured budget as the brake; only dollar bursts share the Scout spawn lock.
+_burst_scout=0
+_spawn_stage="burst_reserve"
+case "$ROLE" in
+  scout|analista)
+    _burst_reason=0
+    _burst_out="$(jht_timeout 3 node "$BURST_BUDGET" check "$ROLE" spawn 9>&-)" || _burst_reason=$?
+    if [ "$_burst_reason" -eq 0 ] && [ "$ROLE" = scout ]; then
+      _burst_out="$(jht_timeout 3 node "$BURST_BUDGET" stage 9>&-)" || _burst_reason=$?
+    fi
+    if [ "$ROLE" = scout ] && [[ "$_burst_out" = *'"applies":true'* ]]; then
+      _burst_scout=1
+      JHT_WORKER_BRIEF="${JHT_WORKER_BRIEF:-[@capitano -> @scout-$INSTANCE] [MSG] Start the main loop. First command: python3 /app/shared/skills/scout_coord.py auto scout-$INSTANCE}"
+    fi
+    if [ "$_burst_reason" -ne 0 ]; then
+      _role_refusal_reason=burst-reserve
+      case "$_burst_out" in *snapshot-stale*) _role_refusal_reason=snapshot-stale ;; *snapshot-unavailable*) _role_refusal_reason=snapshot-unavailable ;; *burst-stage*) _role_refusal_reason=burst-stage ;; esac
+      printf '%s\n' "$_burst_out" >&2
+      exit 75
+    fi
+    ;;
+esac
 # ── Disco quasi pieno: nessun NUOVO avvio ───────────────────────────────────
 # DOPO la sonda di idempotenza (un agente gia' vivo esce 0 qui sopra, intatto) e
 # PRIMA di toccare workdir, skill e tmux. Sotto il 3% di spazio libero si rifiuta
@@ -2005,6 +2063,11 @@ for _id_pair in "cli=$_id_cli" "model=$_id_model" "effort=$_id_effort"; do
   jht_timeout "$JHT_SPAWN_TMUX_PROBE_SEC" tmux set-option -t "=$SESSION:" -- "@jht-${_id_pair%%=*}" "$_id_value" >/dev/null 2>&1 9>&- || true
 done
 
+# A real, verified session supersedes any earlier refused start. Never blocks it.
+if jht_role_model_ready; then
+  jht_timeout 3 python3 "$ROLE_REFUSALS_HELPER" clear "$ROLE" >/dev/null 2>&1 || _role_refusal_unavailable
+fi
+
 echo "✓ $SESSION started (cli: $CLI_BIN, provider: $PROVIDER, auth: ${AUTH_METHOD:-subscription}, effort: $effort, mode: $MODE)"
 
 # ── Roster atteso ───────────────────────────────────────────────────────────
@@ -2160,7 +2223,7 @@ _welcome_kickoff() {
   )
   fi
   if [ "$role" = "capitano" ]; then  # i fatti di avvio gia' letti (captain_boot.py): niente chiamate del modello per rileggerli
-    msg="$msg"$'\n\n'"$(timeout 60 python3 /app/shared/skills/captain_boot.py 2>/dev/null || true)"
+    msg="$msg"$'\n\n'"$(jht_timeout 60 python3 "$CAPTAIN_BOOT_HELPER" 2>/dev/null || true)"
   fi
   # Marcatore d'avvio: il flag conta solo se piu' recente di questo file.
   welcome_boot_marker="${welcome_log%.log}.boot"
@@ -2194,7 +2257,7 @@ fi
 # runs (captain_boot.py opens the first run and starts the roster when none of it is alive), and the Captain works on the
 # messages that come to it.
 if [ "$ROLE" = "capitano" ] && [ -f "${JHT_HOME:-/jht_home}/profile/capitano-welcomed.flag" ]; then
-  timeout 60 python3 /app/shared/skills/captain_boot.py >/dev/null 2>&1 || true
+  JHT_CAPTAIN_BOOT_SILENT=1 jht_timeout 60 python3 "$CAPTAIN_BOOT_HELPER" >/dev/null 2>&1 || true
   printf '[%s] capitano-welcomed.flag present: no welcome message, nothing left for it to do\n' "$(date +%H:%M:%S)" \
     >"$(jht_daemon_log "welcome-watchdog-capitano.log")" 2>/dev/null || true
 elif [ "$ROLE" = "capitano" ]; then
@@ -2235,4 +2298,19 @@ case "$ROLE" in
     fi ;;
 esac
 
+# Keep the existing Scout spawn lock until the model is observed, after kickoff.
+if [ "${_burst_scout:-0}" = 1 ]; then
+  _model_ready=0
+  for _attempt in 1 2 3 4 5; do
+    _observed="$(jht_timeout 4 node "$BURST_BUDGET" stage-ok "$SESSION" 9>&-)" || _observed=""
+    if [[ "$_observed" = *'"ready":true'* ]]; then _model_ready=1; break; fi
+    sleep 1
+  done
+  if [ "$_model_ready" = 0 ]; then
+    _role_refusal_reason=model_not_ready
+    echo "Scout has no observed model state yet; start is not confirmed." >&2
+    exit 75
+  fi
+  jht_timeout 3 python3 "$ROLE_REFUSALS_HELPER" clear "$ROLE" 9>&- >/dev/null 2>&1 || _role_refusal_unavailable
+fi
 _spawn_stage="complete"
