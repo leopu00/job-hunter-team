@@ -4018,6 +4018,7 @@ wait_for_tools_switch() {
   team_chat_ended_by_switch || return 0
   [ "${1:-}" = quiet ] || info "$(jht_say tools.switch_wait)"
   while team_chat_ended_by_switch && [ "$left" -gt 0 ]; do sleep 2; left=$((left - 2)); done
+  [ -z "${RUNTIME_IMAGE_SELECTED:-}" ] || runtime_image_select   # the image of after the switch
 }
 
 # The agent a `jht team chat <agent>` talks to is there again (its tmux session in the container): after the switch the container
@@ -4055,6 +4056,7 @@ team_chat_through_switch() {
   [ -t 2 ] && printf '\n' >&2
   info "$(jht_say tools.chat_reconnecting)"
   wait_for_tools_switch quiet
+  [ -z "${RUNTIME_IMAGE_SELECTED:-}" ] || runtime_image_select   # the fresh wrapper inherits JHT_IMAGE
   export JHT_TEAM_CHAT_RESUME=$((round + 1)) JHT_TEAM_CHAT_RESUME_AFTER=switch
   exec bash "$WRAPPER_PATH" "$@"
 }
@@ -4091,6 +4093,7 @@ team_chat_through_update() {
     info "$(jht_say tools.chat_update_closed)"
     return 0
   fi
+  [ -z "${RUNTIME_IMAGE_SELECTED:-}" ] || runtime_image_select   # as after the switch
   export JHT_TEAM_CHAT_RESUME=$((round + 1)) JHT_TEAM_CHAT_RESUME_AFTER=update
   exec bash "$WRAPPER_PATH" "$@"
 }
@@ -4376,11 +4379,21 @@ require_trusted_runtime() {
     fi
     return 1
   }
-  # Il pin del canale di test vince su un JHT_IMAGE dell'ambiente: il canale
-  # e' deciso all'installazione, non da chi lancia il comando.
+  runtime_image_select
+}
+
+# Il pin del canale di test vince su un JHT_IMAGE dell'ambiente: il canale
+# e' deciso all'installazione, non da chi lancia il comando.
+# The image of NOW: one this wrapper had selected before goes first. The switch of the tools takes the core tier away, and with the
+# core image still exported the full container was never the expected one (JHT-T346). An image the person set stays.
+RUNTIME_IMAGE_SELECTED=""
+runtime_image_select() {
+  [ -z "${RUNTIME_IMAGE_SELECTED:-}" ] || unset JHT_IMAGE
+  RUNTIME_IMAGE_SELECTED=""
   if [ -f "$RUNTIME_IMAGE_PIN" ] || [ -f "$RUNTIME_TIER_FILE" ]; then
     JHT_IMAGE="$(runtime_selected_image)" || return 1
     export JHT_IMAGE
+    RUNTIME_IMAGE_SELECTED=1
   fi
 }
 
