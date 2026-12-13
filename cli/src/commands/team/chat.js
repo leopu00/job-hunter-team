@@ -27,6 +27,7 @@ import { localTimeZone } from '../../lib/local-tz.js';
 import { say, textLanguage } from '../../lib/texts.js';
 import { agentTitle } from '../../../../shared/i18n/role-names.js';
 import { toolsSwitch } from '../../lib/tools-switch.js';
+import { isBackLine } from '../../lib/back-line.js';
 
 // Escape per passare il messaggio dentro single-quote bash:
 //   ' -> '\''   $ -> \$   ` -> \`
@@ -473,11 +474,14 @@ function askedFile(agent, home) {
   return join(home, 'state', `chat-asked-${String(agent).replace(/[^a-z0-9-]/gi, '')}.json`);
 }
 
-/** Keeps `text` as the last question sent to `agent`. Never throws: a chat that cannot keep it works as before. */
-export function rememberAsked(agent, text, { home = JHT_HOME, now = () => Date.now() / 1000 } = {}) {
+/**
+ * Keeps `text` as the last question to `agent`; `sent: false` while it waits for a busy agent: nothing can have answered it yet.
+ * Never throws: a chat that cannot keep it works as before.
+ */
+export function rememberAsked(agent, text, { home = JHT_HOME, now = () => Date.now() / 1000, sent = true } = {}) {
   try {
     mkdirSync(join(home, 'state'), { recursive: true });
-    writeFileSync(askedFile(agent, home), JSON.stringify({ text, at: now() }), { mode: 0o600 });
+    writeFileSync(askedFile(agent, home), JSON.stringify({ text, at: now(), ...(sent ? {} : { sent: false }) }), { mode: 0o600 });
   } catch {
     /* nothing kept, nothing asked again */
   }
@@ -492,9 +496,9 @@ export function forgetAsked(agent, { home = JHT_HOME } = {}) {
   }
 }
 
-/** Whether a row of the chat is something the agent said (not the person's own turn, not a line of the system). */
+/** Whether a row of the chat is something the agent said (not the person's own turn, not a line of the system, not «I'm back»). */
 function isAgentRow(row) {
-  return Boolean(row) && !row.card && row.role !== 'user' && row.role !== 'system';
+  return Boolean(row) && !row.card && row.role !== 'user' && row.role !== 'system' && !isBackLine(row.text);
 }
 
 /**
@@ -514,7 +518,7 @@ export function unansweredQuestion(agent, rows, { home = JHT_HOME, now = () => D
   const raw = typeof kept?.text === 'string' ? kept.text.trim() : '';
   const text = raw.replace(CONTROLS, '');
   if (!text || text !== raw || text.length > ASKED_MAX_CHARS || !(at > 0) || now() - at > ASKED_MAX_AGE_S) return null;
-  if ((rows || []).some((row) => isAgentRow(row) && Number(row.at) >= at - 1)) return null;
+  if (kept.sent !== false && (rows || []).some((row) => isAgentRow(row) && Number(row.at) >= at - 1)) return null;
   return text;
 }
 
@@ -638,11 +642,12 @@ export async function chatAction(agentArg, options = {}) {
   let typedBefore = agent && process.env.JHT_TEAM_CHAT_RESUMED === '1' ? takeDraft(agent) : null;
   // A message that arrives while the person is at the prompt is printed above it.
   let poller = null;
+  let unsent = false;   // a message waits for the agent to be free: what the agent writes meanwhile does not answer it
   if (feed && !options.quiet) {
     poller = setInterval(() => {
       const rows = pump.tick();
       if (!rows.length) return;
-      if (rows.some(isAgentRow)) forgetAsked(agent);
+      if (!unsent && rows.some(isAgentRow)) forgetAsked(agent);
       output.write('\r\x1b[K');
       show(rows);
       rl.prompt(true);
@@ -661,18 +666,26 @@ export async function chatAction(agentArg, options = {}) {
   // One question to the agent: wait for it to be free, send it, keep it until it is answered, wait for the answer.
   // True when the message was sent.
   const ask = async (msg, { again = false } = {}) => {
+    // Kept before it is sent: a restart while the agent was busy took the message away without a word (JHT-T346).
+    unsent = true;
+    if (agent) rememberAsked(agent, msg, { sent: false });
     // Never paste into a turn in progress: the text can be lost without a word. Wait for the agent, say so.
     const free = await waitForFreePane({
       capture: () => capturePane(session, 12),
       onWait: () => console.log(c.dim(`  ${say('chat.repl.busy')}`)),
     });
     if (!free) {
+      unsent = false;
+      if (agent) forgetAsked(agent);   // the person is told it was not sent
       console.log(c.red('  Your message was NOT sent: the agent is still busy after 3 minutes.'));
       console.log(c.dim(`  Send it again when it has answered (/read shows the answer). Your text: ${msg.length > 80 ? msg.slice(0, 80) + '…' : msg}`));
       return false;
     }
     const r = sendMessage(session, msg, { fromPerson: true });
+    unsent = false;
     if (!r.ok) {
+      // a container that goes away is the switch itself: the message stays for the chat that comes back
+      if (agent && !toolsSwitch()) forgetAsked(agent);
       console.log(c.red(`  : Failed sending: ${(r.error || '').split('\n')[0]}`));
       return false;
     }
