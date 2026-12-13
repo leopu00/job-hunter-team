@@ -408,6 +408,7 @@ def reset() -> dict:
 # tool. `plan-question-check` is the net under it: the watchdog runs it every tick.
 
 PLAN_QUESTION_AFTER_S = 300  # a profile imported, a plan missing, no open question for this long: the system asks
+PLAN_OPEN_START_AFTER_S = 600  # a card about the plan left with no answer this long: the team starts without it
 PLAN_REASK_AFTER_S = 3600  # after an answer that named no plan («I do not know»), the card comes back after this
 PLAN_ASKERS = ("capitano", "assistente")  # the agents the person talks to: the card goes to the chat they are in
 MAX_PLAN_CARDS = 3  # cards about the plan, in all, for a provider; then nobody asks again
@@ -668,6 +669,26 @@ def _named_choice(answer: Optional[dict], provider: str) -> Optional[str]:
     return choice
 
 
+def plan_left_unnamed() -> bool:
+    """The person answered the card without naming a plan («I do not know»): nothing more is waited for (JHT-T393).
+    False while the card is open, when the answer names a plan still to be written, and when it cannot be read."""
+    registry = _load_module("plan_registry", "plan_registry.py")
+    provider = (registry.question_options() or {}).get("provider") if registry is not None else None
+    if not provider:
+        return False
+    try:
+        kind, answer = _plan_question_state(status(), provider)
+    except sqlite3.Error:
+        return False
+    return kind == "answered" and _named_choice(answer, provider) is None
+
+
+def _without_plan(registry, provider: str) -> dict:
+    """What `ask-plan` adds when the person named no plan: the team starts all the same, on which plan, and the sentence for them."""
+    assumed = registry.assumed_for_the_person(provider)
+    return {"start_without_plan": True, "assumed_plan": assumed["plan"], "tell_user": assumed["tell_user"]} if assumed else {}
+
+
 def _answered_plan_hint(provider: str, choice: str) -> str:
     """What to tell an agent whose plan is not written yet while the person has ALREADY picked it on the card:
     write that pick, never ask again (the person answered; a new question or «pick it in the card above» is a
@@ -742,11 +763,13 @@ def ask_plan(agent: str = "capitano", asked_by: str = "agent", reask_s: float = 
         cards = _cards_asked(state, card["provider"])
         if cards >= MAX_PLAN_CARDS:
             return {"ok": True, "asked": False, "limit": True,
-                    "reason": f"the plan was asked {cards} times and the user named none: not asked again"}
+                    "reason": f"the plan was asked {cards} times and the user named none: not asked again",
+                    **_without_plan(registry, card["provider"])}
         answered = _answered_at(answer) if kind == "answered" else None
         if answered is not None and (now - answered).total_seconds() < reask_s:
             return {"ok": True, "asked": False, "reason": "the user answered without naming a plan: asked again later",
-                    "seconds_left": int(reask_s - (now - answered).total_seconds())}
+                    "seconds_left": int(reask_s - (now - answered).total_seconds()),
+                    **_without_plan(registry, card["provider"])}
         chat = _user_chat(agent)
         question_id, why = _post_plan_card(chat, card)
         if question_id is None:
@@ -776,6 +799,10 @@ START_NUDGE_SEND_S = float(os.environ.get("JHT_FIRST_RUN_SEND_S") or 25)  # the 
 START_MESSAGE = (
     "The subscription plan is declared and the candidate profile has what the search needs to start (role, place, language): the team can start, the rest of the profile is still being filled in. "
     "Run first_run.py begin-burst and follow your first-run-burst skill."
+)
+START_MESSAGE_NO_PLAN = (
+    "The candidate profile has what the search needs to start (role, place, language) and the person did not name their subscription plan: "
+    "the team starts without waiting for it, on the smallest plan. Run first_run.py begin-burst and follow your first-run-burst skill."
 )
 # The reminders are written in a file of their own, never in first-run.json: that file is the Capitano's (begin-burst
 # rewrites all of it), and the watchdog that rewrote it from a state read a moment before could put back
@@ -897,8 +924,9 @@ def _captain_held() -> Optional[str]:
     return None
 
 
-def _start_nudge(state: dict, info: dict, now: datetime, imported: Optional[float] = None) -> dict:
-    """The plan is declared and the profile imported: while the first run has not opened, tell the Capitano to open it."""
+def _start_nudge(state: dict, info: dict, now: datetime, imported: Optional[float] = None, message: str = START_MESSAGE) -> dict:
+    """The plan is declared (or assumed, with its own `message`) and the profile imported: while the first run has not opened,
+    tell the Capitano to open it."""
     if state["phase"] != PHASE_AWAITING:
         return {"action": "none", "reason": "the plan is declared"}
     # the wait counts from the later of the two: a plan declared before the profile was ready is not news at the
@@ -927,8 +955,8 @@ def _start_nudge(state: dict, info: dict, now: datetime, imported: Optional[floa
             # between two reminders: our last one, if it is still unsent in the composer, gets its Enter now and not
             # five minutes later (a limited number of times for the plan: the rest is the person's)
             pressed_so_far = record.get("pressed") if isinstance(record.get("pressed"), int) else 0
-            if count >= 1 and pressed_so_far < START_ENTER_MAX and _reminder_is_left(START_MESSAGE):
-                pressed, freed = _press_enter_on_the_reminder(START_MESSAGE, START_ENTER_MAX - pressed_so_far)
+            if count >= 1 and pressed_so_far < START_ENTER_MAX and _reminder_is_left(message):
+                pressed, freed = _press_enter_on_the_reminder(message, START_ENTER_MAX - pressed_so_far)
                 _write_nudge({**record, "pressed": pressed_so_far + pressed})
                 return {"action": "waiting", "seconds_left": int(left), "pressed": pressed, "freed": freed}
             return {"action": "waiting", "seconds_left": int(left)}
@@ -940,10 +968,60 @@ def _start_nudge(state: dict, info: dict, now: datetime, imported: Optional[floa
     # crash must not become a reminder every tick
     pressed_so_far = record.get("pressed") if record.get("plan") == plan and isinstance(record.get("pressed"), int) else 0
     _write_nudge({"plan": plan, "count": count + 1, "last_at": now.isoformat(timespec="seconds"), "pressed": pressed_so_far})
-    sent, pressed = _tell_the_capitano(START_MESSAGE, allowed=max(0, START_ENTER_MAX - pressed_so_far))
+    sent, pressed = _tell_the_capitano(message, allowed=max(0, START_ENTER_MAX - pressed_so_far))
     if pressed:
         _write_nudge({"plan": plan, "count": count + 1, "last_at": now.isoformat(timespec="seconds"), "pressed": pressed_so_far + pressed})
     return {"action": "start", "plan": plan, "count": count + 1, "sent": sent, "pressed": pressed}
+
+
+def _say_in_chat(agent: str, text: str) -> bool:
+    """One line in the chat of `agent`, the way the agent itself writes it (`jht-send`)."""
+    send = os.environ.get("JHT_SEND_BIN") or shutil.which("jht-send")
+    command = [send] if send else [sys.executable, str(Path(__file__).resolve().parents[2] / "agents" / "_tools" / "jht-send")]
+    try:
+        return subprocess.run(command + ["--agent", agent, "-"], input=text, capture_output=True, text=True, timeout=30,
+                              check=False).returncode == 0
+    except (OSError, subprocess.SubprocessError):
+        return False
+
+
+def _start_without_plan(state: dict, registry, provider: str, kind: str, answer: Optional[dict], now: datetime,
+                        imported: float, after_s: float) -> Optional[dict]:
+    """The team starts even when the person named no plan (JHT-T393): `after_s` after «I do not know», PLAN_OPEN_START_AFTER_S
+    after a card nobody answered. None when there is nothing to do (yet).
+
+    The Assistente starts the team itself (`ready.flag`, skill onboarding-flow). This is the net for when it did not: without
+    the flag the host never switches to the full tools and the Capitano never starts, and nobody says so. The flag is written
+    once for an installation: an Assistente that takes it back (a wrong field) is not contradicted. With the flag in place, a
+    Capitano already awake is told to open the run. The plan is never written in the configuration as the person's choice:
+    `begin-burst` opens on the smallest one and declares it."""
+    if state.get("phase") != PHASE_AWAITING:
+        return None
+    record = state.get("plan_question") if isinstance(state.get("plan_question"), dict) else {}
+    since, wait = (_answered_at(answer), after_s) if kind == "answered" else (_answered_at({"ts": record.get("asked_at")}), PLAN_OPEN_START_AFTER_S)
+    assumed = registry.assumed_for_the_person(provider)
+    if since is None or assumed is None or (now - since).total_seconds() < wait:
+        return None
+    flag, written = _path("JHT_HOME") / "profile" / "ready.flag", _path("STATE_PATH").with_name("started-without-plan.json")
+    if not flag.exists():
+        if written.exists():
+            return None
+        try:
+            with flag.open("x", encoding="utf-8") as handle:
+                handle.write(datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ") + "\n")
+            written.write_text(json.dumps({"at": _now(), "plan": assumed["plan"]}) + "\n", encoding="utf-8")
+        except FileExistsError:  # the Assistente wrote it in the same second
+            return None
+        except OSError as error:
+            return {"action": "failed", "reason": f"ready.flag was not written: {error}"}
+        told = _say_in_chat(record.get("agent") or "assistente", assumed["tell_user"])
+        return {"action": "start", "plan": assumed["plan"], "ready_flag": True, "told": told}
+    try:
+        ready = flag.stat().st_mtime
+    except OSError:
+        return None
+    nudge = _start_nudge(state, {"plan": assumed["plan"]}, now, max(imported, ready), START_MESSAGE_NO_PLAN)
+    return nudge if nudge["action"] == "start" or nudge.get("pressed") else None
 
 
 def _settle_questionnaire_card() -> dict:
@@ -963,7 +1041,7 @@ def plan_question_check(after_s: float = PLAN_QUESTION_AFTER_S, reask_s: float =
     never when the registry cannot be read. After an answer that named no plan it waits `reask_s` (an hour), and
     after `MAX_PLAN_CARDS` cards it stops («stopped»: the watchdog says so in its log). An answer that names a
     plan which is still not written after `after_s` is written here, as the user chose it, for the provider the
-    card was posted for. The reverse too: a plan declared by any other path closes the card still open for it
+    card was posted for. A person who names no plan does not stop the search: `_start_without_plan`. The reverse too: a plan declared by any other path closes the card still open for it
     («closed»)."""
     now = now or datetime.now(timezone.utc)
     # A plan declared by any path closes the card that is still asking for it, before anything else: at any
@@ -998,9 +1076,13 @@ def plan_question_check(after_s: float = PLAN_QUESTION_AFTER_S, reask_s: float =
         kind, answer = _plan_question_state(state, provider)
     except sqlite3.Error:
         return {"action": "none", "reason": "the database cannot be read"}
+    choice = _named_choice(answer, provider) if kind == "answered" else None
+    if choice is None and kind in ("open", "answered"):
+        started = _start_without_plan(state, registry, provider, kind, answer, now, imported, after_s)
+        if started is not None:
+            return started
     if kind == "open":
         return {"action": "none", "reason": "a question about the plan is open"}
-    choice = _named_choice(answer, provider) if kind == "answered" else None
     if choice is not None:
         left = after_s - (now - (_answered_at(answer) or now)).total_seconds()
         if left > 0:

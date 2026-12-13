@@ -54,7 +54,7 @@ except ImportError:
         "plan.not_selected": "subscription plan not selected",
         "plan.select_hint": "the user has not declared a subscription plan: do not guess a roster. Ask them with `python3 /app/shared/skills/first_run.py ask-plan` — the only way to ask: it posts the card with the plans and the one Codex reports, and it never posts a second while the first has no answer; never write the question as plain text in your pane. When the user answers, write exactly their choice with `python3 /app/shared/skills/plan_registry.py set <provider>:<id>` (the id of the card works: `pro_max` is `pro-max`) and run begin-burst again",
         "plan.question_subject": "Which subscription plan do you have?",
-        "plan.question_text": "The team needs your %s plan before it starts: it sizes the workers so your usage window is not burnt on the first day. Pick the one you really have.",
+        "plan.question_text": "The team sizes its work on your %s plan, so that your usage window is not burnt on the first day. Pick the one you really have. If you pick «I do not know», it starts from the smallest one and you can change it later.",
         "plan.question_suggested": "suggested",
         "plan.question_unknown": "I do not know",
         "plan.none_known": "no known plans",
@@ -64,6 +64,8 @@ except ImportError:
         "plan.no_window_5h": "no 5-hour window",
         "plan.codex_reports": "Codex reports: %s \u2192 %s",
         "plan.codex_reports_unlisted": "Codex reports: %s (not in this table)",
+        "plan.assumed_tell": "I do not know your plan, so the team starts from the smallest one, %s, which uses the least. "
+                             "When you know yours, write it to me here and I change it.",
         "plan.usage_pair": "usage: plan_registry.py set <provider>:<plan> | <provider> <plan>",
         "plan.usage_single": "usage: plan_registry.py set <provider>:<plan>",
     }
@@ -457,6 +459,15 @@ def default_plan(prov: str) -> Optional[dict]:
         "Plan not declared (the person answered «I do not know» or did not answer): the burst opens on the default plan "
         "%s. When the person names their plan, write it with plan_registry.py set %s:<plan>; this burst keeps its "
         "roster." % (lowest["label"], normalize_provider(prov))))
+
+
+def assumed_for_the_person(prov: str) -> Optional[dict]:
+    """{"plan", "tell_user"}: the plan a run opens on when the person named none, and the sentence that tells them, in their
+    language (JHT-T393). None when the provider has no plan to assume."""
+    lowest = default_plan(prov)
+    if lowest is None:
+        return None
+    return {"plan": lowest["id"], "tell_user": _tf("plan.assumed_tell", _localized_plan(lowest)["label"])}
 
 
 def report_assumed(info: dict) -> dict:
