@@ -121,7 +121,8 @@ def test_an_office_across_a_border_without_coordinates_is_not_verified_not_beyon
 @pytest.mark.parametrize("said, km, way", [
     ("20 min de carro", 16.0, "car"), ("20 minuti in auto", 16.0, "car"), ("20 perc autóval", 16.0, "car"),
     ("1 h mit der Bahn", 30.0, "transit"), ("45' in bici", 11.2, "bike"), ("30 minutes à pied", 2.4, "foot"),
-    ("20 Minuten mit dem Auto in Belgrad", 16.0, "car"),
+    ("20 Minuten mit dem Auto in Belgrad", 16.0, "car"), ("20-30 min in auto", 24.0, "car"), ("1-2 ore in auto", 96.0, "car"),
+    ("1,5 ore in auto", 72.0, "car"), ("1 ora in auto, 3 giorni a settimana", 48.0, "car"),
 ])
 def test_a_duration_read_for_sure_becomes_km_by_the_declared_speed(said, km, way):
     found = spp.radius_from_words(said)
@@ -131,6 +132,8 @@ def test_a_duration_read_for_sure_becomes_km_by_the_declared_speed(said, km, way
 @pytest.mark.parametrize("said", [
     "20 minuti in auto, non a piedi", "1 ora e mezza in auto", "un'ora in auto", "mezz'ora in treno", "20 minuti",
     "20 min in auto o in treno", "1 h 20 min in auto", "20 Minuten mit dem Rad, nicht mit dem Auto",
+    "1h30min in auto", "1h30 min in auto", "1h30 in auto", "1h 30 in auto", "1 h 30 in auto", "1 ora e 30 in auto", "1h5 in auto",
+    "1:30 ore in auto", "1:30 in auto", "1 Std. 30 mit dem Auto",
 ])
 def test_words_not_read_for_sure_give_no_radius_and_the_person_is_asked(tmp_path, said):
     assert spp.radius_from_words(said) == spp.UNCERTAIN
