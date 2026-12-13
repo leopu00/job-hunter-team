@@ -445,6 +445,79 @@ def notify_daily_cap(
     return {"status": "sent", "count": len(waiting)}
 
 
+def _tell_once(key: str, message: str, position_id: int, notifier: Callable[..., Any] | None) -> bool:
+    """One message of its own, once per key: kept with the keys of the summary, written after the message left."""
+    path = _state_path()
+    if key in _read_state(path)["sent"]:
+        return False
+    (notifier or _default_notifier)(
+        message=message, source_id="closer-" + hashlib.sha256(key.encode("utf-8")).hexdigest()[:24],
+        payload={"position_ids": [position_id]},
+    )
+    state = _read_state(path)
+    state["sent"] = (list(state["sent"]) + [key])[-KEEP_SENT:]
+    _write_state(path, state)
+    return True
+
+
+def _gate():
+    try:
+        import apply_gate
+    except ImportError:  # pragma: no cover - package import
+        from shared.skills import apply_gate
+    return apply_gate
+
+
+def notify_earlier_sends(notifier: Callable[..., Any] | None = None, *, queue: Mapping[str, Any]) -> int:
+    """A new yes for an application that may already have gone out: say so, once per yes. The number of messages sent.
+
+    The stop itself was told when it happened, for the yes of then; this is for the yes that came after it, from the website,
+    Telegram or the app, which the gate refuses (`earlier_send_unknown`).
+    """
+    gate, told = _gate(), 0
+    for item in queue.get("held", []):
+        if item.get("reason") != gate.EARLIER_SEND:
+            continue
+        pid = int(item["position_id"])
+        facts = _position(pid)
+        with contextlib.closing(sqlite3.connect(f"{_db_path().resolve().as_uri()}?mode=ro", uri=True, timeout=5)) as conn:
+            since = gate._parse_instant(gate.earlier_send(conn, pid))
+        asked = gate._parse_instant(facts["apply_requested_at"])
+        if since is None or asked is None or asked <= since:
+            continue
+        message = text("closer.earlier_send.message", position=_position_label(pid, facts), day=since.date().isoformat())
+        told += _tell_once(f"earlier:{pid}:{facts['apply_requested_at']}", message, pid, notifier)
+    return told
+
+
+def notify_withdrawn_yeses(notifier: Callable[..., Any] | None = None, *, queue: Mapping[str, Any] | None = None) -> int:
+    """The yeses the database took back (`apply_yes_withdrawn`): narrowed in the broker too, and told when the vacancy
+    changed. An exclusion is the person's own doing: no message. A row stays until both are done."""
+    del queue  # the same call as the others; the rows are the source
+    try:
+        import apply_notary
+    except ImportError:  # pragma: no cover - package import
+        from shared.skills import apply_notary
+    told = 0
+    with contextlib.closing(sqlite3.connect(_db_path(), timeout=10)) as conn:
+        if not _gate()._table_exists(conn, "apply_yes_withdrawn"):
+            return 0
+        for pid, reason, at in conn.execute("SELECT position_id, reason, at FROM apply_yes_withdrawn").fetchall():
+            done, _status = apply_notary.revoke(pid, at)
+            again = conn.execute("SELECT apply_requested FROM positions WHERE id = ?", (pid,)).fetchone()
+            if reason == "changed" and not (again and again[0] == 1):
+                label = _position_label(pid, _position(pid))
+                since = _gate().earlier_send(conn, pid)
+                # «Nothing was sent» only when no send had started.
+                message = text("closer.changed.message", position=label) if not since else text(
+                    "closer.earlier_send.message", position=label, day=since[:10])
+                told += _tell_once(f"changed:{pid}:{at}", message, pid, notifier)
+            if done:
+                conn.execute("DELETE FROM apply_yes_withdrawn WHERE position_id = ? AND at = ?", (pid, at))
+                conn.commit()
+    return told
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="CLOSER notices: send the round's summary")
     sub = parser.add_subparsers(dest="command", required=True)

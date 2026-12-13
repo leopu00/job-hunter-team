@@ -974,7 +974,7 @@ def test_mai_una_richiesta_su_una_candidatura_con_invio_iniziato(rework_box):
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(json.dumps({"position_id": 1, "state": "submit", "submit_started": True, "updated_at": ASKED}))
     q = queue(home, db)
-    assert q["cv_rework"] == [{"position_id": 1, "status": "not_needed", "reason": "submit_started"}]
+    assert q["held"] == [{"position_id": 1, "reason": "earlier_send_unknown"}] and "cv_rework" not in q
     assert _flag(db)[0] == 0
 
 

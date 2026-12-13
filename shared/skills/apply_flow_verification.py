@@ -154,7 +154,13 @@ class FlowVerificationMixin:
         checkpoint.blocked_reason = ""
         checkpoint.blocked_detail = ""
         checkpoint.resume_state = ""
-        checkpoint.save(self.checkpoint_path)
+        # The register first: killed between the two, the file still holds the proof and the next run retires again.
+        try:
+            from apply_gate import retire_earlier_send
+        except ImportError:  # pragma: no cover - package import
+            from shared.skills.apply_gate import retire_earlier_send
+        retire_earlier_send(self.position_id, db_path=str(self.db_path) if self.db_path else None)
+        checkpoint.save(self.checkpoint_path, retire_submit=True)
         LOG.warning("[apply-flow] submit retired: its verification code screen was lost before any code was typed")
         return True
 

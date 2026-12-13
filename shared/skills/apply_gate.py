@@ -388,6 +388,7 @@ def position_verdict(
     position_id: int,
     conn: sqlite3.Connection | None = None,
     db_path: str | None = None,
+    jht_home: Path | None = None,
 ) -> Verdict:
     """L'utente ha autorizzato QUESTA posizione?
 
@@ -453,6 +454,7 @@ def position_verdict(
                 "SELECT applied, applied_via FROM applications WHERE position_id = ?",
                 (pid,),
             ).fetchone()
+            earlier = earlier_send(conn, pid, jht_home)
         except sqlite3.Error as err:
             # Colonna assente (immagine vecchia, `ensure_schema` mai girata) o
             # tabella mancante. Non è un caso da ricostruire: è un no.
@@ -529,6 +531,17 @@ def position_verdict(
             + "): a flag turned on by a process is not an authorisation",
             {"position_id": pid, "by": repr(by)},
         )
+
+    if status != AUTHORISABLE_STATUS:
+        return Verdict(
+            False,
+            "position_not_ready",
+            f"the position is '{status}', not '{AUTHORISABLE_STATUS}': the yes was given for a ready one",
+            {"position_id": pid, "status": status},
+        )
+    # Before the broker: after a click the authorisation is spent, and «unproven» would read as «nothing was sent».
+    if earlier:
+        return Verdict(False, EARLIER_SEND, _EARLIER_SEND_DETAIL, {"position_id": pid, "since": earlier})
 
     # The flag is written where the agents can write too: the authorisation is proven only by the
     # broker's register (`shared/broker/notary.py`), which records it from the person's own
@@ -675,6 +688,7 @@ def toggle_verdict(position_id: int, requested: bool, conn: sqlite3.Connection) 
         sent = conn.execute(
             "SELECT applied FROM applications WHERE position_id = ?", (pid,)
         ).fetchone()
+        earlier = (earlier_send(conn, pid) or _earlier_email(conn, pid)) if requested else ""
     except sqlite3.Error as err:
         return Verdict(
             False,
@@ -701,6 +715,8 @@ def toggle_verdict(position_id: int, requested: bool, conn: sqlite3.Connection) 
             "exist and have passed the Critic first",
             {"position_id": pid, "status": status},
         )
+    if earlier:
+        return Verdict(False, EARLIER_SEND, _EARLIER_SEND_DETAIL, {"position_id": pid, "status": status, "since": earlier})
     return Verdict(
         True,
         "toggle_allowed",
@@ -1007,6 +1023,65 @@ CAP_RESERVATIONS_TABLE = "apply_cap_reservations"
 CAP_CHANNELS = ("email", "browser")
 
 
+# A send may have started for this position and nobody knows how it ended: no channel sends it again.
+EARLIER_SEND = "earlier_send_unknown"
+_EARLIER_SEND_DETAIL = (
+    "an earlier run started to send this application and its outcome is unknown: it may already have gone out, so it is "
+    "never sent again"
+)
+
+
+def earlier_send(conn: sqlite3.Connection, position_id: int, jht_home: Path | None = None) -> str:
+    """The instant of an earlier send of this position whose outcome nobody knows, or "".
+
+    The record is the slot of the cap, taken in jobs.db in one transaction right before the click: it belongs to the position,
+    so a new address of the vacancy, a damaged or deleted checkpoint and a second run cannot lose it. The checkpoint adds what
+    an installation of before wrote, and the two outcomes that are known: a receipt (the send is recorded, not repeated) and
+    Greenhouse's code screen with no code typed (the site took nothing).
+    """
+    try:
+        data = json.loads(checkpoint_path(position_id, jht_home).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        data = None
+    data = data if isinstance(data, dict) and data.get("submit_started") is True else {}
+    if data and (data.get("receipt") or (data.get("verification") == "code_required" and data.get("verification_seen_at"))):
+        return ""
+    found = ""
+    if _table_exists(conn, CAP_RESERVATIONS_TABLE):
+        found = conn.execute(
+            f"SELECT MAX(reserved_at) FROM {CAP_RESERVATIONS_TABLE} WHERE position_id = ? AND channel = 'browser' AND state = 'reserved'",
+            (int(position_id),),
+        ).fetchone()[0] or ""
+    return str(found or data.get("submit_started_at") or data.get("updated_at") or ("unknown" if data else ""))
+
+
+def _earlier_email(conn: sqlite3.Connection, position_id: int) -> str:
+    """The same for an email that may have reached the recruiter: its register is the one of the email channel."""
+    if not _table_exists(conn, EMAIL_ATTEMPTS_TABLE):
+        return ""
+    marks = ",".join("?" for _ in EMAIL_UNRESOLVED_STATES)
+    row = conn.execute(
+        f"SELECT COALESCE(MAX(send_started_at), '') FROM {EMAIL_ATTEMPTS_TABLE} WHERE position_id = ? AND state IN ({marks})",
+        (int(position_id), *EMAIL_UNRESOLVED_STATES),
+    ).fetchone()
+    return str(row[0] or "")
+
+
+def retire_earlier_send(position_id: int, *, db_path: str | None = None) -> None:
+    """Forget the send of a position, only when it is proven that the site took nothing (the caller holds the proof)."""
+    conn = sqlite3.connect(db_path or _db_path(), timeout=30)
+    try:
+        if _table_exists(conn, CAP_RESERVATIONS_TABLE):
+            conn.execute(
+                f"UPDATE {CAP_RESERVATIONS_TABLE} SET state = 'released', released_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') "
+                f"WHERE position_id = ? AND channel = 'browser' AND state = 'reserved'",
+                (int(position_id),),
+            )
+            conn.commit()
+    finally:
+        conn.close()
+
+
 def _user_day() -> tuple[str, datetime.datetime, datetime.datetime]:
     """Today for the person, as every daily limit counts it (format_time.user_day)."""
     try:
@@ -1118,6 +1193,11 @@ def reserve_daily_slot(
         conn.execute("BEGIN IMMEDIATE")
         try:
             _migrate_apply_cap_reservations(conn)
+            # In the same transaction as the slot: of two runs of one position, the second finds the slot of the first.
+            earlier = earlier_send(conn, pid) or (_earlier_email(conn, pid) if channel == "browser" else "")
+            if earlier:
+                conn.execute("ROLLBACK")
+                return Verdict(False, EARLIER_SEND, _EARLIER_SEND_DETAIL, {"position_id": pid, "since": earlier})
             sent_today = _sent_today(conn, except_position=pid)
             context = {
                 "max_per_day": max_per_day,
@@ -1359,7 +1439,7 @@ def application_queue(
         essentials_hold = _essentials_hold(conn, jht_home)
         web_taken = 0
         for pid, url, asked_at, cv_pdf, origin in rows:
-            verdict = position_verdict(pid, conn=conn)
+            verdict = position_verdict(pid, conn=conn, jht_home=jht_home)
             if not verdict.allowed:
                 held.append({"position_id": pid, "reason": verdict.reason})
                 continue
@@ -1549,17 +1629,19 @@ def _emit(verdict: Verdict, as_json: bool) -> int:
     return 0 if verdict.allowed else 1
 
 
-def _tell_daily_cap(queue: dict[str, Any]) -> None:
-    """The plain `queue` is what the CAPITANO reads at every tick, with or without a CLOSER: a yes given after the last round of
-    the day, from any channel, is told from here that it goes out tomorrow. Once a day, and never a reason to fail the read."""
+def _tell_the_person(queue: dict[str, Any]) -> None:
+    """The plain `queue` is what the CAPITANO reads at every tick, with or without a CLOSER: what a yes given from any channel
+    cannot do (wait for tomorrow, send again, hold for a vacancy that changed) is told from here, once each, and never a
+    reason to fail the read."""
     try:
+        import closer_notices
+    except ImportError:  # pragma: no cover - package import
+        from shared.skills import closer_notices
+    for tell in (closer_notices.notify_daily_cap, closer_notices.notify_earlier_sends, closer_notices.notify_withdrawn_yeses):
         try:
-            from closer_notices import notify_daily_cap
-        except ImportError:  # pragma: no cover - package import
-            from shared.skills.closer_notices import notify_daily_cap
-        notify_daily_cap(queue=queue)
-    except Exception as err:  # noqa: BLE001
-        print(f"[apply-gate] daily cap notice failed: {type(err).__name__}", file=sys.stderr)
+            tell(queue=queue)
+        except Exception as err:  # noqa: BLE001
+            print(f"[apply-gate] {tell.__name__} failed: {type(err).__name__}", file=sys.stderr)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -1598,7 +1680,7 @@ def main(argv: list[str] | None = None) -> int:
         if unproven:
             q["authorisation_unproven_notices"] = unproven
         if not args.json:
-            _tell_daily_cap(q)
+            _tell_the_person(q)
         if args.json:
             print(json.dumps(q, ensure_ascii=False))
         elif q["ready"]:

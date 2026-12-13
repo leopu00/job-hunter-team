@@ -56,6 +56,8 @@ CLOSER-t, ha a parancs `0`-val lép ki.
 | `position_not_authorised` | a flag ki van kapcsolva (a felhasználó visszavonta) |
 | `authorisation_undated` | a flagnek nincs időbélyege |
 | `authorisation_not_from_user` | a flaget nem felhasználói csatorna állította be. Egy folyamat által bekapcsolt flag nem engedély |
+| `position_not_ready` | a pozíció már nem `ready` |
+| `earlier_send_unknown` | egy korábbi kör elkezdte elküldeni ezt a jelentkezést, és a kimenetel ismeretlen: lehet, hogy már elment, ezért a JHT soha többé nem küldi el, új igennel sem. A felhasználónak a kód szól: soha ne mondd, hogy semmi nem ment el |
 | `url_missing` / `cv_pdf_missing` | nincs mivel kitölteni az űrlapot |
 | `checkpoint_blocked_human` | a folyamat már megállt ezen a pozíción és megkérdezte a felhasználót. Csak akkor tér vissza, ha a felhasználó újra engedélyezi |
 | `checkpoint_dry_run` | diagnosztikai módban már kitöltve |

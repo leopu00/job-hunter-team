@@ -56,6 +56,8 @@ CLOSER nur, wenn der Befehl mit `0` endet.
 | `position_not_authorised` | das Flag ist aus (der User hat es widerrufen) |
 | `authorisation_undated` | das Flag hat keinen Zeitstempel |
 | `authorisation_not_from_user` | das Flag wurde nicht von einem User-Kanal gesetzt. Ein von einem Prozess gesetztes Flag ist keine Autorisierung |
+| `position_not_ready` | die Position ist nicht mehr `ready` |
+| `earlier_send_unknown` | ein früherer Lauf hatte begonnen, diese Bewerbung zu senden, und das Ergebnis ist unbekannt: sie ist vielleicht schon rausgegangen, deshalb sendet JHT sie nie wieder, auch nicht mit einem neuen Ja. Dem User sagt es der Code: sag nie, dass nichts gesendet wurde |
 | `url_missing` / `cv_pdf_missing` | es gibt nichts, womit das Formular ausgefüllt werden kann |
 | `checkpoint_blocked_human` | der Flow hat auf dieser Position schon gestoppt und den User gefragt. Sie kommt erst zurück, wenn der User sie erneut autorisiert |
 | `checkpoint_dry_run` | schon im Diagnosemodus ausgefüllt |

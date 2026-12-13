@@ -518,6 +518,7 @@ This help starts nothing and downloads nothing.' ;;
     line.annullato_niente_autorizzato) printf '%s' 'Cancelled: nothing authorized.' ;;
     line.anteprima_non_valida_niente_autorizzato) printf '%s' 'Invalid preview: nothing authorized.' ;;
     line.apply.authorize) printf '%s' 'Do you authorize this application?' ;;
+    line.apply.earlier_send) printf '%s' 'It may already have gone out: a send started and no confirmation came. JHT does not send it again. Check your email and the site; if it did not arrive, apply yourself.' ;;
     line.apply.linkedin_1) printf '%s' '  On LinkedIn JHT never sends: the team prepares the CV, the answers you already saved and the steps,' ;;
     line.apply.linkedin_2) printf '%s' '  and you send the application yourself.' ;;
     line.apply.linkedin_ask) printf '%s' 'Prepare the material for this position?' ;;
@@ -1003,6 +1004,7 @@ Questo aiuto non avvia niente e non scarica niente.' ;;
     line.annullato_niente_autorizzato) printf '%s' 'Annullato: niente autorizzato.' ;;
     line.anteprima_non_valida_niente_autorizzato) printf '%s' 'Anteprima non valida: niente autorizzato.' ;;
     line.apply.authorize) printf '%s' 'Autorizzi questa candidatura?' ;;
+    line.apply.earlier_send) printf '%s' 'Potrebbe essere già partita: l'\''invio era iniziato e non è arrivata una conferma. JHT non la invia di nuovo. Controlla la tua email e il sito; se non è arrivata, candidati tu.' ;;
     line.apply.linkedin_1) printf '%s' '  Su LinkedIn JHT non invia mai: il team prepara il CV, le risposte che hai già salvato e i passi,' ;;
     line.apply.linkedin_2) printf '%s' '  e la candidatura la invii tu.' ;;
     line.apply.linkedin_ask) printf '%s' 'Preparo il materiale per questa posizione?' ;;
@@ -1489,6 +1491,7 @@ Ez a súgó semmit nem indít el és semmit nem tölt le.' ;;
     line.annullato_niente_autorizzato) printf '%s' 'Megszakítva: semmi sincs engedélyezve.' ;;
     line.anteprima_non_valida_niente_autorizzato) printf '%s' 'Érvénytelen előnézet: semmi sincs engedélyezve.' ;;
     line.apply.authorize) printf '%s' 'Engedélyezed ezt a jelentkezést?' ;;
+    line.apply.earlier_send) printf '%s' 'Lehet, hogy már elment: a küldés elkezdődött, de nem jött visszaigazolás. A JHT nem küldi el újra. Nézd meg az e-mailjeidet és az oldalt; ha nem érkezett meg, jelentkezz te.' ;;
     line.apply.linkedin_1) printf '%s' '  A LinkedInen a JHT soha nem küld: a csapat előkészíti az önéletrajzot, a már elmentett válaszaidat és a lépéseket,' ;;
     line.apply.linkedin_2) printf '%s' '  a jelentkezést te küldöd el.' ;;
     line.apply.linkedin_ask) printf '%s' 'Előkészítsem az anyagot ehhez az álláshoz?' ;;
@@ -1978,6 +1981,7 @@ Esta ayuda no arranca nada ni descarga nada.' ;;
     line.annullato_niente_autorizzato) printf '%s' 'Cancelado: no se ha autorizado nada.' ;;
     line.anteprima_non_valida_niente_autorizzato) printf '%s' 'Vista previa no válida: no se ha autorizado nada.' ;;
     line.apply.authorize) printf '%s' '¿Autorizas esta candidatura?' ;;
+    line.apply.earlier_send) printf '%s' 'Puede haber salido ya: el envío empezó y no llegó ninguna confirmación. JHT no la envía de nuevo. Revisa tu correo y el sitio; si no llegó, candidátate tú.' ;;
     line.apply.linkedin_1) printf '%s' '  En LinkedIn JHT nunca envía: el equipo prepara el CV, las respuestas que ya guardaste y los pasos,' ;;
     line.apply.linkedin_2) printf '%s' '  y la candidatura la envías tú.' ;;
     line.apply.linkedin_ask) printf '%s' '¿Preparo el material para esta posición?' ;;
@@ -2463,6 +2467,7 @@ Diese Hilfe startet nichts und lädt nichts herunter.' ;;
     line.annullato_niente_autorizzato) printf '%s' 'Abgebrochen: nichts autorisiert.' ;;
     line.anteprima_non_valida_niente_autorizzato) printf '%s' 'Vorschau ungültig: nichts autorisiert.' ;;
     line.apply.authorize) printf '%s' 'Autorisierst du diese Bewerbung?' ;;
+    line.apply.earlier_send) printf '%s' 'Sie ist vielleicht schon rausgegangen: Das Senden hatte begonnen, und es kam keine Bestätigung. JHT sendet sie nicht noch einmal. Prüfe deine E-Mails und die Website; wenn sie nicht angekommen ist, bewirb dich selbst.' ;;
     line.apply.linkedin_1) printf '%s' '  Auf LinkedIn sendet JHT nie: Das Team bereitet den Lebenslauf, deine gespeicherten Antworten und die Schritte vor,' ;;
     line.apply.linkedin_2) printf '%s' '  und du sendest die Bewerbung selbst.' ;;
     line.apply.linkedin_ask) printf '%s' 'Soll das Team das Material für diese Stelle vorbereiten?' ;;
@@ -2948,6 +2953,7 @@ Cette aide ne démarre rien et ne télécharge rien.' ;;
     line.annullato_niente_autorizzato) printf '%s' 'Annulé : rien d'\''autorisé.' ;;
     line.anteprima_non_valida_niente_autorizzato) printf '%s' 'Aperçu non valide : rien d'\''autorisé.' ;;
     line.apply.authorize) printf '%s' 'Tu autorises cette candidature ?' ;;
+    line.apply.earlier_send) printf '%s' 'Elle est peut-être déjà partie : l'\''envoi avait commencé et aucune confirmation n'\''est arrivée. JHT ne l'\''envoie pas de nouveau. Vérifie ta boîte mail et le site ; si elle n'\''est pas arrivée, postule toi-même.' ;;
     line.apply.linkedin_1) printf '%s' '  Sur LinkedIn, JHT n'\''envoie jamais : l'\''équipe prépare le CV, les réponses que tu as déjà enregistrées et les étapes,' ;;
     line.apply.linkedin_2) printf '%s' '  et c'\''est toi qui envoies la candidature.' ;;
     line.apply.linkedin_ask) printf '%s' 'Préparer le dossier pour ce poste ?' ;;
@@ -3433,6 +3439,7 @@ Esta ajuda não inicia nada nem descarrega nada.' ;;
     line.annullato_niente_autorizzato) printf '%s' 'Cancelado: nada autorizado.' ;;
     line.anteprima_non_valida_niente_autorizzato) printf '%s' 'Pré-visualização inválida: nada autorizado.' ;;
     line.apply.authorize) printf '%s' 'Autorizas esta candidatura?' ;;
+    line.apply.earlier_send) printf '%s' 'Pode já ter saído: o envio começou e não chegou nenhuma confirmação. O JHT não a envia de novo. Verifica o teu email e o site; se não chegou, candidata-te tu.' ;;
     line.apply.linkedin_1) printf '%s' '  No LinkedIn o JHT nunca envia: a equipa prepara o CV, as respostas que já guardaste e os passos,' ;;
     line.apply.linkedin_2) printf '%s' '  e a candidatura és tu que a envias.' ;;
     line.apply.linkedin_ask) printf '%s' 'Preparo o material para esta posição?' ;;
@@ -6015,6 +6022,7 @@ apply_host_command() {
   fi
   line="$(apply_skill show "$id")" || true
   IFS=$'\t' read -r ok reason confirm destination instant summary <<<"$line"
+  if [ "$ok" != 1 ] && [ "$reason" = earlier_send_unknown ]; then err "$(jht_say line.apply.earlier_send)"; return 1; fi
   if [ "$ok" != 1 ]; then
     err "$(jht_say line.non_autorizzabile_s "${reason:-$(jht_say line.no_answer_from_container)}")"
     return 1

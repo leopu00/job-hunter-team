@@ -56,6 +56,8 @@ solo cuando el comando sale con `0`.
 | `position_not_authorised` | el flag está apagado (el usuario lo revocó) |
 | `authorisation_undated` | el flag no tiene timestamp |
 | `authorisation_not_from_user` | el flag no lo puso un canal del usuario. Un flag puesto por un proceso no es una autorización |
+| `position_not_ready` | la posición ya no está `ready` |
+| `earlier_send_unknown` | una ronda anterior empezó a enviar esta candidatura y el resultado se desconoce: puede haber salido ya, así que JHT no la envía nunca más, ni siquiera con un nuevo sí. Al usuario se lo dice el código: nunca digas que no se ha enviado nada |
 | `url_missing` / `cv_pdf_missing` | no hay con qué rellenar el formulario |
 | `checkpoint_blocked_human` | el flujo ya se detuvo en esta posición y preguntó al usuario. Vuelve solo cuando el usuario la autoriza de nuevo |
 | `checkpoint_dry_run` | ya rellenada en modo diagnóstico |

@@ -193,6 +193,7 @@ function Get-JhtTextTable {
     'en:line.annullato_niente_autorizzato' { return 'Cancelled: nothing authorized.' }
     'en:line.anteprima_non_valida_niente_autorizzato' { return 'Invalid preview: nothing authorized.' }
     'en:line.apply.authorize' { return 'Do you authorize this application?' }
+    'en:line.apply.earlier_send' { return 'It may already have gone out: a send started and no confirmation came. JHT does not send it again. Check your email and the site; if it did not arrive, apply yourself.' }
     'en:line.apply.linkedin_1' { return '  On LinkedIn JHT never sends: the team prepares the CV, the answers you already saved and the steps,' }
     'en:line.apply.linkedin_2' { return '  and you send the application yourself.' }
     'en:line.apply.linkedin_ask' { return 'Prepare the material for this position?' }
@@ -452,6 +453,7 @@ function Get-JhtTextTable {
     'it:line.annullato_niente_autorizzato' { return 'Annullato: niente autorizzato.' }
     'it:line.anteprima_non_valida_niente_autorizzato' { return 'Anteprima non valida: niente autorizzato.' }
     'it:line.apply.authorize' { return 'Autorizzi questa candidatura?' }
+    'it:line.apply.earlier_send' { return ('Potrebbe essere gi' + [char]0x00E0 + ' partita: l''invio era iniziato e non ' + [char]0x00E8 + ' arrivata una conferma. JHT non la invia di nuovo. Controlla la tua email e il sito; se non ' + [char]0x00E8 + ' arrivata, candidati tu.') }
     'it:line.apply.linkedin_1' { return ('  Su LinkedIn JHT non invia mai: il team prepara il CV, le risposte che hai gi' + [char]0x00E0 + ' salvato e i passi,') }
     'it:line.apply.linkedin_2' { return '  e la candidatura la invii tu.' }
     'it:line.apply.linkedin_ask' { return 'Preparo il materiale per questa posizione?' }
@@ -711,6 +713,7 @@ function Get-JhtTextTable {
     'hu:line.annullato_niente_autorizzato' { return ('Megszak' + [char]0x00ED + 'tva: semmi sincs enged' + [char]0x00E9 + 'lyezve.') }
     'hu:line.anteprima_non_valida_niente_autorizzato' { return ('' + [char]0x00C9 + 'rv' + [char]0x00E9 + 'nytelen el' + [char]0x0151 + 'n' + [char]0x00E9 + 'zet: semmi sincs enged' + [char]0x00E9 + 'lyezve.') }
     'hu:line.apply.authorize' { return ('Enged' + [char]0x00E9 + 'lyezed ezt a jelentkez' + [char]0x00E9 + 'st?') }
+    'hu:line.apply.earlier_send' { return ('Lehet, hogy m' + [char]0x00E1 + 'r elment: a k' + [char]0x00FC + 'ld' + [char]0x00E9 + 's elkezd' + [char]0x0151 + 'd' + [char]0x00F6 + 'tt, de nem j' + [char]0x00F6 + 'tt visszaigazol' + [char]0x00E1 + 's. A JHT nem k' + [char]0x00FC + 'ldi el ' + [char]0x00FA + 'jra. N' + [char]0x00E9 + 'zd meg az e-mailjeidet ' + [char]0x00E9 + 's az oldalt; ha nem ' + [char]0x00E9 + 'rkezett meg, jelentkezz te.') }
     'hu:line.apply.linkedin_1' { return ('  A LinkedInen a JHT soha nem k' + [char]0x00FC + 'ld: a csapat el' + [char]0x0151 + 'k' + [char]0x00E9 + 'sz' + [char]0x00ED + 'ti az ' + [char]0x00F6 + 'n' + [char]0x00E9 + 'letrajzot, a m' + [char]0x00E1 + 'r elmentett v' + [char]0x00E1 + 'laszaidat ' + [char]0x00E9 + 's a l' + [char]0x00E9 + 'p' + [char]0x00E9 + 'seket,') }
     'hu:line.apply.linkedin_2' { return ('  a jelentkez' + [char]0x00E9 + 'st te k' + [char]0x00FC + 'ld' + [char]0x00F6 + 'd el.') }
     'hu:line.apply.linkedin_ask' { return ('El' + [char]0x0151 + 'k' + [char]0x00E9 + 'sz' + [char]0x00ED + 'tsem az anyagot ehhez az ' + [char]0x00E1 + 'll' + [char]0x00E1 + 'shoz?') }
@@ -970,6 +973,7 @@ function Get-JhtTextTable {
     'es:line.annullato_niente_autorizzato' { return 'Cancelado: no se ha autorizado nada.' }
     'es:line.anteprima_non_valida_niente_autorizzato' { return ('Vista previa no v' + [char]0x00E1 + 'lida: no se ha autorizado nada.') }
     'es:line.apply.authorize' { return ('' + [char]0x00BF + 'Autorizas esta candidatura?') }
+    'es:line.apply.earlier_send' { return ('Puede haber salido ya: el env' + [char]0x00ED + 'o empez' + [char]0x00F3 + ' y no lleg' + [char]0x00F3 + ' ninguna confirmaci' + [char]0x00F3 + 'n. JHT no la env' + [char]0x00ED + 'a de nuevo. Revisa tu correo y el sitio; si no lleg' + [char]0x00F3 + ', candid' + [char]0x00E1 + 'tate t' + [char]0x00FA + '.') }
     'es:line.apply.linkedin_1' { return ('  En LinkedIn JHT nunca env' + [char]0x00ED + 'a: el equipo prepara el CV, las respuestas que ya guardaste y los pasos,') }
     'es:line.apply.linkedin_2' { return ('  y la candidatura la env' + [char]0x00ED + 'as t' + [char]0x00FA + '.') }
     'es:line.apply.linkedin_ask' { return ('' + [char]0x00BF + 'Preparo el material para esta posici' + [char]0x00F3 + 'n?') }
@@ -1229,6 +1233,7 @@ function Get-JhtTextTable {
     'de:line.annullato_niente_autorizzato' { return 'Abgebrochen: nichts autorisiert.' }
     'de:line.anteprima_non_valida_niente_autorizzato' { return ('Vorschau ung' + [char]0x00FC + 'ltig: nichts autorisiert.') }
     'de:line.apply.authorize' { return 'Autorisierst du diese Bewerbung?' }
+    'de:line.apply.earlier_send' { return ('Sie ist vielleicht schon rausgegangen: Das Senden hatte begonnen, und es kam keine Best' + [char]0x00E4 + 'tigung. JHT sendet sie nicht noch einmal. Pr' + [char]0x00FC + 'fe deine E-Mails und die Website; wenn sie nicht angekommen ist, bewirb dich selbst.') }
     'de:line.apply.linkedin_1' { return '  Auf LinkedIn sendet JHT nie: Das Team bereitet den Lebenslauf, deine gespeicherten Antworten und die Schritte vor,' }
     'de:line.apply.linkedin_2' { return '  und du sendest die Bewerbung selbst.' }
     'de:line.apply.linkedin_ask' { return ('Soll das Team das Material f' + [char]0x00FC + 'r diese Stelle vorbereiten?') }
@@ -1488,6 +1493,7 @@ function Get-JhtTextTable {
     'fr:line.annullato_niente_autorizzato' { return ('Annul' + [char]0x00E9 + ' : rien d''autoris' + [char]0x00E9 + '.') }
     'fr:line.anteprima_non_valida_niente_autorizzato' { return ('Aper' + [char]0x00E7 + 'u non valide : rien d''autoris' + [char]0x00E9 + '.') }
     'fr:line.apply.authorize' { return 'Tu autorises cette candidature ?' }
+    'fr:line.apply.earlier_send' { return ('Elle est peut-' + [char]0x00EA + 'tre d' + [char]0x00E9 + 'j' + [char]0x00E0 + ' partie : l''envoi avait commenc' + [char]0x00E9 + ' et aucune confirmation n''est arriv' + [char]0x00E9 + 'e. JHT ne l''envoie pas de nouveau. V' + [char]0x00E9 + 'rifie ta bo' + [char]0x00EE + 'te mail et le site ; si elle n''est pas arriv' + [char]0x00E9 + 'e, postule toi-m' + [char]0x00EA + 'me.') }
     'fr:line.apply.linkedin_1' { return ('  Sur LinkedIn, JHT n''envoie jamais : l''' + [char]0x00E9 + 'quipe pr' + [char]0x00E9 + 'pare le CV, les r' + [char]0x00E9 + 'ponses que tu as d' + [char]0x00E9 + 'j' + [char]0x00E0 + ' enregistr' + [char]0x00E9 + 'es et les ' + [char]0x00E9 + 'tapes,') }
     'fr:line.apply.linkedin_2' { return '  et c''est toi qui envoies la candidature.' }
     'fr:line.apply.linkedin_ask' { return ('Pr' + [char]0x00E9 + 'parer le dossier pour ce poste ?') }
@@ -1747,6 +1753,7 @@ function Get-JhtTextTable {
     'pt:line.annullato_niente_autorizzato' { return 'Cancelado: nada autorizado.' }
     'pt:line.anteprima_non_valida_niente_autorizzato' { return ('Pr' + [char]0x00E9 + '-visualiza' + [char]0x00E7 + [char]0x00E3 + 'o inv' + [char]0x00E1 + 'lida: nada autorizado.') }
     'pt:line.apply.authorize' { return 'Autorizas esta candidatura?' }
+    'pt:line.apply.earlier_send' { return ('Pode j' + [char]0x00E1 + ' ter sa' + [char]0x00ED + 'do: o envio come' + [char]0x00E7 + 'ou e n' + [char]0x00E3 + 'o chegou nenhuma confirma' + [char]0x00E7 + [char]0x00E3 + 'o. O JHT n' + [char]0x00E3 + 'o a envia de novo. Verifica o teu email e o site; se n' + [char]0x00E3 + 'o chegou, candidata-te tu.') }
     'pt:line.apply.linkedin_1' { return ('  No LinkedIn o JHT nunca envia: a equipa prepara o CV, as respostas que j' + [char]0x00E1 + ' guardaste e os passos,') }
     'pt:line.apply.linkedin_2' { return ('  e a candidatura ' + [char]0x00E9 + 's tu que a envias.') }
     'pt:line.apply.linkedin_ask' { return ('Preparo o material para esta posi' + [char]0x00E7 + [char]0x00E3 + 'o?') }
@@ -6307,6 +6314,10 @@ function Invoke-ApplyHostCommand {
   }
 
   $shown = Invoke-ApplySkill $containerId @('show', $id)
+  if ($null -ne $shown -and $shown[0] -cne '1' -and $shown[1] -ceq 'earlier_send_unknown') {
+    Write-Err (Get-JhtText 'line.apply.earlier_send')
+    return 1
+  }
   if ($null -eq $shown -or $shown[0] -cne '1') {
     Write-Err (Format-JhtText 'line.non_autorizzabile_s' (Get-ApplyReason $shown))
     return 1

@@ -56,6 +56,8 @@ CLOSER que lorsque la commande sort avec `0`.
 | `position_not_authorised` | le flag est éteint (l'utilisateur l'a révoqué) |
 | `authorisation_undated` | le flag n'a pas de timestamp |
 | `authorisation_not_from_user` | le flag n'a pas été posé par un canal utilisateur. Un flag posé par un processus n'est pas une autorisation |
+| `position_not_ready` | la position n'est plus `ready` |
+| `earlier_send_unknown` | un tour précédent avait commencé à envoyer cette candidature et le résultat est inconnu : elle est peut-être déjà partie, donc JHT ne l'envoie plus jamais, même avec un nouveau oui. C'est le code qui le dit à l'utilisateur : ne dis jamais que rien n'a été envoyé |
 | `url_missing` / `cv_pdf_missing` | il n'y a rien pour remplir le formulaire |
 | `checkpoint_blocked_human` | le flux s'est déjà arrêté sur cette position et a demandé à l'utilisateur. Elle revient seulement quand l'utilisateur l'autorise à nouveau |
 | `checkpoint_dry_run` | déjà remplie en mode diagnostic |
