@@ -145,6 +145,7 @@ ts_table() {
     en:host_setup.swap_configure) printf '%s' 'Configure %d GB of swap in %s?' ;;
     en:host_setup.swap_creating) printf '%s' 'Creating %s with %d GB...' ;;
     en:host_setup.swap_low_ram) printf '%s' 'With %d GB of RAM the team may OOM under load.' ;;
+    en:host_setup.swap_needs_password) printf '%s' 'Swap not configured: sudo wants a password and nobody can type it here. The team works all the same; to add the swap later, run: bash %s' ;;
     en:host_setup.swap_noninteractive) printf '%s' '(non-interactive stdin; applying default Y)' ;;
     en:host_setup.swap_not_configured_warn) printf '%s' 'Swap not configured — the team may crash under load' ;;
     en:host_setup.swap_not_needed) printf '%s' 'no swap configuration needed' ;;
@@ -193,6 +194,7 @@ ts_table() {
     it:host_setup.swap_configure) printf '%s' 'Configuro %d GB di swap in %s?' ;;
     it:host_setup.swap_creating) printf '%s' 'Creo %s da %d GB...' ;;
     it:host_setup.swap_low_ram) printf '%s' 'Con %d GB di RAM la squadra puo'\'' restare senza memoria sotto carico.' ;;
+    it:host_setup.swap_needs_password) printf '%s' 'Swap non configurato: sudo vuole una password e qui nessuno puo'\'' scriverla. La squadra funziona lo stesso; per aggiungere lo swap piu'\'' tardi, lancia: bash %s' ;;
     it:host_setup.swap_noninteractive) printf '%s' '(nessun terminale per rispondere: uso la risposta predefinita, Y)' ;;
     it:host_setup.swap_not_configured_warn) printf '%s' 'Swap non configurato: la squadra potrebbe bloccarsi sotto carico' ;;
     it:host_setup.swap_not_needed) printf '%s' 'nessuna configurazione dello swap necessaria' ;;
@@ -241,6 +243,7 @@ ts_table() {
     hu:host_setup.swap_configure) printf '%s' 'Beállítsak %d GB swapet itt: %s?' ;;
     hu:host_setup.swap_creating) printf '%s' '%s létrehozása, mérete %d GB...' ;;
     hu:host_setup.swap_low_ram) printf '%s' '%d GB RAM mellett a csapatnak terhelés alatt elfogyhat a memóriája.' ;;
+    hu:host_setup.swap_needs_password) printf '%s' 'A swap nincs beállítva: a sudo jelszót kér, és itt senki sem tudja beírni. A csapat így is működik; ha később szeretnél swapet, futtasd: bash %s' ;;
     hu:host_setup.swap_noninteractive) printf '%s' '(nincs terminál a válaszhoz: az alapértelmezett választ használom, Y)' ;;
     hu:host_setup.swap_not_configured_warn) printf '%s' 'swap nincs beállítva — a csapat összeomolhat terhelés alatt' ;;
     hu:host_setup.swap_not_needed) printf '%s' 'nincs szükség swap beállításra' ;;
@@ -289,6 +292,7 @@ ts_table() {
     es:host_setup.swap_configure) printf '%s' '¿Configurar %d GB de swap en %s?' ;;
     es:host_setup.swap_creating) printf '%s' 'Creo %s de %d GB...' ;;
     es:host_setup.swap_low_ram) printf '%s' 'Con %d GB de RAM el equipo puede quedarse sin memoria bajo carga.' ;;
+    es:host_setup.swap_needs_password) printf '%s' 'Swap sin configurar: sudo pide una contraseña y aquí nadie puede escribirla. El equipo funciona igualmente; para añadir el swap más tarde, ejecuta: bash %s' ;;
     es:host_setup.swap_noninteractive) printf '%s' '(no hay terminal para responder: uso la respuesta predeterminada, Y)' ;;
     es:host_setup.swap_not_configured_warn) printf '%s' 'swap no configurado — el equipo puede caerse bajo carga' ;;
     es:host_setup.swap_not_needed) printf '%s' 'no hace falta configurar swap' ;;
@@ -337,6 +341,7 @@ ts_table() {
     de:host_setup.swap_configure) printf '%s' '%d GB Swap in %s einrichten?' ;;
     de:host_setup.swap_creating) printf '%s' 'Erstelle %s mit %d GB...' ;;
     de:host_setup.swap_low_ram) printf '%s' 'Mit %d GB RAM könnte dem Team unter Last der Speicher ausgehen.' ;;
+    de:host_setup.swap_needs_password) printf '%s' 'Swap nicht eingerichtet: sudo verlangt ein Passwort und hier kann es niemand eingeben. Das Team funktioniert trotzdem; um den Swap später hinzuzufügen, führe aus: bash %s' ;;
     de:host_setup.swap_noninteractive) printf '%s' '(kein Terminal zum Antworten: ich nehme die Vorgabe, Y)' ;;
     de:host_setup.swap_not_configured_warn) printf '%s' 'Swap nicht konfiguriert — das Team könnte unter Last abstürzen' ;;
     de:host_setup.swap_not_needed) printf '%s' 'keine Swap-Konfiguration nötig' ;;
@@ -385,6 +390,7 @@ ts_table() {
     fr:host_setup.swap_configure) printf '%s' 'Configurer %d Go de swap dans %s ?' ;;
     fr:host_setup.swap_creating) printf '%s' 'Je crée %s de %d Go...' ;;
     fr:host_setup.swap_low_ram) printf '%s' 'Avec %d Go de RAM, l’équipe peut manquer de mémoire sous charge.' ;;
+    fr:host_setup.swap_needs_password) printf '%s' 'Swap non configuré : sudo demande un mot de passe et personne ne peut le taper ici. L'\''équipe fonctionne quand même ; pour ajouter le swap plus tard, lance : bash %s' ;;
     fr:host_setup.swap_noninteractive) printf '%s' '(pas de terminal pour répondre : je prends la réponse par défaut, Y)' ;;
     fr:host_setup.swap_not_configured_warn) printf '%s' 'swap non configuré — l'\''équipe pourrait planter sous charge' ;;
     fr:host_setup.swap_not_needed) printf '%s' 'aucune configuration swap requise' ;;
@@ -433,6 +439,7 @@ ts_table() {
     pt:host_setup.swap_configure) printf '%s' 'Configurar %d GB de swap em %s?' ;;
     pt:host_setup.swap_creating) printf '%s' 'Crio %s com %d GB...' ;;
     pt:host_setup.swap_low_ram) printf '%s' 'Com %d GB de RAM a equipa pode ficar sem memória sob carga.' ;;
+    pt:host_setup.swap_needs_password) printf '%s' 'Swap não configurado: o sudo pede uma palavra-passe e aqui ninguém a pode escrever. A equipa funciona na mesma; para acrescentar o swap mais tarde, corre: bash %s' ;;
     pt:host_setup.swap_noninteractive) printf '%s' '(sem terminal para responder: uso a resposta predefinida, Y)' ;;
     pt:host_setup.swap_not_configured_warn) printf '%s' 'swap não configurado — a equipa pode travar sob carga' ;;
     pt:host_setup.swap_not_needed) printf '%s' 'nenhuma configuração de swap necessária' ;;
@@ -1488,6 +1495,16 @@ if [ "$(id -u)" -ne 0 ]; then
   if command -v sudo >/dev/null 2>&1; then
     info "$(ts host_setup.swap_trying_sudo 'Trying sudo...')"
     SUDO=sudo
+    # Nobody answers here (`curl … | bash`, the app, ssh without a terminal): sudo would still open /dev/tty and wait for a
+    # password, with the output of the installer already gone by. It goes on only where it asks nothing (a password typed a moment
+    # ago for Podman counts); else the team works without swap and the person gets the command for later.
+    if [ "$HOST_SETUP_ASKS" -ne 1 ]; then
+      SUDO="sudo -n"
+      if ! sudo -n true >/dev/null 2>&1; then
+        warn "$(tsf host_setup.swap_needs_password 'Swap not configured: sudo wants a password and nobody can type it here. The team works all the same; to add the swap later, run: bash %s' "$(printf '%q' "$0")")"
+        exit 0
+      fi
+    fi
   else
     warn "$(ts host_setup.swap_sudo_unavailable 'sudo is unavailable — skipping swap. Configure it manually later.')"
     exit 0

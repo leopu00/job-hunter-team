@@ -109,12 +109,15 @@ The script is `set -euo pipefail`, idempotent, and prints a step counter
      Mac with at least 16 GB of RAM is recommended) and publishes an attested JHT-only `docker` shim in
      `$JHT_RUNTIME_DIR/bin` rather than the user's global `PATH`. It never
      stops, deletes, or uninstalls Colima.
-   - Linux: rootless Podman 5.0 or later and podman-compose 1.1 or later, for
-     your user (not root). What is missing (`podman`, `podman-compose`,
-     `uidmap` or its equivalent, the subuid/subgid range and linger) is set up
-     with `sudo -n`: sudo must work without asking for a password, or the
-     installer stops with `podman_sudo_required` and says what an administrator
-     has to do. It never installs Docker.
+   - Linux: rootless Podman 5.0 or later for your user (not root); on Ubuntu
+     24.04 LTS the Podman 4.9.3 of its packages is enough. What is missing
+     (`podman`, `uidmap` or its equivalent, PyYAML, the subuid/subgid range and
+     linger) is set up with sudo. At a terminal sudo may ask for your password,
+     once; without a terminal it is never asked, and the installer stops with
+     `podman_sudo_required` and says what an administrator has to run. It never
+     installs Docker.
+     podman-compose is JHT's own: version 1.6.0, checked by its hash, in the
+     runtime folder of JHT. The one of the system is not used and not touched.
 
    A computer that already runs the team on Docker (an install of 0.3.x on
    Colima, Docker Desktop or Docker Engine) is refused with

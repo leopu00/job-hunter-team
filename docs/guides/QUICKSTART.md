@@ -29,7 +29,8 @@ installer uses it to install Podman. A Mac with at least **16 GB of RAM** is
 recommended. The Podman machine the installer creates uses 2 CPUs and 4 GiB of
 memory, and a disk that grows up to 30 GiB. No minimum of free disk space has
 been measured; leave room for the team's image and persistent data. Linux: CLI
-only, experimental, on rootless Podman 5.0 or later.
+only, experimental, on rootless Podman 5.0 or later (on Ubuntu 24.04 LTS, its own
+4.9.3).
 Windows is a preview in 0.4.0, CLI only: tested on Windows 10, not on Windows 11.
 
 Before installing, use [Choose where to run Job Hunter Team](CHOOSE-WHERE-TO-RUN.md)
@@ -102,7 +103,7 @@ does not change Defender.
 The installer:
 
 1. Detects your OS (macOS, or Linux with apt, dnf or pacman)
-2. Installs the **container runtime**, Podman, the only one since 0.4: on macOS, Podman and its Compose provider through Homebrew (which must already be installed) and a dedicated rootless `jht-podman` machine with 2 CPUs, 4 GiB of memory and a disk of up to 30 GiB; on Linux, rootless Podman 5.0 or later and podman-compose for your user, with `sudo` that asks for no password for what is missing. It never installs Docker or Colima.
+2. Installs the **container runtime**, Podman, the only one since 0.4: on macOS, Podman and its Compose provider through Homebrew (which must already be installed) and a dedicated rootless `jht-podman` machine with 2 CPUs, 4 GiB of memory and a disk of up to 30 GiB; on Linux, rootless Podman 5.0 or later (on Ubuntu 24.04 LTS, its own 4.9.3) for your user, with JHT's own podman-compose; `sudo` is needed only for what is missing, and at a terminal it may ask for your password. It never installs Docker or Colima.
 3. Downloads `docker-compose.yml`, the host wrapper and the host preflight helper.
 4. Creates `~/.jht/host.env` and registers the wrapper directory on `PATH` when needed.
 

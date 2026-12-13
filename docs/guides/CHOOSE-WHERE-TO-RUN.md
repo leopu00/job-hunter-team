@@ -93,8 +93,8 @@ awake while the agents work.
   The desktop app is not in 0.4.0.
 - On macOS, **Homebrew already installed** (it needs macOS 15 or later): the
   installer sets up Podman with it, and Docker Desktop is not needed. On
-  Linux, rootless Podman 5.0 or later with podman-compose, which the CLI
-  installer sets up.
+  Linux, rootless Podman 5.0 or later (on Ubuntu 24.04 LTS, its own 4.9.3),
+  which the CLI installer sets up.
 - A Mac with at least **16 GB of RAM** is recommended. The container machine the
   app creates uses 2 CPUs and 4 GiB of memory, and a disk that grows up to 30 GiB.
 - No minimum of free disk space has been measured: leave room for the image and

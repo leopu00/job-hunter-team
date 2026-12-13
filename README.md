@@ -96,7 +96,7 @@ team.
   The ChatGPT subscription (Codex) is no longer offered to new users from 0.4.0: a team set up on it with 0.3.9 keeps working, with a warning that says how to move to an API key (`jht setup`).
 - **A container engine**: Podman, the only one since 0.4. On a Mac the installer sets it up with
   Homebrew (which must already be there), so there is no Docker Desktop to install.
-  On Linux: rootless Podman 5.0 or later.
+  On Linux: rootless Podman 5.0 or later (on Ubuntu 24.04 LTS, its own 4.9.3).
 - At least 16 GB of RAM is recommended on a Mac. The Podman machine uses 2 CPUs, 4 GiB of memory
   and a disk that grows up to 30 GiB.
 

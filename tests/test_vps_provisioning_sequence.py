@@ -97,7 +97,8 @@ exec env -i HOME="$FAKE_REMOTE_HOME" PATH="$FAKE_REMOTE_PATH" \
   FAKE_APT_INSTALLS_PODMAN="${FAKE_APT_INSTALLS_PODMAN:-}" FAKE_LINGER_STUCK="${FAKE_LINGER_STUCK:-}" \
   FAKE_USERMOD_STUCK="${FAKE_USERMOD_STUCK:-}" JHT_RUN_USER_DIR="${JHT_RUN_USER_DIR:-}" FAKE_APT_LOCKED="${FAKE_APT_LOCKED:-}" FAKE_APT_WOULD_REMOVE="${FAKE_APT_WOULD_REMOVE:-}" \
   FAKE_PODMAN_CANDIDATE="${FAKE_PODMAN_CANDIDATE:-}" FAKE_COMPOSE_CANDIDATE="${FAKE_COMPOSE_CANDIDATE:-}" LANG="${LANG:-}" \
-  FAKE_REMOTE_ROOTLESS="${FAKE_REMOTE_ROOTLESS:-}" \
+  FAKE_REMOTE_ROOTLESS="${FAKE_REMOTE_ROOTLESS:-}" JHT_SYSTEM_PYTHON="${JHT_SYSTEM_PYTHON:-}" \
+  FAKE_ENSURE="${FAKE_ENSURE:-}" FAKE_NO_YAML="${FAKE_NO_YAML:-}" \
   ${CONTAINER_HOST+"CONTAINER_HOST=$CONTAINER_HOST"} ${CONTAINER_CONNECTION+"CONTAINER_CONNECTION=$CONTAINER_CONNECTION"} \
   /bin/bash -c "$cmd"
 """
@@ -267,6 +268,14 @@ exit 0
 """
 
 
+# The wrapper the installer puts in place: it records what it is asked (tests/test_podman_native_linux_wrapper.py runs the real one).
+WRAPPER_STAND_IN = r"""#!/bin/bash
+JHT_HOST_RUNTIME_PROTOCOL=1
+echo "jht $*" >> "$FAKE_LOG"
+exit "${FAKE_ENSURE:-0}"
+"""
+
+
 def _write(path: Path, text: str) -> Path:
     path.write_text(text, encoding="utf-8")
     path.chmod(path.stat().st_mode | stat.S_IXUSR)
@@ -328,6 +337,13 @@ class Server:
         for name in ("fallocate", "dd", "mkswap", "swapon", "chown", "systemctl"):
             _write(self.fake / name, FAKE_LOGGER)
         self.env_extra: dict[str, str] = {}
+        self.python = _write(tmp / "python3", '#!/bin/bash\nexit "${FAKE_NO_YAML:-0}"\n')
+        self.raw = tmp / "raw"
+        (self.raw / "scripts").mkdir(parents=True)
+        shutil.copy(ROOT / "docker-compose.yml", self.raw / "docker-compose.yml")
+        for name in ("host-setup.sh", "jht-integration.sh", "jht-tools.sh"):
+            shutil.copy(ROOT / "scripts" / name, self.raw / "scripts" / name)
+        _write(self.raw / "scripts" / "jht-wrapper.sh", WRAPPER_STAND_IN)
 
     def pin(self, key: str = SERVER_KEY, host: str = "192.0.2.10") -> None:
         self.known_hosts.write_text(f"{host} ssh-ed25519 {key}\n")
@@ -343,7 +359,8 @@ class Server:
             "FAKE_SERVER_KEY": SERVER_KEY,
             "FAKE_REMOTE_HOME": str(self.home),
             "FAKE_REMOTE_PATH": self.remote_path,
-            "FAKE_RAW_BASE": ROOT.as_uri(),
+            "FAKE_RAW_BASE": self.raw.as_uri(),
+            "JHT_SYSTEM_PYTHON": str(self.python),
             "HOME": str(self.tmp),
             **self.env_extra,
             **extra,
@@ -469,7 +486,7 @@ def test_the_remote_steps_after_the_install_reach_the_wrapper_in_order(server, s
         done = server.ssh(rust_const(source, name))
         assert done.returncode == 0, name
     jht_calls = [c for c in server.calls() if c.startswith("jht ")]
-    assert jht_calls == ["jht up", "jht providers use claude", "jht providers update claude"]
+    assert jht_calls == ["jht podman-compose-ensure", "jht up", "jht providers use claude", "jht providers update claude"]
 
 
 # ── idempotency ───────────────────────────────────────────────────────────
@@ -635,16 +652,6 @@ def with_podman(server: Server, *, bare: bool = False, compose_in_stock: bool = 
 install_podman = install
 
 
-def test_a_podman_compose_that_writes_its_second_line_late_does_not_stop_the_install(server, source):
-    # podman-compose --version prints its own version, then podman's. The installer read only the
-    # first line and closed the pipe: the late second line got SIGPIPE, and under pipefail the
-    # install stopped at step 2 with 141 (seen at random in CI, in every Podman test of this file).
-    with_podman(server)
-    done = install_podman(server, source, FAKE_COMPOSE_PAUSE="0.3")
-    assert done.returncode == 0, done.stderr.decode() + done.stdout.decode()
-    assert "podman-compose 1.6.0" in done.stdout.decode() + done.stderr.decode()
-
-
 def sudo_calls(server: Server) -> list[str]:
     swap = ("sudo fallocate", "sudo chmod 600 /swapfile", "sudo mkswap", "sudo swapon", "sudo tee -a /etc/fstab")
     return [c for c in server.calls() if c.startswith("sudo") and not c.startswith(swap)]
@@ -678,7 +685,7 @@ def test_a_server_as_bought_gets_podman_a_range_and_linger_from_the_users_own_su
     assert done.returncode == 0, done.stderr.decode() + done.stdout.decode()
     calls = server.calls()
     assert ("sudo -n env DEBIAN_FRONTEND=noninteractive apt-get -o DPkg::Lock::Timeout=180 "
-            "install -y --no-remove podman podman-compose uidmap") in calls
+            "install -y --no-remove podman uidmap") in calls
     # the range starts after the one somebody else already has
     assert "sudo -n usermod --add-subuids 165536-231071 --add-subgids 165536-231071 app" in calls
     assert (server.etc / "subuid").read_text() == "app:165536:65536\n"
@@ -712,15 +719,14 @@ def test_an_install_that_would_remove_a_package_of_docker_stops_and_removes_noth
     err = done.stderr.decode()
     assert "JHT_ERROR podman_install_failed\n" in err
     assert "would REMOVE other packages of this computer (often containerd.io, Docker's): nothing was changed" in err
-    assert "sudo apt-get -s install podman podman-compose uidmap" in err
+    assert "sudo apt-get -s install podman uidmap" in err
     assert "REMOVED containerd.io" not in server.calls()
     assert not (server.home / ".jht").exists()
 
 
 @pytest.mark.parametrize(("podman", "compose", "named", "found"), [
-    ("4.9.3+ds1-1ubuntu0.2", "1.0.6-1", "podman", "4.9.3"),          # Ubuntu 24.04 LTS
+    ("4.9.3+ds1-1ubuntu0.2", "1.0.6-1", "podman", "4.9.3"),          # what Ubuntu 24.04 has, on a system that is not 24.04
     ("4.3.1+ds1-8+deb12u1+b3", "1.0.3-3", "podman", "4.3.1"),        # Debian 12
-    ("5:5.7.0+ds2-3build1", "1.0.6-1", "podman-compose", "1.0.6"),   # a new podman with an old compose
 ])
 def test_a_distribution_whose_podman_is_too_old_is_refused_before_anything_is_installed(server, source, podman, compose, named, found):
     with_podman(server, bare=True)
@@ -730,7 +736,7 @@ def test_a_distribution_whose_podman_is_too_old_is_refused_before_anything_is_in
     assert "JHT_ERROR podman_version_unsupported\n" in err
     # one line, in the language of the person (the 7 languages: tests/test_installer_speaks_the_language_chosen.py)
     assert f"questa distribuzione installerebbe {named} {found}" in err and "non ho installato niente" in err
-    assert "Ubuntu 26.04 LTS, Debian 13, Fedora 43 o successive" in err
+    assert "Ubuntu 24.04 e 26.04 LTS, Debian 13, Fedora 43 o successive" in err
     assert "this distribution would install" not in err
     calls = server.calls()
     assert not [c for c in calls if " install -y" in c], calls
@@ -744,7 +750,7 @@ def test_the_italian_line_is_only_for_who_reads_italian(server, source):
     err = done.stderr.decode()
     assert done.returncode == 93 and "questa distribuzione" not in err.lower()
     assert "this distribution would install podman 4.9.3" in err and "nothing was installed" in err
-    assert "Ubuntu 26.04 LTS, Debian 13, Fedora 43 or later" in err
+    assert "Ubuntu 24.04 and 26.04 LTS, Debian 13, Fedora 43 or later" in err
 
 
 def test_a_distribution_with_podman_5_installs_as_before(server, source):
@@ -754,12 +760,23 @@ def test_a_distribution_with_podman_5_installs_as_before(server, source):
     assert "apt-cache policy podman" in server.calls()
 
 
-def test_a_podman_compose_the_system_does_not_have_is_named_after_the_install(server, source):
-    with_podman(server, bare=True, compose_in_stock=False)
+def test_the_podman_compose_of_the_system_is_neither_asked_for_nor_run(server, source):
+    # not there at all, and too old (Ubuntu 24.04 has 1.0.6): JHT brings its own
+    with_podman(server, compose_in_stock=False, bare=True)
     done = install_podman(server, source, FAKE_LINGER="no")
-    assert done.returncode == 92, done.stderr.decode()
-    assert b"JHT_ERROR podman_compose_missing\n" in done.stderr
-    assert not (server.home / ".jht").exists()
+    assert done.returncode == 0, done.stderr.decode()
+    assert "jht podman-compose-ensure" in server.calls()
+    _write(server.fake / "podman-compose", FAKE_PODMAN_COMPOSE)
+    before = (server.fake / "podman-compose").read_bytes()
+    assert install_podman(server, source, FAKE_COMPOSE_VERSION="1.0.6").returncode == 0
+    assert (server.fake / "podman-compose").read_bytes() == before
+    assert not [c for c in server.calls() if c.startswith("podman-compose ")]
+
+
+def test_a_podman_compose_that_cannot_be_downloaded_has_its_own_code(server, source):
+    with_podman(server)
+    done = install_podman(server, source, FAKE_ENSURE="1")
+    assert done.returncode == 92 and b"JHT_ERROR podman_compose_missing\n" in done.stderr, done.stderr.decode()
 
 
 def test_a_range_or_linger_that_does_not_stick_is_named_after_the_attempt(server, source):
@@ -784,7 +801,6 @@ REFUSALS = [
     ("podman_rootful_refused", 91, {"FAKE_UID": "0"}),
     ("podman_rootful_refused", 91, {"FAKE_ROOTLESS": "false"}),
     ("podman_version_unsupported", 93, {"FAKE_PODMAN_VERSION": "4.9.3"}),
-    ("podman_version_unsupported", 93, {"FAKE_COMPOSE_VERSION": "1.0.6"}),
     ("podman_runtime_dir_missing", 95, {"XDG_RUNTIME_DIR": "/nonexistent-runtime-dir"}),
     ("podman_rootless_unavailable", 97, {"FAKE_PODMAN_INFO": "fail"}),
 ]

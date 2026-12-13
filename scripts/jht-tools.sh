@@ -137,6 +137,9 @@ tools_pull_job() {
   local since="$1"
   trap '' HUP
   if tools_pull_with_retries "$since"; then
+    # On Linux the copy of the image for this user is made here, while the team still works on the core one: made by the switch, it
+    # kept the team off for as long as the disk needed. A copy that cannot be made is left to the switch, which says why.
+    podman_native_prepare_image "$DEFAULT_RUNTIME_IMAGE" || true
     rm -f "$TOOLS_FAILED_FILE"; tools_notice ready core "" "$since"
     tools_wait_and_switch
   else

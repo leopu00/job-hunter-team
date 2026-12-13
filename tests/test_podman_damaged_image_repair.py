@@ -43,6 +43,7 @@ compose_quiet() {{
   if [ "$n" -eq 1 ]; then [ -z "$FIRST_ERR" ] || printf '%s\n' "$FIRST_ERR" >&2; return {first_rc}; fi
   return {second_rc}
 }}
+podman_native_prepare_image() {{ :; }}
 {_wrapper_functions("compose_up_team")}
 compose_up_team; echo "rc=$?"
 """
