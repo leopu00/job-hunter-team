@@ -897,7 +897,7 @@
   "installer.podman.pacman_failed": "pacman -S%s failed (nothing was removed). To see why, run: sudo pacman -S%s",
   "installer.podman.root_refused": "JHT runs on Podman rootless, as a user that is not root. Sign in as that user and run the install again.",
   "installer.podman.runtime_dir_missing": "there is no runtime directory for this user (%s): the session has no user manager. Sign in again, or ask the administrator to run, as root: loginctl enable-linger %s",
-  "installer.podman.still_missing": "podman is still not there after the install. Ask the administrator of this server to run, as root: apt install podman",
+  "installer.podman.still_missing": "podman is still not there after the install. Ask the administrator of this server to run, as root: %s",
   "installer.podman.subuid_missing": "%s has no subordinate uid/gid range in %s/subuid and %s/subgid. Ask the administrator of this server to run, as root: usermod --add-subuids 100000-165535 --add-subgids 100000-165535 %s",
   "installer.podman.sudo_required": "Podman needs a setup that only an administrator can do (missing:%s), and sudo for %s is not available without a password. Ask the administrator of this server to allow %s sudo without a password, or to run, as root: %s",
   "installer.podman.sudo_denied": "sudo did not let %s go on: nothing was installed. If this account is not an administrator of this computer, ask one to run, as root: %s",

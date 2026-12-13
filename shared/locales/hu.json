@@ -878,7 +878,7 @@
   "installer.podman.pacman_failed": "a pacman -S%s nem sikerült (semmi sem lett eltávolítva). Hogy lásd, miért, futtasd: sudo pacman -S%s",
   "installer.podman.root_refused": "A JHT Podman rootless módban fut, egy nem root felhasználóként. Jelentkezz be azzal a felhasználóval, és futtasd újra a telepítést.",
   "installer.podman.runtime_dir_missing": "ennek a felhasználónak nincs runtime könyvtára (%s): a munkamenetnek nincs felhasználói kezelője. Jelentkezz be újra, vagy kérd meg a rendszergazdát, hogy futtassa rootként: loginctl enable-linger %s",
-  "installer.podman.still_missing": "a podman a telepítés után sincs meg. Kérd meg a szerver rendszergazdáját, hogy futtassa rootként: apt install podman",
+  "installer.podman.still_missing": "a podman a telepítés után sincs meg. Kérd meg a szerver rendszergazdáját, hogy futtassa rootként: %s",
   "installer.podman.subuid_missing": "a(z) %s felhasználónak nincs alárendelt uid/gid tartománya itt: %s/subuid és %s/subgid. Kérd meg a szerver rendszergazdáját, hogy futtassa rootként: usermod --add-subuids 100000-165535 --add-subgids 100000-165535 %s",
   "installer.podman.sudo_required": "A Podmanhez olyan beállítás kell, amelyet csak rendszergazda végezhet el (hiányzik:%s), és a(z) %s felhasználónak nincs jelszó nélküli sudója. Kérd meg a szerver rendszergazdáját, hogy engedjen a(z) %s felhasználónak jelszó nélküli sudót, vagy futtassa rootként: %s",
   "installer.podman.sudo_denied": "a sudo nem engedte tovább ezt a felhasználót: %s. Semmi sem lett telepítve. Ha ez a fiók nem rendszergazda ezen a számítógépen, kérj meg egyet, hogy futtassa rootként: %s",

@@ -877,7 +877,7 @@
   "installer.podman.pacman_failed": "pacman -S%s falhou (não foi removido nada). Para ver porquê, corre: sudo pacman -S%s",
   "installer.podman.root_refused": "O JHT corre no Podman rootless, como um utilizador que não é root. Inicia sessão com esse utilizador e corre a instalação de novo.",
   "installer.podman.runtime_dir_missing": "não há pasta de runtime para este utilizador (%s): a sessão não tem gestor de utilizador. Inicia sessão de novo, ou pede ao administrador que corra, como root: loginctl enable-linger %s",
-  "installer.podman.still_missing": "o podman continua a não estar lá depois da instalação. Pede ao administrador deste servidor que corra, como root: apt install podman",
+  "installer.podman.still_missing": "o podman continua a não estar lá depois da instalação. Pede ao administrador deste servidor que corra, como root: %s",
   "installer.podman.subuid_missing": "%s não tem um intervalo de uid/gid subordinados em %s/subuid e %s/subgid. Pede ao administrador deste servidor que corra, como root: usermod --add-subuids 100000-165535 --add-subgids 100000-165535 %s",
   "installer.podman.sudo_required": "O Podman precisa de uma preparação que só um administrador pode fazer (em falta:%s), e o sudo para %s não está disponível sem palavra-passe. Pede ao administrador deste servidor que dê a %s sudo sem palavra-passe, ou que corra, como root: %s",
   "installer.podman.sudo_denied": "o sudo não deixou %s continuar: não foi instalado nada. Se esta conta não é administradora deste computador, pede a quem o seja que corra, como root: %s",

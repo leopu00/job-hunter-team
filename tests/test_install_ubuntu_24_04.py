@@ -305,3 +305,20 @@ def test_folders_of_this_user_go_on(tmp_path):
     (home.state / "linger").touch()
     code, out = from_docker(home, "return 0")
     assert code == 0, out
+
+
+# ── other Linux systems ───────────────────────────────────────────────────
+
+@pytest.mark.parametrize(("manager", "release", "command"), [
+    ("dnf", "ID=fedora\nVERSION_ID=43\n", "as root: dnf install podman shadow-utils; loginctl enable-linger app"),
+    ("pacman", "ID=arch\n", "as root: pacman -S podman shadow; loginctl enable-linger app"),
+])
+def test_the_command_for_the_administrator_is_the_one_of_that_system(tmp_path, manager, release, command):
+    home = Home(tmp_path, release=release)
+    (home.fake / "apt-get").unlink()
+    _write(home.fake / manager, FAKE_LOGGER)
+    (home.etc / "subuid").write_text("app:100000:65536\n")
+    (home.etc / "subgid").write_text("app:100000:65536\n")
+    code, out = home.install(FAKE_OWN_LINGER="no")
+    assert code == 89 and command in out, out
+    assert "apt" not in out.split("as root:")[1]

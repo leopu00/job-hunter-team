@@ -532,7 +532,7 @@ ts_table() {
     en:installer.podman.pacman_failed) printf '%s' 'pacman -S%s failed (nothing was removed). To see why, run: sudo pacman -S%s' ;;
     en:installer.podman.root_refused) printf '%s' 'JHT runs on Podman rootless, as a user that is not root. Sign in as that user and run the install again.' ;;
     en:installer.podman.runtime_dir_missing) printf '%s' 'there is no runtime directory for this user (%s): the session has no user manager. Sign in again, or ask the administrator to run, as root: loginctl enable-linger %s' ;;
-    en:installer.podman.still_missing) printf '%s' 'podman is still not there after the install. Ask the administrator of this server to run, as root: apt install podman' ;;
+    en:installer.podman.still_missing) printf '%s' 'podman is still not there after the install. Ask the administrator of this server to run, as root: %s' ;;
     en:installer.podman.subuid_missing) printf '%s' '%s has no subordinate uid/gid range in %s/subuid and %s/subgid. Ask the administrator of this server to run, as root: usermod --add-subuids 100000-165535 --add-subgids 100000-165535 %s' ;;
     en:installer.podman.sudo_denied) printf '%s' 'sudo did not let %s go on: nothing was installed. If this account is not an administrator of this computer, ask one to run, as root: %s' ;;
     en:installer.podman.sudo_question) printf '%s' 'Podman needs an administrator of this computer, once (missing:%s). Type the password of %s:' ;;
@@ -695,7 +695,7 @@ ts_table() {
     it:installer.podman.pacman_failed) printf '%s' 'pacman -S%s non e'\'' riuscito (non e'\'' stato tolto niente). Per vedere perche'\'', lancia: sudo pacman -S%s' ;;
     it:installer.podman.root_refused) printf '%s' 'JHT gira su Podman rootless, come un utente che non e'\'' root. Entra con quell'\''utente e rilancia l'\''installazione.' ;;
     it:installer.podman.runtime_dir_missing) printf '%s' 'per questo utente non c'\''e'\'' la cartella di runtime (%s): la sessione non ha un gestore dell'\''utente. Rientra, o chiedi all'\''amministratore di lanciare, come root: loginctl enable-linger %s' ;;
-    it:installer.podman.still_missing) printf '%s' 'podman non c'\''e'\'' ancora dopo l'\''installazione. Chiedi all'\''amministratore di questo server di lanciare, come root: apt install podman' ;;
+    it:installer.podman.still_missing) printf '%s' 'podman non c'\''e'\'' ancora dopo l'\''installazione. Chiedi all'\''amministratore di questo server di lanciare, come root: %s' ;;
     it:installer.podman.subuid_missing) printf '%s' '%s non ha un intervallo di uid/gid subordinati in %s/subuid e %s/subgid. Chiedi all'\''amministratore di questo server di lanciare, come root: usermod --add-subuids 100000-165535 --add-subgids 100000-165535 %s' ;;
     it:installer.podman.sudo_denied) printf '%s' 'sudo non ha lasciato proseguire %s: non ho installato niente. Se questo account non e'\'' amministratore del computer, chiedi a chi lo e'\'' di lanciare, come root: %s' ;;
     it:installer.podman.sudo_question) printf '%s' 'Podman ha bisogno di un amministratore di questo computer, una volta sola (manca:%s). Scrivi la password di %s:' ;;
@@ -858,7 +858,7 @@ ts_table() {
     hu:installer.podman.pacman_failed) printf '%s' 'a pacman -S%s nem sikerült (semmi sem lett eltávolítva). Hogy lásd, miért, futtasd: sudo pacman -S%s' ;;
     hu:installer.podman.root_refused) printf '%s' 'A JHT Podman rootless módban fut, egy nem root felhasználóként. Jelentkezz be azzal a felhasználóval, és futtasd újra a telepítést.' ;;
     hu:installer.podman.runtime_dir_missing) printf '%s' 'ennek a felhasználónak nincs runtime könyvtára (%s): a munkamenetnek nincs felhasználói kezelője. Jelentkezz be újra, vagy kérd meg a rendszergazdát, hogy futtassa rootként: loginctl enable-linger %s' ;;
-    hu:installer.podman.still_missing) printf '%s' 'a podman a telepítés után sincs meg. Kérd meg a szerver rendszergazdáját, hogy futtassa rootként: apt install podman' ;;
+    hu:installer.podman.still_missing) printf '%s' 'a podman a telepítés után sincs meg. Kérd meg a szerver rendszergazdáját, hogy futtassa rootként: %s' ;;
     hu:installer.podman.subuid_missing) printf '%s' 'a(z) %s felhasználónak nincs alárendelt uid/gid tartománya itt: %s/subuid és %s/subgid. Kérd meg a szerver rendszergazdáját, hogy futtassa rootként: usermod --add-subuids 100000-165535 --add-subgids 100000-165535 %s' ;;
     hu:installer.podman.sudo_denied) printf '%s' 'a sudo nem engedte tovább ezt a felhasználót: %s. Semmi sem lett telepítve. Ha ez a fiók nem rendszergazda ezen a számítógépen, kérj meg egyet, hogy futtassa rootként: %s' ;;
     hu:installer.podman.sudo_question) printf '%s' 'A Podmanhez egyszer a számítógép rendszergazdája kell (hiányzik:%s). Írd be %s jelszavát:' ;;
@@ -1021,7 +1021,7 @@ ts_table() {
     es:installer.podman.pacman_failed) printf '%s' 'pacman -S%s ha fallado (no se ha quitado nada). Para ver por qué, ejecuta: sudo pacman -S%s' ;;
     es:installer.podman.root_refused) printf '%s' 'JHT funciona con Podman rootless, como un usuario que no es root. Entra con ese usuario y vuelve a ejecutar la instalación.' ;;
     es:installer.podman.runtime_dir_missing) printf '%s' 'no hay carpeta de runtime para este usuario (%s): la sesión no tiene un gestor de usuario. Vuelve a iniciar sesión, o pide al administrador que ejecute, como root: loginctl enable-linger %s' ;;
-    es:installer.podman.still_missing) printf '%s' 'podman sigue sin estar después de la instalación. Pide al administrador de este servidor que ejecute, como root: apt install podman' ;;
+    es:installer.podman.still_missing) printf '%s' 'podman sigue sin estar después de la instalación. Pide al administrador de este servidor que ejecute, como root: %s' ;;
     es:installer.podman.subuid_missing) printf '%s' '%s no tiene un rango de uid/gid subordinados en %s/subuid y %s/subgid. Pide al administrador de este servidor que ejecute, como root: usermod --add-subuids 100000-165535 --add-subgids 100000-165535 %s' ;;
     es:installer.podman.sudo_denied) printf '%s' 'sudo no ha dejado continuar a %s: no se ha instalado nada. Si esta cuenta no es administradora de este ordenador, pide a quien lo sea que ejecute, como root: %s' ;;
     es:installer.podman.sudo_question) printf '%s' 'Podman necesita a un administrador de este ordenador, una sola vez (falta:%s). Escribe la contraseña de %s:' ;;
@@ -1184,7 +1184,7 @@ ts_table() {
     de:installer.podman.pacman_failed) printf '%s' 'pacman -S%s fehlgeschlagen (nichts wurde entfernt). Um zu sehen, warum, führe aus: sudo pacman -S%s' ;;
     de:installer.podman.root_refused) printf '%s' 'JHT läuft auf Podman rootless, als ein Benutzer, der nicht root ist. Melde dich als dieser Benutzer an und führe die Installation erneut aus.' ;;
     de:installer.podman.runtime_dir_missing) printf '%s' 'es gibt kein Runtime-Verzeichnis für diesen Benutzer (%s): Die Sitzung hat keinen Benutzer-Manager. Melde dich neu an, oder bitte den Administrator, als root auszuführen: loginctl enable-linger %s' ;;
-    de:installer.podman.still_missing) printf '%s' 'podman ist nach der Installation immer noch nicht da. Bitte den Administrator dieses Servers, als root auszuführen: apt install podman' ;;
+    de:installer.podman.still_missing) printf '%s' 'podman ist nach der Installation immer noch nicht da. Bitte den Administrator dieses Servers, als root auszuführen: %s' ;;
     de:installer.podman.subuid_missing) printf '%s' '%s hat keinen untergeordneten uid/gid-Bereich in %s/subuid und %s/subgid. Bitte den Administrator dieses Servers, als root auszuführen: usermod --add-subuids 100000-165535 --add-subgids 100000-165535 %s' ;;
     de:installer.podman.sudo_denied) printf '%s' 'sudo hat %s nicht weitermachen lassen: Nichts wurde installiert. Wenn dieses Konto kein Administrator dieses Computers ist, bitte einen, als root auszuführen: %s' ;;
     de:installer.podman.sudo_question) printf '%s' 'Podman braucht einmal einen Administrator dieses Computers (fehlt:%s). Gib das Passwort von %s ein:' ;;
@@ -1347,7 +1347,7 @@ ts_table() {
     fr:installer.podman.pacman_failed) printf '%s' 'échec de pacman -S%s (rien n'\''a été supprimé). Pour voir pourquoi, lance : sudo pacman -S%s' ;;
     fr:installer.podman.root_refused) printf '%s' 'JHT tourne sur Podman rootless, avec un utilisateur qui n'\''est pas root. Connecte-toi avec cet utilisateur et relance l'\''installation.' ;;
     fr:installer.podman.runtime_dir_missing) printf '%s' 'il n'\''y a pas de dossier de runtime pour cet utilisateur (%s) : la session n'\''a pas de gestionnaire utilisateur. Reconnecte-toi, ou demande à l'\''administrateur de lancer, en root : loginctl enable-linger %s' ;;
-    fr:installer.podman.still_missing) printf '%s' 'podman n'\''est toujours pas là après l'\''installation. Demande à l'\''administrateur de ce serveur de lancer, en root : apt install podman' ;;
+    fr:installer.podman.still_missing) printf '%s' 'podman n'\''est toujours pas là après l'\''installation. Demande à l'\''administrateur de ce serveur de lancer, en root : %s' ;;
     fr:installer.podman.subuid_missing) printf '%s' '%s n'\''a pas de plage d'\''uid/gid subordonnés dans %s/subuid et %s/subgid. Demande à l'\''administrateur de ce serveur de lancer, en root : usermod --add-subuids 100000-165535 --add-subgids 100000-165535 %s' ;;
     fr:installer.podman.sudo_denied) printf '%s' 'sudo n'\''a pas laissé %s continuer : rien n'\''a été installé. Si ce compte n'\''est pas administrateur de cet ordinateur, demande à quelqu'\''un qui l'\''est de lancer, en root : %s' ;;
     fr:installer.podman.sudo_question) printf '%s' 'Podman a besoin d'\''un administrateur de cet ordinateur, une seule fois (manque :%s). Tape le mot de passe de %s :' ;;
@@ -1510,7 +1510,7 @@ ts_table() {
     pt:installer.podman.pacman_failed) printf '%s' 'pacman -S%s falhou (não foi removido nada). Para ver porquê, corre: sudo pacman -S%s' ;;
     pt:installer.podman.root_refused) printf '%s' 'O JHT corre no Podman rootless, como um utilizador que não é root. Inicia sessão com esse utilizador e corre a instalação de novo.' ;;
     pt:installer.podman.runtime_dir_missing) printf '%s' 'não há pasta de runtime para este utilizador (%s): a sessão não tem gestor de utilizador. Inicia sessão de novo, ou pede ao administrador que corra, como root: loginctl enable-linger %s' ;;
-    pt:installer.podman.still_missing) printf '%s' 'o podman continua a não estar lá depois da instalação. Pede ao administrador deste servidor que corra, como root: apt install podman' ;;
+    pt:installer.podman.still_missing) printf '%s' 'o podman continua a não estar lá depois da instalação. Pede ao administrador deste servidor que corra, como root: %s' ;;
     pt:installer.podman.subuid_missing) printf '%s' '%s não tem um intervalo de uid/gid subordinados em %s/subuid e %s/subgid. Pede ao administrador deste servidor que corra, como root: usermod --add-subuids 100000-165535 --add-subgids 100000-165535 %s' ;;
     pt:installer.podman.sudo_denied) printf '%s' 'o sudo não deixou %s continuar: não foi instalado nada. Se esta conta não é administradora deste computador, pede a quem o seja que corra, como root: %s' ;;
     pt:installer.podman.sudo_question) printf '%s' 'O Podman precisa de um administrador deste computador, uma só vez (em falta:%s). Escreve a palavra-passe de %s:' ;;
@@ -2132,7 +2132,7 @@ check_podman_linux() {
     return 0
   fi
   command -v podman >/dev/null 2>&1 \
-    || podman_refuse podman_missing 90 "$(ts installer.podman.still_missing 'podman is still not there after the install. Ask the administrator of this server to run, as root: apt install podman')"
+    || podman_refuse podman_missing 90 "$(tsf installer.podman.still_missing 'podman is still not there after the install. Ask the administrator of this server to run, as root: %s' "$(podman_admin_commands ' podman' "$user" 0 0)")"
   # A session without a user manager has no XDG_RUNTIME_DIR: the directory
   # linger has just started is the one Podman wants.
   xdg="${XDG_RUNTIME_DIR:-}"
