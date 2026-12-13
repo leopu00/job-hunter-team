@@ -290,10 +290,11 @@ export function ApplyRequestView({
       actions.push(button(t("authorise"), onAuthorise, "primary", "authorise"));
       break;
     case "authorised":
-      description = queuedTomorrow
+      // A LinkedIn one waits for no cap: it is prepared, never sent.
+      description = queuedTomorrow && !linkedin
         ? t("queued_tomorrow_desc").replace("{cap}", String(WEB_DAILY_CAP))
         : t("authorised_desc");
-      accent = queuedTomorrow ? "var(--color-yellow)" : "var(--color-green)";
+      accent = queuedTomorrow && !linkedin ? "var(--color-yellow)" : "var(--color-green)";
       actions.push(button(t("withdraw"), onWithdraw, "quiet", "withdraw"));
       break;
     case "sending":
@@ -345,7 +346,8 @@ export function ApplyRequestView({
     <section
       data-apply-state={state.kind}
       data-queued-tomorrow={
-        state.kind === "authorised" && queuedTomorrow ? "true" : undefined
+        state.kind === "authorised" && queuedTomorrow && !linkedin
+          ? "true" : undefined
       }
       className="rounded-lg border p-3"
       style={{ borderColor: accent }}

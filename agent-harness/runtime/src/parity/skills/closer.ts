@@ -46,6 +46,7 @@ import type { ScriptResult } from "../../db/tools.ts";
 import { isInside, realPath } from "../../tools/paths.ts";
 import type { ToolHandler } from "../../tools/registry.ts";
 import { argvTool } from "./argv-tool.ts";
+import { userTimezone } from "./captain.ts";
 import { analyze } from "./pdf-layout.ts";
 import { PyFloat, pyParseTs } from "./py-compat.ts";
 import { pySafeLoad } from "./profile-gate.ts";
@@ -61,6 +62,8 @@ export interface CloserOptions {
   jhtHome: string;
   /** The person's profile folder: `candidate_profile.yml` is read for the essential facts. */
   profileDir: string;
+  /** `JHT_USER_TZ`, when the runtime has it: the cap counts the days of the person. */
+  userTz?: string | undefined;
   /**
    * `apply-request-rule.json`. Default: the copy shipped beside this file,
    * because the image carries no `shared/` (the copy is held byte for byte
@@ -614,28 +617,47 @@ function tableExists(db: Database, name: string): boolean {
  * email together, one per position — a recorded send, an email whose outcome
  * is still open, a reservation not released. The SQL is the script's.
  */
-function sentToday(db: Database, rule: Rule, webOnly = false): number {
+function sentToday(db: Database, rule: Rule, options: CloserOptions, webOnly = false): number {
   if (rule.automatedError) throw new Error(`automated channels unreadable: ${rule.automatedError}`);
   const marks = rule.automated.map(() => "?").join(",");
   const parts = [
-    `SELECT position_id FROM applications WHERE applied = 1 AND applied_via IN (${marks}) AND date(applied_at) = date('now', 'localtime')`,
+    `SELECT position_id, strftime('%Y-%m-%dT%H:%M:%SZ', applied_at, 'utc') AS at FROM applications WHERE applied = 1 AND applied_via IN (${marks}) AND applied_at IS NOT NULL`,
   ];
   const params: string[] = [...rule.automated];
   if (tableExists(db, "email_application_attempts")) {
     parts.push(
-      `SELECT e.position_id FROM email_application_attempts e LEFT JOIN applications a ON a.position_id = e.position_id ` +
-        `WHERE e.state IN (${EMAIL_UNRESOLVED_STATES.map(() => "?").join(",")}) ` +
-        `AND date(e.send_started_at, 'localtime') = date('now', 'localtime') AND COALESCE(a.applied, 0) != 1`,
+      `SELECT e.position_id, strftime('%Y-%m-%dT%H:%M:%SZ', e.send_started_at) AS at FROM email_application_attempts e LEFT JOIN applications a ON a.position_id = e.position_id ` +
+        `WHERE e.state IN (${EMAIL_UNRESOLVED_STATES.map(() => "?").join(",")}) AND COALESCE(a.applied, 0) != 1`,
     );
     params.push(...EMAIL_UNRESOLVED_STATES);
   }
   if (tableExists(db, "apply_cap_reservations")) {
-    parts.push(`SELECT position_id FROM apply_cap_reservations WHERE state = 'reserved' AND date(reserved_at, 'localtime') = date('now', 'localtime')`);
+    parts.push(`SELECT position_id, strftime('%Y-%m-%dT%H:%M:%SZ', reserved_at) AS at FROM apply_cap_reservations WHERE state = 'reserved'`);
   }
-  const where = webOnly ? " WHERE u.position_id IN (SELECT id FROM positions WHERE apply_requested_by = ?)" : "";
-  if (webOnly) params.push(WEB_ORIGIN);
-  const row = db.prepare(`SELECT COUNT(*) AS n FROM (${parts.join(" UNION ")}) u${where}`).get(...params) as { n: number };
-  return Number(row.n);
+  // The day is the person's, not the machine's (UTC in a container); no zone is more than 14 hours away.
+  const today = userDay(new Date(now(options)), options);
+  const since = `${new Date(now(options) - 2 * 86_400_000).toISOString().slice(0, 19)}Z`;
+  const web = webOnly ? " AND u.position_id IN (SELECT id FROM positions WHERE apply_requested_by = ?)" : "";
+  const rows = db
+    .prepare(`SELECT u.position_id AS id, u.at AS at FROM (${parts.join(" UNION ")}) u WHERE u.at >= ?${web}`)
+    .all(...params, since, ...(webOnly ? [WEB_ORIGIN] : [])) as Array<{ id: number; at: string }>;
+  return new Set(rows.filter((row) => userDay(new Date(row.at), options) === today).map((row) => Number(row.id))).size;
+}
+
+/** `_day_of`: YYYY-MM-DD of an instant on the calendar of the person. */
+export function userDay(date: Date, options: Pick<CloserOptions, "profileDir" | "userTz">): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: userTimezone(options), year: "numeric", month: "2-digit", day: "2-digit" }).format(date);
+}
+
+/** `is_linkedin_address` (shared/skills/linkedin_address.py): JHT never applies there. */
+function isLinkedInAddress(url: string): boolean {
+  let host: string;
+  try {
+    host = new URL(url.includes("://") ? url : `https://${url}`).hostname.toLowerCase().replace(/\.+$/, "");
+  } catch {
+    return false;
+  }
+  return ["linkedin.com", "lnkd.in"].some((known) => host === known || host.endsWith(`.${known}`));
 }
 
 function readJsonDict(path: string): { data: Dict | null; missing: boolean } {
@@ -844,12 +866,12 @@ export function applicationQueue(options: CloserOptions): { queue: Queue; stderr
       .all(rule.authorisable) as typeof rows;
     // The cap counts only what the automation sent: a send by the person
     // themselves does not use its quota.
-    sent = sentToday(db, rule);
-    webSent = sentToday(db, rule, true);
+    sent = sentToday(db, rule, options);
+    webSent = sentToday(db, rule, options, true);
   } catch (error) {
     return { queue: { ...out, reason: "queue_unreadable", detail: `cannot read the application queue: ${(error as Error).message}` }, stderr: "" };
   }
-  const positions: QueueItem[] = [];
+  let positions: QueueItem[] = [];
   const held: Queue["held"] = [];
   const essentials = essentialsHold(options, db);
   const layout = options.cvLayout ?? (() => "cv_pdf_check_unavailable" as const);
@@ -886,7 +908,8 @@ export function applicationQueue(options: CloserOptions): { queue: Queue; stderr
     }
     // The applications authorised from the website have a cap of their own: the
     // first of them that fit today are taken, the others wait, still authorised.
-    if (origin === WEB_ORIGIN && webCap !== null) {
+    // A LinkedIn one is prepared and never sent: it uses no cap, neither this nor the general one.
+    if (origin === WEB_ORIGIN && webCap !== null && !isLinkedInAddress(pyStrip(pyStrValue(url)))) {
       if (webSent + webTaken >= webCap) {
         held.push({ position_id: pid, reason: "daily_web_cap_reached" });
         continue;
@@ -896,9 +919,19 @@ export function applicationQueue(options: CloserOptions): { queue: Queue; stderr
     positions.push({ position_id: pid, url: pyStrip(pyStrValue(url)), cv_pdf_path: cv });
   }
   const cap = out.max_per_day as number | null;
-  const remaining = cap === null ? null : Math.max(0, cap - sent);
+  const left = cap === null ? null : Math.max(0, cap - sent);
+  let remaining = left;
+  if (remaining !== null && remaining <= 0) {
+    // The cap stops the sends, not the material of the LinkedIn positions.
+    const byHand = positions.filter((item) => isLinkedInAddress(item.url));
+    if (byHand.length > 0) {
+      for (const item of positions) if (!byHand.includes(item)) held.push({ position_id: item.position_id, reason: "daily_cap_reached" });
+      positions = byHand;
+      remaining = null;
+    }
+  }
   const remainingWeb = webCap === null ? null : Math.max(0, webCap - webSent);
-  const queue: Queue = { ...out, sent_today: sent, remaining_today: remaining, web_sent_today: webSent, remaining_web_today: remainingWeb, positions, held };
+  const queue: Queue = { ...out, sent_today: sent, remaining_today: left, web_sent_today: webSent, remaining_web_today: remainingWeb, positions, held };
   if (positions.length === 0 && held.some((h) => h.reason === "daily_web_cap_reached")) {
     Object.assign(queue, {
       reason: "daily_web_cap_reached",
@@ -999,16 +1032,14 @@ const AUTHORISATION_UNPROVEN_NOTICE_MARKER = "apply-authorisation-unproven-notif
 
 /**
  * `web_cap_notice`: the one notice a day that applications authorised from the
- * website wait for the cap. The day (the LOCAL one) is written to
+ * website wait for the cap. The day (the one of the person) is written to
  * `state/apply-web-cap-notified` BEFORE the notice is handed over: a notice lost
  * is better than the same one at every iteration of the queue.
  */
 export function webCapNotice(q: Queue, options: CloserOptions, today?: string): { waiting: number; max_web_per_day: number | null } | null {
   const waiting = q.held.filter((h) => h.reason === "daily_web_cap_reached").length;
   if (!waiting) return null;
-  const now = options.now?.() ?? new Date();
-  const pad = (n: number) => String(n).padStart(2, "0");
-  const day = today ?? `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+  const day = today ?? userDay(options.now?.() ?? new Date(), options);
   const dir = pyPath(options.jhtHome, "state");
   const marker = pyPath(options.jhtHome, "state", WEB_CAP_NOTICE_MARKER);
   try {

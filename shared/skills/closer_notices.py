@@ -334,11 +334,14 @@ def summary_message(pending: list[Mapping[str, Any]]) -> str:
     lines = [text("closer.digest.header", count=len(pending))]
     for entry in pending[:MAX_LINES]:
         pid = int(entry["position_id"])
+        action = reason_action(str(entry["reason"]))
+        if entry["reason"] == "linkedin_manual_apply" and not entry.get("sheet"):
+            action = text("closer.by_hand.no_sheet")  # no file was written: never «the material is ready»
         lines.append(text(
             "closer.digest.line",
             position=_position_label(pid, _position(pid)),
             why=reason_why(str(entry["reason"])),
-            action=reason_action(str(entry["reason"])),
+            action=action,
             host=flatten_to_one_line(entry.get("host", "")),
         ))
         if entry.get("sheet"):
@@ -405,21 +408,29 @@ def flush(notifier: Callable[..., Any] | None = None) -> dict[str, Any]:
     return {"status": "sent", "count": len(pending), "source_id": source_id}
 
 
-def notify_daily_cap(notifier: Callable[..., Any] | None = None, *, today: str | None = None) -> dict[str, Any]:
+def notify_daily_cap(
+    notifier: Callable[..., Any] | None = None, *, today: str | None = None, queue: Mapping[str, Any] | None = None,
+) -> dict[str, Any]:
     """Tell the person, once a local day, that authorised applications wait for the daily cap of sends.
 
-    The queue closes by itself (`daily_cap_reached`) and the person would see only a yes that does not go out. The day is
-    written after the message left: a message that did not leave is tried again at the next end of a round.
+    The queue closes by itself (`daily_cap_reached`) and the person would see only a yes that does not go out. Asked at the end
+    of a round (`flush`) and at every plain read of the queue, so a yes given later in the day is told too. The LinkedIn
+    positions are not counted: they wait for no cap. The day is the one of the person, and it is written after the message
+    left: a message that did not leave is tried again.
     """
     try:
-        from apply_gate import application_queue
+        import apply_gate
+        from linkedin_address import is_linkedin_address
     except ImportError:  # pragma: no cover - package import
-        from shared.skills.apply_gate import application_queue
-    queue = application_queue()
-    waiting = [int(item["position_id"]) for item in queue["positions"]]
-    if queue["reason"] != "daily_cap_reached" or not waiting:
+        from shared.skills import apply_gate
+        from shared.skills.linkedin_address import is_linkedin_address
+    queue = queue if queue is not None else apply_gate.application_queue()
+    waiting = [int(item["position_id"]) for item in queue.get("held", []) if item.get("reason") == "daily_cap_reached"]
+    if queue["reason"] == "daily_cap_reached":
+        waiting += [int(item["position_id"]) for item in queue["positions"] if not is_linkedin_address(item.get("url"))]
+    if not waiting:
         return {"status": "empty", "count": 0}
-    day = today or datetime.now().astimezone().date().isoformat()
+    day = today or apply_gate._user_day()[0]
     path = _state_path()
     if _read_state(path).get("daily_cap_day") == day:
         return {"status": "already_sent", "count": len(waiting)}

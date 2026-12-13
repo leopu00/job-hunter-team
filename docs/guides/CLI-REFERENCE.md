@@ -143,7 +143,9 @@ the container).
 
 The CLOSER sends at most **10 applications a day**, and only the ones you
 authorised one by one. Past the limit the others stay authorised and go out
-from the next day; you get one message a day that says how many are waiting.
+from the next day; you get one message a day that says how many are waiting. The
+day is yours, from midnight in the time zone you chose at the setup. LinkedIn
+positions do not count: JHT prepares them and never sends them.
 
 There is no command for it: edit `~/.jht/jht.config.json`.
 

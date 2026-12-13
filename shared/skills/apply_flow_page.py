@@ -18,15 +18,17 @@ from typing import Any, Mapping
 
 try:
     from apply_flow_errors import BlockedHuman
+    from linkedin_address import is_linkedin_address  # noqa: F401 - read from here by the flow
     from apply_flow_constants import (
-        LOG, LINKEDIN_HOSTS, _MAILTO_CONTROLS_JS,
+        LOG, _MAILTO_CONTROLS_JS,
         _MAILTO_APPLY_LABEL, _VACANCY_CLOSED_PATTERNS, _NOTICE_CONDITION, _NOTICE_DATE_AFTER,
         _optional_module, application_answers,
     )
 except ImportError:  # package-style import outside the CLI
     from shared.skills.apply_flow_errors import BlockedHuman
+    from shared.skills.linkedin_address import is_linkedin_address  # noqa: F401
     from shared.skills.apply_flow_constants import (
-        LOG, LINKEDIN_HOSTS, _MAILTO_CONTROLS_JS,
+        LOG, _MAILTO_CONTROLS_JS,
         _MAILTO_APPLY_LABEL, _VACANCY_CLOSED_PATTERNS, _NOTICE_CONDITION, _NOTICE_DATE_AFTER,
         _optional_module, application_answers,
     )
@@ -173,17 +175,6 @@ def _control_option_labels(controls) -> list[str]:
             return []
         values.append(exact[0])
     return values
-
-
-def is_linkedin_address(url: Any) -> bool:
-    """Any address on LinkedIn (a country page, a list, a short link), with or without its scheme."""
-    raw = str(url or "").strip()
-    try:
-        host = urllib.parse.urlsplit(raw if "://" in raw else f"//{raw}").hostname or ""
-    except ValueError:
-        return False
-    host = host.casefold().rstrip(".")
-    return any(host == known or host.endswith("." + known) for known in LINKEDIN_HOSTS)
 
 
 def _fill_secret(control: Any, value: str) -> None:

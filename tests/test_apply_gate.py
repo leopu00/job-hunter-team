@@ -1216,3 +1216,110 @@ def test_l_avviso_del_notaio_mancante_e_una_volta_per_posizione_e_istante(tmp_pa
     assert authorisation_unproven_notices(queue, tmp_path, str(db)) == [
         {"position_id": 7, "apply_requested_at": "2026-10-23T19:00:00.000Z"},
     ]
+
+
+# ── the day of the person, and the positions that use no cap ─────────────────
+
+
+@pytest.fixture
+def new_york(monkeypatch):
+    import format_time
+
+    monkeypatch.setenv("JHT_USER_TZ", "America/New_York")
+    format_time._read_profile_timezone.cache_clear()
+    yield format_time
+    format_time._read_profile_timezone.cache_clear()
+
+
+def test_the_day_starts_at_the_midnight_of_the_person_also_when_the_clock_changes(new_york):
+    from datetime import datetime, timezone
+
+    def day(*at):
+        name, start, end = new_york.user_day(datetime(*at, tzinfo=timezone.utc))
+        return name, start.strftime("%m-%d %H:%M"), (end - start).total_seconds() / 3600
+
+    assert day(2026, 12, 15, 1) == ("2026-12-14", "12-14 05:00", 24)  # 20:00 of the 14th, already the 15th in UTC
+    assert day(2026, 12, 15, 6) == ("2026-12-15", "12-15 05:00", 24)
+    assert day(2026, 11, 1, 12)[2] == 25 and day(2026, 3, 8, 12)[2] == 23
+
+
+def test_ten_sends_of_the_afternoon_still_count_in_the_evening_in_new_york(tmp_path, monkeypatch, new_york):
+    """19:00 in New York is midnight UTC: the cap started again there, 20 sends in one day of the person."""
+    import apply_gate
+    from datetime import datetime, timezone
+
+    evening = datetime(2026, 12, 15, 1, tzinfo=timezone.utc)
+    real = new_york.user_day
+    monkeypatch.setattr(new_york, "user_day", lambda now=None: real(now or evening))
+    cfg = {**CONSENT_ON, "applications": {"auto_apply": {"enabled": True, "max_web_per_day": 1000}}}
+    cv = cv_file(tmp_path)
+    db = make_queue_db(tmp_path, [authorised(1)], [(1, cv, 0, None, None)])
+    with sqlite3.connect(db) as conn:
+        conn.execute("CREATE TABLE apply_cap_reservations (id INTEGER PRIMARY KEY, position_id INTEGER, channel TEXT, token TEXT, "
+                     "state TEXT DEFAULT 'reserved', reserved_at TEXT, released_at TEXT)")
+        for pid in range(100, 110):
+            conn.execute("INSERT INTO apply_cap_reservations (position_id, channel, token, reserved_at) "
+                         "VALUES (?, 'browser', ?, '2026-12-14T20:00:00.000Z')", (pid, str(pid)))
+        conn.execute("INSERT INTO apply_cap_reservations (position_id, channel, token, reserved_at) "
+                     "VALUES (200, 'browser', 'old', '2026-12-14T04:59:59.000Z')")  # 23:59 of the day before
+    with sqlite3.connect(db) as conn:
+        assert apply_gate._sent_today(conn) == 10
+    assert queue(tmp_path, db, cfg)["reason"] == "daily_cap_reached"
+
+
+def _cap_reached_with(tmp_path, *rows):
+    cv = cv_file(tmp_path)
+    cfg = {**CONSENT_ON, "applications": {"auto_apply": {"enabled": True, "max_per_day": 1, "max_web_per_day": 1000}}}
+    db = make_queue_db(tmp_path, [authorised(pid) for pid, _ in rows], [(pid, cv, 0, None, None) for pid, _ in rows])
+    with sqlite3.connect(db) as conn:
+        for pid, url in rows:
+            conn.execute("UPDATE positions SET url = ? WHERE id = ?", (url, pid))
+    _applied_by_closer(db, [100], cv)
+    return db, cfg
+
+
+def test_at_the_cap_a_linkedin_position_is_still_prepared_and_the_others_wait(tmp_path):
+    db, cfg = _cap_reached_with(tmp_path, (1, "https://es.linkedin.com/jobs/view/1"), (2, "https://jobs.lever.co/x/2"))
+    q = queue(tmp_path, db, cfg)
+    assert q["ready"] and [p["position_id"] for p in q["positions"]] == [1]
+    assert q["held"] == [{"position_id": 2, "reason": "daily_cap_reached"}] and q["remaining_today"] == 0
+
+
+def test_the_notice_of_the_cap_counts_only_what_will_be_sent(tmp_path, monkeypatch):
+    import closer_notices
+
+    monkeypatch.setenv("JHT_HOME", str(tmp_path))
+    sent = []
+    notifier = lambda **kwargs: sent.append(kwargs)  # noqa: E731
+    db, cfg = _cap_reached_with(tmp_path, (1, "https://www.linkedin.com/jobs/view/1"), (2, "https://jobs.lever.co/x/2"))
+    assert closer_notices.notify_daily_cap(notifier, today="2026-12-14", queue=queue(tmp_path, db, cfg)) == {"status": "sent", "count": 1}
+    assert sent[0]["payload"] == {"position_ids": [2]}
+    with sqlite3.connect(db) as conn:
+        conn.execute("UPDATE positions SET apply_requested = 0 WHERE id = 2")
+    assert closer_notices.notify_daily_cap(notifier, today="2026-12-15", queue=queue(tmp_path, db, cfg))["status"] == "empty"
+
+
+def test_linkedin_positions_authorised_on_the_website_take_no_place_of_its_five(tmp_path):
+    cv = cv_file(tmp_path)
+    db = make_queue_db(tmp_path, [authorised(pid) for pid in range(1, 8)], [(pid, cv, 0, None, None) for pid in range(1, 8)])
+    with sqlite3.connect(db) as conn:
+        conn.execute("UPDATE positions SET apply_requested_by = 'user_web', url = 'https://jobs.lever.co/x/' || id")
+        conn.execute("UPDATE positions SET url = 'https://lnkd.in/x' WHERE id <= 2")
+    q = queue(tmp_path, db, {**CONSENT_ON, "applications": {"auto_apply": {"enabled": True}}})
+    assert len(q["positions"]) == 7 and q["held"] == []
+
+
+def test_a_yes_given_after_the_last_round_is_told_at_the_next_read_of_the_capitano(tmp_path, monkeypatch, capsys):
+    import apply_gate
+    import closer_notices
+
+    db, cfg = _cap_reached_with(tmp_path, (2, "https://jobs.lever.co/x/2"))
+    monkeypatch.setenv("JHT_HOME", str(tmp_path))
+    sent = []
+    monkeypatch.setattr(closer_notices, "_default_notifier", lambda **kwargs: sent.append(kwargs["message"]))
+    config = str(write_config(tmp_path, cfg))
+    for _ in range(3):
+        assert apply_gate.main(["queue", "--config", config, "--db", db]) == 1
+    assert len(sent) == 1, "once a day, at whatever tick"
+    apply_gate.main(["queue", "--json", "--config", config, "--db", db])
+    assert json.loads(capsys.readouterr().out.strip().splitlines()[-1])["reason"] == "daily_cap_reached"

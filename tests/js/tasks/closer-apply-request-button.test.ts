@@ -561,6 +561,19 @@ describe("a position on LinkedIn: JHT prepares, the person applies", () => {
     );
   });
 
+  it("waits for no cap: never «queued for tomorrow»", () => {
+    const html = renderToStaticMarkup(
+      React.createElement(button.ApplyRequestView, {
+        state: { kind: "authorised", at: null },
+        t: makeT(T, "en"),
+        linkedin: true,
+        queuedTomorrow: true,
+      }),
+    );
+    expect(html).toContain(T.linkedin_authorised_desc.en);
+    expect(html).not.toContain("data-queued-tomorrow");
+  });
+
   it("says the material is ready instead of a technical reason", () => {
     const ready = view(
       { kind: "stopped", reason: rule.LINKEDIN_READY_REASON, messageId: null },

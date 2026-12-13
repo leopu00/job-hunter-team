@@ -23,7 +23,7 @@ from __future__ import annotations
 import argparse
 import os
 import sys
-from datetime import datetime, timezone
+from datetime import datetime, time, timedelta, timezone
 from functools import lru_cache
 from pathlib import Path
 
@@ -144,6 +144,18 @@ def user_timezone():
             return ZoneInfo(DEFAULT_TZ)
         except Exception:
             return None
+
+
+def user_day(now: datetime | None = None) -> tuple[str, datetime, datetime]:
+    """Today on the calendar of the person: (YYYY-MM-DD, first instant, first instant of tomorrow), the two in UTC.
+
+    One definition of «a day» for every daily limit: the container's clock is UTC, and SQLite's 'localtime' there starts the
+    day of a person in New York at 19:00. A day of a clock change is 23 or 25 hours long.
+    """
+    zone = user_timezone() or timezone.utc
+    day = _to_aware_utc(now or datetime.now(timezone.utc)).astimezone(zone).date()
+    start, end = (datetime.combine(d, time(), zone).astimezone(timezone.utc) for d in (day, day + timedelta(days=1)))
+    return day.isoformat(), start, end
 
 
 def fmt_user(dt_utc: datetime, fmt: str = "%H:%M") -> str:

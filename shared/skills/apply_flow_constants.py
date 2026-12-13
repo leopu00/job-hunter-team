@@ -55,8 +55,6 @@ GREENHOUSE_HOSTS = frozenset(
 # Lever's US and EU public boards.  Separate instances: a confirmation on one
 # never proves a submit made on the other.
 LEVER_HOSTS = frozenset({"jobs.lever.co", "jobs.eu.lever.co"})
-# No recipe for these, ever: JHT does not apply on LinkedIn (linkedin_manual.py). lnkd.in is its link shortener.
-LINKEDIN_HOSTS = ("linkedin.com", "lnkd.in")
 STEP_ORDER = ("detect", "fill", "upload_cv", "screening", "review", "submit")
 EMAIL_CHANNEL_STATE = "email_channel"
 # A company contact form is the application channel (1800): no file field, so

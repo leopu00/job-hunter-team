@@ -347,7 +347,7 @@ def test_every_summary_line_says_what_to_do(home, lang):
     # 14/09 live: the "why" alone left the user without the one thing to do.
     _set_lang(home, lang)
     catalog = _catalog(lang)
-    message = notices.summary_message([{"position_id": 1817, "reason": "linkedin_manual_apply", "host": ""}])
+    message = notices.summary_message([{"position_id": 1817, "reason": "linkedin_manual_apply", "host": "", "sheet": "x.txt"}])
     assert catalog["closer.reason.linkedin_manual_apply.why"] in message
     assert catalog["closer.reason.linkedin_manual_apply.action"] in message
 
@@ -527,3 +527,13 @@ def test_the_flush_of_the_round_says_both_the_stops_and_the_cap(home, monkeypatc
     assert notices.main(["flush"]) == 0
     assert json.loads(capsys.readouterr().out)["daily_cap"] == {"count": 2, "status": "sent"}
     assert len(sent.calls) == 2
+
+
+def test_without_the_file_the_line_never_says_the_material_is_ready(home):
+    catalog = _catalog("en")
+    entry = {"position_id": 1817, "reason": "linkedin_manual_apply", "host": ""}
+    without = notices.summary_message([entry])
+    assert catalog["closer.by_hand.no_sheet"] in without
+    assert catalog["closer.reason.linkedin_manual_apply.action"] not in without
+    ready = notices.summary_message([{**entry, "sheet": "linkedin-1817.txt", "url": "https://www.linkedin.com/jobs/view/1"}])
+    assert catalog["closer.reason.linkedin_manual_apply.action"] in ready
