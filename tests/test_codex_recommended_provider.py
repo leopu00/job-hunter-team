@@ -126,9 +126,21 @@ def test_the_first_page_of_the_site_names_the_offered_services_and_codex_not_in_
     "web/app/privacy/page.tsx",
     "web/app/terms/page.tsx",
 ])
-def test_the_pages_that_do_not_list_the_providers_do_not_name_kimi_or_claude(path):
+def test_the_privacy_and_the_terms_name_the_providers_of_the_release_in_every_language(path):
     source = text(path)
-    assert not re.search(r"kimi|claude", source, re.IGNORECASE), path
+    body = "s2_body" if "privacy" in path else "s3_body"
+    texts = re.findall(r"\n    %s:\s*\"([^\"]+)\"" % body, source)
+    assert len(texts) == 7, path
+    for words in texts:
+        assert "Pi" in words and "OpenAI" in words and "Claude (Anthropic)" in words and "ChatGPT" in words, (path, words[:60])
+    assert not re.search(r"kimi|\bglm\b|codex", source, re.IGNORECASE), path
+
+
+def test_the_privacy_pages_do_not_promise_an_encryption_the_setup_does_not_do():
+    # the key store of the setup writes the API key as it is, in a 0600 file (cli/wizard/key-store.js)
+    assert "createCipher" not in text("cli/wizard/key-store.js")
+    for path in ("web/app/privacy/page.tsx", "web/app/docs/guides/privacy-and-security/page.i18n.ts"):
+        assert not re.search(r"AES|Keychain|codex login", text(path)), path
 
 
 @pytest.mark.parametrize("path", [

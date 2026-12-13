@@ -12,24 +12,27 @@ import ScrollToTop from "../components/landing/ScrollToTop";
 const T = {
   it: {
     title: "Privacy Policy",
-    updated: "Ultimo aggiornamento: Ottobre 2026",
+    updated: "Ultimo aggiornamento: Dicembre 2026",
     intro:
       "Job Hunter Team (JHT) rispetta la tua privacy. Questa pagina spiega come vengono trattati i tuoi dati.",
     s1_title: "Dati raccolti",
     s1_body:
-      "JHT gira dentro un container sull'host che scegli. Per impostazione predefinita profilo, CV, candidature e preferenze restano nella cartella di lavoro del team; solo se attivi la sincronizzazione cloud facoltativa vengono copiati i dati selezionati.",
+      "JHT gira dentro un container sull'host che scegli. Profilo, CV, candidature e preferenze restano salvati lì, nella cartella di lavoro del team. Ne escono nei casi spiegati qui sotto: il testo mandato al provider AI, le candidature che autorizzi, i servizi che colleghi e la sincronizzazione cloud, se la attivi.",
     s2_title: "Provider AI",
     s2_body:
-      "Gli agenti girano su una CLI supportata, Codex, che richiede un tuo abbonamento ChatGPT attivo con OpenAI. Quando un agente lavora, la CLI invia la richiesta al provider e il testo passa dai suoi server: vale la privacy policy del provider. JHT non intermedia quelle chiamate.",
+      "Gli agenti girano sul programma Pi con il provider che scegli nel setup: OpenAI o Claude (Anthropic) con una tua chiave API, oppure OpenAI con un tuo abbonamento ChatGPT. Quando un agente lavora, Pi manda al provider il testo che serve, compresi il tuo profilo, il CV e gli annunci, e le ricerche web che l'agente fa tramite il provider: valgono i termini e la privacy policy del provider. Quelle chiamate partono dal tuo host e non passano dai nostri server.",
     s3_title: "Autenticazione provider",
     s3_body:
-      "La sessione del provider la apri tu direttamente dentro il container con il login del tuo CLI (codex login). JHT non chiede ne memorizza chiavi API; i token di sessione restano gestiti dalla CLI stessa, sempre in locale.",
+      "Se scegli una chiave API, jht setup te la chiede, la verifica con il provider e la salva in un file non cifrato, in un volume del container sul tuo host, leggibile solo dall'utente con cui girano gli agenti. Se scegli l'abbonamento ChatGPT, accedi sul sito di OpenAI e la sessione resta in un file non cifrato nella cartella ~/.jht del tuo host. La password della posta e i token di Telegram, se li configuri, stanno non cifrati in volumi separati, che il container degli agenti non vede. Chi ha accesso da amministratore al tuo host può leggere questi file. Chiavi e sessioni non vengono mandate a noi.",
     s4_title: "Host di esecuzione e sincronizzazione cloud facoltativa",
     s4_body:
-      "Il team gira sul PC locale o su un VPS che amministri tu. Separatamente, puoi attivare la sincronizzazione cloud facoltativa per copiare posizioni, profilo e comandi tramite Supabase; usa solo i cookie tecnici necessari al login. L'account cloud non è un host e disattivare la sincronizzazione non ferma il team locale.",
+      "Il team gira sul PC locale o su un VPS che amministri tu. Separatamente, puoi attivare la sincronizzazione cloud facoltativa. Copia nel nostro database, su Supabase, posizioni, candidature, profilo, note e riscontri, messaggi della chat, comandi, stato e consumi del team, versione di JHT e sistema del computer; e i CV quando li apri dal sito. Usa solo i cookie tecnici necessari al login. L'account cloud non è un host e disattivare la sincronizzazione non ferma il team locale.",
     s5_title: "Click di download",
     s5_body:
       "Contiamo i click di download in forma aggregata e anonima, senza cookie né identificativi. Conserviamo solo il totale per ora, sistema operativo e parametri campagna validi. Allo stesso modo contiamo le visite arrivate dai link delle campagne (/r, /t): solo il totale per ora e per canale.",
+    s10_title: "Statistiche del sito",
+    s10_body:
+      "Solo se premi «Accetta» nel banner, il sito carica Web Analytics e Speed Insights di Vercel. Vercel riceve la pagina che visiti e quella da cui arrivi, l'ora, paese, regione e città approssimativi, sistema, browser, tipo di dispositivo e tempi di caricamento. Secondo la sua documentazione non usa cookie di terze parti: riconosce la visita con un codice ricavato dalla richiesta, che scarta dopo 24 ore. Se scegli di usare solo i cookie necessari, o non rispondi, non parte niente. Per cambiare idea, cancella i dati di questo sito nel browser.",
     s6_title: "Open source",
     s6_body:
       "JHT e completamente open source. Puoi verificare in qualsiasi momento cosa fa il codice esaminando il repository su GitHub.",
@@ -44,24 +47,27 @@ const T = {
   },
   en: {
     title: "Privacy Policy",
-    updated: "Last updated: October 2026",
+    updated: "Last updated: December 2026",
     intro:
       "Job Hunter Team (JHT) respects your privacy. This page explains how your data is handled.",
     s1_title: "Data collected",
     s1_body:
-      "JHT runs inside a container on the host you choose. By default, profile, CV, applications, and preferences stay in the team's workspace; selected data is copied only when you enable cloud sync.",
+      "JHT runs inside a container on the host you choose. Your profile, CV, applications and preferences are kept there, in the team's workspace. They leave it in the cases explained below: the text sent to the AI provider, the applications you authorise, the services you connect and cloud sync, if you turn it on.",
     s2_title: "AI providers",
     s2_body:
-      "Agents run on one supported CLI, Codex, which requires your own active ChatGPT subscription with OpenAI. When an agent works, the CLI sends the request to the provider and the text passes through its servers: its privacy policy applies. JHT does not intermediate those calls.",
+      "The agents run on the Pi program with the provider you choose in the setup: OpenAI or Claude (Anthropic) with your own API key, or OpenAI with your own ChatGPT subscription. When an agent works, Pi sends the provider the text it needs, including your profile, your CV and the job ads, and the web searches the agent makes through the provider: the provider's terms and privacy policy apply. Those calls leave from your host and do not pass through our servers.",
     s3_title: "Provider authentication",
     s3_body:
-      "You open the provider session yourself inside the container via the CLI login (codex login). JHT never asks for or stores API keys; session tokens remain managed by the CLI itself, always locally.",
+      "If you choose an API key, jht setup asks you for it, checks it with the provider and saves it in an unencrypted file, in a container volume on your host, readable only by the user the agents run as. If you choose the ChatGPT subscription, you sign in on OpenAI's site and the session stays in an unencrypted file in the ~/.jht folder of your host. The mail password and the Telegram tokens, if you set them up, are kept unencrypted in separate volumes that the agents' container does not see. Whoever has administrator access to your host can read these files. Keys and sessions are not sent to us.",
     s4_title: "Runtime host and optional cloud sync",
     s4_body:
-      "The team runs on your Local PC or on a VPS that you administer. Separately, optional cloud sync can copy positions, profile, and commands through Supabase; it uses only the technical cookies required for sign-in. A cloud account is not a runtime host, and disabling sync does not stop the local team.",
+      "The team runs on your Local PC or on a VPS that you administer. Separately, you can turn on the optional cloud sync. It copies to our database, on Supabase, positions, applications, profile, notes and feedback, chat messages, commands, the team's state and usage, the JHT version and the computer's system; and the CVs when you open them from the site. It uses only the technical cookies required for sign-in. A cloud account is not a runtime host, and disabling sync does not stop the local team.",
     s5_title: "Download clicks",
     s5_body:
       "We count download clicks in anonymous aggregate form, without cookies or identifiers. We retain only the total by hour, operating system, and valid campaign parameters. We count visits arriving from campaign links (/r, /t) the same way: only the total by hour and channel.",
+    s10_title: "Website statistics",
+    s10_body:
+      "Only if you press “Accept” in the banner does the site load Vercel's Web Analytics and Speed Insights. Vercel receives the page you visit and the one you come from, the time, your approximate country, region and city, the system, browser, device type and loading times. According to its documentation it uses no third-party cookies: it recognises the visit with a code derived from the request, which it discards after 24 hours. If you choose only the necessary cookies, or do not answer, nothing is loaded. To change your mind, clear this site's data in your browser.",
     s6_title: "Open source",
     s6_body:
       "JHT is fully open source. You can verify what the code does at any time by examining the repository on GitHub.",
@@ -76,24 +82,27 @@ const T = {
   },
   hu: {
     title: "Adatvédelmi irányelvek",
-    updated: "Utolsó frissítés: 2026 október",
+    updated: "Utolsó frissítés: 2026 december",
     intro:
       "A Job Hunter Team (JHT) tiszteletben tartja a magánéletedet. Ez az oldal elmagyarázza, hogyan kezeljük az adataidat.",
     s1_title: "Gyűjtött adatok",
     s1_body:
-      "A JHT konténerben fut az általad választott gazdagépen. Alapértelmezés szerint a profil, az önéletrajz, a jelentkezések és a beállítások a csapat munkamappájában maradnak; csak az opcionális felhőszinkronizálás bekapcsolásakor másoljuk át a kiválasztott adatokat.",
+      "A JHT konténerben fut az általad választott gazdagépen. A profilod, az önéletrajzod, a jelentkezéseid és a beállításaid ott vannak elmentve, a csapat munkamappájában. Az alább leírt esetekben hagyják el: az AI-szolgáltatónak küldött szöveg, az általad engedélyezett jelentkezések, az általad összekapcsolt szolgáltatások és a felhőszinkronizálás, ha bekapcsolod.",
     s2_title: "AI szolgáltatók",
     s2_body:
-      "Az ügynökök egy támogatott CLI-n, a Codexen futnak, amelyhez saját aktív ChatGPT-előfizetés kell az OpenAI-nál. Amikor egy ügynök dolgozik, a CLI a szolgáltatóhoz küldi a kérést, és a szöveg áthalad a szervereken: az ő adatvédelmi szabályzatuk érvényes. A JHT nem közvetíti ezeket a hívásokat.",
+      "Az ügynökök a Pi programon futnak azzal a szolgáltatóval, amelyet a setupban választasz: OpenAI vagy Claude (Anthropic) a saját API-kulcsoddal, vagy OpenAI a saját ChatGPT-előfizetéseddel. Amikor egy ügynök dolgozik, a Pi elküldi a szolgáltatónak a szükséges szöveget, beleértve a profilodat, az önéletrajzodat és az álláshirdetéseket, valamint az ügynök szolgáltatón keresztüli webes kereséseit: a szolgáltató feltételei és adatvédelmi szabályzata érvényesek. Ezek a hívások a te gépedről indulnak, és nem mennek át a mi szervereinken.",
     s3_title: "Szolgáltatói hitelesítés",
     s3_body:
-      "A szolgáltatói munkamenetet te magad nyitod meg a konténeren belül a CLI bejelentkezéssel (codex login). A JHT soha nem kér és nem tárol API kulcsot; a munkamenet tokenek a CLI kezelésében maradnak, mindig helyben.",
+      "Ha API-kulcsot választasz, a jht setup elkéri, ellenőrzi a szolgáltatónál, és titkosítatlan fájlba menti a gépeden, a konténer egyik kötetében, amelyet csak az ügynököket futtató felhasználó olvashat. Ha a ChatGPT-előfizetést választod, az OpenAI oldalán jelentkezel be, és a munkamenet titkosítatlan fájlban marad a géped ~/.jht mappájában. A levelezés jelszava és a Telegram-tokenek, ha beállítod őket, titkosítatlanul külön kötetekben vannak, amelyeket az ügynökök konténere nem lát. Akinek rendszergazdai hozzáférése van a gépedhez, elolvashatja ezeket a fájlokat. A kulcsokat és a munkameneteket nem küldjük el magunknak.",
     s4_title: "Futtatási gazdagép és opcionális felhőszinkronizálás",
     s4_body:
-      "A csapat a helyi PC-den vagy egy általad kezelt VPS-en fut. Ettől függetlenül az opcionális felhőszinkronizálás a Supabase-en keresztül átmásolhatja a pozíciókat, a profilt és a parancsokat; csak a bejelentkezéshez szükséges technikai sütiket használja. A felhőfiók nem futtatási gazdagép, és a szinkronizálás kikapcsolása nem állítja le a helyi csapatot.",
+      "A csapat a helyi PC-den vagy egy általad kezelt VPS-en fut. Ettől függetlenül bekapcsolhatod az opcionális felhőszinkronizálást. Ez a Supabase-en lévő adatbázisunkba másolja a pozíciókat, a jelentkezéseket, a profilt, a jegyzeteket és visszajelzéseket, a csevegés üzeneteit, a parancsokat, a csapat állapotát és felhasználását, a JHT verzióját és a számítógép rendszerét; az önéletrajzokat pedig akkor, amikor megnyitod őket az oldalról. Csak a bejelentkezéshez szükséges technikai sütiket használja. A felhőfiók nem futtatási gazdagép, és a szinkronizálás kikapcsolása nem állítja le a helyi csapatot.",
     s5_title: "Letöltési kattintások",
     s5_body:
       "A letöltési kattintásokat névtelen, összesített formában számoljuk, sütik és azonosítók nélkül. Csak az óránkénti, operációs rendszerenkénti és érvényes kampányparaméterenkénti összeget őrizzük meg. A kampánylinkekről (/r, /t) érkező látogatásokat ugyanígy számoljuk: csak az óránkénti és csatornánkénti összeget.",
+    s10_title: "A weboldal statisztikái",
+    s10_body:
+      "A weboldal csak akkor tölti be a Vercel Web Analytics és Speed Insights szolgáltatását, ha a sávban az „Elfogadás” gombra kattintasz. A Vercel megkapja a meglátogatott oldalt és azt, ahonnan érkezel, az időpontot, a hozzávetőleges országot, régiót és várost, a rendszert, a böngészőt, az eszköz típusát és a betöltési időket. A dokumentációja szerint nem használ harmadik féltől származó sütiket: a látogatást a kérésből képzett kóddal ismeri fel, amelyet 24 óra után eldob. Ha csak a szükséges sütiket választod, vagy nem válaszolsz, semmi sem töltődik be. Ha meggondolod magad, töröld az oldal adatait a böngésződben.",
     s6_title: "Nyílt forráskód",
     s6_body:
       "A JHT teljesen nyílt forráskódú. Bármikor ellenőrizheted, hogy mit csinál a kód, a GitHub-on található repository átvizsgálásával.",
@@ -109,24 +118,27 @@ const T = {
   },
   es: {
     title: "Política de Privacidad",
-    updated: "Última actualización: Octubre de 2026",
+    updated: "Última actualización: Diciembre de 2026",
     intro:
       "Job Hunter Team (JHT) respeta tu privacidad. Esta página explica cómo se tratan tus datos.",
     s1_title: "Datos recopilados",
     s1_body:
-      "JHT se ejecuta dentro de un contenedor en el host que elijas. Por defecto, el perfil, el CV, las candidaturas y las preferencias permanecen en el espacio de trabajo del equipo; los datos seleccionados solo se copian si activas la sincronización cloud opcional.",
+      "JHT se ejecuta dentro de un contenedor en el host que elijas. Tu perfil, tu CV, tus candidaturas y tus preferencias quedan guardados ahí, en el espacio de trabajo del equipo. Salen de él en los casos que se explican abajo: el texto enviado al proveedor de IA, las candidaturas que autorizas, los servicios que conectas y la sincronización cloud, si la activas.",
     s2_title: "Proveedores de IA",
     s2_body:
-      "Los agentes se ejecutan en una CLI compatible, Codex, que requiere tu propia suscripción activa a ChatGPT con OpenAI. Cuando un agente trabaja, la CLI envía la solicitud al proveedor y el texto pasa por sus servidores: se aplica su política de privacidad. JHT no intermedia esas llamadas.",
+      "Los agentes se ejecutan en el programa Pi con el proveedor que eliges en el setup: OpenAI o Claude (Anthropic) con tu propia clave API, u OpenAI con tu propia suscripción a ChatGPT. Cuando un agente trabaja, Pi envía al proveedor el texto que necesita, incluidos tu perfil, tu CV y las ofertas, y las búsquedas web que el agente hace a través del proveedor: se aplican los términos y la política de privacidad del proveedor. Esas llamadas salen de tu host y no pasan por nuestros servidores.",
     s3_title: "Autenticación del proveedor",
     s3_body:
-      "La sesión del proveedor la abres tú mismo dentro del contenedor mediante el inicio de sesión de la CLI (codex login). JHT nunca solicita ni almacena claves API; los tokens de sesión los gestiona la propia CLI, siempre en local.",
+      "Si eliges una clave API, jht setup te la pide, la comprueba con el proveedor y la guarda en un archivo sin cifrar, en un volumen del contenedor en tu host, legible solo por el usuario con el que se ejecutan los agentes. Si eliges la suscripción a ChatGPT, inicias sesión en el sitio de OpenAI y la sesión queda en un archivo sin cifrar en la carpeta ~/.jht de tu host. La contraseña del correo y los tokens de Telegram, si los configuras, están sin cifrar en volúmenes separados que el contenedor de los agentes no ve. Quien tenga acceso de administrador a tu host puede leer estos archivos. Las claves y las sesiones no se nos envían.",
     s4_title: "Host de ejecución y sincronización cloud opcional",
     s4_body:
-      "El equipo se ejecuta en tu PC local o en una VPS que administras. Por separado, la sincronización cloud opcional puede copiar posiciones, perfil y comandos mediante Supabase; solo usa las cookies técnicas necesarias para iniciar sesión. Una cuenta cloud no es un host de ejecución y desactivar la sincronización no detiene el equipo local.",
+      "El equipo se ejecuta en tu PC local o en una VPS que administras. Por separado, puedes activar la sincronización cloud opcional. Copia en nuestra base de datos, en Supabase, posiciones, candidaturas, perfil, notas y valoraciones, mensajes del chat, comandos, el estado y los consumos del equipo, la versión de JHT y el sistema del ordenador; y los CV cuando los abres desde el sitio. Solo usa las cookies técnicas necesarias para iniciar sesión. Una cuenta cloud no es un host de ejecución y desactivar la sincronización no detiene el equipo local.",
     s5_title: "Clics de descarga",
     s5_body:
       "Contamos los clics de descarga de forma agregada y anónima, sin cookies ni identificadores. Solo conservamos el total por hora, sistema operativo y parámetros de campaña válidos. Contamos igual las visitas que llegan desde los enlaces de campaña (/r, /t): solo el total por hora y canal.",
+    s10_title: "Estadísticas del sitio",
+    s10_body:
+      "Solo si pulsas «Aceptar» en el aviso, el sitio carga Web Analytics y Speed Insights de Vercel. Vercel recibe la página que visitas y aquella de la que vienes, la hora, el país, la región y la ciudad aproximados, el sistema, el navegador, el tipo de dispositivo y los tiempos de carga. Según su documentación no usa cookies de terceros: reconoce la visita con un código derivado de la solicitud, que descarta a las 24 horas. Si eliges solo las cookies necesarias, o no respondes, no se carga nada. Para cambiar de idea, borra los datos de este sitio en tu navegador.",
     s6_title: "Código abierto",
     s6_body:
       "JHT es completamente de código abierto. Puedes verificar en cualquier momento lo que hace el código examinando el repositorio en GitHub.",
@@ -142,24 +154,27 @@ const T = {
   },
   de: {
     title: "Datenschutzerklärung",
-    updated: "Letzte Aktualisierung: Oktober 2026",
+    updated: "Letzte Aktualisierung: Dezember 2026",
     intro:
       "Job Hunter Team (JHT) respektiert deine Privatsphäre. Diese Seite erklärt, wie deine Daten verarbeitet werden.",
     s1_title: "Erhobene Daten",
     s1_body:
-      "JHT läuft in einem Container auf dem von dir gewählten Host. Standardmäßig bleiben Profil, Lebenslauf, Bewerbungen und Einstellungen im Arbeitsbereich des Teams; ausgewählte Daten werden nur kopiert, wenn du die optionale Cloud-Synchronisierung aktivierst.",
+      "JHT läuft in einem Container auf dem von dir gewählten Host. Dein Profil, dein Lebenslauf, deine Bewerbungen und deine Einstellungen sind dort gespeichert, im Arbeitsbereich des Teams. Sie verlassen ihn in den unten erklärten Fällen: der Text an den KI-Anbieter, die Bewerbungen, die du freigibst, die Dienste, die du verbindest, und die Cloud-Synchronisierung, falls du sie einschaltest.",
     s2_title: "KI-Anbieter",
     s2_body:
-      "Die Agenten laufen über eine unterstützte CLI, Codex, die dein eigenes aktives ChatGPT-Abonnement bei OpenAI voraussetzt. Wenn ein Agent arbeitet, sendet die CLI die Anfrage an den Anbieter und der Text läuft über dessen Server: Es gilt dessen Datenschutzerklärung. JHT vermittelt diese Aufrufe nicht.",
+      "Die Agenten laufen auf dem Programm Pi mit dem Anbieter, den du im Setup wählst: OpenAI oder Claude (Anthropic) mit deinem eigenen API-Schlüssel oder OpenAI mit deinem eigenen ChatGPT-Abonnement. Wenn ein Agent arbeitet, sendet Pi dem Anbieter den nötigen Text, darunter dein Profil, deinen Lebenslauf und die Stellenanzeigen, sowie die Websuchen, die der Agent über den Anbieter macht: Es gelten die Bedingungen und die Datenschutzerklärung des Anbieters. Diese Aufrufe gehen von deinem Host aus und laufen nicht über unsere Server.",
     s3_title: "Anbieter-Authentifizierung",
     s3_body:
-      "Die Anbieter-Sitzung öffnest du selbst innerhalb des Containers über den CLI-Login (codex login). JHT fragt niemals nach API-Schlüsseln und speichert sie auch nicht; die Sitzungstoken werden weiterhin von der CLI selbst verwaltet, stets lokal.",
+      "Wenn du einen API-Schlüssel wählst, fragt jht setup danach, prüft ihn beim Anbieter und speichert ihn in einer unverschlüsselten Datei in einem Container-Volume auf deinem Host, lesbar nur für den Benutzer, unter dem die Agenten laufen. Wenn du das ChatGPT-Abonnement wählst, meldest du dich auf der Website von OpenAI an, und die Sitzung bleibt in einer unverschlüsselten Datei im Ordner ~/.jht deines Hosts. Das E-Mail-Passwort und die Telegram-Token liegen, falls du sie einrichtest, unverschlüsselt in getrennten Volumes, die der Container der Agenten nicht sieht. Wer Administratorzugriff auf deinen Host hat, kann diese Dateien lesen. Schlüssel und Sitzungen werden nicht an uns gesendet.",
     s4_title: "Laufzeit-Host und optionale Cloud-Synchronisierung",
     s4_body:
-      "Das Team läuft auf deinem lokalen PC oder auf einem von dir verwalteten VPS. Unabhängig davon kann die optionale Cloud-Synchronisierung Positionen, Profil und Befehle über Supabase kopieren; sie verwendet nur die für die Anmeldung erforderlichen technischen Cookies. Ein Cloud-Konto ist kein Laufzeit-Host, und das Deaktivieren der Synchronisierung stoppt das lokale Team nicht.",
+      "Das Team läuft auf deinem lokalen PC oder auf einem von dir verwalteten VPS. Unabhängig davon kannst du die optionale Cloud-Synchronisierung einschalten. Sie kopiert in unsere Datenbank bei Supabase Positionen, Bewerbungen, Profil, Notizen und Rückmeldungen, Chatnachrichten, Befehle, Status und Verbrauch des Teams, die JHT-Version und das System des Computers; und die Lebensläufe, wenn du sie auf der Website öffnest. Sie verwendet nur die für die Anmeldung erforderlichen technischen Cookies. Ein Cloud-Konto ist kein Laufzeit-Host, und das Deaktivieren der Synchronisierung stoppt das lokale Team nicht.",
     s5_title: "Download-Klicks",
     s5_body:
       "Wir zählen Download-Klicks anonym und zusammengefasst, ohne Cookies oder Kennungen. Gespeichert werden nur Summen pro Stunde, Betriebssystem und gültigen Kampagnenparametern. Besuche über die Kampagnenlinks (/r, /t) zählen wir genauso: nur Summen pro Stunde und Kanal.",
+    s10_title: "Statistiken der Website",
+    s10_body:
+      "Nur wenn du im Banner auf „Akzeptieren“ klickst, lädt die Website Web Analytics und Speed Insights von Vercel. Vercel erhält die besuchte Seite und die, von der du kommst, die Uhrzeit, ungefähr Land, Region und Stadt, System, Browser, Gerätetyp und Ladezeiten. Laut seiner Dokumentation verwendet es keine Drittanbieter-Cookies: Es erkennt den Besuch an einem aus der Anfrage abgeleiteten Code, den es nach 24 Stunden verwirft. Wenn du nur die notwendigen Cookies wählst oder nicht antwortest, wird nichts geladen. Um deine Meinung zu ändern, lösche die Daten dieser Website in deinem Browser.",
     s6_title: "Open Source",
     s6_body:
       "JHT ist vollständig Open Source. Du kannst jederzeit überprüfen, was der Code tut, indem du das Repository auf GitHub untersuchst.",
@@ -174,24 +189,27 @@ const T = {
   },
   fr: {
     title: "Politique de Confidentialité",
-    updated: "Dernière mise à jour : octobre 2026",
+    updated: "Dernière mise à jour : décembre 2026",
     intro:
       "Job Hunter Team (JHT) respecte votre vie privée. Cette page explique comment vos données sont traitées.",
     s1_title: "Données collectées",
     s1_body:
-      "JHT s'exécute dans un conteneur sur l'hôte que vous choisissez. Par défaut, le profil, le CV, les candidatures et les préférences restent dans l'espace de travail de l'équipe ; les données sélectionnées ne sont copiées que si vous activez la synchronisation cloud facultative.",
+      "JHT s'exécute dans un conteneur sur l'hôte que vous choisissez. Votre profil, votre CV, vos candidatures et vos préférences y sont conservés, dans l'espace de travail de l'équipe. Ils en sortent dans les cas expliqués ci-dessous : le texte envoyé au fournisseur d'IA, les candidatures que vous autorisez, les services que vous connectez et la synchronisation cloud, si vous l'activez.",
     s2_title: "Fournisseurs d'IA",
     s2_body:
-      "Les agents fonctionnent sur une CLI prise en charge, Codex, qui nécessite votre propre abonnement ChatGPT actif auprès d'OpenAI. Lorsqu'un agent travaille, la CLI envoie la requête au fournisseur et le texte transite par ses serveurs : sa politique de confidentialité s'applique. JHT n'intermédie pas ces appels.",
+      "Les agents fonctionnent sur le programme Pi avec le fournisseur que vous choisissez dans le setup : OpenAI ou Claude (Anthropic) avec votre propre clé API, ou OpenAI avec votre propre abonnement ChatGPT. Lorsqu'un agent travaille, Pi envoie au fournisseur le texte nécessaire, y compris votre profil, votre CV et les offres, ainsi que les recherches web que l'agent fait par le fournisseur : les conditions et la politique de confidentialité du fournisseur s'appliquent. Ces appels partent de votre hôte et ne passent pas par nos serveurs.",
     s3_title: "Authentification du fournisseur",
     s3_body:
-      "Vous ouvrez vous-même la session du fournisseur à l'intérieur du conteneur via la connexion CLI (codex login). JHT ne demande ni ne stocke jamais de clés API ; les jetons de session restent gérés par la CLI elle-même, toujours en local.",
+      "Si vous choisissez une clé API, jht setup vous la demande, la vérifie auprès du fournisseur et l'enregistre dans un fichier non chiffré, dans un volume du conteneur sur votre hôte, lisible uniquement par l'utilisateur qui exécute les agents. Si vous choisissez l'abonnement ChatGPT, vous vous connectez sur le site d'OpenAI et la session reste dans un fichier non chiffré du dossier ~/.jht de votre hôte. Le mot de passe de messagerie et les jetons Telegram, si vous les configurez, sont conservés non chiffrés dans des volumes séparés que le conteneur des agents ne voit pas. Toute personne ayant un accès administrateur à votre hôte peut lire ces fichiers. Les clés et les sessions ne nous sont pas envoyées.",
     s4_title: "Hôte d'exécution et synchronisation cloud facultative",
     s4_body:
-      "L'équipe s'exécute sur votre PC local ou sur un VPS que vous administrez. Séparément, la synchronisation cloud facultative peut copier les postes, le profil et les commandes via Supabase ; elle utilise uniquement les cookies techniques nécessaires à la connexion. Un compte cloud n'est pas un hôte d'exécution et désactiver la synchronisation n'arrête pas l'équipe locale.",
+      "L'équipe s'exécute sur votre PC local ou sur un VPS que vous administrez. Séparément, vous pouvez activer la synchronisation cloud facultative. Elle copie dans notre base de données, sur Supabase, les postes, les candidatures, le profil, les notes et les avis, les messages du chat, les commandes, l'état et la consommation de l'équipe, la version de JHT et le système de l'ordinateur ; et les CV quand vous les ouvrez depuis le site. Elle utilise uniquement les cookies techniques nécessaires à la connexion. Un compte cloud n'est pas un hôte d'exécution et désactiver la synchronisation n'arrête pas l'équipe locale.",
     s5_title: "Clics de téléchargement",
     s5_body:
       "Nous comptons les clics de téléchargement sous forme agrégée et anonyme, sans cookies ni identifiants. Nous conservons uniquement le total par heure, système d’exploitation et paramètres de campagne valides. Nous comptons de la même façon les visites venant des liens de campagne (/r, /t) : uniquement le total par heure et par canal.",
+    s10_title: "Statistiques du site",
+    s10_body:
+      "Le site ne charge Web Analytics et Speed Insights de Vercel que si vous appuyez sur « Accepter » dans le bandeau. Vercel reçoit la page visitée et celle d'où vous venez, l'heure, le pays, la région et la ville approximatifs, le système, le navigateur, le type d'appareil et les temps de chargement. Selon sa documentation, il n'utilise pas de cookies tiers : il reconnaît la visite grâce à un code dérivé de la requête, qu'il supprime après 24 heures. Si vous choisissez uniquement les cookies nécessaires, ou ne répondez pas, rien n'est chargé. Pour changer d'avis, effacez les données de ce site dans votre navigateur.",
     s6_title: "Open source",
     s6_body:
       "JHT est entièrement open source. Vous pouvez vérifier à tout moment ce que fait le code en examinant le dépôt sur GitHub.",
@@ -207,24 +225,27 @@ const T = {
   },
   pt: {
     title: "Política de Privacidade",
-    updated: "Última atualização: outubro de 2026",
+    updated: "Última atualização: dezembro de 2026",
     intro:
       "A Job Hunter Team (JHT) respeita a sua privacidade. Esta página explica como os seus dados são tratados.",
     s1_title: "Dados recolhidos",
     s1_body:
-      "O JHT é executado dentro de um contentor no host que escolher. Por predefinição, perfil, CV, candidaturas e preferências permanecem no espaço de trabalho da equipa; os dados selecionados só são copiados se ativar a sincronização cloud opcional.",
+      "O JHT é executado dentro de um contentor no host que escolher. O seu perfil, o seu CV, as suas candidaturas e as suas preferências ficam guardados aí, no espaço de trabalho da equipa. Saem de lá nos casos explicados abaixo: o texto enviado ao fornecedor de IA, as candidaturas que autoriza, os serviços que liga e a sincronização cloud, se a ativar.",
     s2_title: "Fornecedores de IA",
     s2_body:
-      "Os agentes funcionam numa CLI suportada, o Codex, que exige a sua própria subscrição ChatGPT ativa junto da OpenAI. Quando um agente trabalha, a CLI envia o pedido ao fornecedor e o texto passa pelos seus servidores: aplica-se a política de privacidade dele. O JHT não intermedeia essas chamadas.",
+      "Os agentes funcionam no programa Pi com o fornecedor que escolhe no setup: OpenAI ou Claude (Anthropic) com a sua própria chave de API, ou OpenAI com a sua própria subscrição ChatGPT. Quando um agente trabalha, o Pi envia ao fornecedor o texto necessário, incluindo o seu perfil, o seu CV e os anúncios, e as pesquisas web que o agente faz através do fornecedor: aplicam-se os termos e a política de privacidade do fornecedor. Essas chamadas partem do seu host e não passam pelos nossos servidores.",
     s3_title: "Autenticação do fornecedor",
     s3_body:
-      "A sessão do fornecedor é aberta por si próprio dentro do contentor através do início de sessão da CLI (codex login). O JHT nunca solicita nem armazena chaves de API; os tokens de sessão continuam a ser geridos pela própria CLI, sempre localmente.",
+      "Se escolher uma chave de API, o jht setup pede-a, verifica-a junto do fornecedor e guarda-a num ficheiro não cifrado, num volume do contentor no seu host, legível apenas pelo utilizador com que os agentes funcionam. Se escolher a subscrição ChatGPT, inicia sessão no site da OpenAI e a sessão fica num ficheiro não cifrado na pasta ~/.jht do seu host. A palavra-passe do correio e os tokens do Telegram, se os configurar, ficam não cifrados em volumes separados que o contentor dos agentes não vê. Quem tiver acesso de administrador ao seu host pode ler estes ficheiros. As chaves e as sessões não nos são enviadas.",
     s4_title: "Host de execução e sincronização cloud opcional",
     s4_body:
-      "A equipa é executada no seu PC local ou num VPS que administra. Separadamente, a sincronização cloud opcional pode copiar posições, perfil e comandos através do Supabase; utiliza apenas os cookies técnicos necessários para o início de sessão. Uma conta cloud não é um host de execução e desativar a sincronização não para a equipa local.",
+      "A equipa é executada no seu PC local ou num VPS que administra. Separadamente, pode ativar a sincronização cloud opcional. Copia para a nossa base de dados, no Supabase, posições, candidaturas, perfil, notas e avaliações, mensagens do chat, comandos, o estado e os consumos da equipa, a versão do JHT e o sistema do computador; e os CV quando os abre a partir do site. Utiliza apenas os cookies técnicos necessários para o início de sessão. Uma conta cloud não é um host de execução e desativar a sincronização não para a equipa local.",
     s5_title: "Cliques de download",
     s5_body:
       "Contamos os cliques de download de forma agregada e anónima, sem cookies nem identificadores. Conservamos apenas o total por hora, sistema operativo e parâmetros de campanha válidos. Contamos da mesma forma as visitas vindas dos links de campanha (/r, /t): apenas o total por hora e por canal.",
+    s10_title: "Estatísticas do site",
+    s10_body:
+      "Só se premir «Aceitar» no aviso é que o site carrega o Web Analytics e o Speed Insights da Vercel. A Vercel recebe a página que visita e aquela de onde vem, a hora, o país, a região e a cidade aproximados, o sistema, o navegador, o tipo de dispositivo e os tempos de carregamento. Segundo a sua documentação, não usa cookies de terceiros: reconhece a visita com um código derivado do pedido, que descarta ao fim de 24 horas. Se escolher apenas os cookies necessários, ou não responder, nada é carregado. Para mudar de ideias, apague os dados deste site no seu navegador.",
     s6_title: "Código aberto",
     s6_body:
       "O JHT é totalmente de código aberto. Pode verificar a qualquer momento o que o código faz examinando o repositório no GitHub.",
@@ -266,6 +287,7 @@ function PrivacyContent() {
     ["s3_title", "s3_body"],
     ["s4_title", "s4_body"],
     ["s5_title", "s5_body"],
+    ["s10_title", "s10_body"],
     ["s6_title", "s6_body"],
     ["s9_title", "s9_body"],
     ["s7_title", "s7_body"],
