@@ -4,6 +4,7 @@ import json
 import os
 import re
 from pathlib import Path
+import shlex
 import shutil
 import subprocess
 import sys
@@ -36,11 +37,12 @@ def world(tmp_path, monkeypatch):
     tmux.write_text('#!/bin/sh\ncase "$1" in\nlist-sessions) printf "SCOUT-1\\nANALISTA-1\\nSCORER-1\\n"; exit 0;;\nhas-session) exit 1;;\ndisplay-message) echo pi;;\nesac\nexit 0\n')
     tmux.chmod(0o755)
     wrapper = tools / 'python3'
-    wrapper.write_text('#!' + sys.executable + '\n' + '''import json,os,sys
+    wrapper.write_text('#!' + sys.executable + '\n' + '''import json,os,sys,time
 if any(x.endswith('host_vitals.py') for x in sys.argv[1:]):
  print('REACHED_DISK_GUARD');sys.exit(3)
 if any(x.endswith('agent_observer.py') for x in sys.argv[1:]):
- print(os.environ.get('SYNTHETIC_MODEL', '{"agents":[]}'));sys.exit(0)
+ early=time.time()<float(os.environ.get('SYNTHETIC_MODEL_FROM') or 0)
+ print('{"agents":[]}' if early else os.environ.get('SYNTHETIC_MODEL', '{"agents":[]}'));sys.exit(0)
 os.execv(sys.executable,[sys.executable,*sys.argv[1:]])
 ''')
     wrapper.chmod(0o755)
@@ -84,7 +86,8 @@ def test_two_dollars_left_with_empty_queues_release_the_full_quota(world):
     data['queues'] = {'analista': 0, 'scorer': 0}
     result = policy(data)
     assert result['allowed'] and result['reserve'] == pytest.approx(.1)
-    assert result['limit'] == pytest.approx(4.9)
+    assert result['limit'] == pytest.approx(5)  # nothing waits after the Scouts: the first in turn has the whole budget
+    assert policy(data, active=2)['limit'] == pytest.approx(4.9)  # the ones after it keep the call of each role downstream
 
 
 def test_fifty_cents_empty_queues_can_continue(world):
@@ -225,7 +228,7 @@ def test_existing_brake_accumulates_roles_once_and_preserves_old_fields(world,mo
     monkeypatch.setattr(cap,'_chain',lambda *a:{'analista':1,'scorer':1})
     spent=cap.spend(world['home'],now,start,split)
     assert reads==['usage','search']
-    assert spent['role_cost']==pytest.approx({'scout':.22,'analista':.1,'scorer':.05})
+    assert spent['role_cost']==pytest.approx({'assistente':1.95,'scout':.22,'analista':.1,'scorer':.05})  # each role from the start of the budget
     assert spent['role_last']['scout']==.2
     rate=dict(usd_per_min=.1,window_min=10,workers=3,workers_usd_per_min=.1)
     budget=dict(usd=5,duration=1800,starts=split)
@@ -316,13 +319,38 @@ def test_a_queue_the_brake_could_not_count_keeps_its_share_instead_of_stopping_t
     assert answer['allowed'] and 'retry' not in answer
 
 
-def test_no_first_run_on_record_is_not_a_burst_and_an_unreadable_one_still_waits(world):
+def test_no_first_run_on_record_or_one_that_cannot_be_read_is_not_a_burst(world):
     run = world['home'] / 'state/first-run.json'
-    run.unlink()
     code = 'const m=require(process.argv[1]);process.stdout.write(JSON.stringify([m.check("scout"),m.stage("stage")]));'
+    run.unlink()
     assert node(code) == [{'allowed': True}, {'allowed': True}]
     run.write_text('{')
-    assert node(code)[0] == {'allowed': False, 'retry': True, 'reason': 'snapshot-unavailable'}
+    assert node(code) == [{'allowed': True}, {'allowed': True}]
+
+
+@pytest.mark.parametrize('kind', ['absent', 'empty', 'link', 'oversized', 'not-an-object'])
+def test_a_configuration_that_cannot_be_read_holds_nobody(world, kind):
+    """Without this rule nobody was held there: a subscription, a team with no budget and the steady phase must not wait on it."""
+    config = world['home'] / 'jht.config.json'
+    text = config.read_text()
+    config.unlink()
+    if kind == 'empty':
+        config.write_text('')
+    elif kind == 'link':
+        real = world['temp'] / 'real-config.json'
+        real.write_text(text)
+        config.symlink_to(real)
+    elif kind == 'oversized':
+        config.write_text(json.dumps({**world['config'], 'pad': 'x' * (1 << 20)}))
+    elif kind == 'not-an-object':
+        config.write_text('[]')
+    (world['home'] / 'state/spend-now.json').unlink()
+    code = 'const m=require(process.argv[1]);process.stdout.write(JSON.stringify([m.check("scout"),m.check("analista"),m.stage("stage")]));'
+    assert node(code) == [{'allowed': True}] * 3
+    gate = '''(async()=>{const h={};require(process.argv[2])({on:(n,f)=>h[n]=f});let aborted=0;const start=Date.now();
+await h.before_provider_request({}, {abort:()=>aborted++});
+process.stdout.write(JSON.stringify({aborted,waited:Date.now()-start>400}));})().catch(e=>{console.error(e);process.exitCode=1;});'''
+    assert node(gate, GATE, timeout=5) == {'aborted': 0, 'waited': False}
 
 
 def test_an_error_inside_the_gate_never_breaks_the_request_of_the_agent(world):
@@ -353,3 +381,102 @@ def test_a_budget_check_that_gives_no_answer_is_not_recorded_as_a_decision_of_th
     assert result.returncode == 75, result.stderr
     assert 'burst-reserve' not in result.stderr
     assert recorded(world) == 'burst-accounting-unavailable'
+
+
+def in_turn(data, turn, role='scout', active=5):
+    return node('const fs=require("node:fs");process.stdout.write(JSON.stringify(require(process.argv[1]).decide(JSON.parse(fs.readFileSync(0,"utf8")),process.argv[2],+process.argv[3],1,{},+process.argv[4])));',
+                role, active, turn, data=data)
+
+
+def test_with_a_small_budget_the_first_scout_in_turn_passes_while_the_budget_covers_its_call(world):
+    """Five Scouts on half a dollar: answering each for all five, all of them waited from 0.15 $ on, with the money there."""
+    data = world['snapshot']['pipeline']
+    data.update(usd=.5, spent=.2, paid={}, queues={'analista': 0, 'scorer': 0})
+    assert [in_turn(data, turn)['allowed'] for turn in range(5)] == [True, False, False, False, False]
+    assert policy(data, active=5)['allowed'] is False  # a caller that gives no turn is the last one, as before
+    data['spent'] = .45
+    assert in_turn(data, 0)['allowed']
+    data['spent'] = .46
+    assert not in_turn(data, 0)['allowed']  # the budget no longer covers a call
+
+
+def test_work_waiting_downstream_still_holds_every_scout_at_the_reserve(world):
+    data = world['snapshot']['pipeline']
+    data.update(usd=5, spent=2.46, paid={}, queues={'analista': 2, 'scorer': 0})
+    assert [in_turn(data, turn)['allowed'] for turn in range(5)] == [False] * 5
+    data['spent'] = 2.45
+    assert in_turn(data, 0)['allowed'] and not in_turn(data, 1)['allowed']
+
+
+def test_an_analista_is_not_held_for_scores_nobody_can_give_yet(world):
+    """Positions to check, none to score: the share of the Scorer cannot be spent by the Scorer, so one Analista goes on."""
+    data = world['snapshot']['pipeline']
+    data.update(usd=5, spent=4, paid={'scorer': .2}, queues={'analista': 5, 'scorer': 0})
+    assert in_turn(data, 0, 'analista', 3)['allowed'] and not in_turn(data, 1, 'analista', 3)['allowed']
+    data['queues']['scorer'] = 2
+    assert not in_turn(data, 0, 'analista', 3)['allowed']
+
+
+def test_five_sessions_on_a_small_budget_one_has_the_turn_and_the_turn_moves(world):
+    """The real handlers of five Scouts: before, all five waited for good; now one sends at every reading, and not always the same."""
+    now = int(time.time())
+    world['config']['team']['budget']['usd'] = .5
+    d = world['snapshot']['pipeline']
+    d.update(usd=.5, spent=.2, paid={}, queues={'analista': 0, 'scorer': 0})
+    d['key'][0] = .5
+    tmux = world['tools'] / 'tmux'
+    tmux.write_text('#!/bin/sh\nprintf "SCOUT-1\\nSCOUT-2\\nSCOUT-3\\nSCOUT-4\\nSCOUT-5\\n"\n')
+    tmux.chmod(0o755)
+    code = '''(async()=>{const gate=require(process.argv[2]),sleep=ms=>new Promise(r=>setTimeout(r,ms)),passed=[];
+for(let i=1;i<=5;i++){process.env.JHT_AGENT_NAME='scout-'+i;const h={};gate({on:(n,f)=>h[n]=f});let aborted=0;
+const done=h.before_provider_request({}, {abort:()=>aborted++}).then(()=>'answered');
+const first=await Promise.race([done,sleep(700).then(()=>'waiting')]);
+if(first==='answered'&&!aborted)passed.push(i);h.session_shutdown();await done;}
+process.stdout.write(JSON.stringify(passed));})().catch(e=>{console.error(e);process.exitCode=1;});'''
+    seen = []
+    for at in (now - 70, now - 10):   # two readings of the brake, a minute apart
+        world['snapshot']['at'] = at
+        save(world)
+        seen.append(node(code, GATE, timeout=30))
+    assert [len(x) for x in seen] == [1, 1], seen
+    assert seen[0] != seen[1], seen
+
+
+def stage_block(world, wait=None, model_from=None):
+    """The end of the real launcher for a Scout of a dollar burst: the wait for the model, with the real stage check."""
+    source = (ROOT / '.launcher/start-agent.sh').read_text()
+    a = source.index('# Keep the existing Scout spawn lock until the model is observed')
+    b = source.index('_spawn_stage="complete"', a)
+    script = world['temp'] / 'stage-block.sh'
+    script.write_text('set -euo pipefail\njht_timeout() { shift; "$@"; }\n_role_refusal_unavailable() { :; }\n'
+                      '_burst_scout=1; SESSION=SCOUT-1; ROLE=scout\n'
+                      f'BURST_BUDGET={shlex.quote(str(MODULE))}\n'
+                      f'ROLE_REFUSALS_HELPER={shlex.quote(str(ROOT / "shared/skills/role_refusals.py"))}\n'
+                      + source[a:b] + 'echo STAGE_CONFIRMED\n')
+    seen = {'agents': [{'session': 'SCOUT-1', 'state': 'idle', 'identity': {'model': 'fixture'}}]}
+    env = dict(os.environ, SYNTHETIC_MODEL=json.dumps(seen))
+    if wait is not None:
+        env['JHT_SCOUT_STAGE_WAIT_SEC'] = str(wait)
+    if model_from is not None:
+        env['SYNTHETIC_MODEL_FROM'] = str(model_from)
+    return subprocess.run(['bash', str(script)], env=env, capture_output=True, text=True, timeout=90)
+
+
+def test_a_scout_whose_first_message_is_typed_after_ten_seconds_is_confirmed_and_the_next_waits_its_minute(world):
+    """The state of the model shows only after the first message, some ten seconds in: a shorter wait confirmed no start at all."""
+    d = world['snapshot']['pipeline']
+    d.update(spent=0, paid={}, queues={'analista': 0, 'scorer': 0})
+    save(world)
+    started = time.time()
+    result = stage_block(world, model_from=started + 11)
+    assert result.returncode == 0 and 'STAGE_CONFIRMED' in result.stdout, result.stderr
+    assert time.time() - started >= 10
+    assert (world['home'] / 'state/scout-last-start.json').exists()
+    following = launcher(world)
+    assert following.returncode == 75 and 'burst-stage' in following.stderr, following.stderr
+
+
+def test_a_scout_whose_model_never_shows_is_not_confirmed_and_does_not_take_the_stage(world):
+    result = stage_block(world, wait=2, model_from=time.time() + 3600)
+    assert result.returncode == 75 and 'not confirmed' in result.stderr, result.stderr
+    assert not (world['home'] / 'state/scout-last-start.json').exists()

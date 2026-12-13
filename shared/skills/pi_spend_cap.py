@@ -321,9 +321,7 @@ def spend(home, now_ts, budget_start=None, split_at=None):
                 out["first_worker"] = event["ts"]  # the events come oldest first
             role = (event.get("agent") or "?").split("-", 1)[0].lower()
             out["role_last"][role] = event["cost"]
-            work_start = split_at if split_at is not None else out["first_worker"]
-            if work_start is not None and event["ts"] >= work_start:
-                out["role_cost"][role] = out["role_cost"].get(role, 0.0) + event["cost"]
+            out["role_cost"][role] = out["role_cost"].get(role, 0.0) + event["cost"]   # from the start of the budget, like its spending
     for event in pi_sessions.search_events(home, since):  # the fee of a search call, which pi does not price
         if event["ts"] >= start:
             out["cost"] += event["cost"]
@@ -333,9 +331,7 @@ def spend(home, now_ts, budget_start=None, split_at=None):
             if event["ts"] >= recent_from:
                 out["recent_cost"] += event["cost"]
             role = (event.get("agent") or "?").split("-", 1)[0].lower()
-            work_start = split_at if split_at is not None else out["first_worker"]
-            if work_start is not None and event["ts"] >= work_start:
-                out["role_cost"][role] = out["role_cost"].get(role, 0.0) + event["cost"]
+            out["role_cost"][role] = out["role_cost"].get(role, 0.0) + event["cost"]   # from the start of the budget, like its spending
     split = split_at if split_at is not None else out["first_worker"]
     if split is not None:
         out["before_start"] = round(sum(cost for moment, cost in budget_events if moment < split), 6)

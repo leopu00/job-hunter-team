@@ -6,38 +6,38 @@ const { execFileSync } = require("node:child_process");
 const FALLBACK = 0.05,
   SHARE = 0.25,
   MAX_AGE = 120;
-function json(file) {
+function json(file, limit = 65536) {
   const fd = fs.openSync(
     file,
     fs.constants.O_RDONLY | fs.constants.O_NONBLOCK | fs.constants.O_NOFOLLOW,
   );
   try {
     const s = fs.fstatSync(fd);
-    if (!s.isFile() || s.nlink !== 1 || s.size > 65536)
+    if (!s.isFile() || s.nlink !== 1 || s.size > limit)
       throw Error("unreadable");
     return JSON.parse(fs.readFileSync(fd, "utf8"));
   } finally {
     fs.closeSync(fd);
   }
 }
+// The reserve is a rule of the burst of a budget in dollars. A home where that cannot be read (a configuration that is
+// missing, empty, a link or not an object; no first run on record) is not one: nobody is held there, as before this rule.
 function applies(home) {
-  const c = json(path.join(home, "jht.config.json")),
-    b = c.team?.budget;
-  if (
-    c.providers?.[c.active_provider]?.auth_method !== "api_key" ||
-    typeof b?.usd !== "number" ||
-    !(b.usd > 0)
-  )
-    return null;
-  let run;
-  // No first run on record is not a burst; a file that is there and cannot be read still waits.
   try {
-    run = json(path.join(home, "state/first-run.json"));
-  } catch (e) {
-    if (e.code === "ENOENT") return null;
-    throw e;
+    const c = json(path.join(home, "jht.config.json"), 1 << 20),
+      b = c.team?.budget;
+    if (
+      c.providers?.[c.active_provider]?.auth_method !== "api_key" ||
+      typeof b?.usd !== "number" ||
+      !(b.usd > 0)
+    )
+      return null;
+    return json(path.join(home, "state/first-run.json")).phase === "burst"
+      ? c
+      : null;
+  } catch (_) {
+    return null;
   }
-  return run.phase === "burst" ? c : null;
 }
 function key(c) {
   const b = c.team.budget;
@@ -48,7 +48,16 @@ function number(x) {
     throw Error("invalid number");
   return x;
 }
-function decide(d, role, active, calls, policy = {}) {
+// `turn` is the place of this session among those of its role (0 = the first): each one answers for itself and for the
+// sessions before it, so the room that is left is shared out instead of being refused to all of them at once.
+function decide(
+  d,
+  role,
+  active,
+  calls,
+  policy = {},
+  turn = Math.max(1, active) - 1,
+) {
   const usd = number(d.usd);
   const cost = (r) => Math.max(FALLBACK, number(d.last[r] ?? FALLBACK));
   // A queue the brake could not count is held as waiting work: the share stays reserved, and nobody waits on the count.
@@ -64,18 +73,30 @@ function decide(d, role, active, calls, policy = {}) {
       ? Math.max(0, usd * share - number(d.paid[r] ?? 0))
       : Math.min(cost(r), usd * 0.1);
   }
-  const margin = Math.max(1, active) * calls * cost(role),
-    limit = usd - reserve,
+  const sessions = Math.max(1, active),
+    each = calls * cost(role),
     spent = number(d.spent);
+  turn = Math.min(Math.max(0, turn), sessions - 1);
+  // Whoever is held needs a way out. The reserve is money for the work that waits after this role: with none waiting (nothing
+  // to check and nothing to score for a Scout, nothing to score for an Analista) holding every session would leave the money
+  // unspent and the whole chain still, so the first in turn is measured against the whole budget.
+  const after =
+    role === "scout"
+      ? waiting("analista") + waiting("scorer")
+      : waiting("scorer");
+  const margin = (turn + 1) * each,
+    limit = turn === 0 && after === 0 ? usd : usd - reserve;
   return {
     allowed: spent + margin <= limit + 1e-9,
-    near: spent + 2 * margin >= limit,
+    // near the line every session of the role still sends one call a reading, as if all of them were asking
+    near: spent + 2 * sessions * each >= limit,
     reason: "burst-reserve",
     spent,
     margin,
     reserve,
     limit,
     calls,
+    turn,
   };
 }
 function check(
@@ -101,11 +122,24 @@ function check(
       ["list-sessions", "-F", "#{session_name}"],
       { encoding: "utf8", timeout: 1000 },
     );
-    const n =
-      names.split("\n").filter((x) => x.toLowerCase().split("-")[0] === role)
-        .length + Number(spawn);
+    const same = names
+      .split("\n")
+      .map((x) => x.trim())
+      .filter((x) => x.toLowerCase().split("-")[0] === role)
+      .sort();
+    const n = same.length + Number(spawn);
+    const me = same.indexOf(
+      String(process.env.JHT_AGENT_NAME || "").toUpperCase(),
+    );
+    // A session that starts comes last. Among the live ones the turn moves on with the minutes of the brake's readings: nobody
+    // waits for good behind a session that is not asking.
+    const turn =
+      spawn || me < 0 ? n - 1 : (me + Math.floor(number(s.at) / 60)) % n;
     calls = s.at > ended ? 1 : calls;
-    return { ...decide(d, role, n, calls, c.team.burst_budget), at: s.at };
+    return {
+      ...decide(d, role, n, calls, c.team.burst_budget, turn),
+      at: s.at,
+    };
   } catch (_) {
     return { allowed: false, retry: true, reason: "snapshot-unavailable" };
   }

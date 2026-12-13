@@ -2299,13 +2299,19 @@ case "$ROLE" in
     fi ;;
 esac
 
-# Keep the existing Scout spawn lock until the model is observed, after kickoff.
+# Keep the existing Scout spawn lock until the model is observed, after kickoff. The first message is typed some ten seconds
+# after the session exists, and the state of the model is read from what the session writes then: a wait shorter than that
+# called every good start unconfirmed, and the pause between two Scouts never applied. The wait stays under the wait for the
+# spawn lock, so a second start that queues behind this one is not timed out by it.
 if [ "${_burst_scout:-0}" = 1 ]; then
   _model_ready=0
-  for _attempt in 1 2 3 4 5; do
+  case "${JHT_SCOUT_STAGE_WAIT_SEC:-}" in ''|*[!0-9]*) _stage_wait=40 ;; *) _stage_wait="$JHT_SCOUT_STAGE_WAIT_SEC" ;; esac
+  _stage_deadline=$(( $(date -u +%s) + _stage_wait ))
+  while :; do
     _observed="$(jht_timeout 4 node "$BURST_BUDGET" stage-ok "$SESSION" 9>&-)" || _observed=""
     if [[ "$_observed" = *'"ready":true'* ]]; then _model_ready=1; break; fi
-    sleep 1
+    [ "$(date -u +%s)" -lt "$_stage_deadline" ] || break
+    sleep 2
   done
   if [ "$_model_ready" = 0 ]; then
     _role_refusal_reason=model_not_ready

@@ -226,6 +226,14 @@ def _stopped_by_the_person() -> bool:
         return True
 
 
+def _session_exists(session: str) -> bool:
+    try:
+        return subprocess.run(["tmux", "has-session", "-t", "=" + session], capture_output=True, text=True, timeout=15,
+                              check=False, stdin=subprocess.DEVNULL).returncode == 0
+    except (OSError, subprocess.SubprocessError):
+        return False
+
+
 def _close_started(session: str) -> bool:
     """A worker started across the stop: closed, and the roster says `stopped` by the user, as `jht team stop` would have written."""
     try:
@@ -277,8 +285,10 @@ def _spawn(roles: list[str], state: dict) -> list[dict]:
                 row["tail"] = (result.stderr or result.stdout)[-200:]
         except (OSError, subprocess.SubprocessError) as exc:
             row = {"role": role, "number": number, "ok": False, "why": type(exc).__name__}
-        if row["ok"] and _stopped_by_the_person():
-            row["closed_by_stop"] = _close_started(f"{role.upper()}-{number}")
+        # a start the launcher could not confirm (75) can have left its session all the same: the stop of the person closes it too
+        session = f"{role.upper()}-{number}"
+        if (row["ok"] or (row.get("rc") == 75 and _session_exists(session))) and _stopped_by_the_person():
+            row["closed_by_stop"] = _close_started(session)
         done.append(row)
         _log(row)
     return done
