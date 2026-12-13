@@ -97,6 +97,8 @@ exit 9
         assert '--pull=never' in launch and '--publish 127.0.0.1:1455:1455' in launch
         assert '--entrypoint node sha256:synthetic-core-image' in launch
         assert '--volume' not in launch and '--mount' not in launch
+        # the fake engine is named podman in the «unknown» case: only Podman knows the option, and needs it
+        assert ('size=1m,notmpcopyup ' in launch) == (cleanup == 'unknown') and '--tmpfs /tmp:rw,noexec,nosuid,size=1m' in launch
         expected = 'paste' if busy or dead else 'browser'
         assert (tmp_path / 'mode').read_text().endswith(' ' + expected)
         assert (tmp_path / 'opened').read_text().splitlines() == [URL], 'each URL type opens at most once'

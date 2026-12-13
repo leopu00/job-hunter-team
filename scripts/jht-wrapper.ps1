@@ -8186,7 +8186,10 @@ function Start-SubscriptionLoginBridge {
           if ($language -cnotmatch '^(en|it|hu|de|es|fr|pt)\z') { $language = 'en' }
           $image = ((& $Engine inspect $Team --format '{{.Image}}' 2>$null) -join '').Trim()
           if ($LASTEXITCODE -eq 0 -and $image) {
-            & $Engine run -d --rm --pull=never -e "JHT_LANG=$language" --name $Relay --publish '127.0.0.1:1455:1455' --read-only --tmpfs '/tmp:rw,noexec,nosuid,size=1m' --cap-drop ALL --security-opt no-new-privileges --log-driver none --user '1001:1001' --entrypoint node $image $Helper --relay 2>$null | Out-Null
+            # Podman copies what the image has in /tmp into the new one, which is too small for it: the relay died at its start.
+            $scratch = '/tmp:rw,noexec,nosuid,size=1m'
+            if ($Runtime -ceq 'podman') { $scratch += ',notmpcopyup' }
+            & $Engine run -d --rm --pull=never -e "JHT_LANG=$language" --name $Relay --publish '127.0.0.1:1455:1455' --read-only --tmpfs $scratch --cap-drop ALL --security-opt no-new-privileges --log-driver none --user '1001:1001' --entrypoint node $image $Helper --relay 2>$null | Out-Null
             if ($LASTEXITCODE -eq 0) {
               foreach ($attempt in 1..5) {
                 & $Engine exec $Relay node $Helper --health 2>$null | Out-Null
