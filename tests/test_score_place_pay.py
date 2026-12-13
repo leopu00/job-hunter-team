@@ -38,9 +38,11 @@ def test_the_edge_of_the_radius(radius, far):
     assert (points == spp.DISTANCE_POINTS) is far
 
 
-def test_without_coordinates_another_country_is_beyond_a_commuting_radius():
+def test_without_coordinates_another_country_is_not_verified_not_beyond_the_radius():
+    # a border does not say how far an office is (a town across it can be minutes away): no distance measured, no -25 (F-02)
     points, lines = spp.assess(dict(FAR, office_lat=None, office_lon=None), dict(HOME, residence={"place": "Valencia, Spain"}))
-    assert points == spp.DISTANCE_POINTS + spp.SALARY_POINTS and "in SE, the residence is in ES" in lines[0]
+    assert points == spp.UNVERIFIED_POINTS + spp.SALARY_POINTS
+    assert lines[0].startswith("DISTANCE not verified -10: an office in SE with no coordinates")
 
 
 @pytest.mark.parametrize("profile, missing", [
