@@ -31,9 +31,9 @@ function doctor(sessions, { profileReady }) {
   mkdirSync(bin);
   mkdirSync(join(home, 'profile'), { recursive: true });
   if (profileReady) writeFileSync(join(home, 'profile', 'ready.flag'), '');
-  writeFileSync(join(bin, 'tmux'), `#!/bin/sh\n[ "$1" = list-sessions ] && printf '%s\\n' ${sessions.join(' ')}\nexit 0\n`);
+  writeFileSync(join(bin, 'tmux'), `#!/bin/sh\n[ "$1" = -V ] && echo 'tmux 3.4'\n[ "$1" = list-sessions ] && printf '%s\\n' ${sessions.join(' ')}\nexit 0\n`);
   chmodSync(join(bin, 'tmux'), 0o755);
-  const r = spawnSync(process.execPath, [resolve(import.meta.dirname, '../bin/jht.js'), 'doctor'], {
+  const r = spawnSync(process.execPath, [resolve(import.meta.dirname, '../bin/jht.js'), 'doctor', '--all'], {
     encoding: 'utf8', timeout: 60_000,
     env: { PATH: `${bin}:${dirname(process.execPath)}:/usr/bin:/bin`, HOME: root, JHT_HOME: home, NO_COLOR: '1', LANG: 'en_US.UTF-8' },
   });

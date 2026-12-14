@@ -133,8 +133,8 @@ def test_an_answer_from_before_the_setup_changed_the_service_is_no_verdict_on_th
     os.utime(config, (NOW - 60, NOW - 60))
     assert provider_credit.exhausted(tmp_path, NOW) is None
     # the new service refuses too, after the setup: that answer is newer and counts
-    session(tmp_path, "assistente", [error_row(stamp(-120), "zai", ZAI_1113), error_row(stamp(-20), "anthropic", "402 credit balance is too low")])
-    assert provider_credit.exhausted(tmp_path, NOW) is None, "the words of Anthropic are not one of the signs: unchanged"
+    session(tmp_path, "assistente", [error_row(stamp(-120), "zai", ZAI_1113), error_row(stamp(-20), "anthropic", "400 Your credit balance is too low to access the Anthropic API")])
+    assert provider_credit.exhausted(tmp_path, NOW)["provider"] == "anthropic"
     session(tmp_path, "assistente", [error_row(stamp(-120), "zai", ZAI_1113), error_row(stamp(-20), "zai", ZAI_1113)])
     assert provider_credit.exhausted(tmp_path, NOW)["provider"] == "zai"
 
