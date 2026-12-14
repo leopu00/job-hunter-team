@@ -229,7 +229,8 @@ test('a sign-in left with «no» to trying again puts the configuration of befor
 test('a limit a day that is paced keeps its pace beside the limit of tokens per hour', () => {
   const box = sandbox();
   const script = `const { assembleAndSaveConfig } = await import(${JSON.stringify(join(cli, 'wizard/setup-steps.js'))});
-const save = (extra) => assembleAndSaveConfig({}, { providerChoice: 'claude', authMethod: 'api_key', model: 'm', harness: 'pi', baseProviders: {}, ...extra });
+const save = (extra) => assembleAndSaveConfig({}, { providerChoice: 'claude', authMethod: 'api_key', apiKey: { type: 'ref', source: 'file', path: ${JSON.stringify(keyPath(box, 'claude'))} },
+  model: 'm', harness: 'pi', baseProviders: {}, ...extra });
 const previous = { active_provider: 'claude', no_quota_cap: { usd: 3, tokens_per_hour: 400000 } };
 const caps = [];
 for (const extra of [{ dailyUsd: 7, dailyPace: true, previous }, { dailyUsd: 7, dailyPace: true }, { previous }]) caps.push((await save(extra)).no_quota_cap);
