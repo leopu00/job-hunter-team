@@ -38,7 +38,7 @@ choosing.
 
 | | Local PC | Dedicated PC on the LAN | VPS |
 |---|---|---|---|
-| **Current product path** | Linux (Podman), from the CLI; no new installation on a Mac or on Windows in 0.4.0 | Existing SSH transport; advanced topology, not separately validated as a guided path | Supported remote runtime on every desktop platform |
+| **Current product path** | Linux (Podman), from the CLI; no new installation on a Mac or on Windows in 0.4.0 | Existing SSH transport; advanced topology, not separately validated as a guided path | Linux server, from the CLI over SSH |
 | **Where the team runs** | Your everyday computer | A Linux computer you own or control | A Linux virtual server from an infrastructure provider |
 | **How the desktop reaches it** | The `jht` command of the local runtime | SSH over your network | SSH over the internet |
 | **Must your everyday PC stay on?** | Yes | No; only while you use the desktop | No; only while you use the desktop |

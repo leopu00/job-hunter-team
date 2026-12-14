@@ -121,6 +121,6 @@ export const de: Record<string, string> = {
   home_pricing_kicker: "Preise",
   home_pricing_title: "Open Source. Die Plattform ist kostenlos.",
   home_pricing_body:
-    "Job Hunter Team ist kostenlos. Die einzigen Kosten sind das Abonnement des KI-Anbieters, den du wählst — ab etwa 40 € pro Monat — oder nichts, wenn du eines Tages lokale Modelle verwendest und nur den Strom bezahlst.",
+    "Job Hunter Team ist kostenlos. Die einzigen Kosten sind der KI-Anbieter, den du wählst: ein API-Key mit Abrechnung nach Nutzung oder ein ChatGPT-Abo.",
   home_pricing_cta: "Sieh die Kosten →",
 };

@@ -149,6 +149,7 @@ The desktop app is not in 0.4.0. What was not tried for this release is listed b
   - replacing a working API key with another one;
   - the ChatGPT sign-in on a Linux computer with its own screen. It finished by itself once, on an earlier build, and pasting the
     address of the last page was never tried with a real account;
+  - signing in to LinkedIn with a real account: the window opens, and no sign-in was ever done in it;
   - Telegram with a real bot, and so giving your yes to an application there;
   - the move of a real 0.3.x team to 0.4.0 on Linux.
 - **Sending was not tried on real websites for this release.** No application form was sent on a real website while testing this release.

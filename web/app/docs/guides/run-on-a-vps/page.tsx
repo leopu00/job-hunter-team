@@ -67,7 +67,7 @@ const T: Record<
       "(4 GB RAM / 2 vCPU / 80 GB SSD, ~€9.75/mo). Any provider with a 4 GB-RAM Ubuntu 24.04 box will do.",
     shortTitle: "⚡ The whole thing, in short",
     shortBody:
-      "From provisioning to the first scored jobs is about 15–30 minutes, mostly SSH-key setup. The full sequence, first on the server as root:",
+      "The full sequence, first on the server as root:",
     shortAsUser: "Then as the new user:",
     stepByStep: "🪜 Step by step",
     step1Title: "1. Provision the server",
@@ -116,7 +116,7 @@ const T: Record<
       "(4 GB RAM / 2 vCPU / 80 GB SSD, ~€9,75/mese). Va bene qualsiasi provider con una macchina Ubuntu 24.04 da 4 GB di RAM.",
     shortTitle: "⚡ Tutto, in breve",
     shortBody:
-      "Dal provisioning ai primi annunci con punteggio passano circa 15–30 minuti, per lo più la configurazione della chiave SSH. La sequenza completa, prima sul server come root:",
+      "La sequenza completa, prima sul server come root:",
     shortAsUser: "Poi con il nuovo utente:",
     stepByStep: "🪜 Passo dopo passo",
     step1Title: "1. Crea il server",
@@ -167,7 +167,7 @@ const T: Record<
       "(4 GB RAM / 2 vCPU / 80 GB SSD, ~€9,75/mes). Sirve cualquier proveedor con una máquina Ubuntu 24.04 de 4 GB de RAM.",
     shortTitle: "⚡ Todo, en resumen",
     shortBody:
-      "Desde el aprovisionamiento hasta los primeros empleos puntuados pasan unos 15–30 minutos, sobre todo la configuración de la clave SSH. La secuencia completa, primero en el servidor como root:",
+      "La secuencia completa, primero en el servidor como root:",
     shortAsUser: "Después, con el nuevo usuario:",
     stepByStep: "🪜 Paso a paso",
     step1Title: "1. Aprovisiona el servidor",
@@ -212,13 +212,13 @@ const T: Record<
       "Un petit serveur cloud pour que l'équipe travaille pendant que vous dormez",
     intro:
       "Le PC local est le moyen complet le plus simple de commencer. Choisissez un VPS si vous voulez que l'équipe continue lorsque ce PC est éteint : il coûte environ 6–10 €/mois en plus du fournisseur d'IA, et vous administrez le serveur, l'accès SSH, Podman, le réseau et le stockage.",
-    validatedLabel: "Taille de référence:",
+    validatedLabel: "Taille de référence :",
     validatedBody1: "un Hetzner",
     validatedBody2:
       "(4 Go RAM / 2 vCPU / 80 Go SSD, ~9,75 €/mois). N'importe quel fournisseur avec une machine Ubuntu 24.04 de 4 Go de RAM convient.",
     shortTitle: "⚡ Le tout, en bref",
     shortBody:
-      "Du provisionnement aux premières offres notées, il faut environ 15–30 minutes, surtout la configuration de la clé SSH. La séquence complète, d'abord sur le serveur en root :",
+      "La séquence complète, d'abord sur le serveur en root :",
     shortAsUser: "Puis avec le nouvel utilisateur :",
     stepByStep: "🪜 Étape par étape",
     step1Title: "1. Provisionnez le serveur",
@@ -270,7 +270,7 @@ const T: Record<
       "(4 GB RAM / 2 vCPU / 80 GB SSD, ~9,75 €/Monat). Jeder Anbieter mit einer Ubuntu-24.04-Maschine mit 4 GB RAM ist geeignet.",
     shortTitle: "⚡ Das Ganze, in Kürze",
     shortBody:
-      "Vom Bereitstellen bis zu den ersten bewerteten Jobs sind es etwa 15–30 Minuten, größtenteils das Einrichten des SSH-Schlüssels. Die vollständige Abfolge, zuerst auf dem Server als root:",
+      "Die vollständige Abfolge, zuerst auf dem Server als root:",
     shortAsUser: "Dann als der neue Benutzer:",
     stepByStep: "🪜 Schritt für Schritt",
     step1Title: "1. Server bereitstellen",
@@ -322,7 +322,7 @@ const T: Record<
       "(4 GB RAM / 2 vCPU / 80 GB SSD, ~havi €9,75). Bármelyik szolgáltató megfelel, amelynek van 4 GB RAM-os Ubuntu 24.04 gépe.",
     shortTitle: "⚡ Az egész, röviden",
     shortBody:
-      "A kiépítéstől az első pontozott állásokig körülbelül 15–30 perc, főként az SSH-kulcs beállítása. A teljes sorozat, először a szerveren rootként:",
+      "A teljes sorozat, először a szerveren rootként:",
     shortAsUser: "Ezután az új felhasználóval:",
     stepByStep: "🪜 Lépésről lépésre",
     step1Title: "1. Hozd létre a szervert",
@@ -373,7 +373,7 @@ const T: Record<
       "(4 GB RAM / 2 vCPU / 80 GB SSD, ~€9,75/mês). Serve qualquer fornecedor com uma máquina Ubuntu 24.04 de 4 GB de RAM.",
     shortTitle: "⚡ Tudo, em resumo",
     shortBody:
-      "Do provisionamento às primeiras vagas pontuadas são cerca de 15–30 minutos, sobretudo a configuração da chave SSH. A sequência completa, primeiro no servidor como root:",
+      "A sequência completa, primeiro no servidor como root:",
     shortAsUser: "Depois, com o novo utilizador:",
     stepByStep: "🪜 Passo a passo",
     step1Title: "1. Provisiona o servidor",

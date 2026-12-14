@@ -47,7 +47,7 @@ So `https://jobhunterteam.ai/install.sh` is served straight from
 
 **Implication** — the endpoint reflects the commit deployed by Vercel, while
 the installer's default source branch for downloaded runtime files is
-`master`. Tagging a release does not change what curl returns; deploying
+`production`. Tagging a release does not change what curl returns; deploying
 does. If we ever want curl to pin to
 the latest tagged release, this is where we'd change strategy (rewrite
 to `raw.githubusercontent.com/leopu00/job-hunter-team/<tag>/scripts/install.sh`,
@@ -84,7 +84,7 @@ The script is `set -euo pipefail`, idempotent, and prints a step counter
 | `JHT_REPO_URL` | `https://github.com/leopu00/job-hunter-team.git` | Repo cloned in native mode |
 | `JHT_BRANCH` | `production` | Stable release branch checked out in native mode + raw download base in container mode |
 | `JHT_INSTALL_DIR` | `$HOME/.jht/src` | Where the repo lands in native mode |
-| `JHT_RUNTIME_DIR` | `$HOME/.jht/runtime` | Where `docker-compose.yml` lands in container mode |
+| `JHT_RUNTIME_DIR` | `$HOME/.local/share/job-hunter-team/host-runtime` on Linux | Where `docker-compose.yml` lands in container mode |
 | `JHT_BIN_DIR` | `$HOME/.local/bin` | Where the `jht` wrapper / symlink lands |
 | `JHT_IMAGE` | `ghcr.io/leopu00/jht@sha256:1015e0ef3703553dd59f2d067591ee92e6b86e8136545db13a4a37ed67905261` | Content-addressed container image referenced by the compose |
 | `JHT_RAW_BASE` | `https://raw.githubusercontent.com/leopu00/job-hunter-team/$JHT_BRANCH` | Base URL for the runtime file downloads |
@@ -188,7 +188,7 @@ The script is `set -euo pipefail`, idempotent, and prints a step counter
 | `~/.jht/` (host) → `/jht_home` (container) | Config, `jobs.db`, agents, credentials |
 | `~/Documents/Job Hunter Team/` (host) → `/jht_user` (container) | CVs, generated outputs |
 | `$JHT_BIN_DIR/jht` (default `~/.local/bin/jht`) | The wrapper (Docker) or symlink (native) |
-| `$JHT_RUNTIME_DIR/docker-compose.yml` (default `~/.jht/runtime/`, Docker only) | The compose file the wrapper drives |
+| `$JHT_RUNTIME_DIR/docker-compose.yml` (default `~/.local/share/job-hunter-team/host-runtime/` on Linux, container mode only) | The compose file the wrapper drives |
 | `$JHT_RUNTIME_DIR/host-setup.sh` (container path, macOS and Linux) | Host-type, locale, timezone and VPS preflight helper |
 | `~/.jht/host.env` | Values read by the wrapper and passed into the container |
 | `$JHT_INSTALL_DIR` (default `~/.jht/src`, native only) | The cloned repo |

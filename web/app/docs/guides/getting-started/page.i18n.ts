@@ -59,7 +59,7 @@ export type Dict = {
 export const T: Record<Locale, Dict> = {
   en: {
     title: "Getting Started",
-    tagline: "From zero to a running team in about 10 minutes",
+    tagline: "From zero to a running team",
     headerBody:
       "Job Hunter Team is a team of AI agents that hunt, vet, score and tailor job applications for you, around the clock. This page gets it running.",
     fastestLabel: "The fastest path:",
@@ -118,7 +118,7 @@ export const T: Record<Locale, Dict> = {
   },
   it: {
     title: "Per iniziare",
-    tagline: "Da zero a un team operativo in circa 10 minuti",
+    tagline: "Da zero a un team operativo",
     headerBody:
       "Job Hunter Team è una squadra di agenti AI che cercano, valutano, assegnano un punteggio e personalizzano le candidature per te, 24 ore su 24. Questa pagina lo mette in funzione.",
     fastestLabel: "Il percorso più veloce:",
@@ -178,7 +178,7 @@ export const T: Record<Locale, Dict> = {
   },
   es: {
     title: "Primeros pasos",
-    tagline: "De cero a un equipo en marcha en unos 10 minutos",
+    tagline: "De cero a un equipo en marcha",
     headerBody:
       "Job Hunter Team es un equipo de agentes de IA que buscan, evalúan, puntúan y adaptan tus candidaturas por ti, las 24 horas del día. Esta página lo pone en marcha.",
     fastestLabel: "La vía más rápida:",
@@ -238,7 +238,7 @@ export const T: Record<Locale, Dict> = {
   },
   fr: {
     title: "Pour commencer",
-    tagline: "De zéro à une équipe opérationnelle en environ 10 minutes",
+    tagline: "De zéro à une équipe en marche",
     headerBody:
       "Job Hunter Team est une équipe d'agents IA qui recherchent, évaluent, notent et personnalisent vos candidatures pour vous, 24 heures sur 24. Cette page la met en marche.",
     fastestLabel: "La voie la plus rapide :",
@@ -299,7 +299,7 @@ export const T: Record<Locale, Dict> = {
   },
   de: {
     title: "Erste Schritte",
-    tagline: "In etwa 10 Minuten von null zu einem laufenden Team",
+    tagline: "Von null zu einem laufenden Team",
     headerBody:
       "Job Hunter Team ist ein Team aus KI-Agenten, die rund um die Uhr für dich Stellen suchen, prüfen, bewerten und Bewerbungen anpassen. Diese Seite bringt es zum Laufen.",
     fastestLabel: "Der schnellste Weg:",
@@ -349,7 +349,7 @@ export const T: Record<Locale, Dict> = {
     fr2A: "Füttere es mit deinen Job-Benachrichtigungen (optional, aber empfohlen) — siehe ",
     emailForwarding: "E-Mail-Weiterleitung",
     fr3A: "Starte das Team: jht team start.",
-    fr3B: " Der Kapitän verteilt Scout → Analyst → Scorer; Schreiber und Kritiker arbeiten nur an den Stellen, für die du einen Lebenslauf anforderst. Die Wache beobachtet den Verbrauch.",
+    fr3B: " Der Kapitän verteilt Scout → Analyst → Scorer; Schreiber und Kritiker arbeiten nur an den Stellen, für die du einen Lebenslauf anforderst. Der Wächter beobachtet den Verbrauch.",
     fr4A: "Prüfe die Ergebnisse",
     dashboardLink: "Dashboard",
     fr4B: ". Du entscheidest, was gesendet wird: JHT sendet ein Formular nur für eine Stelle ab, die du freigegeben hast.",
@@ -360,7 +360,7 @@ export const T: Record<Locale, Dict> = {
   },
   hu: {
     title: "Első lépések",
-    tagline: "A semmiből működő csapatig nagyjából 10 perc alatt",
+    tagline: "A nulláról egy működő csapatig",
     headerBody:
       "A Job Hunter Team mesterséges intelligencia ügynökök csapata, amely a nap 24 órájában keres, megvizsgál, pontoz és személyre szab álláspályázatokat helyetted. Ez az oldal beindítja.",
     fastestLabel: "A leggyorsabb út:",
@@ -421,7 +421,7 @@ export const T: Record<Locale, Dict> = {
   },
   pt: {
     title: "Primeiros passos",
-    tagline: "Do zero a uma equipa em funcionamento em cerca de 10 minutos",
+    tagline: "De zero a uma equipa a funcionar",
     headerBody:
       "O Job Hunter Team é uma equipa de agentes de IA que procuram, avaliam, pontuam e adaptam candidaturas por ti, 24 horas por dia. Esta página coloca tudo a funcionar.",
     fastestLabel: "O caminho mais rápido:",

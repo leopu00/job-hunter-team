@@ -103,37 +103,37 @@ const DOCS_I18N: Record<string, Record<DocLocale, DocText>> = {
     it: {
       title: "Per iniziare",
       description:
-        "Come installare, la prima esecuzione e il team in 10 minuti.",
+        "Come installare, la prima esecuzione e il team.",
     },
     en: {
       title: "Getting Started",
       description:
-        "How to install, your first run, and the team in 10 minutes.",
+        "How to install, your first run, and the team.",
     },
     es: {
       title: "Primeros pasos",
       description:
-        "Cómo instalar, tu primera ejecución y el equipo en 10 minutos.",
+        "Cómo instalar, tu primera ejecución y el equipo.",
     },
     fr: {
       title: "Pour commencer",
       description:
-        "Comment installer, votre première exécution et l'équipe en 10 minutes.",
+        "Comment installer, votre première exécution et l'équipe.",
     },
     de: {
       title: "Erste Schritte",
       description:
-        "Wie du installierst, dein erster Lauf und das Team in 10 Minuten.",
+        "Wie du installierst, dein erster Lauf und das Team.",
     },
     hu: {
       title: "Első lépések",
       description:
-        "Hogyan telepíts, az első futtatás és a csapat 10 perc alatt.",
+        "Hogyan telepíts, az első futtatás és a csapat.",
     },
     pt: {
       title: "Primeiros passos",
       description:
-        "Como instalar, a tua primeira execução e a equipa em 10 minutos.",
+        "Como instalar, a tua primeira execução e a equipa.",
     },
   },
   "/docs/guides/connect-ai-provider": {

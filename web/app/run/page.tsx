@@ -173,14 +173,11 @@ const PAGE = {
     subtitle:
       "Il team lavora per te giorno e notte, perciò ha bisogno di un computer sempre acceso: il tuo, uno dedicato, oppure un server in cloud.",
     setupNote:
-      "Tutto parte dall'app desktop: è da lì che configuri e comandi il team. La installi su un computer a portata di mano e da lì gestisci tutto, che la squadra giri su quella stessa macchina o su una VPS remota.",
+      "Tutto parte dal terminale: con il comando jht configuri e comandi il team, sul computer su cui gira. Se gira su una VPS remota, ci entri via SSH.",
     setupGuideLink: "Inizia la configurazione →",
     ctrlTitle: "Come la controlli",
     ctrlIntro:
-      "Non sei legato a un solo strumento: gestisci la squadra dall'app desktop, dal terminale, o da entrambi insieme, con lo stesso runtime e le stesse funzioni. E se fai il login e sincronizzi i dati sul cloud, la ritrovi anche dal web: apri la dashboard e la consulti dal telefono o da qualsiasi browser, senza dover restare al computer su cui gira.",
-    ctrlDesktopLabel: "App desktop",
-    ctrlDesktopBody:
-      "Il telecomando con interfaccia grafica: prepara il runtime dei container (Podman), avvia e ferma il team, ne mostra lo stato in tempo reale e collega anche una VPS.",
+      "Nella 0.4.0 gestisci la squadra dal terminale. E se fai il login e sincronizzi i dati sul cloud, la ritrovi anche dal web: apri la dashboard e la consulti dal telefono o da qualsiasi browser, senza dover restare al computer su cui gira.",
     ctrlTerminalLabel: "Terminale (CLI / TUI)",
     ctrlTerminalBody:
       "Le stesse funzioni dalla riga di comando. Puoi anche affidarle al tuo assistente AI personale, come Claude Code o OpenClaw.",
@@ -197,14 +194,11 @@ const PAGE = {
     subtitle:
       "The team works for you day and night, so it needs a computer that's always on: yours, a dedicated one, or a cloud server.",
     setupNote:
-      "It all starts from the desktop app: that's where you configure and command the team. You install it on a computer within reach and manage everything from there, whether the team runs on that same machine or on a remote VPS.",
+      "It all starts from the terminal: with the jht command you configure and command the team, on the computer it runs on. If it runs on a remote VPS, you sign in there over SSH.",
     setupGuideLink: "Get started →",
     ctrlTitle: "How you control it",
     ctrlIntro:
-      "You're not tied to one tool: manage the team from the desktop app, the terminal, or both together — same runtime, same features. And if you log in and sync your data to the cloud, you'll find it on the web too: open the dashboard and check it from your phone or any browser, without staying at the computer it runs on.",
-    ctrlDesktopLabel: "Desktop app",
-    ctrlDesktopBody:
-      "The graphical remote control: it sets up the container runtime (Podman), starts and stops the team, shows its status in real time, and connects to a VPS too.",
+      "In 0.4.0 you manage the team from the terminal. And if you log in and sync your data to the cloud, you'll find it on the web too: open the dashboard and check it from your phone or any browser, without staying at the computer it runs on.",
     ctrlTerminalLabel: "Terminal (CLI / TUI)",
     ctrlTerminalBody:
       "The same features from the command line. You can also hand them to your personal AI assistant, like Claude Code or OpenClaw.",
@@ -221,14 +215,11 @@ const PAGE = {
     subtitle:
       "El equipo trabaja para ti día y noche, por eso necesita un ordenador siempre encendido: el tuyo, uno dedicado, o un servidor en la nube.",
     setupNote:
-      "Todo parte de la app de escritorio: desde ahí configuras y comandas el equipo. La instalas en un ordenador a mano y desde ahí gestionas todo, tanto si el equipo corre en esa misma máquina como en una VPS remota.",
+      "Todo parte del terminal: con el comando jht configuras y comandas el equipo, en el ordenador donde corre. Si corre en una VPS remota, entras por SSH.",
     setupGuideLink: "Primeros pasos →",
     ctrlTitle: "Cómo lo controlas",
     ctrlIntro:
-      "No estás atado a una sola herramienta: gestionas el equipo desde la app de escritorio, el terminal, o ambos a la vez, con el mismo runtime y las mismas funciones. Y si inicias sesión y sincronizas los datos en la nube, lo tienes también en la web: abres la dashboard y la consultas desde el móvil o cualquier navegador, sin tener que quedarte en el ordenador donde corre.",
-    ctrlDesktopLabel: "App de escritorio",
-    ctrlDesktopBody:
-      "El mando a distancia con interfaz gráfica: prepara el entorno de contenedores (Podman), inicia y detiene el equipo, muestra su estado en tiempo real y también conecta una VPS.",
+      "En la 0.4.0 gestionas el equipo desde el terminal. Y si inicias sesión y sincronizas los datos en la nube, lo tienes también en la web: abres la dashboard y la consultas desde el móvil o cualquier navegador, sin tener que quedarte en el ordenador donde corre.",
     ctrlTerminalLabel: "Terminal (CLI / TUI)",
     ctrlTerminalBody:
       "Las mismas funciones desde la línea de comandos. También puedes confiárselas a tu asistente de IA personal, como Claude Code u OpenClaw.",
@@ -245,14 +236,11 @@ const PAGE = {
     subtitle:
       "L'équipe travaille pour vous jour et nuit, elle a donc besoin d'un ordinateur toujours allumé : le vôtre, un dédié, ou un serveur dans le cloud.",
     setupNote:
-      "Tout part de l'app de bureau : c'est là que vous configurez et pilotez l'équipe. Vous l'installez sur un ordinateur à portée de main et gérez tout depuis là, que l'équipe tourne sur cette même machine ou sur un VPS distant.",
+      "Tout part du terminal : avec la commande jht vous configurez et pilotez l'équipe, sur l'ordinateur où elle tourne. Si elle tourne sur un VPS distant, vous vous y connectez en SSH.",
     setupGuideLink: "Bien démarrer →",
     ctrlTitle: "Comment vous le contrôlez",
     ctrlIntro:
-      "Vous n'êtes lié à aucun outil unique : vous gérez l'équipe depuis l'app de bureau, le terminal, ou les deux ensemble, avec le même runtime et les mêmes fonctions. Et si vous vous connectez et synchronisez vos données dans le cloud, vous la retrouvez aussi sur le web : ouvrez la dashboard et consultez-la depuis votre téléphone ou n'importe quel navigateur, sans rester à l'ordinateur où elle tourne.",
-    ctrlDesktopLabel: "App de bureau",
-    ctrlDesktopBody:
-      "La télécommande à interface graphique : elle prépare l'environnement de conteneurs (Podman), démarre et arrête l'équipe, affiche son état en temps réel et connecte aussi un VPS.",
+      "Dans la 0.4.0, vous gérez l'équipe depuis le terminal. Et si vous vous connectez et synchronisez vos données dans le cloud, vous la retrouvez aussi sur le web : ouvrez la dashboard et consultez-la depuis votre téléphone ou n'importe quel navigateur, sans rester à l'ordinateur où elle tourne.",
     ctrlTerminalLabel: "Terminal (CLI / TUI)",
     ctrlTerminalBody:
       "Les mêmes fonctions depuis la ligne de commande. Vous pouvez aussi les confier à votre assistant d'IA personnel, comme Claude Code ou OpenClaw.",
@@ -269,14 +257,11 @@ const PAGE = {
     subtitle:
       "Das Team arbeitet Tag und Nacht für dich, also braucht es einen Computer, der immer läuft: deinen, einen eigenen oder einen Cloud-Server.",
     setupNote:
-      "Alles beginnt mit der Desktop-App: Von dort aus konfigurierst und steuerst du das Team. Du installierst sie auf einem Computer in Reichweite und verwaltest von dort aus alles — egal, ob das Team auf derselben Maschine oder auf einem entfernten VPS läuft.",
+      "Alles beginnt im Terminal: Mit dem Befehl jht konfigurierst und steuerst du das Team auf dem Computer, auf dem es läuft. Läuft es auf einem entfernten VPS, meldest du dich dort per SSH an.",
     setupGuideLink: "Erste Schritte →",
     ctrlTitle: "So steuerst du es",
     ctrlIntro:
-      "Du bist an kein einzelnes Werkzeug gebunden: Du verwaltest das Team über die Desktop-App, das Terminal oder beides zusammen — gleiche Laufzeitumgebung, gleiche Funktionen. Und wenn du dich anmeldest und deine Daten in die Cloud synchronisierst, findest du es auch im Web: Öffne die Dashboard und sieh sie dir vom Handy oder jedem Browser aus an, ohne am Computer bleiben zu müssen, auf dem es läuft.",
-    ctrlDesktopLabel: "Desktop-App",
-    ctrlDesktopBody:
-      "Die Fernbedienung mit grafischer Oberfläche: Sie richtet die Container-Laufzeit (Podman) ein, startet und stoppt das Team, zeigt seinen Status in Echtzeit und verbindet auch einen VPS.",
+      "In 0.4.0 verwaltest du das Team über das Terminal. Und wenn du dich anmeldest und deine Daten in die Cloud synchronisierst, findest du es auch im Web: Öffne das Dashboard und sieh es dir vom Handy oder jedem Browser aus an, ohne am Computer bleiben zu müssen, auf dem es läuft.",
     ctrlTerminalLabel: "Terminal (CLI / TUI)",
     ctrlTerminalBody:
       "Dieselben Funktionen über die Kommandozeile. Du kannst sie auch deinem persönlichen KI-Assistenten überlassen, wie Claude Code oder OpenClaw.",
@@ -293,14 +278,11 @@ const PAGE = {
     subtitle:
       "A csapat éjjel-nappal dolgozik érted, ezért egy mindig bekapcsolt számítógépre van szüksége: a tiédre, egy dedikáltra, vagy egy felhőszerverre.",
     setupNote:
-      "Minden az asztali appból indul: onnan állítod be és irányítod a csapatot. Egy kéznél lévő számítógépre telepíted, és onnan kezelsz mindent, akár ugyanazon a gépen fut a csapat, akár egy távoli VPS-en.",
+      "Minden a terminálból indul: a jht paranccsal állítod be és irányítod a csapatot azon a számítógépen, amelyen fut. Ha egy távoli VPS-en fut, SSH-n keresztül lépsz be rá.",
     setupGuideLink: "Első lépések →",
     ctrlTitle: "Hogyan vezérled",
     ctrlIntro:
-      "Nem vagy egyetlen eszközhöz kötve: az asztali appból, a terminálból, vagy a kettőből együtt kezeled a csapatot, ugyanazzal a futtatókörnyezettel és ugyanazokkal a funkciókkal. És ha bejelentkezel és a felhőbe szinkronizálod az adatokat, a weben is megtalálod: megnyitod a dashboardot, és a telefonodról vagy bármelyik böngészőből megnézed, anélkül hogy annál a gépnél kellene maradnod, amelyen fut.",
-    ctrlDesktopLabel: "Asztali app",
-    ctrlDesktopBody:
-      "A grafikus felületű távirányító: előkészíti a konténer-futtatókörnyezetet (Podman), elindítja és leállítja a csapatot, valós időben mutatja az állapotát, és VPS-hez is csatlakozik.",
+      "A 0.4.0-ban a terminálból kezeled a csapatot. És ha bejelentkezel és a felhőbe szinkronizálod az adatokat, a weben is megtalálod: megnyitod a dashboardot, és a telefonodról vagy bármelyik böngészőből megnézed, anélkül hogy annál a gépnél kellene maradnod, amelyen fut.",
     ctrlTerminalLabel: "Terminál (CLI / TUI)",
     ctrlTerminalBody:
       "Ugyanazok a funkciók a parancssorból. Rá is bízhatod őket a személyes AI-asszisztensedre, mint a Claude Code vagy az OpenClaw.",
@@ -317,14 +299,11 @@ const PAGE = {
     subtitle:
       "A equipa trabalha para ti dia e noite, por isso precisa de um computador sempre ligado: o teu, um dedicado, ou um servidor na nuvem.",
     setupNote:
-      "Tudo parte da app de ambiente de trabalho: é dali que configuras e comandas a equipa. Instala-la num computador à mão e geres tudo a partir daí, quer a equipa corra nessa mesma máquina, quer num VPS remoto.",
+      "Tudo parte do terminal: com o comando jht configuras e comandas a equipa, no computador onde corre. Se correr num VPS remoto, entras por SSH.",
     setupGuideLink: "Começar →",
     ctrlTitle: "Como a controlas",
     ctrlIntro:
-      "Não estás preso a uma só ferramenta: geres a equipa a partir da app de ambiente de trabalho, do terminal, ou de ambos juntos, com o mesmo runtime e as mesmas funções. E se iniciares sessão e sincronizares os dados na nuvem, encontra-la também na web: abres a dashboard e consulta-la a partir do telemóvel ou de qualquer navegador, sem teres de ficar no computador onde corre.",
-    ctrlDesktopLabel: "App de ambiente de trabalho",
-    ctrlDesktopBody:
-      "O comando à distância com interface gráfica: prepara o ambiente de contentores (Podman), inicia e para a equipa, mostra o seu estado em tempo real e também liga um VPS.",
+      "Na 0.4.0 geres a equipa a partir do terminal. E se iniciares sessão e sincronizares os dados na nuvem, encontra-la também na web: abres a dashboard e consulta-la a partir do telemóvel ou de qualquer navegador, sem teres de ficar no computador onde corre.",
     ctrlTerminalLabel: "Terminal (CLI / TUI)",
     ctrlTerminalBody:
       "As mesmas funções a partir da linha de comandos. Também podes confiá-las ao teu assistente de IA pessoal, como o Claude Code ou o OpenClaw.",
@@ -344,7 +323,6 @@ function SetupContent() {
   const p = PAGE[L];
 
   const ctrlRows: { label: string; body: string }[] = [
-    { label: p.ctrlDesktopLabel, body: p.ctrlDesktopBody },
     { label: p.ctrlTerminalLabel, body: p.ctrlTerminalBody },
   ];
   if ("ctrlBrowserLabel" in p && "ctrlBrowserBody" in p) {

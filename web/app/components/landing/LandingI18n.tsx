@@ -373,9 +373,9 @@ const translations = {
     hu: "Nyílt forráskód. A platform ingyenes.",
   },
   home_pricing_body: {
-    it: "Job Hunter Team non si paga. L'unico costo è l'abbonamento al provider AI che scegli — da circa €40 al mese — oppure nulla, se un domani userai modelli locali e pagherai solo l'elettricità.",
-    en: "Job Hunter Team is free. The only cost is the subscription to the AI provider you choose — from about €40 a month — or nothing, if one day you use local models and pay only for electricity.",
-    hu: "A Job Hunter Team ingyenes. Az egyetlen költség az általad választott AI szolgáltató előfizetése — körülbelül €40-tól havonta — vagy semmi, ha egy nap helyi modelleket használsz és csak az áramért fizetsz.",
+    it: "Job Hunter Team non si paga. L'unico costo è il provider AI che scegli: una chiave API a consumo o un abbonamento ChatGPT.",
+    en: "Job Hunter Team is free. The only cost is the AI provider you choose: an API key paid per call, or a ChatGPT subscription.",
+    hu: "A Job Hunter Team ingyenes. Az egyetlen költség az általad választott AI-szolgáltató: használat szerint fizetett API-kulcs vagy ChatGPT-előfizetés.",
   },
   home_pricing_cta: {
     it: "Vedi i costi →",

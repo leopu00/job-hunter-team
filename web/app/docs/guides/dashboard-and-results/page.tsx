@@ -72,7 +72,7 @@ const T: Record<
 👤  You      open a position and press "Write CV"
 ✍️  Writer   drafts a tailored CV + letter
 ⚖️  Critic   blind-reviews it · 3 rounds  → ready
-👤  You      review it and send it yourself`,
+👤  You      review it, then send it yourself or authorise JHT to send it`,
     calloutScoreStrong: "The score is a compatibility estimate, not a verdict.",
     calloutScoreRest:
       "It ranks how well a posting matches your profile — you stay the judge of what's worth pursuing. A CV is drafted only when you ask, and a form is submitted only if you turned sending on and authorised that position.",
@@ -86,8 +86,7 @@ const T: Record<
     termH3: "The terminal, if you prefer",
     termPre: `jht positions list        # all positions in the local DB
 jht positions show 42     # detail of one position
-jht positions dashboard   # a TTY-friendly view
-jht stats                 # found / scored / applied counts`,
+jht positions dashboard   # a TTY-friendly view`,
     loginH2: "🔐 Login is optional",
     loginP1:
       "Signing up lets you reach your data from any device — but it's not required. You can keep ",
@@ -97,15 +96,15 @@ jht stats                 # found / scored / applied counts`,
     withSignupStrong: "With sign-up",
     withSignupRest1: " — local data mirrors to the cloud; open ",
     withSignupRest2:
-      " from any browser, share with a mentor. Positions, profile, messages and the team's status are copied; the CV files only when you open them from the website.",
+      " from any browser, share with a mentor. It copies positions, applications, profile, notes and feedback, chat messages, commands, the team's state and usage, the JHT version and the computer's system; and the CVs when you open them from the site.",
     withoutStrong: "Without",
-    withoutRest1: " — your data stays on your computer, in the desktop app ",
+    withoutRest1: " — your data stays on your computer, in ",
     withoutRest2:
       "; the texts the agents work on go to the model's provider (OpenAI, or Anthropic for Claude).",
     readOnlyStrong: "read-only",
     readOnlyRest1: "🌐 On the public site the dashboard is ",
     readOnlyRest2:
-      " for safety. Anything that changes your team or your data happens from the CLI (and from the desktop app), on your machine.",
+      " for safety. Anything that changes your team or your data happens from the CLI, on your machine.",
     outputH2: "📄 The output you act on",
     outputRest1:
       "Each CV you request comes back as a ready-to-send package (CV + cover letter) in your ",
@@ -132,7 +131,7 @@ jht stats                 # found / scored / applied counts`,
 👤  Tu         apri una posizione e premi "Scrivi CV"
 ✍️  Scrittore  prepara un CV + lettera su misura
 ⚖️  Critico    lo rivede alla cieca · 3 round  → ready
-👤  Tu         rivedi e lo invii tu`,
+👤  Tu         rivedi, poi lo invii tu o autorizzi JHT a inviarlo`,
     calloutScoreStrong:
       "Il punteggio è una stima di compatibilità, non un verdetto.",
     calloutScoreRest:
@@ -147,8 +146,7 @@ jht stats                 # found / scored / applied counts`,
     termH3: "Il terminale, se preferisci",
     termPre: `jht positions list        # tutte le posizioni nel DB locale
 jht positions show 42     # dettaglio di una posizione
-jht positions dashboard   # una vista per il terminale
-jht stats                 # conteggi trovate / valutate / candidate`,
+jht positions dashboard   # una vista per il terminale`,
     loginH2: "🔐 Il login è facoltativo",
     loginP1:
       "Registrarti ti permette di raggiungere i tuoi dati da qualsiasi dispositivo — ma non è obbligatorio. Puoi tenere ",
@@ -158,15 +156,15 @@ jht stats                 # conteggi trovate / valutate / candidate`,
     withSignupStrong: "Con la registrazione",
     withSignupRest1: " — i dati locali si rispecchiano nel cloud; apri ",
     withSignupRest2:
-      " da qualsiasi browser, condividi con un mentore. Si copiano posizioni, profilo, messaggi e stato del team; i file dei CV solo quando li apri dal sito.",
+      " da qualsiasi browser, condividi con un mentore. Copia posizioni, candidature, profilo, note e riscontri, messaggi della chat, comandi, stato e consumi del team, versione di JHT e sistema del computer; e i CV quando li apri dal sito.",
     withoutStrong: "Senza",
-    withoutRest1: " — i tuoi dati restano sul tuo computer, nell’app desktop ",
+    withoutRest1: " — i tuoi dati restano sul tuo computer, in ",
     withoutRest2:
       "; i testi che gli agenti elaborano vanno al fornitore del modello (OpenAI, o Anthropic per Claude).",
     readOnlyStrong: "in sola lettura",
     readOnlyRest1: "🌐 Sul sito pubblico la dashboard è ",
     readOnlyRest2:
-      " per sicurezza. Tutto ciò che modifica il tuo team o i tuoi dati avviene dalla CLI (e dall'app desktop), sulla tua macchina.",
+      " per sicurezza. Tutto ciò che modifica il tuo team o i tuoi dati avviene dalla CLI, sulla tua macchina.",
     outputH2: "📄 Il risultato su cui agisci",
     outputRest1:
       "Ogni CV che richiedi torna come pacchetto pronto all'invio (CV + lettera di presentazione) nella tua cartella documenti ",
@@ -193,7 +191,7 @@ jht stats                 # conteggi trovate / valutate / candidate`,
 👤  Tú        abre una posición y pulsa "Escribir CV"
 ✍️  Redactor  redacta un CV + carta a medida
 ⚖️  Crítico   lo revisa a ciegas · 3 rondas  → ready
-👤  Tú        lo revisas y lo envías tú`,
+👤  Tú        lo revisas y lo envías tú, o autorizas a JHT a enviarlo`,
     calloutScoreStrong:
       "La puntuación es una estimación de compatibilidad, no un veredicto.",
     calloutScoreRest:
@@ -208,8 +206,7 @@ jht stats                 # conteggi trovate / valutate / candidate`,
     termH3: "La terminal, si lo prefieres",
     termPre: `jht positions list        # todas las posiciones en la BD local
 jht positions show 42     # detalle de una posición
-jht positions dashboard   # una vista para terminal
-jht stats                 # recuentos de encontradas / puntuadas / aplicadas`,
+jht positions dashboard   # una vista para terminal`,
     loginH2: "🔐 El inicio de sesión es opcional",
     loginP1:
       "Registrarte te permite acceder a tus datos desde cualquier dispositivo — pero no es obligatorio. Puedes mantener ",
@@ -219,16 +216,16 @@ jht stats                 # recuentos de encontradas / puntuadas / aplicadas`,
     withSignupStrong: "Con registro",
     withSignupRest1: " — los datos locales se reflejan en la nube; abre ",
     withSignupRest2:
-      " desde cualquier navegador, comparte con un mentor. Se copian las posiciones, el perfil, los mensajes y el estado del equipo; los archivos de los CV, solo cuando los abres desde el sitio.",
+      " desde cualquier navegador, comparte con un mentor. Copia posiciones, candidaturas, perfil, notas y valoraciones, mensajes del chat, comandos, el estado y los consumos del equipo, la versión de JHT y el sistema del ordenador; y los CV cuando los abres desde el sitio.",
     withoutStrong: "Sin registro",
     withoutRest1:
-      " — tus datos se quedan en tu ordenador, en la app de escritorio ",
+      " — tus datos se quedan en tu ordenador, en ",
     withoutRest2:
       "; los textos que procesan los agentes van al proveedor del modelo (OpenAI, o Anthropic para Claude).",
     readOnlyStrong: "de solo lectura",
     readOnlyRest1: "🌐 En el sitio público el panel es ",
     readOnlyRest2:
-      " por seguridad. Todo lo que cambia tu equipo o tus datos ocurre desde la CLI (y desde la app de escritorio), en tu máquina.",
+      " por seguridad. Todo lo que cambia tu equipo o tus datos ocurre desde la CLI, en tu máquina.",
     outputH2: "📄 El resultado sobre el que actúas",
     outputRest1:
       "Cada CV que pides vuelve como paquete listo para enviar (CV + carta de presentación) en tu carpeta de documentos ",
@@ -255,7 +252,7 @@ jht stats                 # recuentos de encontradas / puntuadas / aplicadas`,
 👤  Vous       ouvrez un poste et appuyez sur "Rédiger le CV"
 ✍️  Rédacteur  rédige un CV + lettre sur mesure
 ⚖️  Critique   le relit à l'aveugle · 3 tours  → ready
-👤  Vous       vous le relisez et l'envoyez`,
+👤  Vous       vous le relisez, puis l'envoyez ou autorisez JHT à l'envoyer`,
     calloutScoreStrong:
       "Le score est une estimation de compatibilité, pas un verdict.",
     calloutScoreRest:
@@ -270,8 +267,7 @@ jht stats                 # recuentos de encontradas / puntuadas / aplicadas`,
     termH3: "Le terminal, si vous préférez",
     termPre: `jht positions list        # tous les postes dans la BD locale
 jht positions show 42     # détail d'un poste
-jht positions dashboard   # une vue adaptée au terminal
-jht stats                 # nombres trouvés / notés / postulés`,
+jht positions dashboard   # une vue adaptée au terminal`,
     loginH2: "🔐 La connexion est facultative",
     loginP1:
       "S'inscrire vous permet d'accéder à vos données depuis n'importe quel appareil — mais ce n'est pas obligatoire. Vous pouvez tout garder ",
@@ -282,16 +278,16 @@ jht stats                 # nombres trouvés / notés / postulés`,
     withSignupRest1:
       " — les données locales se reflètent dans le cloud ; ouvrez ",
     withSignupRest2:
-      " depuis n'importe quel navigateur, partagez avec un mentor. Les postes, le profil, les messages et l'état de l'équipe sont copiés ; les fichiers des CV, seulement quand vous les ouvrez depuis le site.",
+      " depuis n'importe quel navigateur, partagez avec un mentor. Elle copie les postes, les candidatures, le profil, les notes et les avis, les messages du chat, les commandes, l'état et la consommation de l'équipe, la version de JHT et le système de l'ordinateur ; et les CV quand vous les ouvrez depuis le site.",
     withoutStrong: "Sans inscription",
     withoutRest1:
-      " — vos données restent sur votre ordinateur, dans l’app de bureau ",
+      " — vos données restent sur votre ordinateur, dans ",
     withoutRest2:
       " ; les textes que traitent les agents vont au fournisseur du modèle (OpenAI, ou Anthropic pour Claude).",
     readOnlyStrong: "en lecture seule",
     readOnlyRest1: "🌐 Sur le site public, le tableau de bord est ",
     readOnlyRest2:
-      " par sécurité. Tout ce qui modifie votre équipe ou vos données se fait depuis l'application de bureau ou la CLI, sur votre machine.",
+      " par sécurité. Tout ce qui modifie votre équipe ou vos données se fait depuis la CLI, sur votre machine.",
     outputH2: "📄 Le résultat sur lequel vous agissez",
     outputRest1:
       "Chaque CV que vous demandez revient sous forme de dossier prêt à envoyer (CV + lettre de motivation) dans votre dossier de documents ",
@@ -318,7 +314,7 @@ jht stats                 # nombres trouvés / notés / postulés`,
 👤  Du         öffne eine Stelle und drücke "CV schreiben"
 ✍️  Schreiber  entwirft einen passenden CV + Brief
 ⚖️  Kritiker   prüft ihn blind · 3 Runden   → ready
-👤  Du         prüfst ihn und sendest ihn selbst`,
+👤  Du         prüfst ihn und sendest ihn selbst oder erlaubst JHT, ihn zu senden`,
     calloutScoreStrong:
       "Der Score ist eine Kompatibilitätsschätzung, kein Urteil.",
     calloutScoreRest:
@@ -333,8 +329,7 @@ jht stats                 # nombres trouvés / notés / postulés`,
     termH3: "Das Terminal, falls du es vorziehst",
     termPre: `jht positions list        # alle Stellen in der lokalen DB
 jht positions show 42     # Detail einer Stelle
-jht positions dashboard   # eine TTY-freundliche Ansicht
-jht stats                 # Zähler gefunden / bewertet / beworben`,
+jht positions dashboard   # eine TTY-freundliche Ansicht`,
     loginH2: "🔐 Das Anmelden ist optional",
     loginP1:
       "Mit einer Registrierung erreichst du deine Daten von jedem Gerät — aber sie ist nicht erforderlich. Du kannst ",
@@ -344,17 +339,17 @@ jht stats                 # Zähler gefunden / bewertet / beworben`,
     withSignupStrong: "Mit Registrierung",
     withSignupRest1: " — lokale Daten spiegeln in die Cloud; öffne ",
     withSignupRest2:
-      " in jedem Browser, teile mit einem Mentor. Kopiert werden Stellen, Profil, Nachrichten und der Stand des Teams; die Dateien der Lebensläufe nur, wenn du sie auf der Website öffnest.",
+      " in jedem Browser, teile mit einem Mentor. Kopiert werden Stellen, Bewerbungen, Profil, Notizen und Bewertungen, Chat-Nachrichten, Befehle, Stand und Verbrauch des Teams, die JHT-Version und das System des Computers; und die Lebensläufe, wenn du sie auf der Website öffnest.",
     withoutStrong: "Ohne",
     withoutRest1:
-      " — deine Daten bleiben auf deinem Computer, in der Desktop-App ",
+      " — deine Daten bleiben auf deinem Computer, in ",
     withoutRest2:
       "; die Texte, die die Agenten verarbeiten, gehen an den Anbieter des Modells (OpenAI oder, bei Claude, Anthropic).",
     readOnlyStrong: "schreibgeschützt",
     readOnlyRest1:
       "🌐 Auf der öffentlichen Seite ist das Dashboard zur Sicherheit ",
     readOnlyRest2:
-      ". Alles, was dein Team oder deine Daten ändert, geschieht über die CLI (und die Desktop-App), auf deinem Rechner.",
+      ". Alles, was dein Team oder deine Daten ändert, geschieht über die CLI, auf deinem Rechner.",
     outputH2: "📄 Das Ergebnis, auf das du reagierst",
     outputRest1:
       "Jeder CV, den du anforderst, kommt als versandfertiges Paket (Lebenslauf + Anschreiben) in deinem Dokumentenordner ",
@@ -381,7 +376,7 @@ jht stats                 # Zähler gefunden / bewertet / beworben`,
 👤  Te         nyiss meg egy pozíciót és nyomd meg: "CV írása"
 ✍️  Író        személyre szabott CV-t + levelet ír
 ⚖️  Kritikus   vakon átnézi · 3 kör          → ready
-👤  Te         átnézed és te küldöd el`,
+👤  Te         átnézed, majd elküldöd, vagy engedélyezed, hogy a JHT küldje el`,
     calloutScoreStrong: "A pontszám kompatibilitási becslés, nem ítélet.",
     calloutScoreRest:
       "Azt mutatja, mennyire illik egy hirdetés a profilodhoz — te maradsz a bíró afelett, mit érdemes követni. CV csak akkor készül, ha kéred, és űrlap csak akkor megy el, ha bekapcsoltad a küldést, és engedélyezted azt az állást.",
@@ -395,8 +390,7 @@ jht stats                 # Zähler gefunden / bewertet / beworben`,
     termH3: "A terminál, ha azt szereted",
     termPre: `jht positions list        # minden pozíció a helyi adatbázisban
 jht positions show 42     # egy pozíció részletei
-jht positions dashboard   # terminálbarát nézet
-jht stats                 # talált / pontozott / jelentkezett darabszámok`,
+jht positions dashboard   # terminálbarát nézet`,
     loginH2: "🔐 A bejelentkezés opcionális",
     loginP1:
       "A regisztrációval bármely eszközről eléred az adataidat — de nem kötelező. Mindent megtarthatsz ",
@@ -406,16 +400,16 @@ jht stats                 # talált / pontozott / jelentkezett darabszámok`,
     withSignupStrong: "Regisztrációval",
     withSignupRest1: " — a helyi adatok tükröződnek a felhőbe; nyisd meg a ",
     withSignupRest2:
-      " címet bármely böngészőből, oszd meg egy mentorral. A pozíciók, a profil, az üzenetek és a csapat állapota másolódik át; az önéletrajzok fájljai csak akkor, ha a webhelyről megnyitod őket.",
+      " címet bármely böngészőből, oszd meg egy mentorral. Átmásolja a pozíciókat, a jelentkezéseket, a profilt, a jegyzeteket és visszajelzéseket, a csevegés üzeneteit, a parancsokat, a csapat állapotát és fogyasztását, a JHT verzióját és a számítógép rendszerét; az önéletrajzokat pedig akkor, amikor a webhelyről megnyitod őket.",
     withoutStrong: "Regisztráció nélkül",
     withoutRest1:
-      " — az adataid a gépeden maradnak, az asztali alkalmazásban: ",
+      " — az adataid a gépeden maradnak, itt: ",
     withoutRest2:
       "; az ügynökök által feldolgozott szövegek a modell szolgáltatójához kerülnek (az OpenAI-hoz vagy, Claude esetén, az Anthropichoz).",
     readOnlyStrong: "csak olvasható",
     readOnlyRest1: "🌐 A nyilvános oldalon az irányítópult biztonsági okból ",
     readOnlyRest2:
-      ". Minden, ami a csapatodat vagy az adataidat módosítja, a CLI-ből történik (és az asztali alkalmazásból), a saját gépeden.",
+      ". Minden, ami a csapatodat vagy az adataidat módosítja, a CLI-ből történik, a saját gépeden.",
     outputH2: "📄 Az eredmény, amire reagálsz",
     outputRest1:
       "Minden kért CV küldésre kész csomagként (önéletrajz + kísérőlevél) érkezik vissza a ",
@@ -442,7 +436,7 @@ jht stats                 # talált / pontozott / jelentkezett darabszámok`,
 👤  Tu        abre uma posição e carrega em "Escrever CV"
 ✍️  Redator   redige um CV + carta à medida
 ⚖️  Crítico   revê-o às cegas · 3 rondas  → ready
-👤  Tu        revês e envias tu`,
+👤  Tu        revês e envias tu, ou autorizas o JHT a enviar`,
     calloutScoreStrong:
       "A pontuação é uma estimativa de compatibilidade, não um veredicto.",
     calloutScoreRest:
@@ -457,8 +451,7 @@ jht stats                 # talált / pontozott / jelentkezett darabszámok`,
     termH3: "O terminal, se preferires",
     termPre: `jht positions list        # todas as posições na BD local
 jht positions show 42     # detalhe de uma posição
-jht positions dashboard   # uma vista adaptada ao terminal
-jht stats                 # contagens encontradas / pontuadas / candidatadas`,
+jht positions dashboard   # uma vista adaptada ao terminal`,
     loginH2: "🔐 O início de sessão é opcional",
     loginP1:
       "Registares-te permite-te aceder aos teus dados a partir de qualquer dispositivo — mas não é obrigatório. Podes manter ",
@@ -468,16 +461,16 @@ jht stats                 # contagens encontradas / pontuadas / candidatadas`,
     withSignupStrong: "Com registo",
     withSignupRest1: " — os dados locais espelham-se na nuvem; abre ",
     withSignupRest2:
-      " a partir de qualquer navegador, partilha com um mentor. São copiadas as posições, o perfil, as mensagens e o estado da equipa; os ficheiros dos CV, só quando os abres no site.",
+      " a partir de qualquer navegador, partilha com um mentor. Copia posições, candidaturas, perfil, notas e avaliações, mensagens do chat, comandos, o estado e os consumos da equipa, a versão do JHT e o sistema do computador; e os CV quando os abres a partir do site.",
     withoutStrong: "Sem registo",
     withoutRest1:
-      " — os teus dados ficam no teu computador, na app de desktop ",
+      " — os teus dados ficam no teu computador, em ",
     withoutRest2:
       "; os textos que os agentes processam vão para o fornecedor do modelo (OpenAI, ou Anthropic para o Claude).",
     readOnlyStrong: "apenas de leitura",
     readOnlyRest1: "🌐 No site público o painel é ",
     readOnlyRest2:
-      " por segurança. Tudo o que altera a tua equipa ou os teus dados acontece a partir da app de ambiente de trabalho ou da CLI, na tua máquina.",
+      " por segurança. Tudo o que altera a tua equipa ou os teus dados acontece a partir da CLI, na tua máquina.",
     outputH2: "📄 O resultado sobre o qual ages",
     outputRest1:
       "Cada CV que pedes volta como pacote pronto a enviar (CV + carta de apresentação) na tua pasta de documentos ",
@@ -537,7 +530,7 @@ export default async function DashboardAndResultsPage() {
         <LI>
           <strong>{t.withoutStrong}</strong>
           {t.withoutRest1}
-          <Code>Job Hunter Team</Code>
+          <Code>~/.jht</Code>, <Code>~/Documents/Job Hunter Team</Code>
           {t.withoutRest2}
         </LI>
       </UL>

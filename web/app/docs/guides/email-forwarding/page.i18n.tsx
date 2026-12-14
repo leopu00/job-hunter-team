@@ -18,13 +18,13 @@ export const CODE_CLS =
 // L'app desktop non è nella 0.4.0: i passaggi della guida che la citano valgono per
 // le versioni che ce l'hanno. Windows è un'anteprima della CLI, come dice il README.
 export const DESKTOP_NOTE: Record<string, string> = {
-  it: "Nota: l'app desktop citata in questa guida non è nella 0.4.0, dove il team si guida dalla CLI jht. Windows è un'anteprima nella 0.4.0, solo CLI: provato su Windows 10, non su Windows 11.",
-  en: "Note: the desktop app mentioned in this guide is not in 0.4.0, where the team is driven from the jht CLI. Windows is a preview in 0.4.0, CLI only: tested on Windows 10, not on Windows 11.",
-  es: "Nota: la app de escritorio mencionada en esta guía no está en la 0.4.0, donde el equipo se maneja desde la CLI jht. Windows es una vista previa en la 0.4.0, solo CLI: probado en Windows 10, no en Windows 11.",
-  fr: "Remarque : l'application de bureau mentionnée dans ce guide n'est pas dans la 0.4.0, où l'équipe se pilote depuis la CLI jht. Windows est un aperçu dans la 0.4.0, CLI uniquement : testé sur Windows 10, pas sur Windows 11.",
-  de: "Hinweis: Die in dieser Anleitung erwähnte Desktop-App ist nicht in 0.4.0, wo das Team über die jht-CLI gesteuert wird. Windows ist in 0.4.0 eine Vorschau, nur CLI: getestet auf Windows 10, nicht auf Windows 11.",
-  hu: "Megjegyzés: az útmutatóban említett asztali alkalmazás nincs a 0.4.0-ban, ahol a csapatot a jht CLI-ből irányítod. A Windows a 0.4.0-ban előzetes változat, csak CLI: Windows 10-en kipróbálva, Windows 11-en nem.",
-  pt: "Nota: a app de ambiente de trabalho mencionada neste guia não está na 0.4.0, onde a equipa é conduzida pela CLI jht. O Windows é uma pré-visualização na 0.4.0, só CLI: testado no Windows 10, não no Windows 11.",
+  it: "Nota: l'app desktop citata in questa guida non è nella 0.4.0, dove il team si guida dalla CLI jht. Per ora la 0.4.0 si installa da zero solo su Linux.",
+  en: "Note: the desktop app mentioned in this guide is not in 0.4.0, where the team is driven from the jht CLI. For now 0.4.0 installs from scratch on Linux only.",
+  es: "Nota: la app de escritorio mencionada en esta guía no está en la 0.4.0, donde el equipo se maneja desde la CLI jht. Por ahora la 0.4.0 se instala desde cero solo en Linux.",
+  fr: "Remarque : l'application de bureau mentionnée dans ce guide n'est pas dans la 0.4.0, où l'équipe se pilote depuis la CLI jht. Pour l'instant, la 0.4.0 s'installe à partir de zéro uniquement sur Linux.",
+  de: "Hinweis: Die in dieser Anleitung erwähnte Desktop-App ist nicht in 0.4.0, wo das Team über die jht-CLI gesteuert wird. 0.4.0 lässt sich vorerst nur unter Linux neu installieren.",
+  hu: "Megjegyzés: az útmutatóban említett asztali alkalmazás nincs a 0.4.0-ban, ahol a csapatot a jht CLI-ből irányítod. A 0.4.0 egyelőre csak Linuxra telepíthető újonnan.",
+  pt: "Nota: a app de ambiente de trabalho mencionada neste guia não está na 0.4.0, onde a equipa é conduzida pela CLI jht. Por agora, a 0.4.0 instala-se de raiz só no Linux.",
 };
 
 export type Strings = {
