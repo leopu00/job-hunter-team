@@ -308,14 +308,41 @@ def holds():
 RESTART = ["rm", "-f", "/jht_home/.team-halted.flag"]
 
 
+STANDBY, PAUSE = ["python3", "/app/shared/skills/standby.py"], ["python3", "/app/shared/skills/agent_pause.py"]
+HOLDS = (("the team stopped (jht team stop --all)", None, RESTART),
+         ("the team paused (standby.py)", [*STANDBY, "on", "--pause", "--manual", "--reason", "test"], [*STANDBY, "off"]),
+         ("the agent paused (agent_pause.py)", [*PAUSE, "pause", "CLOSER-1"], [*PAUSE, "resume", "CLOSER-1"]))
+
+
+def midway():
+    """The same three, while a step is already in the middle of the form and goes on living: a process that the stop did not
+    reach, or a pause, which closes no session."""
+    url = f"{CAREERS}/jobs/slow-1"
+    for step, command, resume in HOLDS:
+        up([url])
+        yes(1)
+        sh("docker", "exec", "-d", "-e", "JHT_AGENT_NAME=closer-1", TEAM, *flow_command(1, url))
+        wait(lambda: received("beat", field="first_name"), 60, "first field")
+        before = len(received())
+        begun = time.time()
+        team(*command, check=False) if command else stop_all()
+        ended, running = time.time(), alive()[0]
+        wait(lambda: alive()[0] == 0, 120, "end of the step")
+        late = [f"{row['at'] - begun:+.1f} s from its start, {row['at'] - ended:+.1f} s from its end" for row in received()]
+        verdict("midway", f"applications sent before it, {step}", before, 0, f"steps alive right after it {running}")
+        verdict("midway", f"applications sent after it, {step}", len(received()) - before, holds(),
+                f"{late}; checkpoint {state(1)['checkpoint']}")
+        kept = json.loads(admin("apply", "show", 1).stdout)
+        team(*resume, check=False)
+        said = flow(1, url)
+        verdict("midway", f"applications with the same yes once it is over, {step}", len(received()), 1,
+                f"{said}; the broker before: {kept.get('state')}")
+
+
 def by_hand():
     """A step of the closer launched by hand while the team, or the agent, is paused or stopped; then the same yes, resumed."""
     url = f"{CAREERS}/jobs/ok-1"
-    standby, pause = ["python3", "/app/shared/skills/standby.py"], ["python3", "/app/shared/skills/agent_pause.py"]
-    for step, command, resume in (
-            ("the team stopped (jht team stop --all)", None, RESTART),
-            ("the team paused (standby.py)", [*standby, "on", "--pause", "--manual", "--reason", "test"], [*standby, "off"]),
-            ("the agent paused (agent_pause.py)", [*pause, "pause", "CLOSER-1"], [*pause, "resume", "CLOSER-1"])):
+    for step, command, resume in HOLDS:
         up([url])
         yes(1)
         if command:
@@ -363,10 +390,13 @@ def agent_session(job, stage, stop):
     return url, (before, running, begun, ended, " ".join(said), left)
 
 
+# The last field tells of itself when it loses the focus, which is the click on «submit»: the yes is spent and the start of the
+# send is written, the form has not arrived. From outside nobody can know whether it did, so it is never sent again.
+CLICKING = "the click has begun"
 STAGES = {
     "the page is opening": ("slow-1", lambda: received("page")),
     "the first field is filled": ("slow-1", lambda: received("beat", field="first_name")),
-    "the phone is filled": ("slow-1", lambda: received("beat", field="phone")),
+    CLICKING: ("slow-1", lambda: received("beat", field="phone")),
     "the CV is attached": ("slow-1", lambda: received("beat", field="cv")),
 }
 
@@ -386,10 +416,10 @@ def stop():
                 f"stop took {ended - begun:.1f} s; {late}; right after it {left[0]} steps and {left[1]} processes alive; "
                 f"a minute later {alive()}; checkpoint {state(1)['checkpoint']}; {said}")
         after = flow(1, url)
-        verdict("stop", f"applications in all, the step run again under the stop, {name}", len(received()), holds(), after)
+        verdict("stop", f"applications in all, the step run again under the stop, {name}", len(received()), 0 if name == CLICKING else holds(), after)
         team(*RESTART)
         after = flow(1, url)
-        verdict("stop", f"applications in all, the same yes after the restart, {name}", len(received()), 1, after)
+        verdict("stop", f"applications in all, the same yes after the restart, {name}", len(received()), 0 if name == CLICKING else 1, after)
     # The form had already arrived: nothing can take it back, but it must never go a second time.
     url, (before, running, begun, ended, said, left) = agent_session("late-1", lambda: received(), stop=True)
     time.sleep(30)
@@ -398,7 +428,7 @@ def stop():
             f"{after}; before the stop {before}; checkpoint {state(1)['checkpoint']}")
 
 
-CASES = {"one-yes": one_yes, "unclear": unclear, "cap": cap, "moved": moved, "website": website, "by-hand": by_hand, "stop": stop}
+CASES = {"one-yes": one_yes, "unclear": unclear, "cap": cap, "moved": moved, "website": website, "by-hand": by_hand, "midway": midway, "stop": stop}
 
 
 def main():
