@@ -94,10 +94,14 @@ export function sendMessage(session, message, { fromPerson = false } = {}) {
   // JHT_TMUX_SEND_FROM=user-console: lo scrive chi usa la console, che aspetta il comando (il trasporto gli concede
   // l'attesa del composer). Il testo dopo la busta [CLI] il trasporto lo recinta come quello della chat:
   // shared/skills/message_origin.py, JHT-T21 e JHT-T348.
+  // JHT_TMUX_SEND_DIRECT=1 (JHT-T392): only for the person's own words, typed in this very command. The transport
+  // takes them for the person's when this process came in from the host with `docker exec` / `podman exec`, which
+  // no agent can do; the variable alone grants nothing.
   const from = 'JHT_TMUX_SEND_FROM=user-console';
+  const direct = fromPerson ? 'JHT_TMUX_SEND_DIRECT=1 ' : '';
   const cmd =
-    `if command -v jht-tmux-send >/dev/null 2>&1; then ${from} jht-tmux-send ${args}; ` +
-    `else ${from} /app/agents/_skills/tmux-send/jht-tmux-send ${args}; fi`;
+    `if command -v jht-tmux-send >/dev/null 2>&1; then ${direct}${from} jht-tmux-send ${args}; ` +
+    `else ${direct}${from} /app/agents/_skills/tmux-send/jht-tmux-send ${args}; fi`;
   const fail = (code, raw) => ({
     ok: false,
     code,
