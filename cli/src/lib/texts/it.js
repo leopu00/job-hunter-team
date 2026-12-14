@@ -317,7 +317,7 @@ export default {
   "reset.needs_scope": "--non-interactive richiede --scope config, creds o full.",
   "reset.bad_scope": "Ambito sconosciuto: {scope}. Usa config, creds o full.",
   "reset.needs_confirm": "--non-interactive richiede --confirm-reset.",
-  "reset.team_stopped": "La squadra è ferma, Assistente compresa.",
+  "reset.team_stopped": "La squadra è ferma, {role:assistente} compresa.",
   "reset.cannot_stop": "Non è stato possibile fermare la squadra, quindi non è stato cancellato niente. Lancia jht down, poi jht up, e riprova.",
   "reset.came_back": "NON cancellato: {what} (qualcosa lo ha riscritto)",
   "reset.team_stays": "La squadra resta ferma.",
