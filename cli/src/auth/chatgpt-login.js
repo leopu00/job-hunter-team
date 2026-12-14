@@ -16,6 +16,9 @@ const CALLBACK = 'http://127.0.0.1:1455/auth/callback';
 // What lets the agents call api.openai.com with this sign-in. The older sign-in of Pi (chatgpt.com) has no such permission: saved under
 // the same name it is accepted, and then every call is refused with a 401.
 const DIRECT_SCOPE = 'chatgpt.tokens.use.direct';
+// The state and this address can be seen by another user of the same computer, in the arguments of the commands that carry them. That user
+// cannot take the access, which also needs the verifier that never leaves Pi; opening the link first, they could sign JHT in with an account
+// of theirs. It is a limit of every sign-in that comes back to 127.0.0.1.
 // The address the «openai» sign-in of pi-ai 1.5.0 opens: no other endpoint, permission or return address can reach the browser of the host.
 export const AUTHORIZE_PATTERN = /^https:\/\/auth\.openai\.com\/api\/accounts\/authorize\?client_id=dynamic_agent_client&agent_name_hint=Pi&ext_agent_host_id=urn%3Auuid%3A[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}&response_type=code&redirect_uri=http%3A%2F%2F127\.0\.0\.1%3A1455%2Fauth%2Fcallback&resource=https%3A%2F%2Fapi\.openai\.com%2Fv1&scope=openid\+profile\+email\+offline_access\+resource\.invoke\+chatgpt\.tokens\.use\.direct&state=[A-Za-z0-9_-]{43}&code_challenge=[A-Za-z0-9_-]{43}&code_challenge_method=S256&nonce=[A-Za-z0-9_-]{43}$/;
 export function loginUrl(input) {
@@ -55,6 +58,9 @@ export function acceptRedirect(id, input) {
   const request = readLoginRequest(id);
   const url = validateRedirect(request.url, input);
   privateWrite(responsePath(id), { url: url.href });
+  // The sign-in takes its request away when it has an address, and then the response: one written in between goes with who wrote it.
+  try { if (readLoginRequest(id).url !== request.url) throw new Error('Expired login request'); }
+  catch (error) { fs.rmSync(responsePath(id), { force: true }); throw error; }
 }
 /** The address the browser ended on, when it is the return of THIS sign-in. Otherwise an error whose `reason` says what to do again:
  * `incomplete` (not the whole address) or `other` (the return of an earlier link). */
@@ -346,10 +352,11 @@ export async function loginChatGpt({ load = loadProvider, output = console.log, 
   const lock = join(stateDir(), 'chatgpt-login.lock');
   let lockToken;
   const stop = () => controller.abort();
-  process.once('SIGINT', stop); process.once('SIGTERM', stop);
+  // Not once: a second Ctrl-C would end the process before the access there was is put back.
+  process.on('SIGINT', stop); process.on('SIGTERM', stop);
   const timer = setTimeout(stop, TTL);
   const cancelled = setInterval(() => { if (session && fs.existsSync(cancelPath(session))) stop(); }, 250);
-  let authorizeUrl, notificationFailed = false;
+  let authorizeUrl, notificationFailed = false, putBack = async () => {};
   const wasRaw = input.isRaw === true;
   try {
     if (input.isTTY && typeof input.setRawMode === 'function') input.setRawMode(false);
@@ -379,6 +386,11 @@ export async function loginChatGpt({ load = loadProvider, output = console.log, 
         if (method === 'browser' && input.isTTY) output(t('chatgpt_login.manual_hint'));
         const abort = new AbortController();
         const onAbort = () => abort.abort();
+        // The request first: from here on nobody can hand an address over, so the code is not written again.
+        const taken = (href) => {
+          if (session) for (const path of [requestPath(), responsePath(session)]) fs.rmSync(path, { force: true });
+          return href;
+        };
         controller.signal.addEventListener('abort', onAbort, { once: true });
         prompt.signal?.addEventListener('abort', onAbort, { once: true });
         if (controller.signal.aborted || prompt.signal?.aborted) abort.abort();
@@ -388,11 +400,8 @@ export async function loginChatGpt({ load = loadProvider, output = console.log, 
               abort.signal.throwIfAborted();
               if (session && fs.existsSync(responsePath(session))) {
                 // Taken away as soon as it is read: it holds the access code.
-                try {
-                  const { url } = readSmall(responsePath(session));
-                  fs.unlinkSync(responsePath(session));
-                  return validateRedirect(authorizeUrl, url).href;
-                } catch { }
+                try { return taken(validateRedirect(authorizeUrl, readSmall(responsePath(session)).url).href); }
+                catch { fs.rmSync(responsePath(session), { force: true }); }
               }
               await sleep(250, undefined, { signal: abort.signal });
             }
@@ -406,7 +415,7 @@ export async function loginChatGpt({ load = loadProvider, output = console.log, 
                 try {
                   const { href } = validateRedirect(authorizeUrl, pasted);
                   output(t('chatgpt_login.received'));
-                  return href;
+                  return taken(href);
                 } catch (error) { output(t(error.reason === 'other' ? 'chatgpt_login.other_redirect' : 'chatgpt_login.invalid_redirect')); }
               }
             };
@@ -432,25 +441,36 @@ export async function loginChatGpt({ load = loadProvider, output = console.log, 
     }
     controller.signal.throwIfAborted();
     if (!isDirect(credential)) throw new Error('The sign-in does not carry the permission of the agents');
-    let previous;
-    await store.modify('openai', (current) => { previous = current; return credential; }, { signal: controller.signal });
+    let previous, replaced = false;
+    // Until the first call is accepted the access there was can come back: a key of the person is never lost to a sign-in that did not end.
+    // The older sign-in is not put back: under this name it is refused.
+    const usable = () => isDirect(previous) || previous?.type === 'api_key';
+    putBack = async () => {
+      if (!replaced) return;
+      if (usable()) await store.modify('openai', () => previous); else await store.delete('openai');
+      replaced = false;
+    };
+    await store.modify('openai', (current) => { previous = current; replaced = true; return credential; }, { signal: controller.signal });
     output(t('chatgpt_login.checking'));
     const { result, detail } = await check({ model, signal: controller.signal });
+    controller.signal.throwIfAborted();
     if (result !== 'ok') logProblem(`The first call after the sign-in: ${result}`, detail);
     if (result === 'refused') {
-      if (isDirect(previous) || previous?.type === 'api_key') await store.modify('openai', () => previous);
-      else await store.delete('openai');
+      await putBack();
       output(tf('chatgpt_login.refused', safeDetail(detail)));
       return { status: 1 };
     }
-    controller.signal.throwIfAborted();
     if (result === 'ok' || result === 'limited') {
+      replaced = false;
       output(t(result === 'ok' ? 'chatgpt_login.success' : 'chatgpt_login.limited'));
       return { status: 0 };
     }
-    output(tf('chatgpt_login.unchecked', safeDetail(detail)));
+    // With nothing to go back to, a sign-in that could not be checked is worth keeping.
+    if (usable()) await putBack(); else replaced = false;
+    output(tf(usable() ? 'chatgpt_login.unchecked_put_back' : 'chatgpt_login.unchecked', safeDetail(detail)));
     return { status: 1 };
   } catch (error) {
+    await putBack().catch((cause) => logProblem('The access there was before could not be put back', cause.message));
     if (error instanceof PiNotLoaded) {
       logProblem('Pi did not load', `${error.cause?.code || error.cause?.name}: ${error.cause?.message}`);
       output(t('chatgpt_login.pi_not_loaded'));

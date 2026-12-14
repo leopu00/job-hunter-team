@@ -1589,6 +1589,7 @@
   "chatgpt_login.limited": "Início de sessão no ChatGPT concluído. A OpenAI diz que o limite da tua subscrição foi atingido agora: a equipa continua quando for reposto.",
   "chatgpt_login.refused": "Entraste, mas a OpenAI recusou a primeira chamada, por isso este acesso não foi guardado. Resposta da OpenAI: %s",
   "chatgpt_login.unchecked": "O acesso está guardado, mas a primeira chamada à OpenAI não funcionou, por isso não está confirmado. Motivo: %s. Tenta novamente com jht login chatgpt.",
+  "chatgpt_login.unchecked_put_back": "A primeira chamada à OpenAI não funcionou, por isso este acesso não foi guardado: o que tinhas antes está de novo no seu lugar. Motivo: %s. Tenta de novo com jht login chatgpt.",
   "chatgpt_login.success": "Sessão no ChatGPT iniciada.",
   "chatgpt_login.cancelled": "Início de sessão no ChatGPT cancelado. Tenta novamente com jht login chatgpt.",
   "chatgpt_login.pi_not_loaded": "O início de sessão no ChatGPT não pode começar: uma parte do Pi, o programa que executa os agentes, não carrega nesta versão do JHT. Atualiza com jht upgrade e volta a executar jht login chatgpt. O detalhe está em ~/.jht/logs/chatgpt-login.log.",

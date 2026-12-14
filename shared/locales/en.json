@@ -1589,6 +1589,7 @@
   "chatgpt_login.limited": "ChatGPT sign-in complete. OpenAI says the limit of your subscription is reached now: the team works again when it resets.",
   "chatgpt_login.refused": "You signed in, but OpenAI refused the first call, so this sign-in was not kept. OpenAI's answer: %s",
   "chatgpt_login.unchecked": "The sign-in is saved, but the first call to OpenAI did not work, so it is not confirmed. Reason: %s. Run jht login chatgpt to try again.",
+  "chatgpt_login.unchecked_put_back": "The first call to OpenAI did not work, so this sign-in was not kept: the access you had before is back in its place. Reason: %s. Run jht login chatgpt to try again.",
   "chatgpt_login.success": "ChatGPT sign-in complete.",
   "chatgpt_login.cancelled": "ChatGPT sign-in cancelled. Run jht login chatgpt to retry.",
   "chatgpt_login.pi_not_loaded": "ChatGPT sign-in cannot start: a part of Pi, the program that runs the agents, does not load in this version of JHT. Update it with jht upgrade, then run jht login chatgpt again. The detail is in ~/.jht/logs/chatgpt-login.log.",

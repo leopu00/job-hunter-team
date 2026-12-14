@@ -1589,6 +1589,7 @@
   "chatgpt_login.limited": "ChatGPT-Anmeldung abgeschlossen. OpenAI meldet, dass das Limit deines Abos gerade erreicht ist: Das Team arbeitet weiter, sobald es zurückgesetzt wird.",
   "chatgpt_login.refused": "Du bist angemeldet, aber OpenAI hat den ersten Aufruf abgelehnt, deshalb wurde die Anmeldung nicht behalten. Antwort von OpenAI: %s",
   "chatgpt_login.unchecked": "Die Anmeldung ist gespeichert, aber der erste Aufruf an OpenAI hat nicht funktioniert, sie ist also nicht bestätigt. Grund: %s. Erneut versuchen: jht login chatgpt.",
+  "chatgpt_login.unchecked_put_back": "Der erste Aufruf bei OpenAI hat nicht funktioniert, deshalb wurde diese Anmeldung nicht behalten: Dein vorheriger Zugang ist wieder da. Grund: %s. Versuche es erneut mit jht login chatgpt.",
   "chatgpt_login.success": "ChatGPT-Anmeldung abgeschlossen.",
   "chatgpt_login.cancelled": "ChatGPT-Anmeldung abgebrochen. Erneut versuchen: jht login chatgpt.",
   "chatgpt_login.pi_not_loaded": "Die ChatGPT-Anmeldung kann nicht starten: Ein Teil von Pi, dem Programm, das die Agenten ausführt, lädt in dieser JHT-Version nicht. Aktualisiere mit jht upgrade und starte dann jht login chatgpt erneut. Die Einzelheiten stehen in ~/.jht/logs/chatgpt-login.log.",

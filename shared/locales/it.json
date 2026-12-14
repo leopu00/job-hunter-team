@@ -1589,6 +1589,7 @@
   "chatgpt_login.limited": "Accesso a ChatGPT completato. OpenAI dice che ora il limite del tuo abbonamento è raggiunto: il team riparte quando si azzera.",
   "chatgpt_login.refused": "Hai fatto l'accesso, ma OpenAI ha rifiutato la prima chiamata, quindi non l'ho tenuto. Risposta di OpenAI: %s",
   "chatgpt_login.unchecked": "L'accesso è salvato, ma la prima chiamata a OpenAI non ha funzionato, quindi non è confermato. Motivo: %s. Riprova con jht login chatgpt.",
+  "chatgpt_login.unchecked_put_back": "La prima chiamata a OpenAI non ha funzionato, quindi questo accesso non l'ho tenuto: è tornato al suo posto quello che avevi prima. Motivo: %s. Riprova con jht login chatgpt.",
   "chatgpt_login.success": "Accesso a ChatGPT completato.",
   "chatgpt_login.cancelled": "Accesso a ChatGPT annullato. Riprova con jht login chatgpt.",
   "chatgpt_login.pi_not_loaded": "L'accesso a ChatGPT non può partire: una parte di Pi, il programma che fa girare gli agenti, non si carica in questa versione di JHT. Aggiorna con jht upgrade, poi rilancia jht login chatgpt. Il dettaglio è in ~/.jht/logs/chatgpt-login.log.",

@@ -1589,6 +1589,7 @@
   "chatgpt_login.limited": "Connexion à ChatGPT terminée. OpenAI indique que la limite de votre abonnement est atteinte : l'équipe reprend quand elle est remise à zéro.",
   "chatgpt_login.refused": "Vous êtes connecté, mais OpenAI a refusé le premier appel : cette connexion n'a pas été gardée. Réponse d'OpenAI : %s",
   "chatgpt_login.unchecked": "La connexion est enregistrée, mais le premier appel à OpenAI n'a pas fonctionné : elle n'est pas confirmée. Raison : %s. Réessayez avec jht login chatgpt.",
+  "chatgpt_login.unchecked_put_back": "Le premier appel à OpenAI n'a pas fonctionné, donc cette connexion n'a pas été gardée : l'accès que vous aviez avant est de nouveau en place. Raison : %s. Réessayez avec jht login chatgpt.",
   "chatgpt_login.success": "Connexion à ChatGPT terminée.",
   "chatgpt_login.cancelled": "Connexion à ChatGPT annulée. Réessayez avec jht login chatgpt.",
   "chatgpt_login.pi_not_loaded": "La connexion à ChatGPT ne peut pas démarrer : une partie de Pi, le programme qui fait tourner les agents, ne se charge pas dans cette version de JHT. Mettez à jour avec jht upgrade, puis relancez jht login chatgpt. Le détail est dans ~/.jht/logs/chatgpt-login.log.",

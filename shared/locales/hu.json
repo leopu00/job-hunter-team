@@ -1590,6 +1590,7 @@
   "chatgpt_login.limited": "A ChatGPT-bejelentkezés kész. Az OpenAI szerint az előfizetésed korlátja most betelt: a csapat a visszaállás után folytatja.",
   "chatgpt_login.refused": "Bejelentkeztél, de az OpenAI elutasította az első hívást, ezért ezt a bejelentkezést nem őriztem meg. Az OpenAI válasza: %s",
   "chatgpt_login.unchecked": "A bejelentkezés el van mentve, de az OpenAI felé az első hívás nem működött, ezért nincs megerősítve. Ok: %s. Újrapróbálás: jht login chatgpt.",
+  "chatgpt_login.unchecked_put_back": "Az első OpenAI-hívás nem sikerült, ezért ezt a bejelentkezést nem tartottam meg: visszakerült a korábbi hozzáférésed. Ok: %s. Próbáld újra: jht login chatgpt.",
   "chatgpt_login.success": "A ChatGPT-bejelentkezés kész.",
   "chatgpt_login.cancelled": "A ChatGPT-bejelentkezés megszakítva. Újrapróbálás: jht login chatgpt.",
   "chatgpt_login.pi_not_loaded": "A ChatGPT-bejelentkezés nem tud elindulni: a Pi, az ügynököket futtató program egyik része nem töltődik be a JHT ezen verziójában. Frissíts a jht upgrade paranccsal, majd futtasd újra: jht login chatgpt. A részletek itt vannak: ~/.jht/logs/chatgpt-login.log.",

@@ -162,6 +162,68 @@ test('«complete» only when OpenAI took the first call; otherwise its answer is
   assert.equal(readFirstCall(0, ''), 'ok');
 });
 
+const key = { type: 'api_key', key: 'synthetic-key' };
+const earlier = { ...granted, access: 'synthetic-earlier' };
+const codex = { type: 'oauth', access: 'synthetic-codex', refresh: 'synthetic' };
+const interrupted = async ({ signal }) => { process.emit('SIGINT'); assert.equal(signal.aborted, true); return { result: 'unknown', detail: 'aborted' }; };
+
+for (const [was, before, after] of [['an API key', key, key], ['an earlier sign-in', earlier, earlier], ['the older sign-in', codex, undefined], ['nothing', undefined, undefined]]) {
+  test(`Ctrl-C during the last check keeps no new sign-in; before there was: ${was}`, async (t) => {
+    const { status, said, saved, home } = await inTerminal(t, { saved: before ? { openai: before } : {}, check: interrupted });
+    assert.equal(status, 130);
+    assert.deepEqual(saved.openai, after);
+    assert.equal(said.at(-1), says('cancelled'));
+    assert.equal(fs.existsSync(join(home, 'logs', 'chatgpt-login.log')), false, 'a cancelled check is not a problem to look into');
+  });
+}
+
+test('a check that gives no answer puts back the access there was, and says so; with none before, the sign-in stays', async (t) => {
+  const down = async () => ({ result: 'unknown', detail: 'network down' });
+  const crashed = async () => { throw new Error('synthetic'); };
+  for (const before of [key, earlier]) {
+    const back = await inTerminal(t, { saved: { openai: before }, check: down });
+    assert.equal(back.status, 1);
+    assert.deepEqual(back.saved.openai, before);
+    assert.equal(back.said.at(-1), says('unchecked_put_back').replace('%s', 'network down'));
+    assert.deepEqual((await inTerminal(t, { saved: { openai: before }, check: crashed })).saved.openai, before);
+  }
+  const first = await inTerminal(t, { check: down });
+  assert.deepEqual(first.saved.openai, granted);
+  assert.equal(first.said.at(-1), says('unchecked').replace('%s', 'network down'));
+});
+
+for (const way of ['relay', 'pasted']) test(`once the address is taken (${way}) the same one, handed over again, leaves no file with the code`, async (t) => {
+  const session = 'e'.repeat(32);
+  const file = () => join(process.env.JHT_HOME, 'state', `login-response-${session}.json`);
+  const { status } = await inTerminal(t, { session, method: 'browser', ...(way === 'relay' ? { input: { isTTY: false } } : {}),
+    load: async () => ({ oauth: { async login(i) {
+      i.notify({ type: 'auth_url', url: authorize() });
+      if (way === 'relay') acceptRedirect(session, back());
+      await i.prompt({ type: 'manual_code' });
+      // the wrapper reads the relay every second and hands the same address over until the sign-in ends
+      assert.throws(() => acceptRedirect(session, back()));
+      assert.equal(fs.existsSync(file()), false);
+      return granted;
+    } }, store: { async modify(_name, fn) { fn(); } } }) });
+  assert.equal(status, 0);
+});
+
+test('an address handed over while the sign-in takes one is removed by who wrote it', async (t) => {
+  const session = 'f'.repeat(32);
+  let left;
+  await inTerminal(t, { session, load: async () => ({ oauth: { async login(i) {
+    i.notify({ type: 'auth_url', url: authorize() });
+    const state = join(process.env.JHT_HOME, 'state'), request = join(state, 'login-request.json'), real = fs.renameSync;
+    // the request goes away between the reading and the writing of the other process
+    const mock = t.mock.method(fs, 'renameSync', (from, to) => { real(from, to); if (to.includes('login-response-')) fs.unlinkSync(request); });
+    assert.throws(() => acceptRedirect(session, back()));
+    mock.mock.restore();
+    left = fs.readdirSync(state).filter((name) => name.startsWith('login-response-'));
+    throw new Error('synthetic');
+  } }, store: {} }) });
+  assert.deepEqual(left, []);
+});
+
 test('with no terminal and no browser the sign-in says so and opens nothing', async (t) => {
   const { status, said, links } = await inTerminal(t, { input: { isTTY: false } });
   assert.deepEqual([status, said, links], [1, [says('needs_terminal')], 0]);
