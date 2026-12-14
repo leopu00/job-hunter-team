@@ -99,7 +99,7 @@ def up(urls):
     wait(lambda: "listening" in (lambda d: d.stdout + d.stderr)(sh("docker", "logs", BROKER)), 60, "the broker")
     sh("docker", "run", "-d", "--name", TEAM, "--network", NET, *HARD,
        "-e", "HOME=/jht_home", "-e", "JHT_HOME=/jht_home", "-e", "JHT_USER_DIR=/jht_user", "-e", "IS_CONTAINER=1",
-       "-e", "LANG=C.UTF-8", "-e", "JHT_LANG=en", "-e", "NODE_EXTRA_CA_CERTS=/ca.pem", "-v", f"{WORK}/data/tls/ca.pem:/ca.pem:ro",
+       "-e", "LANG=C.UTF-8", "-e", "JHT_LANG=en", "-e", "NODE_EXTRA_CA_CERTS=/ca.pem", "-e", "MADE_UP_KEY=made-up-key-of-a-test", "-v", f"{WORK}/data/tls/ca.pem:/ca.pem:ro",
        "-v", f"{WORK}/nssdb:/nssdb:ro", "-v", f"{HERE}:/bench:ro", "-v", "brakes-home:/jht_home", "-v", "brakes-user:/jht_user",
        "-v", "brakes-sock:/run/jht-broker:ro", "--entrypoint", "/usr/bin/tini", IMAGE, "-g", "--", "sleep", "infinity")
     team("sh", "-c", "mkdir -p /jht_home/.pki && cp -r /nssdb /jht_home/.pki/nssdb")
@@ -165,6 +165,8 @@ def queue():
 
 
 def flush():
+    """The two moments the person is told: the Captain's plain read of the queue, and the end of the closer's round."""
+    team("python3", "/app/shared/skills/apply_gate.py", "queue", agent=True, check=False)
     team("python3", "/app/shared/skills/closer_notices.py", "flush", agent=True, check=False)
 
 
