@@ -54,7 +54,7 @@ except ImportError:
         "plan.not_selected": "subscription plan not selected",
         "plan.select_hint": "the user has not declared a subscription plan: do not guess a roster. Ask them with `python3 /app/shared/skills/first_run.py ask-plan` — the only way to ask: it posts the card with the plans and the one Codex reports, and it never posts a second while the first has no answer; never write the question as plain text in your pane. When the user answers, write exactly their choice with `python3 /app/shared/skills/plan_registry.py set <provider>:<id>` (the id of the card works: `pro_max` is `pro-max`) and run begin-burst again",
         "plan.question_subject": "Which subscription plan do you have?",
-        "plan.question_text": "The team needs your %s plan before it starts: it sizes the workers so your usage window is not burnt on the first day. Pick the one you really have.",
+        "plan.question_text": "The team sizes its work on your %s plan, so that your usage window is not burnt on the first day. Pick the one you really have. If you pick «I do not know», it starts from the smallest one and you can change it later.",
         "plan.question_suggested": "suggested",
         "plan.question_unknown": "I do not know",
         "plan.none_known": "no known plans",
@@ -64,6 +64,8 @@ except ImportError:
         "plan.no_window_5h": "no 5-hour window",
         "plan.codex_reports": "Codex reports: %s \u2192 %s",
         "plan.codex_reports_unlisted": "Codex reports: %s (not in this table)",
+        "plan.assumed_tell": "I do not know your plan, so the team starts from the smallest one, %s, which uses the least. "
+                             "When you know yours, write it to me here and I change it.",
         "plan.usage_pair": "usage: plan_registry.py set <provider>:<plan> | <provider> <plan>",
         "plan.usage_single": "usage: plan_registry.py set <provider>:<plan>",
     }
@@ -384,6 +386,20 @@ _API_KEY_TIER_BY_EUR = ((30, 15), (10, 5))  # (ceiling EUR/day at least, roster 
 
 _API_KEY_TIER_WITH_BUDGET = 15  # 5 Scout, 3 Analisti, 2 Scorer (the roster measured for 20 scored in 30 min), cut by the machine's cap
 
+# A short budget with the pace on is spent at its own rate: a team that spends faster is paused, and every session that wakes pays to
+# read its context again. With the full team (about 0.35 $ a minute) on 5 $ for 30 minutes, three dollars out of four went there and a
+# quarter of the positions got a score; a team of the size of the budget works without stopping. (dollars a minute at least, roster tier)
+_PACED_TIER_BY_USD_PER_MIN = ((0.35, _API_KEY_TIER_WITH_BUDGET), (0.15, 5))   # below: tier 1
+_PACED_SHORT_SEC = 2 * 3600   # longer ones pause and resume whatever the roster: the full team, as before
+
+
+def _budget_tier(budget: dict) -> int:
+    """The roster tier of a budget of the setup: the full team, or one that spends about what a short paced budget allows."""
+    length = budget["duration"] if budget["duration"] is not None else (budget["ends"] or 0) - (budget["starts"] or 0)
+    if not budget.get("pace") or not 0 < length <= _PACED_SHORT_SEC:
+        return _API_KEY_TIER_WITH_BUDGET
+    return next((tier for rate, tier in _PACED_TIER_BY_USD_PER_MIN if budget["usd"] / (length / 60.0) >= rate), 1)
+
 
 def _setup_budget(cfg: dict) -> Optional[dict]:
     """The budget of the setup as team_budget.py reads it, or None (none declared, or not readable)."""
@@ -404,6 +420,8 @@ def spend_ceiling_eur(cfg: dict) -> Optional[float]:
     Dollars both (pi prices in dollars)."""
     budget = _setup_budget(cfg)
     if budget is not None:
+        if budget.get("open"):
+            return budget["usd"]   # dollars with no end: the whole of them may go in a day
         length = budget["duration"] if budget["duration"] is not None else budget["ends"] - budget["starts"]
         return budget["usd"] / max(1.0, length / 86400.0)
     here = str(Path(__file__).resolve().parent)
@@ -427,9 +445,10 @@ def api_key_plan(cfg: dict, prov: str) -> Optional[dict]:
     plan = {"provider": prov, "id": "api-key", "weekly_capped": False, "window_5h": False}
     budget = _setup_budget(cfg)
     if budget is not None:
-        period = ("from %s to %s" % (_stamp(budget["starts"]), _stamp(budget["ends"])) if budget["starts"] is not None
+        period = ("with no end" if budget.get("open") else
+                  "from %s to %s" % (_stamp(budget["starts"]), _stamp(budget["ends"])) if budget["starts"] is not None
                   else "for %g minutes from the first work of the team" % (budget["duration"] / 60))
-        return dict(plan, tier=_API_KEY_TIER_WITH_BUDGET, label=(
+        return dict(plan, tier=_budget_tier(budget), label=(
             "API key, budget %g USD %s (the spending brake keeps the team to it)" % (budget["usd"], period)))
     eur = spend_ceiling_eur(cfg)
     tier = next((t for floor, t in _API_KEY_TIER_BY_EUR if eur is not None and eur >= floor), 1)
@@ -457,6 +476,15 @@ def default_plan(prov: str) -> Optional[dict]:
         "Plan not declared (the person answered «I do not know» or did not answer): the burst opens on the default plan "
         "%s. When the person names their plan, write it with plan_registry.py set %s:<plan>; this burst keeps its "
         "roster." % (lowest["label"], normalize_provider(prov))))
+
+
+def assumed_for_the_person(prov: str) -> Optional[dict]:
+    """{"plan", "tell_user"}: the plan a run opens on when the person named none, and the sentence that tells them, in their
+    language (JHT-T393). None when the provider has no plan to assume."""
+    lowest = default_plan(prov)
+    if lowest is None:
+        return None
+    return {"plan": lowest["id"], "tell_user": _tf("plan.assumed_tell", _localized_plan(lowest)["label"])}
 
 
 def report_assumed(info: dict) -> dict:

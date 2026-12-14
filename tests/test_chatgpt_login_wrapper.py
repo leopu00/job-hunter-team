@@ -111,3 +111,88 @@ exit 9
         assert 'Il relay del login ChatGPT potrebbe essere ancora acceso.' in err.decode()
         command = 'podman --connection test-machine stop --time 10' if cleanup == 'unknown' else 'docker stop --time 10'
         assert command + ' ' + retained in err.decode()
+
+
+@pytest.mark.parametrize("opener_kind", ["stays", "fails"])
+def test_linux_bridge_hands_the_callback_over_while_the_browser_opener_stays_in_the_foreground(tmp_path, opener_kind):
+    """Linux with a screen: an xdg-open that never returns (or fails) must not hold the loop that delivers the callback."""
+    if os.name == 'nt':
+        pytest.skip('POSIX host bridge')
+    calls = tmp_path / 'calls'
+    fake = tmp_path / 'docker'
+    fake.write_text('''#!/bin/sh
+case "$*" in *--accept*) cat >> "$ACCEPTED"; printf '\\n' >> "$ACCEPTED" ;; esac
+printf '%s\\n' "$*" >> "$CALLS"
+case "$1" in
+ inspect) case "$*" in *State.Running*) printf false ;; *) printf 'sha256:synthetic-core-image\\n' ;; esac ;;
+ run) printf 'synthetic-relay-id\\n' ;;
+ exec) case "$*" in
+  *--request*) if [ -f "$MODE_SENT" ]; then printf '%s' "$AUTH_URL"; else printf probe; fi ;;
+  *--mode*) printf '%s' "$*" > "$MODE_SENT" ;;
+  *--relay-read*) [ -f "$OPENED" ] && printf 'synthetic-callback_1' ;;
+  *) exit 0 ;;
+ esac ;;
+esac
+''')
+    fake.chmod(0o755)
+    opener = tmp_path / 'xdg-open'
+    # the stand-in comes first in PATH: the opener of the machine that runs the test is never reached
+    tail = 'exec sleep 300' if opener_kind == 'stays' else 'exit 3'
+    opener.write_text('#!/bin/sh\nprintf "%s\\n" "$$" > "$OPENER_PID"\nprintf "%s\\n" "$1" >> "$OPENED"\n' + tail + '\n')
+    opener.chmod(0o755)
+    harness = tmp_path / 'case.sh'
+    harness.write_text(say_functions('en') + FUNCTIONS + '''
+warn() { printf '%s\\n' "$*" >&2; }
+ATTESTED_CONTAINER_ID=attested-team
+uname() { printf Linux; }
+chatgpt_login_clipboard > "$CLIPBOARD"
+chatgpt_bridge_start
+trap 'chatgpt_bridge_cleanup' EXIT
+for attempt in $(seq 1 80); do [ ! -s "$ACCEPTED" ] || exit 9; sleep 0.1; done
+exit 6
+''')
+    path = str(tmp_path) + os.pathsep + '/usr/bin:/bin'
+    env = {**os.environ, 'PATH': path, 'CALLS': str(calls), 'MODE_SENT': str(tmp_path / 'mode'), 'AUTH_URL': URL,
+           'OPENED': str(tmp_path / 'opened'), 'ACCEPTED': str(tmp_path / 'accepted'), 'OPENER_PID': str(tmp_path / 'opener.pid'),
+           'CLIPBOARD': str(tmp_path / 'clipboard'), 'DISPLAY': ':0', 'CONTAINER_RUNTIME': 'docker'}
+    env.pop('WAYLAND_DISPLAY', None)
+    proc = subprocess.Popen(['bash', str(harness)], env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    try:
+        out, err = proc.communicate(timeout=30)
+        lines = calls.read_text().splitlines()
+        assert proc.returncode == 9, ('the callback never reached the sign-in', out, err)
+        assert (tmp_path / 'mode').read_text().endswith(' browser')
+        assert (tmp_path / 'opened').read_text().splitlines() == [URL], 'the address is opened once'
+        assert (tmp_path / 'accepted').read_text().split()[0] == 'synthetic-callback_1'
+        assert any(line.startswith('stop --time 10 jht-chatgpt-') for line in lines)
+    finally:
+        if proc.poll() is None:
+            proc.kill(); proc.wait(timeout=20)
+        pid_file = tmp_path / 'opener.pid'
+        if opener_kind == 'stays' and pid_file.exists():   # only the stand-in this test started
+            try:
+                os.kill(int(pid_file.read_text()), signal.SIGTERM)
+            except (ProcessLookupError, ValueError):
+                pass
+
+
+@pytest.mark.parametrize("system,display,wayland,tools,expected", [
+    ("Darwin", "", "", ["xclip"], "pbcopy"),
+    ("Linux", ":0", "wayland-0", ["wl-copy", "xclip", "xsel"], "wl-copy"),
+    ("Linux", ":0", "", ["wl-copy", "xclip", "xsel"], "xclip"),
+    ("Linux", ":0", "", ["xsel"], "xsel"),
+    ("Linux", ":0", "wayland-0", [], "none"),
+    ("Linux", "", "", ["wl-copy", "xclip", "xsel"], "none"),
+])
+def test_the_copy_tool_named_to_the_sign_in_is_one_this_computer_has(tmp_path, system, display, wayland, tools, expected):
+    if os.name == 'nt':
+        pytest.skip('POSIX host bridge')
+    for tool in tools:
+        (tmp_path / tool).write_text('#!/bin/sh\nexit 0\n')
+        (tmp_path / tool).chmod(0o755)
+    harness = tmp_path / 'case.sh'
+    harness.write_text(FUNCTIONS + f'\nuname() {{ printf {system}; }}\nPATH="$TOOLS"\nchatgpt_login_clipboard\n')
+    env = {'PATH': os.environ['PATH'], 'TOOLS': str(tmp_path), 'DISPLAY': display, 'WAYLAND_DISPLAY': wayland}
+    result = subprocess.run(['bash', str(harness)], env=env, capture_output=True, text=True, timeout=20)
+    assert result.returncode == 0 and result.stdout == expected, result
+    assert '-e "JHT_LOGIN_CLIPBOARD=$(chatgpt_login_clipboard)"' in SOURCE

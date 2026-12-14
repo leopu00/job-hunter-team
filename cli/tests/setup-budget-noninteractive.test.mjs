@@ -56,7 +56,7 @@ test('$5 for 30 minutes: a duration of 30 minutes that starts when the team star
   const { code, text } = await setup({ budgetUsd: '5', budgetMinutes: '30' });
   assert.equal(code, 0, text);
   assert.deepEqual(read().team.budget, {
-    usd: 5, duration_minutes: 30, saved_at: NOW.toISOString(), timezone: 'Europe/Rome', set_by: 'setup',
+    usd: 5, duration_minutes: 30, saved_at: NOW.toISOString(), timezone: 'Europe/Rome', set_by: 'setup', pace: true,
   });
   assert.match(text, /Budget: /);
 });

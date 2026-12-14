@@ -128,6 +128,7 @@ preferences:                  # CLAVES EXACTAS — el frontend busca precisament
   work_mode_flexibility: <opcional, texto libre>
   relocation: <true|false|"per la giusta posizione">
   salary_annual_eur: <ej. "30-35k" | null>
+  only_big_cities: <true | null — solo grandes ciudades para presencial o híbrido>
 
 sector_details:
   <claves libres, snake_case — ver seccion abajo>
@@ -135,7 +136,7 @@ sector_details:
 
 Cuando la persona indique un objetivo salarial, guarda sus palabras exactas en `preferences.salary_annual_eur` del YAML y actualiza también `summaries/preferences.md`. Usa solo este campo, no una clave salarial en la raíz ni un segundo objeto salarial. Conserva cantidad, moneda y periodo; no los inventes, anualices ni conviertas. Si no ha indicado un objetivo, deja el campo ausente o null. Valida después de escribir.
 
-Las claves `preferences.work_mode`, `preferences.relocation`, `preferences.salary_annual_eur` son leidas literalmente por el frontend para poblar la seccion "Preferencias de trabajo". `preferences` contiene solo estas cuatro claves: cualquier otra clave ahí la rechaza `jht profile validate` (`preferences: unknown field`) y el perfil no se puede importar. Todo lo demás va donde lo prevé el esquema (skill `profile-schema`): los lugares que la persona prefiere en `location_preferences` y los permisos y visados en `work_authorization` (ambos en la raíz del archivo), los roles que evitar, el alcance del rol y cualquier otro deseo en un bloque (`key: preferences`, `kind: key_points`).
+Las claves `preferences.work_mode`, `preferences.relocation`, `preferences.salary_annual_eur` son leidas literalmente por el frontend para poblar la seccion "Preferencias de trabajo". `preferences` contiene solo `work_mode`, `work_mode_flexibility`, `relocation`, `salary_annual_eur`, `only_big_cities`: cualquier otra clave ahí la rechaza `jht profile validate` (`preferences: unknown field`) y el perfil no se puede importar. Todo lo demás va donde lo prevé el esquema (skill `profile-schema`): los lugares que la persona prefiere en `location_preferences` y los permisos y visados en `work_authorization` (ambos en la raíz del archivo), los roles que evitar, el alcance del rol y cualquier otro deseo en un bloque (`key: preferences`, `kind: key_points`).
 
 Esquema completo + ejemplos: `docs/examples/candidate_profile.yml.example` (para documentacion, **NO copiar sus valores** — ver anti-alucinacion).
 

@@ -264,7 +264,7 @@ def _usd(value) -> str:
 def brake_line(b: dict) -> str:
     why = b.get("why")
     if why == "budget":
-        head = f"budget spent: {_usd(b['spent'])} USD of {_usd(b['budget_usd'] or b['ceiling'])} USD; it lifts with a new budget (jht setup)"
+        head = f"budget spent: {_usd(b['spent'])} USD of {_usd(b['budget_usd'] or b['ceiling'])} USD; it lifts with a new budget (jht budget set)"
     elif why == "period":
         head = f"budget period over at {b.get('ends_at') or '?'} ({_usd(b['spent'])} USD of {_usd(b['budget_usd'] or b['ceiling'])} USD)"
     elif why == "pace":

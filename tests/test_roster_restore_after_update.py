@@ -70,8 +70,8 @@ def test_the_workers_that_were_working_come_back_in_the_order_of_the_first_run(w
     out = rr.plan()
     assert out["why_not"] == ""
     roles = [role for role, _ in out["start"]]
-    assert roles == ["scout", "scout", "analista", "scorer", "scout"], "two Scouts, an Analista, a Scorer, the rest; the Scrittore is on demand"
-    assert out["start"][:2] == [["scout", 1], ["scout", 2]] and ["scout", 4] in out["start"], "each keeps its own number"
+    assert roles == ["scout", "analista", "scorer", "scout", "scout"], "a Scout, an Analista, a Scorer, the rest; the Scrittore is on demand"
+    assert [n for role, n in out["start"] if role == "scout"] == [1, 2, 4], "each keeps its own number"
 
 
 def test_only_when_the_first_run_is_over_and_no_worker_is_alive(world, monkeypatch):

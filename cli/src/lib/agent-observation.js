@@ -23,8 +23,8 @@ function validAgent(row) {
 
 // Installed jht runs inside the attested container via the wrapper. From
 // source, observe this host; never start a runtime or send keys to a pane.
-export function observationCommand(stream = false) {
-  return ['python3', [SCRIPT, ...(stream ? ['--stream'] : [])]];
+export function observationCommand(stream = false, refusals = false) {
+  return ['python3', [SCRIPT, ...(stream ? ['--stream'] : []), ...(refusals && !stream ? ['--refusals'] : [])]];
 }
 
 export function validObservation(value) {
@@ -38,8 +38,9 @@ export function validObservation(value) {
     && value.agents.every(validAgent);
 }
 
-export function readObservation(run = spawnSync) {
-  const [command, args] = observationCommand();
+// `refusals` asks for the one-time notice of the refused roles: only the reading the Assistente makes (`--json`) takes it.
+export function readObservation(run = spawnSync, { refusals = false } = {}) {
+  const [command, args] = observationCommand(false, refusals);
   const result = run(command, args, { encoding: 'utf8', timeout: 20_000, maxBuffer: 2 * 1024 * 1024 });
   if (result.error || ![0, 1].includes(result.status)) throw new Error('observer_read_failed');
   let value;

@@ -202,7 +202,7 @@ export function createSkillTools(options: SkillToolsOptions): ToolHandler[] {
     // The CV folders only: the deliverables' `cv/`, where the SCRITTORE renders,
     // and the hub's own (the JHT home holds the person's credentials).
     const cvRoots = [...(options.userDir ? [join(options.userDir, "cv")] : []), ...(options.cvDirs ?? [])];
-    const closer = { db: db.open, jhtHome, profileDir: options.profileDir ?? join(jhtHome, "profile"), cvRoots, cvLayout: createCvLayoutHold(), notary: createBrokerNotary() };
+    const closer = { db: db.open, jhtHome, profileDir: options.profileDir ?? join(jhtHome, "profile"), cvRoots, cvLayout: createCvLayoutHold(), notary: createBrokerNotary(), ...(process.env["JHT_USER_TZ"] ? { userTz: process.env["JHT_USER_TZ"] } : {}) };
     if (listed.has("apply-authorization") || scripts.has("apply_gate")) tools.push(createApplyGateTool(closer));
     if (listed.has("apply-flow")) tools.push(createApplicationAnswersTool(closer));
   }

@@ -128,6 +128,7 @@ preferences:                  # CLÉS EXACTES — le frontend cherche exactement
   work_mode_flexibility: <optionnel, texte libre>
   relocation: <true|false|"per la giusta posizione">
   salary_annual_eur: <ex. "30-35k" | null>
+  only_big_cities: <true | null — seulement les grandes villes sur site ou en hybride>
 
 sector_details:
   <clés libres, snake_case — voir section ci-dessous>
@@ -135,7 +136,7 @@ sector_details:
 
 Quand la personne indique un objectif salarial, enregistre ses mots exacts dans `preferences.salary_annual_eur` du YAML et mets aussi à jour `summaries/preferences.md`. Utilise ce seul champ, pas une clé salariale à la racine ni un second objet salarial. Conserve montant, devise et période ; ne les invente, annualise ou convertis jamais. Sans objectif donné, laisse le champ absent ou null. Valide après écriture.
 
-Les clés `preferences.work_mode`, `preferences.relocation`, `preferences.salary_annual_eur` sont lues littéralement par le frontend pour remplir la section "Préférences de travail". `preferences` ne contient que ces quatre clés : toute autre clé y est refusée par `jht profile validate` (`preferences: unknown field`) et le profil ne peut pas être importé. Tout le reste va là où le schéma le prévoit (skill `profile-schema`) : les lieux que la personne préfère dans `location_preferences`, les permis et visas dans `work_authorization` (les deux à la racine du fichier), les rôles à éviter, le périmètre du rôle et tout autre souhait dans un bloc (`key: preferences`, `kind: key_points`).
+Les clés `preferences.work_mode`, `preferences.relocation`, `preferences.salary_annual_eur` sont lues littéralement par le frontend pour remplir la section "Préférences de travail". `preferences` ne contient que `work_mode`, `work_mode_flexibility`, `relocation`, `salary_annual_eur`, `only_big_cities` : toute autre clé y est refusée par `jht profile validate` (`preferences: unknown field`) et le profil ne peut pas être importé. Tout le reste va là où le schéma le prévoit (skill `profile-schema`) : les lieux que la personne préfère dans `location_preferences`, les permis et visas dans `work_authorization` (les deux à la racine du fichier), les rôles à éviter, le périmètre du rôle et tout autre souhait dans un bloc (`key: preferences`, `kind: key_points`).
 
 Schéma complet + exemples : `docs/examples/candidate_profile.yml.example` (pour documentation, **NE PAS copier les valeurs** — voir anti-hallucination).
 

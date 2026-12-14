@@ -186,7 +186,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       # bookworm dipende da `nodejs` e `libnode` di Debian, un secondo Node
       # accanto a quello dell'immagine; il client VNC vive nell'app desktop.
       xvfb x11vnc python3-websockify \
-      # LinkedIn sign-in BY HAND (linkedin_apply.py login --interactive): the
+      # LinkedIn sign-in BY HAND (`jht linkedin login`, shared/login): the
       # user signs in once, with Google, in a browser a person uses. Not
       # Playwright's Chrome for Testing: its "only for automated testing" build
       # left Google's sign-in popup (accounts.google.com/gsi/select) blank in
@@ -315,7 +315,7 @@ RUN if [ -n "$TARGETARCH" ] && [ -n "$BUILDARCH" ] && [ "$TARGETARCH" != "$BUILD
       echo "MANUAL_LOGIN_BROWSER_SKIPPED: emulated $TARGETARCH build on $BUILDARCH"; \
     else \
       python3 shared/skills/tool_health.py --only manual_login_browser \
-      || { echo "BUILD GATE FAILED: no system Chromium or window manager for the manual LinkedIn sign-in — see shared/skills/linkedin_apply.py" >&2; exit 1; }; \
+      || { echo "BUILD GATE FAILED: no system Chromium or window manager for the manual LinkedIn sign-in — see shared/skills/tool_health.py" >&2; exit 1; }; \
     fi
 
 # The tier the image declares must be the tools it carries, both ways. The core image has no

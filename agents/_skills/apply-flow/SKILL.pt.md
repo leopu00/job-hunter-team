@@ -15,7 +15,7 @@ python3 /app/shared/skills/apply_flow.py \
   --cv "$CV"
 ```
 
-Dá a este comando um tempo limite de pelo menos **10 minutos**: um início de sessão no LinkedIn pode esperar no navegador até 5 minutos pelo código de verificação que o utilizador envia no Telegram, e um comando morto enquanto espera deixa expirar o pedido do código.
+Dá a este comando um tempo limite de pelo menos **10 minutos**: um portal pode pedir um código de verificação a meio da candidatura, e o navegador espera por ele até 5 minutos; um comando morto enquanto espera deixa expirar o pedido do código.
 
 `PID`, `URL` e `CV` vêm da última leitura de `apply_gate.py queue` (skill
 `apply-authorization`), nunca da memória.
@@ -35,7 +35,7 @@ detect → fill → upload_cv → screening → review → submit → applied
   `submit_outcome_unknown`.
 - A porta é verificada no arranque **e** mesmo antes do clique. Um flag revogado
   enquanto o formulário era preenchido para o envio.
-- Hoje três receitas completas: **Ashby**, **Greenhouse** (só os seus três hosts públicos, `job-boards.greenhouse.io`, `job-boards.eu.greenhouse.io`, `boards.greenhouse.io`, em HTTPS; a página é verificada outra vez depois de cada passo) e **Lever** (só `jobs.lever.co` e `jobs.eu.lever.co`, em HTTPS, verificados da mesma forma). LinkedIn: «candidatar-se no site da empresa» continua nesse site com a sua receita; Easy Apply inicia sessão com a conta do utilizador (sessão guardada, código de verificação no Telegram) e preenche a janela. Qualquer outra plataforma bloqueia para uma pessoa.
+- Hoje três receitas completas: **Ashby**, **Greenhouse** (só os seus três hosts públicos, `job-boards.greenhouse.io`, `job-boards.eu.greenhouse.io`, `boards.greenhouse.io`, em HTTPS; a página é verificada outra vez depois de cada passo) e **Lever** (só `jobs.lever.co` e `jobs.eu.lever.co`, em HTTPS, verificados da mesma forma). **No LinkedIn nunca se envia nada**: o código não abre lá nenhum navegador, nem com a autorização do utilizador (`linkedin_manual_apply`). Qualquer outra plataforma bloqueia para uma pessoa.
 
 ## O recibo
 
@@ -84,16 +84,11 @@ O fluxo para em tudo o que não consegue fazer com certeza:
 | `ats_unsupported` / `ats_conflict` / `ashby_dom_unrecognised` / `greenhouse_dom_unrecognised` / `ashby_form_missing` / `ashby_apply_ambiguous` / `greenhouse_form_missing` / `greenhouse_form_ambiguous` / `lever_dom_unrecognised` / `lever_form_missing` / `lever_apply_ambiguous` / `lever_form_ambiguous` / `generic_dom_unrecognised` | ainda não há receita para esta página, ou o formulário não é o que a receita conhece |
 | `greenhouse_redirect_untrusted` | durante o fluxo a página do Greenhouse saiu dos seus três hosts de confiança |
 | `lever_redirect_untrusted` | durante o fluxo a página do Lever saiu de `jobs.lever.co` / `jobs.eu.lever.co` |
-| `linkedin_dom_unrecognised` / `linkedin_form_missing` / `linkedin_form_ambiguous` / `linkedin_step_unrecognised` / `linkedin_apply_control_missing` / `linkedin_apply_ambiguous` / `linkedin_session_unavailable` / `linkedin_login_unrecognised` | a vaga do LinkedIn ou a sua janela Easy Apply não é a que a receita conhece |
-| `linkedin_credentials_missing` | `$JHT_HOME/credentials/linkedin.json` (`email`, `password`) falta, não é um ficheiro regular 0600 deste utilizador ou está vazio: o utilizador cria-o com o script das credenciais. Nunca peças a palavra-passe num chat |
-| `linkedin_session_expired` | a sessão do LinkedIn que o utilizador abriu à mão (`linkedin_apply.py login --interactive`, por exemplo com Google) expirou ou o LinkedIn já não a aceita: o utilizador volta a iniciar sessão à mão e autoriza de novo a posição. Nunca tentes tu um início de sessão com Google |
+| `linkedin_manual_apply` | a vaga está no LinkedIn, onde o JHT nunca se candidata (as regras de lá proíbem atividades automatizadas). O fluxo escreveu `linkedin-<id>.txt` ao lado do CV (link, ficheiros, respostas, passos) e o resumo da volta pede ao utilizador que se candidate à mão e depois carregue em «Candidatei-me». Não te resta nada a fazer: não abras a página, não procures outro caminho, não escrevas `applied` |
 | `workday_dom_unrecognised` / `workday_apply_start_unrecognised` / `workday_apply_flow_missing` / `workday_apply_control_missing` / `workday_account_form_unrecognised` | o anúncio do Workday, a sua janela "Start Your Application" ou o seu formulário de conta não é o que a receita conhece |
 | `account_email_missing` / `account_email_in_use` / `account_exists` / `account_credentials_unsafe` / `account_secret_unhidden` / `workday_account_refused` / `workday_account_not_accepted` / `workday_terms_not_accepted` / `workday_account_verification_required` | a conta do candidato no portal da empresa: o perfil não tem email, o portal diz que esse email já tem conta (o CLOSER nunca faz reset de palavra-passe), já há uma conta guardada, o seu ficheiro não é um ficheiro privado 0600 deste utilizador, um campo de palavra-passe não pôde ser escondido antes de uma captura, ou o portal recusou a conta, ficou no passo da conta, não aceitou a caixa dos termos ou quer o email verificado. Só se marca a caixa dos termos do passo da conta |
 | `workday_step_unsupported` | a candidatura no Workday passou o passo da conta e o CLOSER ainda não preenche os passos seguintes: não foi enviado nada |
-| `linkedin_login_failed` | o LinkedIn recusou o início de sessão duas vezes: nenhuma nova tentativa até o utilizador escrever credenciais novas |
-| `linkedin_login_code_missing` / `linkedin_login_code_undelivered` | o código de verificação do LinkedIn foi pedido no Telegram e não chegou a tempo (ou o pedido não chegou ao Telegram, ou o LinkedIn não aceitou o código — nunca conta como um login falhado): uma nova volta pede um código novo |
-| `linkedin_challenge` | o LinkedIn mostra um captcha ou uma verificação de segurança: o utilizador resolve-a no ecrã ao vivo e volta a autorizar a posição |
-| `linkedin_redirect_untrusted` / `application_redirect_untrusted` | a página do LinkedIn saiu do LinkedIn (`www.linkedin.com` ou uma página de país como `es.linkedin.com`), ou o endereço da empresa que indica não é uma página HTTPS fora do LinkedIn (ou é uma segunda passagem) |
+| `application_redirect_untrusted` | a página da candidatura saiu do seu site, ou o endereço que indica não é uma página HTTPS de uma plataforma conhecida (ou é uma passagem a mais) |
 | `oracle_ce_step_unrecognised` / `oracle_ce_dom_unrecognised` / `oracle_ce_code_field_missing` | o site de candidatos do Oracle Recruiting Cloud mostra um passo que a receita não conhece (a paragem nomeia-o), ou o ecrã do código não tem campo onde o escrever: ali não foi escrito nada |
 | `oracle_ce_honeypot_filled` | o campo anti-bot escondido da página do Oracle chegou já preenchido: dessa página não se escreve nem se envia nada |
 | `oracle_ce_code_unavailable` | o Oracle pede o código de utilização única (6 dígitos) que envia por email ao candidato e não foi possível obtê-lo a tempo: a candidatura não saiu |
@@ -103,8 +98,6 @@ O fluxo para em tudo o que não consegue fazer com certeza:
 | `icims_honeypot_filled` | o campo anti-bot escondido da página do portal chegou já preenchido: dessa página não se escreve nem se envia nada |
 | `icims_dry_run_identity` | **adiado, não bloqueado**: uma execução de ensaio não escreve o email do candidato no iCIMS — o portal abriria uma conta que ninguém pediu. Quem o faz é a execução real |
 | `account_email_in_use` / `account_credentials_unsafe` / `account_exists` / `account_email_missing` / `account_secret_unhidden` | a conta de candidato de um portal que a exige: o portal já conhece o email e não há palavra-passe guardada (o CLOSER nunca a repõe), o ficheiro de credenciais não é um ficheiro privado deste utilizador, ou a palavra-passe não pôde ser escondida antes de uma captura. A palavra-passe vive só em `$JHT_HOME/credentials/ats-accounts/`, nunca num chat, num log ou num comprovativo |
-| `linkedin_follow_not_cleared` | não foi possível desmarcar a caixa «seguir a empresa» antes de Submit: nada é enviado |
-| `linkedin_throttled` / `linkedin_login_retry` / `linkedin_interval_invalid` / `linkedin_dry_run_signed_out` / `linkedin_profile_busy` | **negado, não bloqueado**: as candidaturas no LinkedIn são espaçadas (`linkedin_min_interval_minutes`, por omissão 20), o início de sessão falhou uma vez e a próxima volta tenta mais uma vez, ou essa definição não é um número inteiro de minutos. A fila tenta de novo sozinha Um dry run nunca inicia sessão: sem uma sessão do LinkedIn guardada é negado como `linkedin_dry_run_signed_out`. Outro navegador tem o perfil do LinkedIn feito à mão (`linkedin_profile_busy`): está em curso um início de sessão manual. |
 | `mailto_ambiguous` / `mailto_invalid` / `application_form_ambiguous` / `application_field_outside_form` / `submit_outside_form` | dois endereços mailto de candidatura diferentes, ou o formulário de candidatura, os seus campos ou o seu botão de envio não cabem num único formulário (newsletter, rodapé e formulários de demo nunca fazem parte) |
 | `form_error` / `field_invalid` / `submit_unavailable` | o formulário assinala um erro, o formato de um campo é recusado, ou o botão de envio falta ou está desativado |
 | `url_refused` / `checkpoint_invalid` | o URL da candidatura não passou o controlo de endereços públicos, ou o checkpoint guardado não se lê |
@@ -144,10 +137,10 @@ resultado é `submit_outcome_unknown`, nunca um segundo clique. Um botão que le
 um ATS conhecido passa a posição a essa receita.
 
 **Um resumo por volta.** Nenhuma paragem é avisada sozinha: cada `blocked_human`
-que não é uma pergunta do formulário (sites como `ats_unsupported`, `ats_conflict`, `linkedin_easy_apply`, `application_form_embedded`, `page_not_found`, `bot_protection`, `page_temporarily_unavailable`; LinkedIn, CV, ofertas fechadas, resultados
+que não é uma pergunta do formulário (sites como `ats_unsupported`, `ats_conflict`, `linkedin_manual_apply`, `application_form_embedded`, `page_not_found`, `bot_protection`, `page_temporarily_unavailable`; LinkedIn, CV, ofertas fechadas, resultados
 incertos, paragens do canal de email) espera a ÚNICA mensagem que envias no STEP 6 com
 `python3 /app/shared/skills/closer_notices.py flush`. Só saem logo uma pergunta
-que fazes explicitamente, os dados essenciais e um código de verificação do LinkedIn.
+que fazes explicitamente, os dados essenciais e um código de verificação de um portal.
 Cada aviso chega ao utilizador na língua do seu perfil.
 
 ## Verificar uma candidatura depois

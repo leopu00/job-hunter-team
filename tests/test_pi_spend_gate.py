@@ -22,6 +22,7 @@ pytestmark = pytest.mark.skipif(shutil.which("node") is None, reason="node requi
 
 DRIVER = r"""
 const fs = require("node:fs");
+(async () => {
 const handlers = {};
 require(process.argv[2])({ on: (name, fn) => { (handlers[name] ||= []).push(fn); } });
 const results = [];
@@ -47,10 +48,11 @@ for (const step of JSON.parse(fs.readFileSync(0, "utf8"))) {
   }
   let aborted = 0;
   const ctx = { abort: () => { aborted += 1; } };
-  const out = (handlers[step.event] || []).map((fn) => fn({ text: step.text || "", payload: {} }, ctx));
+  const out = await Promise.all((handlers[step.event] || []).map((fn) => fn({ text: step.text || "", payload: {} }, ctx)));
   results.push({ handlers: out.length, out: out.length ? (out[0] === undefined ? null : out[0]) : null, aborted });
 }
 process.stdout.write(JSON.stringify(results));
+})().catch(e => { console.error(e); process.exitCode = 1; });
 """
 
 BRAKE = json.dumps({"halted_at": "2026-11-16T09:45:00+00:00", "reason": "pi_spend_cap",
@@ -63,6 +65,7 @@ def run(tmp_path: Path, agent: str, steps: list[dict]):
     driver.write_text(DRIVER, encoding="utf-8")
     home = tmp_path / "home"
     home.mkdir(exist_ok=True)
+    (home / "jht.config.json").write_text("{}", encoding="utf-8")
     env = {**os.environ, "JHT_HOME": str(home), "JHT_AGENT_NAME": agent}
     done = subprocess.run(["node", str(driver), str(GATE)], input=json.dumps(steps), capture_output=True, text=True,
                           env=env, timeout=30)

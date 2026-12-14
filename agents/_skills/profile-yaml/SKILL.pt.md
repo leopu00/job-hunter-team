@@ -128,6 +128,7 @@ preferences:                  # CHAVES EXATAS — o frontend procura exatamente 
   work_mode_flexibility: <opcional, texto livre>
   relocation: <true|false|"per la giusta posizione">
   salary_annual_eur: <ex. "30-35k" | null>
+  only_big_cities: <true | null — só grandes cidades para presencial ou híbrido>
 
 sector_details:
   <chaves livres, snake_case — ver secao abaixo>
@@ -135,7 +136,7 @@ sector_details:
 
 Quando a pessoa indicar um objetivo salarial, guarda as suas palavras exatas em `preferences.salary_annual_eur` no YAML e atualiza também `summaries/preferences.md`. Usa apenas este campo, não uma chave salarial na raiz nem um segundo objeto salarial. Mantém valor, moeda e período; não os inventes, anualizes ou convertas. Sem objetivo indicado, deixa o campo ausente ou null. Valida depois de escrever.
 
-As chaves `preferences.work_mode`, `preferences.relocation`, `preferences.salary_annual_eur` sao lidas literalmente pelo frontend para preencher a secao "Preferencias de trabalho". `preferences` contém só estas quatro chaves: qualquer outra chave aí é recusada por `jht profile validate` (`preferences: unknown field`) e o perfil não pode ser importado. Tudo o resto vai para onde o esquema prevê (skill `profile-schema`): os lugares que a pessoa prefere em `location_preferences` e as autorizações e vistos em `work_authorization` (ambos na raiz do ficheiro), os papéis a evitar, o âmbito do papel e qualquer outro desejo num bloco (`key: preferences`, `kind: key_points`).
+As chaves `preferences.work_mode`, `preferences.relocation`, `preferences.salary_annual_eur` sao lidas literalmente pelo frontend para preencher a secao "Preferencias de trabalho". `preferences` contém só `work_mode`, `work_mode_flexibility`, `relocation`, `salary_annual_eur`, `only_big_cities`: qualquer outra chave aí é recusada por `jht profile validate` (`preferences: unknown field`) e o perfil não pode ser importado. Tudo o resto vai para onde o esquema prevê (skill `profile-schema`): os lugares que a pessoa prefere em `location_preferences` e as autorizações e vistos em `work_authorization` (ambos na raiz do ficheiro), os papéis a evitar, o âmbito do papel e qualquer outro desejo num bloco (`key: preferences`, `kind: key_points`).
 
 Esquema completo + exemplos: `docs/examples/candidate_profile.yml.example` (para documentacao, **NAO copie os valores** — ver anti-alucinacao).
 

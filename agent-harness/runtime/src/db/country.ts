@@ -11,50 +11,69 @@
  */
 
 export const COUNTRY_NAMES: Readonly<Record<string, readonly string[]>> = {
-  it: ["italy", "italia"],
-  se: ["sweden", "sverige", "svezia"],
-  dk: ["denmark", "danmark", "danimarca"],
-  no: ["norway", "norge", "norvegia"],
-  fi: ["finland", "suomi", "finlandia"],
-  nl: ["netherlands", "the netherlands", "nederland", "holland", "olanda", "paesi bassi"],
-  be: ["belgium", "belgie", "belgique", "belgio"],
-  de: ["germany", "deutschland", "germania"],
-  at: ["austria", "osterreich"],
-  ch: ["switzerland", "schweiz", "suisse", "svizzera"],
-  fr: ["france", "francia"],
-  es: ["spain", "espana", "spagna"],
-  pt: ["portugal", "portogallo"],
-  ie: ["ireland", "eire", "irlanda"],
-  gb: ["united kingdom", "uk", "great britain", "england", "scotland", "wales", "regno unito", "inghilterra"],
-  mt: ["malta"],
-  pl: ["poland", "polska", "polonia"],
-  cz: ["czech republic", "czechia", "cesko"],
-  hu: ["hungary", "magyarorszag", "ungheria"],
-  ro: ["romania"],
-  gr: ["greece", "grecia"],
-  lu: ["luxembourg", "lussemburgo"],
-  us: ["united states", "usa", "u.s.", "america", "stati uniti"],
-  ca: ["canada"],
-  au: ["australia"],
-  in: ["india"],
-  sg: ["singapore", "singapour"],
-  ae: ["united arab emirates", "uae", "emirati arabi"],
-  br: ["brazil", "brasil", "brasile"],
-  mx: ["mexico", "messico"],
-  jp: ["japan", "giappone"],
-  cn: ["china", "cina"],
-  il: ["israel"],
-  tr: ["turkey", "turkiye", "turchia"],
-  ua: ["ukraine", "ucraina"],
-  bg: ["bulgaria"],
-  hr: ["croatia", "croazia"],
-  sk: ["slovakia", "slovacchia"],
-  si: ["slovenia"],
-  ee: ["estonia"],
-  lv: ["latvia", "lettonia"],
-  lt: ["lithuania", "lituania"],
-  is: ["iceland", "islanda"],
+  it: ["italy", "italia", "italien", "italie", "olaszorszag"],
+  se: ["sweden", "sverige", "svezia", "schweden", "suede", "suecia", "svedorszag"],
+  dk: ["denmark", "danmark", "danimarca", "danemark", "dinamarca"],
+  no: ["norway", "norge", "norvegia", "norwegen", "norvege", "noruega"],
+  fi: ["finland", "suomi", "finlandia", "finnland", "finlande", "finnorszag"],
+  nl: [
+    "netherlands", "the netherlands", "nederland", "holland", "olanda", "paesi bassi", "niederlande", "pays bas",
+    "paises bajos", "paises baixos", "holanda", "hollande", "hollandia",
+  ],
+  be: ["belgium", "belgie", "belgique", "belgio", "belgien", "belgica"],
+  de: ["germany", "deutschland", "germania", "allemagne", "alemania", "alemanha", "nemetorszag"],
+  at: ["austria", "osterreich", "autriche", "ausztria"],
+  ch: ["switzerland", "schweiz", "suisse", "svizzera", "suiza", "suica", "svajc"],
+  fr: ["france", "francia", "frankreich", "franciaorszag"],
+  es: ["spain", "espana", "spagna", "spanien", "espagne", "espanha", "spanyolorszag"],
+  pt: ["portugal", "portogallo", "portugalia"],
+  ie: ["ireland", "eire", "irlanda", "irland", "irlande", "irorszag"],
+  gb: [
+    "united kingdom", "uk", "great britain", "england", "scotland", "wales", "regno unito", "inghilterra", "grossbritannien",
+    "vereinigtes konigreich", "royaume uni", "grande bretagne", "angleterre", "reino unido", "gran bretana", "gra bretanha",
+    "inglaterra", "egyesult kiralysag", "nagy britannia", "gran bretagna",
+  ],
+  mt: ["malta", "malte"],
+  pl: ["poland", "polska", "polonia", "polen", "pologne", "lengyelorszag"],
+  cz: [
+    "czech republic", "czechia", "cesko", "tschechien", "tschechische republik", "tchequie", "republique tcheque",
+    "republica checa", "chequia", "csehorszag", "repubblica ceca", "cechia",
+  ],
+  hu: ["hungary", "magyarorszag", "ungheria", "ungarn", "hongrie", "hungria"],
+  ro: ["romania", "rumanien", "roumanie", "rumania", "romenia"],
+  gr: ["greece", "grecia", "griechenland", "grece", "gorogorszag"],
+  lu: ["luxembourg", "lussemburgo", "luxemburg", "luxemburgo"],
+  us: [
+    "united states", "usa", "u.s.", "america", "stati uniti", "vereinigte staaten", "etats unis", "estados unidos",
+    "egyesult allamok", "amerika",
+  ],
+  ca: ["canada", "kanada"],
+  au: ["australia", "australien", "australie", "ausztralia"],
+  in: ["india", "indien", "inde"],
+  sg: ["singapore", "singapour", "singapur", "singapura", "szingapur"],
+  ae: [
+    "united arab emirates", "uae", "emirati arabi", "vereinigte arabische emirate", "emirats arabes unis",
+    "emiratos arabes unidos", "emirados arabes unidos", "egyesult arab emirsegek",
+  ],
+  br: ["brazil", "brasil", "brasile", "brasilien", "bresil", "brazilia"],
+  mx: ["mexico", "messico", "mexiko", "mexique"],
+  jp: ["japan", "giappone", "japon", "japao"],
+  cn: ["china", "cina", "chine", "kina"],
+  il: ["israel", "izrael"],
+  tr: ["turkey", "turkiye", "turchia", "turkei", "turquie", "turquia", "torokorszag"],
+  ua: ["ukraine", "ucraina", "ukrajna"],
+  bg: ["bulgaria", "bulgarien", "bulgarie"],
+  hr: ["croatia", "croazia", "kroatien", "croatie", "croacia", "horvatorszag"],
+  sk: ["slovakia", "slovacchia", "slowakei", "slovaquie", "eslovaquia", "szlovakia"],
+  si: ["slovenia", "slowenien", "slovenie", "eslovenia", "szlovenia"],
+  ee: ["estonia", "estland", "estonie", "esztorszag"],
+  lv: ["latvia", "lettonia", "lettland", "lettonie", "letonia", "lettorszag"],
+  lt: ["lithuania", "lituania", "litauen", "lituanie", "litvania"],
+  is: ["iceland", "islanda", "islande", "islandia", "izland"],
 };
+
+/** Names that are a country only with their accent: «Zona Franca» is in Barcelona, «Dania Beach» in Florida. */
+const ACCENTED_NAMES: Readonly<Record<string, string>> = { "frança": "fr", "dánia": "dk" };
 
 const ITALIAN_PROVINCES: ReadonlySet<string> = new Set(
   (
@@ -106,7 +125,9 @@ function saysItaly(parts: readonly string[]): boolean {
 /** `scout_area.country_of`: the country code a location names, or null. */
 export function countryOf(location: unknown): string | null {
   if (typeof location !== "string" || !location.trim()) return null;
-  const parts = location.split(/[,;/|()\-–]+/);
+  // «Royaume-Uni», «Pays-Bas»: one name, where a hyphen otherwise parts two
+  const joined = location.replace(/[\p{L}\p{N}_]+(?:-[\p{L}\p{N}_]+)+/gu, (name) => (NAMES.has(plain(name)) ? name.replace(/-/g, " ") : name));
+  const parts = joined.split(/[,;/|()\-–]+/);
   const italian = saysItaly(parts);
   const bracketed = new Set(
     [...location.matchAll(/\(\s*([A-Za-z]{2})\s*\)/g)].map((m) => m[1]!.toUpperCase()).filter((code) => ITALIAN_PROVINCES.has(code)),
@@ -118,7 +139,10 @@ export function countryOf(location: unknown): string | null {
     if (raw.length === 2 && isUpper(raw) && ITALIAN_PROVINCES.has(raw) && (italian || bracketed.has(raw))) continue;
     const p = plain(raw);
     const named = NAMES.get(p);
-    if (named !== undefined && (!CODES.has(p) || isUpper(raw) || p.length > 2)) {
+    const accented = ACCENTED_NAMES[raw.normalize("NFC").toLowerCase()];
+    if (accented !== undefined) {
+      found.push(accented);
+    } else if (named !== undefined && (!CODES.has(p) || isUpper(raw) || p.length > 2)) {
       found.push(named);
     } else if (raw.length === 2 && isUpper(raw) && CODES.has(raw.toLowerCase())) {
       found.push(raw.toLowerCase());

@@ -31,7 +31,7 @@ are not in it yet. Every key is optional. The answer is one JSON object on stdou
 `next_card` is there only when asked for: the answer of `onboarding_questionnaire.py ask` (`asked: true` = the card is in
 the chat; `open` / `answered` / `done` / `waiting_text` as that tool says; `ok: false` with `error` and `why` = it was not
 posted: say nothing of it and go on in words), or `{"asked": false, "plan_declared": false}` when the plan is not declared
-yet (then the plan is asked first, with the card of `first_run.py ask-plan`, skill onboarding-flow).
+yet and the person has not answered «I do not know» (then the plan is asked first, with the card of `first_run.py ask-plan`, skill onboarding-flow).
 
 Two keys keep the notes of the onboarding (profile_gaps.py, JHT-T351): `"asked": ["residence", "salary"]` the topics you
 asked in this turn (a topic is asked once), `"accept": ["place_anywhere"]` the gaps the person chose to keep after you told
@@ -184,12 +184,24 @@ def _run_json(script: str, *args: str, timeout: int = 120) -> tuple[int, dict]:
     return done.returncode, out if isinstance(out, dict) else {}
 
 
+def _plan_left_unnamed() -> bool:
+    """The person answered the card of the plan with «I do not know»: the questionnaire goes on without it (JHT-T393)."""
+    if str(SKILLS) not in sys.path:
+        sys.path.insert(0, str(SKILLS))
+    try:
+        import first_run
+
+        return first_run.plan_left_unnamed()
+    except Exception:  # noqa: BLE001 - a state that cannot be read: the plan is asked first, as before
+        return False
+
+
 def next_card() -> dict:
-    """The next card of the questionnaire, once the plan is declared. Never raises: the profile is already written."""
+    """The next card of the questionnaire, once the plan is declared or the person said they do not know it. Never raises: the profile is already written."""
     try:
         declared = subprocess.run([sys.executable, "-I", str(SKILLS / "plan_registry.py"), "get"], capture_output=True,
                                   text=True, timeout=60, check=False).returncode == 0
-        if not declared:
+        if not declared and not _plan_left_unnamed():
             return {"asked": False, "plan_declared": False}
         _code, out = _run_json("onboarding_questionnaire.py", "ask")
         return out or {"ok": False, "error": "no_answer"}

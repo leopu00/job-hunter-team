@@ -128,7 +128,7 @@ def release(env):
                 current = Path(f"/proc/{row['pid']}/stat").read_text().rsplit(")", 1)[1].split()[19]
                 if current != row["start_ticks"]:
                     break  # The owned process ended; a recycled PID is not ours.
-            except FileNotFoundError:
-                break
+            except (FileNotFoundError, ProcessLookupError):
+                break  # gone before the open, or between the open and the read (ESRCH)
             assert time.monotonic() < deadline, f"fake terminal did not exit: {row['pid']}"
             time.sleep(0.01)

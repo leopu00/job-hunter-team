@@ -293,7 +293,7 @@ async function handleUse(id) {
   }
 }
 
-// jht providers plan [id]: the subscription plan, which the Capitano's first run cannot open without.
+// jht providers plan [id]: the subscription plan, which sizes the first run (the smallest one until it is declared).
 // {} only for a configuration that is not there yet; one that is there and cannot be read stops the command.
 function readConfigForPlan() {
   try {
@@ -338,7 +338,7 @@ function handlePlan(id, opts = {}) {
   if (id === undefined) {
     const current = declaredPlan();
     if (current) console.log(`  ${OK} plan: ${current.label} (${current.id}), provider ${current.provider}`);
-    else if (current === null) console.log(`  ${WARN}  no plan declared for ${active}: the Capitano cannot open the first run without one`);
+    else if (current === null) console.log(`  ${WARN}  no plan declared for ${active}: the team starts from the smallest one until you declare yours`);
     else console.log(`  ${WARN}  the declared plan cannot be read now`);
     const table = planTable(active);
     if (table) console.log(`\n  Plans:\n${table.split('\n').map((line) => `  ${line}`).join('\n')}`);
