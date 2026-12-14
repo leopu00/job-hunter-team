@@ -1,0 +1,160 @@
+name: Image check without publishing (throwaway)
+
+# The `check` job of docker.yml, copied whole, on a branch that is never merged: it builds the three images on
+# the runner and runs every check on them. No build for the registry, no login, no push of any image.
+on:
+  push:
+    branches:
+      - "gate-*"
+
+permissions:
+  contents: read
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: leopu00/jht
+
+jobs:
+  check:
+    name: Check the three images (amd64, local)
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
+
+      - name: Extract image metadata
+        id: meta
+        uses: docker/metadata-action@c299e40c65443455700f0fdfc63efafe5b349051 # v5
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+
+      - name: Extract image metadata (core)
+        id: meta-core
+        uses: docker/metadata-action@c299e40c65443455700f0fdfc63efafe5b349051 # v5
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          flavor: |
+            suffix=-core,onlatest=true
+
+      - name: Extract image metadata (extras)
+        id: meta-extras
+        uses: docker/metadata-action@c299e40c65443455700f0fdfc63efafe5b349051 # v5
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          flavor: |
+            suffix=-extras,onlatest=true
+
+      # Prima di pubblicare: dalla shell dell'agente niente porta a root (P1
+      # del 08/10). Build amd64 caricata in locale (stessa cache del push),
+      # avviata con i security_opt e cap_drop del compose: sudo -n true fallisce,
+      # uid 1001, CapEff 0, NoNewPrivs 1, chown 0 fallisce, un setuid in
+      # /jht_home non gira come root. Se torna sudo, l'immagine non esce.
+      - name: Build for the agent-shell check (amd64, local)
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+        with:
+          context: .
+          file: ./Dockerfile
+          platforms: linux/amd64
+          load: true
+          push: false
+          tags: jht:agent-shell-check
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha,scope=amd64-full
+
+      # La stessa cosa sul nucleo, in locale: e' l'immagine su cui gira l'Assistente
+      # nei primi minuti, con le stesse garanzie della piena.
+      - name: Build the core image (amd64, local)
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+        with:
+          context: .
+          file: ./Dockerfile
+          target: runtime
+          build-args: |
+            BASE=prefix-core
+          platforms: linux/amd64
+          load: true
+          push: false
+          tags: jht:core-check
+          labels: ${{ steps.meta-core.outputs.labels }}
+          cache-from: |
+            type=gha,scope=amd64-core
+            type=gha,scope=amd64-full
+
+      - name: Build the extras image (amd64, local)
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+        with:
+          context: .
+          file: ./Dockerfile
+          target: runtime
+          build-args: |
+            BASE=prefix-extras
+          platforms: linux/amd64
+          load: true
+          push: false
+          tags: jht:extras-check
+          labels: ${{ steps.meta-extras.outputs.labels }}
+          cache-from: |
+            type=gha,scope=amd64-extras
+            type=gha,scope=amd64-full
+
+      - name: Agent shell cannot reach root
+        run: python3 scripts/ci/agent_shell_privileges.py jht:agent-shell-check
+
+      # JHT-T392: only a process the host starts with exec (the terminal, the app's chat) is taken for the person.
+      # A pane, an orphan or a namespace of an agent's own never is. The second run is the control: with the two
+      # guards on /proc taken out, the cases they are there for must come out as the person or be refused by Docker.
+      - name: Only the host's exec is the person
+        run: |
+          python3 scripts/ci/person_console_origin.py jht:agent-shell-check
+          python3 scripts/ci/person_console_origin.py jht:agent-shell-check --without-the-guards
+
+      # Broker dei segreti dei portali (P1 del 08/10), sull'immagine vera: utente
+      # 1002, mount point creati dall'immagine (i volumi con nome ne copiano
+      # proprietario e modo), tini e il symlink in /usr/local/bin. L'agente
+      # (1001, socket montato :ro) deve ricevere una risposta dal broker; un
+      # altro uid deve essere rifiutato.
+      - name: Portal-secrets broker answers the agents and only them
+        run: python3 scripts/ci/broker_smoke.py jht:agent-shell-check
+
+      # Quello che serve a un agente per partire, sull'immagine vera (la prova
+      # del launcher del 08/10 e' morta su `tmux new-session` rc=127, senza che
+      # niente l'avesse detto prima): tmux apre una sessione, il launcher e'
+      # eseguibile e si legge, gli installatori delle CLI ci sono e i pin dei
+      # provider sono quelli del commit. Poi Codex installato come lo installa
+      # il prodotto, al pin, e i flag che il launcher gli passa (--yolo,
+      # --search, -c project_doc_max_bytes=131072) accettati, senza chiamare il
+      # modello e senza login. Le CLI non stanno nell'immagine (Dockerfile):
+      # questo passo e' l'unico a installarne una prima del giro dal vivo.
+      - name: Agent toolchain in the image, Codex at its pin with the launcher's flags
+        run: python3 scripts/ci/agent_image_toolchain.py jht:agent-shell-check --install codex
+
+      - name: Core image cannot reach root, and its broker answers
+        run: |
+          python3 scripts/ci/agent_shell_privileges.py jht:core-check
+          python3 scripts/ci/broker_smoke.py jht:core-check
+          python3 scripts/ci/agent_image_toolchain.py jht:core-check
+
+      - name: Extras image cannot reach root, and its broker answers
+        run: |
+          python3 scripts/ci/agent_shell_privileges.py jht:extras-check
+          python3 scripts/ci/broker_smoke.py jht:extras-check
+          python3 scripts/ci/agent_image_toolchain.py jht:extras-check
+
+      # The browser of the manual LinkedIn sign-in, run for real on Docker against a page of its own (no account): the sandbox is on with
+      # the one capability the compose file gives it, and the profile keeps no saved password, no autofill, no user name, no password.
+      - name: Extras image, what the engine lets the sign-in browser do (user namespace and chroot of its sandbox)
+        run: python3 scripts/ci/login_live_probe.py jht:extras-check --engine docker --diagnose
+
+      - name: Extras image, sign-in browser sandboxed and nothing kept of the sign-in
+        run: python3 scripts/ci/login_live_probe.py jht:extras-check --engine docker --controls
+
+      # Quello che nessuna immagine puo' provare da sola: il livello che dichiara e' quello
+      # degli strumenti che porta, il nucleo non ne ha, e il codice, Pi, gli utenti sono
+      # IDENTICI nelle due (stessa revisione, stessi byte).
+      - name: Core, full and extras carry the same code, and say what they are
+        run: python3 scripts/ci/image_tiers.py jht:core-check jht:agent-shell-check --extras jht:extras-check
