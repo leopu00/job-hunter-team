@@ -277,11 +277,13 @@ jht_a_mac_is_never_a_vps() {
 
 jht_load_host_values() {
   local source_file="$HOST_ENV_FILE" key value type_from_values=0
+  JHT_HOST_ANSWERS=0
   ! jht_host_values_trusted || source_file="$HOST_VALUES_FILE"
   for key in JHT_HOST_TYPE JHT_LANG JHT_USER_TZ; do
     if value="$(jht_read_host_env_value "$source_file" "$key")"; then
       printf -v "$key" '%s' "$value"
-      [ "$key" != JHT_LANG ] || JHT_LANG_FROM_FILE=1
+      # the host type and the time zone found in the file: 2 when a host setup finished
+      if [ "$key" = JHT_LANG ]; then JHT_LANG_FROM_FILE=1; else JHT_HOST_ANSWERS=$((JHT_HOST_ANSWERS + 1)); fi
       if [ "$source_file" = "$HOST_VALUES_FILE" ] && [ "$key" = JHT_HOST_TYPE ]; then type_from_values=1; fi
     fi
   done
@@ -339,7 +341,11 @@ jht_ui_language() {
 
 JHT_CALLER_LANG="${JHT_LANG:-}"
 jht_load_host_values
-jht_record_host_values
+# The installer calls `podman-compose-ensure` before host-setup.sh: on a new computer nobody has chosen a value yet. Recorded
+# here, the defaults (UTC) would be read by host-setup.sh as the person's answers: it would neither detect the time zone nor ask
+# for it or for where JHT runs. So that one command records only what a complete host.env says (an update), both the host type and
+# the time zone: a host-setup.sh that was interrupted leaves a host.env with the language alone.
+if [ "${1:-}" != podman-compose-ensure ] || [ "$JHT_HOST_ANSWERS" -eq 2 ]; then jht_record_host_values; fi
 JHT_SAY_LANG="$(jht_ui_language)"
 # Export per docker compose: il compose file fa `${JHT_HOST_TYPE:-}` /
 # `${JHT_LANG:-}` / `${JHT_USER_TZ:-}` substitution per passare i valori al

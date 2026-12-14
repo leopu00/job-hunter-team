@@ -157,6 +157,111 @@ def test_a_clean_24_04_with_a_password_is_asked_once_and_installed(home):
     assert (home.runtime / ".runtime-integrity").exists()
 
 
+# The wrapper of this tree for what it does on its own start; the download of podman-compose is not part of these tests.
+REAL_WRAPPER = """#!/bin/bash
+JHT_HOST_RUNTIME_PROTOCOL=1
+echo "jht $*" >> "$FAKE_LOG"
+bash "{wrapper}" "$@" > "$FAKE_STATE/real-wrapper.txt" 2>&1 < /dev/null
+exit 0
+"""
+
+
+def _values_of(path: Path) -> dict[str, str]:
+    return dict(line.split("=", 1) for line in path.read_text().splitlines())
+
+
+class Paris:
+    """A computer set to Paris, where the installer runs the real wrapper and then host-setup.sh, in the real order."""
+
+    def __init__(self, home: Home, tmp: Path, host_env: str | None = None):
+        self.home = home
+        _write(home.raw / "scripts" / "jht-wrapper.sh", REAL_WRAPPER.replace("{wrapper}", str(INSTALL.parent / "jht-wrapper.sh")))
+        zones = tmp / "share" / "zoneinfo"
+        for name in ("Europe/Paris", "America/New_York"):
+            (zones / name).parent.mkdir(parents=True)
+            (zones / name).write_bytes(b"TZif2")
+        (zones / "zone.tab").write_text("FR\t+4852+00220\tEurope/Paris\nUS\t+404251-0740023\tAmerica/New_York\n")
+        localtime = home.etc / "localtime"
+        localtime.symlink_to(zones / "Europe" / "Paris")
+        self.zone = {"JHT_ZONEINFO_DIR": str(zones), "JHT_LOCALTIME": str(localtime)}
+        self.jht = home.home / ".jht"
+        if host_env is not None:
+            self.jht.mkdir()
+            (self.jht / "host.env").write_text(host_env)
+        code, out = home.install(typed="right", **self.zone)
+        assert code == 0, out
+        assert "jht podman-compose-ensure" in home.calls() and (home.state / "real-wrapper.txt").exists()
+
+    @property
+    def saved(self) -> dict[str, str]:
+        values = _values_of(self.jht / "host.env")
+        assert _values_of(self.home.runtime / "host-values") == values
+        return values
+
+    @property
+    def questions_left_to_the_setup(self) -> bool:
+        return (self.jht / ".host-setup-unconfirmed").is_file()
+
+    def setup_at_a_terminal(self) -> str:
+        """host-setup.sh as `jht setup` runs it, with a person: this computer (1), then Enter to every question."""
+        env = {"HOME": str(self.home.home), "PATH": self.home.remote_path, "TERM": "dumb", "LANG": "en_US.UTF-8",
+               "FAKE_LOG": str(self.home.log), "FAKE_STATE": str(self.home.state), **self.zone}
+        pid, fd = pty.fork()
+        if pid == 0:
+            os.chdir(self.home.home)
+            os.execvpe("bash", ["bash", str(self.home.runtime / "host-setup.sh")], env)
+        seen, waiting, deadline = "", "", time.time() + 60
+        while time.time() < deadline:
+            if select.select([fd], [], [], 0.2)[0]:
+                try:
+                    chunk = os.read(fd, 65536)
+                except OSError:
+                    break
+                if not chunk:
+                    break
+                seen += chunk.decode("utf-8", "replace")
+                waiting += chunk.decode("utf-8", "replace")
+            if waiting.rstrip(" ").endswith("]:"):
+                os.write(fd, b"1\n" if "Choice [" in waiting.splitlines()[-1] else b"\n")
+                waiting = ""
+        else:
+            os.kill(pid, 9)
+            os.waitpid(pid, 0)
+            raise AssertionError("the host setup waits for something nobody answers:\n" + seen[-2000:])
+        assert os.waitstatus_to_exitcode(os.waitpid(pid, 0)[1]) == 0, seen
+        return seen.replace("\r", "")
+
+
+def test_a_new_install_keeps_the_time_zone_of_the_computer_and_the_setup_still_asks(home, tmp_path):
+    """The defaults the wrapper starts with are not the answers of a person."""
+    paris = Paris(home, tmp_path)
+    assert paris.saved["JHT_USER_TZ"] == "Europe/Paris"
+    assert paris.saved["JHT_LANG"] == "en"
+    assert paris.saved["JHT_HOST_TYPE"] in ("local", "vps")  # detected: never the «unknown» of the wrapper
+    assert paris.questions_left_to_the_setup
+    asked = paris.setup_at_a_terminal()
+    assert "Where are you running JHT?" in asked
+    assert "Timezone [Europe/Paris]:" in asked
+    assert paris.saved == {"JHT_LANG": "en", "JHT_HOST_TYPE": "local", "JHT_USER_TZ": "Europe/Paris"}
+    assert not paris.questions_left_to_the_setup
+
+
+@pytest.mark.parametrize("host_type", ["local", "vps"])
+def test_an_update_without_host_values_keeps_what_the_person_chose(home, tmp_path, host_type):
+    """An older install left a complete host.env and no host-values: nothing changes and nothing is asked again."""
+    chosen = {"JHT_LANG": "en", "JHT_HOST_TYPE": host_type, "JHT_USER_TZ": "America/New_York"}
+    paris = Paris(home, tmp_path, "".join(f"{key}={value}\n" for key, value in chosen.items()))
+    assert paris.saved == chosen
+    assert not paris.questions_left_to_the_setup
+
+
+def test_a_host_env_with_the_language_alone_is_not_an_answer_about_the_time_zone(home, tmp_path):
+    """What a host-setup.sh interrupted halfway leaves."""
+    paris = Paris(home, tmp_path, "JHT_LANG=en\n")
+    assert paris.saved["JHT_USER_TZ"] == "Europe/Paris"
+    assert paris.questions_left_to_the_setup
+
+
 def test_a_wrong_password_installs_nothing_and_names_what_an_administrator_runs(home):
     code, out = home.install(typed="wrong")
     assert code == 89, out
