@@ -22,8 +22,9 @@ ROOT = Path(__file__).resolve().parents[2]
 APP = "/app"
 CHECK = "cli/src/auth/chatgpt-login-check.js"
 SIGN_IN = "cli/src/auth/chatgpt-login.js"
-# What the sign-in is made of. No package of npm is in it, so the folders of the checkout are enough.
-PARTS = ("cli/src", "cli/wizard", "shared/runtime", "shared/locales")
+# Where the sign-in and all it imports are: whole folders, because a shorter list broke at each new module of theirs. No package of
+# npm is in it, so the checkout is enough.
+PARTS = ("cli/src", "cli/wizard", "shared")
 
 
 def published_images() -> list[str]:

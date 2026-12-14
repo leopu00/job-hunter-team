@@ -18,7 +18,7 @@ echo "$*" >> "$FAKE_LOG"
 case "$*" in
   pull*) exit 0 ;;
   *"--entrypoint cat"*) printf 'x\nasync function loadProvider() {}\n'; exit 0 ;;
-  *shared/locales*) [ "$NEW" = ok ] && echo CHATGPT_LOGIN_OK && exit 0 ;;
+  *:/app/shared:ro*) [ "$NEW" = ok ] && echo CHATGPT_LOGIN_OK && exit 0 ;;
   *) [ "$OLD" = ok ] && echo CHATGPT_LOGIN_OK && exit 0 ;;
 esac
 echo "CHATGPT_LOGIN_FAILED: no module" >&2; exit 1
