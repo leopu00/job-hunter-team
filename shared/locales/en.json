@@ -1477,7 +1477,7 @@
   "quota_wall.user_notice_unknown": "⏸️ The quota of your subscription is finished: the team is paused. It is not known when it comes back: the team checks by itself every %s minutes and restarts as soon as there is quota again. The positions already saved stay.",
   "pi_cap.resume": "▶️ The spending limit allows work again: the team can resume.",
   "pi_cap.no_ceiling": "ℹ️ No spending limit is set for the team, and this provider has none of its own: the spending does not stop by itself. Do you want to set a budget? jht budget set --daily-usd 10",
-  "pi_cap.halt_stop_at": "⛔ The team is paused: it has spent %s, the limit the Captain committed to (%s). Nothing is lost. To go on, tell the Captain.",
+  "pi_cap.halt_stop_at": "⛔ The team is paused: it has spent %s, the limit the Captain committed to (%s). Nothing is lost. To go on, set the budget again with jht budget set, or ask the Assistant in chat.",
   "pi_cap.halt_budget": "⛔ The team is paused: it has spent %s of the %s budget you set. Nothing is lost. To go on, set a new budget with jht budget set.",
   "pi_cap.halt_period": "⛔ The team is paused: the period you set ended at %s (%s spent of %s). Nothing is lost. To go on, set a new period with jht budget set.",
   "pi_cap.halt_pace": "⏸️ The team is pausing for a while: it has spent %s of the %s budget, faster than your hours allow. Nothing is lost. It resumes by itself at %s.",

@@ -840,7 +840,7 @@ def captain_text(verdict, spent, burst=None, config=None, now=None):
                 "The person is told by the system in one sentence: do not repeat it to them." % PROVIDER_NAMES.get(verdict["provider"], verdict["provider"]))
     if verdict["why"] == "stop_at":
         return ("[BRIDGE ALERT] YOUR SPENDING STOP REACHED: %s USD spent, the stop you committed to is %s USD. The team is PAUSED: "
-                "no new model call starts (the gate of the agents holds it). It lifts when you raise or clear the stop "
+                "no new model call starts (the gate of the agents holds it). It lifts when the person sets the budget again (jht budget set), or when you raise or clear the stop "
                 "(python3 /app/shared/skills/pi_spend_cap.py stop-at <usd> | --clear), and only on the person's word. The person "
                 "is told by the system: do not repeat it to them." % (_money(verdict["spent"]), _money(verdict["ceiling"])))
     if verdict["why"] in ("budget", "period", "pace"):

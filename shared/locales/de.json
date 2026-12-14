@@ -1457,7 +1457,7 @@
   "quota_wall.user_notice_unknown": "⏸️ Das Kontingent deines Abos ist aufgebraucht: Das Team pausiert. Wann es zurückkommt, ist nicht bekannt: Das Team prüft alle %s Minuten von selbst und startet, sobald wieder Kontingent da ist. Die bereits gespeicherten Stellen bleiben erhalten.",
   "pi_cap.resume": "▶️ Das Ausgabenlimit erlaubt wieder zu arbeiten: Das Team kann weitermachen.",
   "pi_cap.no_ceiling": "ℹ️ Für das Team ist kein Ausgabenlimit gesetzt, und dieser Anbieter hat kein eigenes: Die Ausgaben stoppen nicht von selbst. Möchtest du ein Budget festlegen? jht budget set --daily-usd 10",
-  "pi_cap.halt_stop_at": "⛔ Das Team ist pausiert: Es hat %s ausgegeben, das Limit, das sich der Kapitän gesetzt hatte (%s). Es geht nichts verloren. Um weiterzumachen, sag es dem Kapitän.",
+  "pi_cap.halt_stop_at": "⛔ Das Team ist pausiert: Es hat %s ausgegeben, das Limit, das sich der Kapitän gesetzt hatte (%s). Es geht nichts verloren. Um weiterzumachen, lege das Budget neu fest mit jht budget set, oder bitte den Assistenten im Chat darum.",
   "pi_cap.halt_budget": "⛔ Das Team ist pausiert: Es hat %s von deinem Budget von %s ausgegeben. Es geht nichts verloren. Um weiterzumachen, lege mit jht budget set ein neues Budget fest.",
   "pi_cap.halt_period": "⛔ Das Team ist pausiert: Der von dir gewählte Zeitraum endete um %s (%s von %s ausgegeben). Es geht nichts verloren. Um weiterzumachen, lege mit jht budget set einen neuen Zeitraum fest.",
   "pi_cap.halt_pace": "⏸️ Das Team pausiert eine Weile: Es hat %s von deinem Budget von %s ausgegeben, schneller als deine Arbeitszeiten es erlauben. Es geht nichts verloren. Es macht um %s von selbst weiter.",
