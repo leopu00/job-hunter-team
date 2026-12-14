@@ -1522,7 +1522,7 @@ ts_table() {
     pt:installer.podman.answers_rootful) printf '%s' 'o podman responde como rootful para %s (Rootless=%s): o JHT precisa do Podman rootless.' ;;
     pt:installer.podman.apt_failed) printf '%s' 'apt-get install%s falhou. Para ver porquê, corre: sudo apt-get install%s' ;;
     pt:installer.podman.apt_would_remove) printf '%s' 'instalar%s REMOVERIA outros pacotes deste computador (muitas vezes containerd.io, do Docker): não foi alterado nada. Para ver quais, corre: sudo apt-get -s install%s. Instala tu o Podman de uma forma que os mantenha (ou decide removê-los) e depois corre este instalador de novo.' ;;
-    pt:installer.podman.compose_not_downloaded) printf '%s' 'não foi possível transferir o podman-compose que o JHT usa. Verifica a ligação e corre este instalador outra vez.' ;;
+    pt:installer.podman.compose_not_downloaded) printf '%s' 'não foi possível descarregar o podman-compose que o JHT usa. Verifica a ligação e corre este instalador outra vez.' ;;
     pt:installer.podman.distribution_too_old) printf '%s' 'esta distribuição instalaria %s %s, e o Job Hunter Team 0.4.0 precisa de %s %s ou posterior: não foi instalado nada. Distribuições em que funciona: Ubuntu 24.04 e 26.04 LTS, Debian 13, Fedora 43 ou posteriores.' ;;
     pt:installer.podman.dnf_failed) printf '%s' 'dnf install%s falhou (o dnf não remove nada: um conflito com um pacote instalado trava-o). Para ver porquê, corre: sudo dnf install%s' ;;
     pt:installer.podman.folders_of_another_user) printf '%s' 'estas pastas tuas pertencem a outro utilizador deste computador:%s. O JHT 0.3 no Docker tinha-as dado ao seu contentor. Os teus dados estão todos lá e nada foi alterado. Para as recuperares, corre: sudo chown -R %s%s  Depois corre este instalador outra vez.' ;;
