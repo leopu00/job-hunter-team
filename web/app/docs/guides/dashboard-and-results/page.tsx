@@ -101,7 +101,7 @@ jht positions dashboard   # a TTY-friendly view`,
     withoutRest1: " — your data stays on your computer, in ",
     withoutRest2:
       "; the texts the agents work on go to the model's provider (OpenAI, or Anthropic for Claude).",
-    readOnlyStrong: "But a yes to an application given on the site sends nothing.",
+    readOnlyStrong: "But with 0.4.0 a yes to an application given on the site sends nothing.",
     readOnlyRest1: "🌐 With the sync on, from the site you can also write to the team and ask it for actions, with your account. ",
     readOnlyRest2:
       " With the sync off, the site can do nothing to your team.",
@@ -161,7 +161,7 @@ jht positions dashboard   # una vista per il terminale`,
     withoutRest1: " — i tuoi dati restano sul tuo computer, in ",
     withoutRest2:
       "; i testi che gli agenti elaborano vanno al fornitore del modello (OpenAI, o Anthropic per Claude).",
-    readOnlyStrong: "Un sì a una candidatura dato dal sito però non invia niente.",
+    readOnlyStrong: "Con la 0.4.0, però, un sì a una candidatura dato dal sito non invia niente.",
     readOnlyRest1: "🌐 Con la sincronizzazione accesa, dal sito puoi anche scrivere al team e chiedergli azioni, con il tuo account. ",
     readOnlyRest2:
       " Con la sincronizzazione spenta, il sito non può fare niente sul tuo team.",
@@ -222,7 +222,7 @@ jht positions dashboard   # una vista para terminal`,
       " — tus datos se quedan en tu ordenador, en ",
     withoutRest2:
       "; los textos que procesan los agentes van al proveedor del modelo (OpenAI, o Anthropic para Claude).",
-    readOnlyStrong: "Pero un sí a una candidatura dado desde el sitio no envía nada.",
+    readOnlyStrong: "Pero con la 0.4.0 un sí a una candidatura dado desde el sitio no envía nada.",
     readOnlyRest1: "🌐 Con la sincronización activada, desde el sitio también puedes escribir al equipo y pedirle acciones, con tu cuenta. ",
     readOnlyRest2:
       " Con la sincronización desactivada, el sitio no puede hacer nada en tu equipo.",
@@ -284,7 +284,7 @@ jht positions dashboard   # une vue adaptée au terminal`,
       " — vos données restent sur votre ordinateur, dans ",
     withoutRest2:
       " ; les textes que traitent les agents vont au fournisseur du modèle (OpenAI, ou Anthropic pour Claude).",
-    readOnlyStrong: "Mais un oui à une candidature donné sur le site n'envoie rien.",
+    readOnlyStrong: "Mais avec la 0.4.0, un oui à une candidature donné sur le site n'envoie rien.",
     readOnlyRest1: "🌐 Avec la synchronisation activée, vous pouvez aussi, depuis le site, écrire à l'équipe et lui demander des actions, avec votre compte. ",
     readOnlyRest2:
       " Avec la synchronisation désactivée, le site ne peut rien faire sur votre équipe.",
@@ -345,7 +345,7 @@ jht positions dashboard   # eine TTY-freundliche Ansicht`,
       " — deine Daten bleiben auf deinem Computer, in ",
     withoutRest2:
       "; die Texte, die die Agenten verarbeiten, gehen an den Anbieter des Modells (OpenAI oder, bei Claude, Anthropic).",
-    readOnlyStrong: "Ein Ja zu einer Bewerbung, das du auf der Website gibst, sendet aber nichts.",
+    readOnlyStrong: "Mit 0.4.0 sendet ein Ja zu einer Bewerbung, das du auf der Website gibst, aber nichts.",
     readOnlyRest1:
       "🌐 Mit eingeschalteter Synchronisierung kannst du von der Website aus auch dem Team schreiben und es um Aktionen bitten, mit deinem Konto. ",
     readOnlyRest2:
@@ -406,7 +406,7 @@ jht positions dashboard   # terminálbarát nézet`,
       " — az adataid a gépeden maradnak, itt: ",
     withoutRest2:
       "; az ügynökök által feldolgozott szövegek a modell szolgáltatójához kerülnek (az OpenAI-hoz vagy, Claude esetén, az Anthropichoz).",
-    readOnlyStrong: "De egy jelentkezésre a webhelyen adott igen nem küld el semmit.",
+    readOnlyStrong: "De a 0.4.0-ban egy jelentkezésre a webhelyen adott igen nem küld el semmit.",
     readOnlyRest1: "🌐 Bekapcsolt szinkronizálás mellett a webhelyről írhatsz is a csapatnak, és műveleteket kérhetsz tőle, a fiókoddal. ",
     readOnlyRest2:
       " Kikapcsolt szinkronizálás mellett a webhely semmit sem tehet a csapatoddal.",
@@ -467,7 +467,7 @@ jht positions dashboard   # uma vista adaptada ao terminal`,
       " — os teus dados ficam no teu computador, em ",
     withoutRest2:
       "; os textos que os agentes processam vão para o fornecedor do modelo (OpenAI, ou Anthropic para o Claude).",
-    readOnlyStrong: "Mas um sim a uma candidatura dado no site não envia nada.",
+    readOnlyStrong: "Mas com a 0.4.0 um sim a uma candidatura dado no site não envia nada.",
     readOnlyRest1: "🌐 Com a sincronização ligada, no site também podes escrever à equipa e pedir-lhe ações, com a tua conta. ",
     readOnlyRest2:
       " Com a sincronização desligada, o site não pode fazer nada na tua equipa.",

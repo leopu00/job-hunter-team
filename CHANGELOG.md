@@ -164,6 +164,9 @@ The desktop app is not in 0.4.0. What was not tried for this release is listed b
   team paused or that the budget changed.
 - **After the computer restarts, run `jht team start`.** JHT does not start again by itself; the command starts the container and the
   agents. If you had stopped the team with `jht down`, run `jht up` first.
+- **`jht team stop --all` also holds the sends.** JHT's apply flow starts no new send while the team is stopped or paused, and your
+  yes stays. If the stop comes while a form is being sent, JHT cannot tell whether it went out: it does not send it again and, once
+  the team is running again, asks you to check on the site. To be sure that nothing runs, use `jht down`. Tried with Pi only.
 - **The Scouts' tools arrive after the install.** The first download is the core image. At the end of the
   onboarding a background job downloads the Scouts' tools (the full image) and moves the team there. If the move
   fails even after a `jht down` and `jht up`, the team stays stopped until the person runs `jht down` and then
