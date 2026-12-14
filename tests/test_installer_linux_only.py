@@ -110,6 +110,31 @@ def test_an_inherited_variable_of_the_scripts_own_name_does_not_get_past_it(tmp_
 
 
 @posix_only
+@pytest.mark.parametrize("inherited", ["linux", "Linux"])
+def test_an_os_exported_in_the_environment_does_not_open_a_mac(tmp_path, inherited):
+    done, home, calls = _mac(tmp_path, OS=inherited)
+
+    assert done.returncode == 83, done.stdout + done.stderr
+    assert _tree(home) == {}
+    assert not calls.exists()
+
+
+@posix_only
+@pytest.mark.parametrize("inherited", ["Linux", "macos", "Windows_NT"])
+def test_an_os_exported_in_the_environment_does_not_stop_linux(tmp_path, inherited):
+    # grep says «no» for the WSL check of /proc/version, so the run is the one of a plain Linux wherever this test runs
+    _tool(tmp_path / "uname", "echo Linux\n")
+    _tool(tmp_path / "grep", "exit 1\n")
+    script = (f'JHT_INSTALLER_SOURCE_ONLY=1 . "{INSTALL}"\nPATH="{tmp_path}:$PATH"\n'
+              'refuse_unsupported_platform\necho "goes on as $OS"\n')
+    env = {"HOME": str(tmp_path), "PATH": "/usr/bin:/bin", "JHT_LANG": "en", "OS": inherited}
+    done = subprocess.run(["bash", "-c", script], env=env, capture_output=True, text=True, timeout=30)
+
+    assert done.returncode == 0, done.stderr
+    assert "goes on as linux" in done.stdout
+
+
+@posix_only
 @pytest.mark.parametrize("os_name,code", [("linux", 0), ("macos", 83), ("wsl", 83)])
 def test_linux_goes_on_and_wsl_stops_like_windows(tmp_path, os_name, code):
     script = f'JHT_INSTALLER_SOURCE_ONLY=1 . "{INSTALL}"\nOS={os_name}\nrefuse_unsupported_platform\n'

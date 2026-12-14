@@ -128,6 +128,7 @@ MIN_NODE_MAJOR=22
 USE_DOCKER=1
 DRY_RUN=0
 ALLOW_UNSUPPORTED_PLATFORM=0  # --allow-unsupported-platform (refuse_unsupported_platform)
+OS=""  # detect_os sets it: an OS exported in the person's environment is not this computer's system
 PAIRING_TOKEN=""
 # The sync with the site is a choice: a device paired by --pairing-token starts paused unless this is "on".
 CLOUD_SYNC="off"
