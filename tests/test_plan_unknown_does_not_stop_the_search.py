@@ -7,6 +7,7 @@ The run already knows how to open on the smallest plan (`begin-burst`); what was
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -15,8 +16,8 @@ import pytest
 import yaml
 
 from test_agent_questions import ROOT, box  # noqa: F401  (box is a fixture)
-from test_first_run_start_after_the_card import sender  # noqa: F401  (a fixture)
-from test_plan_question_is_always_a_card import LANGS, LOCALES, SUFFIX, ago, answer, configure, import_profile, questions, run
+from test_first_run_start_after_the_card import age, sender  # noqa: F401  (sender is a fixture)
+from test_plan_question_is_always_a_card import LANGS, LOCALES, SUFFIX, ago, answer, configure, import_profile, questions, run, run_is_open
 
 APPLY = ROOT / "shared" / "skills" / "profile_apply.py"
 SKILLS = ROOT / "agents" / "_skills"
@@ -131,8 +132,8 @@ def test_a_capitano_already_awake_is_told_to_open_the_run(sender):
     box = sender
     card(box, "unknown", 6)
     ready(box).write_text("2026-01-01T00:00:00Z\n", encoding="utf-8")
-    import os
     os.utime(ready(box), (1767225600, 1767225600))
+    age(box, 120)   # the configuration was written two minutes ago
 
     out = run(box, "plan-question-check")
 
@@ -140,6 +141,19 @@ def test_a_capitano_already_awake_is_told_to_open_the_run(sender):
     (call,) = box.calls()
     assert call["session"] == "CAPITANO" and "begin-burst" in call["message"]
     assert "plan is declared" not in call["message"] and "smallest plan" in call["message"]
+
+
+@pytest.mark.parametrize("flag", [True, False])
+def test_a_capitano_that_opens_the_run_is_not_told_to_open_it(sender, flag):
+    """`begin-burst` runs the same net to write a pick not written yet: it must not type a reminder to the one who runs it."""
+    box = sender
+    card(box, "unknown", 6)
+    age(box, 120)
+    if flag:
+        ready(box).write_text("2026-01-01T00:00:00Z\n", encoding="utf-8")
+        os.utime(ready(box), (1767225600, 1767225600))
+    assert run(box, "begin-burst")["phase"] == "burst"
+    assert box.calls() == [] and told(box) == []
 
 
 def test_a_named_plan_is_never_replaced_by_the_smallest(sender):
@@ -153,7 +167,7 @@ def test_a_named_plan_is_never_replaced_by_the_smallest(sender):
 def test_the_card_still_comes_back_after_an_hour_once_the_run_is_open(sender):
     box = sender
     card(box, "unknown", 61)
-    run(box, "begin-burst")
+    run_is_open(box)
     assert run(box, "plan-question-check")["action"] == "asked"
 
 

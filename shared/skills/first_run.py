@@ -283,7 +283,7 @@ def begin_burst() -> dict:
 
     info = plan_info()
     if not info.get("ok"):  # a pick not written yet is written now, no card yet is asked now; then the default
-        with contextlib.suppress(Exception): plan_question_check(after_s=0)
+        with contextlib.suppress(Exception): plan_question_check(after_s=0, start=False)
         info = plan_info(assume=True)
     if not info.get("ok"):
         return {"ok": False, "phase": state["phase"],
@@ -1033,7 +1033,7 @@ def _settle_questionnaire_card() -> dict:
 
 
 def plan_question_check(after_s: float = PLAN_QUESTION_AFTER_S, reask_s: float = PLAN_REASK_AFTER_S,
-                        now: Optional[datetime] = None) -> dict:
+                        now: Optional[datetime] = None, start: bool = True) -> dict:
     """The net under `ask-plan`: with the profile imported and no plan declared, and nobody asking for `after_s`
     seconds from the import, the system asks.
 
@@ -1041,8 +1041,9 @@ def plan_question_check(after_s: float = PLAN_QUESTION_AFTER_S, reask_s: float =
     never when the registry cannot be read. After an answer that named no plan it waits `reask_s` (an hour), and
     after `MAX_PLAN_CARDS` cards it stops («stopped»: the watchdog says so in its log). An answer that names a
     plan which is still not written after `after_s` is written here, as the user chose it, for the provider the
-    card was posted for. A person who names no plan does not stop the search: `_start_without_plan`. The reverse too: a plan declared by any other path closes the card still open for it
-    («closed»)."""
+    card was posted for. A person who names no plan does not stop the search: `_start_without_plan` (`start=False`
+    from `begin-burst`, which is the start itself). The reverse too: a plan declared by any other path closes the card still
+    open for it («closed»)."""
     now = now or datetime.now(timezone.utc)
     # A plan declared by any path closes the card that is still asking for it, before anything else: at any
     # phase of the first run, and whether or not the profile is imported.
@@ -1077,7 +1078,7 @@ def plan_question_check(after_s: float = PLAN_QUESTION_AFTER_S, reask_s: float =
     except sqlite3.Error:
         return {"action": "none", "reason": "the database cannot be read"}
     choice = _named_choice(answer, provider) if kind == "answered" else None
-    if choice is None and kind in ("open", "answered"):
+    if start and choice is None and kind in ("open", "answered"):
         started = _start_without_plan(state, registry, provider, kind, answer, now, imported, after_s)
         if started is not None:
             return started
