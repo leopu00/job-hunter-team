@@ -115,7 +115,7 @@ JHT is designed and tested for:
 
 ✅ **Recommended setup:**
 - One Linux computer per user, the `jht` command on the host and the team in its container, no published port (the desktop app is not in 0.4.0)
-- Optional: cloud-sync to Supabase (authenticated), read-only dashboard in the browser
+- Optional: cloud-sync to Supabase (authenticated), dashboard in the browser, which can also send messages and requests to the team
 
 ⚠️ **Advanced setups supported with documented caveats:**
 - Personal VPS running the container headless, driven from the `jht` command over SSH — see [`VPS-SETUP.md`](../guides/VPS-SETUP.md)

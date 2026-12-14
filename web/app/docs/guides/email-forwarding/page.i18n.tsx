@@ -213,7 +213,7 @@ export const T: Record<Locale, Strings> = {
       <>On the computer that runs the team, type <code className={CODE_CLS}>jht mail setup</code> in the terminal. It asks three things: the address of the inbox, whether it is a mailbox dedicated to the job alerts (answer <strong>y</strong>: the team reads the whole mailbox; otherwise it reads only the senders you allow) and the <strong>app password</strong>, which does not show while you type it. It is not your login password.</>
     ),
     step2Local: (
-      <>JHT passes the password to the team&apos;s protected service, on the machine that runs the team: the agents cannot read it. In 0.3.x you do this from the desktop app: <strong>Settings → Team email</strong>.</>
+      <>JHT passes the password to the team&apos;s protected service, on the machine that runs the team: the agents cannot read it. It is saved unencrypted: whoever administers that computer can read it. That is why you should use a dedicated mailbox and an app password. In 0.3.x you do this from the desktop app: <strong>Settings → Team email</strong>.</>
     ),
     step2Callout: (
       <>
@@ -506,7 +506,7 @@ export const T: Record<Locale, Strings> = {
       <>Sul computer che esegue il team, scrivi <code className={CODE_CLS}>jht mail setup</code> nel terminale. Chiede tre cose: l&apos;indirizzo della casella, se è una casella dedicata agli avvisi di lavoro (rispondi <strong>s</strong>: il team legge tutta la casella; altrimenti legge solo i mittenti che ammetti) e la <strong>password per app</strong>, che non si vede mentre la scrivi. Non è la password con cui accedi.</>
     ),
     step2Local: (
-      <>JHT passa la password al servizio protetto del team, sulla macchina che esegue il team: gli agenti non possono leggerla. Nella 0.3.x lo fai dall&apos;app desktop: <strong>Impostazioni → Email del team</strong>.</>
+      <>JHT passa la password al servizio protetto del team, sulla macchina che esegue il team: gli agenti non possono leggerla. È salvata non cifrata: chi amministra quel computer può leggerla. Per questo usa una casella dedicata e una password per app. Nella 0.3.x lo fai dall&apos;app desktop: <strong>Impostazioni → Email del team</strong>.</>
     ),
     step2Callout: (
       <>
@@ -813,7 +813,7 @@ export const T: Record<Locale, Strings> = {
       <>En el ordenador que ejecuta el equipo, escribe <code className={CODE_CLS}>jht mail setup</code> en el terminal. Pide tres cosas: la dirección del buzón, si es un buzón dedicado a las alertas de empleo (responde <strong>s</strong>: el equipo lee todo el buzón; si no, lee solo los remitentes que permitas) y la <strong>contraseña de aplicación</strong>, que no se ve mientras la escribes. No es tu contraseña de acceso.</>
     ),
     step2Local: (
-      <>JHT pasa la contraseña al servicio protegido del equipo, en la máquina que ejecuta el equipo: los agentes no pueden leerla. En la 0.3.x lo haces desde la app de escritorio: <strong>Ajustes → Correo del equipo</strong>.</>
+      <>JHT pasa la contraseña al servicio protegido del equipo, en la máquina que ejecuta el equipo: los agentes no pueden leerla. Se guarda sin cifrar: quien administra ese ordenador puede leerla. Por eso usa un buzón dedicado y una contraseña de aplicación. En la 0.3.x lo haces desde la app de escritorio: <strong>Ajustes → Correo del equipo</strong>.</>
     ),
     step2Callout: (
       <>
@@ -1126,7 +1126,7 @@ export const T: Record<Locale, Strings> = {
       <>Sur l&apos;ordinateur qui exécute l&apos;équipe, tapez <code className={CODE_CLS}>jht mail setup</code> dans le terminal. Il demande trois choses : l&apos;adresse de la boîte, si c&apos;est une boîte dédiée aux alertes d&apos;emploi (répondez <strong>y</strong> : l&apos;équipe lit toute la boîte ; sinon, elle ne lit que les expéditeurs que vous autorisez) et le <strong>mot de passe d&apos;application</strong>, qui ne s&apos;affiche pas pendant la saisie. Ce n&apos;est pas votre mot de passe de connexion.</>
     ),
     step2Local: (
-      <>JHT transmet le mot de passe au service protégé de l&apos;équipe, sur la machine qui exécute l&apos;équipe : les agents ne peuvent pas le lire. Dans la 0.3.x, vous le faites depuis l&apos;app de bureau : <strong>Paramètres → E-mail de l&apos;équipe</strong>.</>
+      <>JHT transmet le mot de passe au service protégé de l&apos;équipe, sur la machine qui exécute l&apos;équipe : les agents ne peuvent pas le lire. Il est enregistré non chiffré : la personne qui administre cet ordinateur peut le lire. Utilisez donc une boîte dédiée et un mot de passe d&apos;application. Dans la 0.3.x, vous le faites depuis l&apos;app de bureau : <strong>Paramètres → E-mail de l&apos;équipe</strong>.</>
     ),
     step2Callout: (
       <>
@@ -1442,7 +1442,7 @@ export const T: Record<Locale, Strings> = {
       <>Gib auf dem Computer, auf dem das Team läuft, <code className={CODE_CLS}>jht mail setup</code> im Terminal ein. Es fragt drei Dinge: die Adresse des Postfachs, ob es ein eigenes Postfach für die Job-Benachrichtigungen ist (antworte mit <strong>y</strong>: Das Team liest das ganze Postfach; sonst liest es nur die Absender, die du erlaubst) und das <strong>App-Passwort</strong>, das beim Eingeben nicht angezeigt wird. Es ist nicht dein Login-Passwort.</>
     ),
     step2Local: (
-      <>JHT übergibt das Passwort an den geschützten Dienst des Teams, auf der Maschine, die das Team ausführt: Die Agenten können es nicht lesen. In 0.3.x machst du das in der Desktop-App: <strong>Einstellungen → Team-E-Mail</strong>.</>
+      <>JHT übergibt das Passwort an den geschützten Dienst des Teams, auf der Maschine, die das Team ausführt: Die Agenten können es nicht lesen. Es wird unverschlüsselt gespeichert: Wer diesen Computer verwaltet, kann es lesen. Verwende deshalb ein eigenes Postfach und ein App-Passwort. In 0.3.x machst du das in der Desktop-App: <strong>Einstellungen → Team-E-Mail</strong>.</>
     ),
     step2Callout: (
       <>
@@ -1751,7 +1751,7 @@ export const T: Record<Locale, Strings> = {
       <>Azon a számítógépen, amelyen a csapat fut, írd be a terminálba: <code className={CODE_CLS}>jht mail setup</code>. Három dolgot kérdez: a postafiók címét, hogy az állásértesítőknek szánt külön postafiók-e (válaszolj így: <strong>y</strong>, ekkor a csapat az egész postafiókot olvassa; különben csak az általad engedélyezett feladókat), és az <strong>alkalmazásjelszót</strong>, amely beírás közben nem látszik. Ez nem a bejelentkezési jelszavad.</>
     ),
     step2Local: (
-      <>A JHT átadja a jelszót a csapat védett szolgáltatásának, azon a gépen, amely a csapatot futtatja: az ügynökök nem tudják elolvasni. A 0.3.x-ben ezt az asztali alkalmazásban teszed: <strong>Beállítások → Csapat e-mail</strong>.</>
+      <>A JHT átadja a jelszót a csapat védett szolgáltatásának, azon a gépen, amely a csapatot futtatja: az ügynökök nem tudják elolvasni. Titkosítatlanul van elmentve: aki azt a számítógépet felügyeli, el tudja olvasni. Ezért használj külön postafiókot és alkalmazásjelszót. A 0.3.x-ben ezt az asztali alkalmazásban teszed: <strong>Beállítások → Csapat e-mail</strong>.</>
     ),
     step2Callout: (
       <>
@@ -2054,7 +2054,7 @@ export const T: Record<Locale, Strings> = {
       <>No computador que executa a equipe, digite <code className={CODE_CLS}>jht mail setup</code> no terminal. Ele pergunta três coisas: o endereço da caixa, se é uma caixa dedicada aos alertas de emprego (responda <strong>s</strong>: a equipe lê a caixa inteira; senão, lê só os remetentes que você permitir) e a <strong>senha de app</strong>, que não aparece enquanto você digita. Não é a sua senha de login.</>
     ),
     step2Local: (
-      <>O JHT entrega a senha ao serviço protegido da equipe, na máquina que executa a equipe: os agentes não conseguem lê-la. Na 0.3.x você faz isso no app de desktop: <strong>Configurações → E-mail da equipe</strong>.</>
+      <>O JHT entrega a senha ao serviço protegido da equipe, na máquina que executa a equipe: os agentes não conseguem lê-la. Ela é salva sem criptografia: quem administra esse computador pode lê-la. Por isso, use uma caixa dedicada e uma senha de app. Na 0.3.x você faz isso no app de desktop: <strong>Configurações → E-mail da equipe</strong>.</>
     ),
     step2Callout: (
       <>

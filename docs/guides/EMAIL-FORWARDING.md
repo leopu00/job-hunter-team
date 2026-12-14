@@ -85,6 +85,8 @@ It asks three things:
 
 JHT passes the password to the team's protected service, on the machine that runs
 the team: the agents cannot read it.
+It is saved unencrypted: whoever administers that computer can read it. That is why
+you should use a dedicated mailbox and an app password.
 
 In 0.3.x you do this from the desktop app: **Settings → Team email**.
 

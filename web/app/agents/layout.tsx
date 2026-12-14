@@ -25,7 +25,7 @@ const META: Record<
   es: {
     title: "El Equipo",
     description:
-      "Los roles del equipo de agentes de IA de Job Hunter Team: Capitán, Scout, Analista, Scorer, Redactor, Crítico, Centinela, Doctor, Mantenedor, Mentor y Asistente.",
+      "Los roles del equipo de agentes de IA de Job Hunter Team: Capitán, Scout, Analista, Scorer, Redactor, Crítico, Centinela, Doctor, Técnico, Mentor y Asistente.",
     ogDescription:
       "Un equipo de agentes de IA especializados: quién busca, quién verifica, quién valora, quién escribe y quién critica.",
     crumb: "Equipo",
@@ -33,7 +33,7 @@ const META: Record<
   fr: {
     title: "L'Équipe",
     description:
-      "Les rôles de l'équipe d'agents IA de Job Hunter Team : Capitaine, Scout, Analyste, Évaluateur, Rédacteur, Critique, Sentinelle, Docteur, Mainteneur, Mentor et Assistant.",
+      "Les rôles de l'équipe d'agents IA de Job Hunter Team : Capitaine, Scout, Analyste, Scorer, Rédacteur, Critique, Sentinelle, Docteur, Technicien, Mentor et Assistant.",
     ogDescription:
       "Une équipe d'agents IA spécialisés : qui cherche, qui vérifie, qui évalue, qui rédige et qui critique.",
     crumb: "Équipe",
@@ -41,7 +41,7 @@ const META: Record<
   de: {
     title: "Das Team",
     description:
-      "Die Rollen des KI-Agententeams von Job Hunter Team: Kapitän, Scout, Analyst, Bewerter, Verfasser, Kritiker, Wächter, Doktor, Instandhalter, Mentor und Assistent.",
+      "Die Rollen des KI-Agententeams von Job Hunter Team: Kapitän, Scout, Analyst, Scorer, Schreiber, Kritiker, Wächter, Doktor, Wartung, Mentor und Assistent.",
     ogDescription:
       "Ein Team spezialisierter KI-Agenten: wer sucht, wer prüft, wer bewertet, wer schreibt und wer kritisiert.",
     crumb: "Team",
@@ -49,7 +49,7 @@ const META: Record<
   pt: {
     title: "A Equipe",
     description:
-      "Os papéis da equipe de agentes de IA do Job Hunter Team: Capitão, Scout, Analista, Scorer, Redator, Crítico, Sentinela, Doutor, Mantenedor, Mentor e Assistente.",
+      "Os papéis da equipe de agentes de IA do Job Hunter Team: Capitão, Scout, Analista, Scorer, Redator, Crítico, Sentinela, Doutor, Técnico, Mentor e Assistente.",
     ogDescription:
       "Uma equipe de agentes de IA especializados: quem procura, quem verifica, quem avalia, quem escreve e quem critica.",
     crumb: "Equipe",

@@ -120,12 +120,12 @@ const ROLES: Role[] = [
     fr: {
       title: "L'Analyste",
       p1: "L'Analyste est celui qui vérifie et approfondit les positions trouvées par le Scout. Il prend chaque offre encore brute, s'assure qu'elle est valide et en extrait les données qui comptent, la transformant en une fiche complète et fiable.",
-      p2: "Il ne s'arrête pas à ce que dit l'annonce : il recherche sur le web ce qui manque — à commencer par le salaire probable — et ajoute à chaque position le contexte utile pour la juger. Ainsi, quand vient le tour de l'Évaluateur, il n'y a plus rien à chercher : ton profil et les données réunies suffisent à donner une note.",
+      p2: "Il ne s'arrête pas à ce que dit l'annonce : il recherche sur le web ce qui manque — à commencer par le salaire probable — et ajoute à chaque position le contexte utile pour la juger. Ainsi, quand vient le tour du Scorer, il n'y a plus rien à chercher : ton profil et les données réunies suffisent à donner une note.",
     },
     de: {
       title: "Der Analyst",
       p1: "Der Analyst ist derjenige, der die vom Scout gefundenen Stellen prüft und vertieft. Er nimmt jede noch rohe Anzeige, stellt sicher, dass sie gültig ist, und zieht die Daten heraus, die zählen — und macht daraus ein vollständiges, verlässliches Profil.",
-      p2: "Er bleibt nicht bei dem, was in der Anzeige steht: Er recherchiert im Web, was fehlt — angefangen beim wahrscheinlichen Gehalt — und ergänzt jede Stelle um den Kontext, der zur Beurteilung nötig ist. Wenn dann der Bewerter an der Reihe ist, gibt es nichts mehr nachzuschlagen: Dein Profil und die gesammelten Daten genügen, um eine Note zu vergeben.",
+      p2: "Er bleibt nicht bei dem, was in der Anzeige steht: Er recherchiert im Web, was fehlt — angefangen beim wahrscheinlichen Gehalt — und ergänzt jede Stelle um den Kontext, der zur Beurteilung nötig ist. Wenn dann der Scorer an der Reihe ist, gibt es nichts mehr nachzuschlagen: Dein Profil und die gesammelten Daten genügen, um eine Note zu vergeben.",
     },
     pt: {
       title: "O Analista",
@@ -158,13 +158,13 @@ const ROLES: Role[] = [
       p2: "Aprende de tus valoraciones: «esta me gusta» o «esta nunca» se convierte en contexto de preferencia para las ofertas que evaluará en el futuro. La valoración nunca cambia la nota ya asignada a la oferta votada; actualizarla requiere una reevaluación explícita.",
     },
     fr: {
-      title: "L'Évaluateur",
-      p1: "L'Évaluateur attribue à chaque offre une note de 0 à 100 : à quel point elle se rapproche vraiment de ce que tu cherches. Il ne regarde pas seulement ton profil, tes compétences, le lieu et le salaire, mais aussi tes objectifs et tes ambitions — le travail que tu voudrais vraiment. Sa tâche est de trouver, parmi toutes, les positions les plus proches de ce que tu désires.",
+      title: "Le Scorer",
+      p1: "Le Scorer attribue à chaque offre une note de 0 à 100 : à quel point elle se rapproche vraiment de ce que tu cherches. Il ne regarde pas seulement ton profil, tes compétences, le lieu et le salaire, mais aussi tes objectifs et tes ambitions — le travail que tu voudrais vraiment. Sa tâche est de trouver, parmi toutes, les positions les plus proches de ce que tu désires.",
       p2: "Il apprend de tes retours : « celle-ci me plaît » ou « jamais » devient un contexte de préférence pour les offres qu'il évaluera à l'avenir. Le retour ne change jamais la note déjà attribuée à l'offre jugée ; sa mise à jour exige une réévaluation explicite.",
     },
     de: {
-      title: "Der Bewerter",
-      p1: "Der Bewerter gibt jeder Stelle eine Note von 0 bis 100: wie nah sie wirklich an dem ist, was du suchst. Er betrachtet nicht nur dein Profil, deine Fähigkeiten, den Ort und das Gehalt, sondern auch deine Ziele und Ambitionen — den Job, den du dir wirklich wünschst. Seine Aufgabe ist es, unter allen die Stellen zu finden, die dem am nächsten kommen, was du willst.",
+      title: "Der Scorer",
+      p1: "Der Scorer gibt jeder Stelle eine Note von 0 bis 100: wie nah sie wirklich an dem ist, was du suchst. Er betrachtet nicht nur dein Profil, deine Fähigkeiten, den Ort und das Gehalt, sondern auch deine Ziele und Ambitionen — den Job, den du dir wirklich wünschst. Seine Aufgabe ist es, unter allen die Stellen zu finden, die dem am nächsten kommen, was du willst.",
       p2: "Er lernt aus deinen Rückmeldungen: „die gefällt mir“ oder „nie“ wird zum Präferenzkontext für Stellen, die er künftig bewertet. Die Rückmeldung ändert niemals die bereits vergebene Note der bewerteten Stelle; dafür ist eine ausdrückliche Neubewertung nötig.",
     },
     pt: {
@@ -203,8 +203,8 @@ const ROLES: Role[] = [
       p2: "Rien de générique : chaque phrase est pensée, chaque compétence placée dans le bon contexte. Une fois le brouillon terminé, il en discute avec le Critique, qui l'affine jusqu'à ce qu'il soit vraiment prêt à envoyer.",
     },
     de: {
-      title: "Der Verfasser",
-      p1: "Der Verfasser ist der Handwerker des Lebenslaufs. Er schreibt nicht für jede Stelle: Er kommt nur ins Spiel, wenn du ihn für eine bestimmte Position darum bittest, und baut dann einen Lebenslauf, der auf die Ausschreibung und deine Ziele zugeschnitten ist.",
+      title: "Der Schreiber",
+      p1: "Der Schreiber ist der Handwerker des Lebenslaufs. Er schreibt nicht für jede Stelle: Er kommt nur ins Spiel, wenn du ihn für eine bestimmte Position darum bittest, und baut dann einen Lebenslauf, der auf die Ausschreibung und deine Ziele zugeschnitten ist.",
       p2: "Nichts Generisches — jeder Satz ist bewusst gewählt, jede Fähigkeit in den richtigen Kontext gesetzt. Den Entwurf bespricht er mit dem Kritiker, der ihn verfeinert, bis er wirklich versandbereit ist.",
     },
     pt: {
@@ -353,23 +353,23 @@ const ROLES: Role[] = [
       p2: "It repairs what it can — reinstalling, consolidating, tidying up — and proposes the more delicate clean-ups to the Captain, never deleting on its own. A broken tool, to it, is an emergency.",
     },
     es: {
-      title: "El Mantenedor",
-      p1: "El Mantenedor cuida la infraestructura del equipo. Una vez al día hace una ronda de control: comprueba que el contenedor en el que corre el equipo esté sano, que todas las herramientas estén en orden y que no se haya acumulado desorden — espacio que se llena, archivos de más.",
+      title: "El Técnico",
+      p1: "El Técnico cuida la infraestructura del equipo. Una vez al día hace una ronda de control: comprueba que el contenedor en el que corre el equipo esté sano, que todas las herramientas estén en orden y que no se haya acumulado desorden — espacio que se llena, archivos de más.",
       p2: "Repara lo que puede — reinstala, consolida, ordena — y propone al Capitán las limpiezas más delicadas, sin borrar nunca por su cuenta. Una herramienta rota, para él, es una emergencia.",
     },
     fr: {
-      title: "Le Mainteneur",
-      p1: "Le Mainteneur s'occupe de l'infrastructure de l'équipe. Une fois par jour, il fait une ronde de contrôle : il vérifie que le conteneur sur lequel tourne l'équipe est en bonne santé, que tous les outils sont en ordre et qu'aucun désordre ne s'est accumulé — espace qui se remplit, fichiers en trop.",
+      title: "Le Technicien",
+      p1: "Le Technicien s'occupe de l'infrastructure de l'équipe. Une fois par jour, il fait une ronde de contrôle : il vérifie que le conteneur sur lequel tourne l'équipe est en bonne santé, que tous les outils sont en ordre et qu'aucun désordre ne s'est accumulé — espace qui se remplit, fichiers en trop.",
       p2: "Il répare ce qu'il peut — réinstalle, consolide, range — et propose au Capitaine les nettoyages les plus délicats, sans jamais supprimer de lui-même. Un outil cassé, pour lui, est une urgence.",
     },
     de: {
-      title: "Der Instandhalter",
-      p1: "Der Instandhalter kümmert sich um die Infrastruktur des Teams. Einmal am Tag macht er eine Kontrollrunde: Er stellt sicher, dass der Container, auf dem das Team läuft, gesund ist, dass alle Werkzeuge in Ordnung sind und dass sich keine Unordnung angesammelt hat — Speicher, der sich füllt, überflüssige Dateien.",
-      p2: "Er repariert, was er kann — neu installieren, konsolidieren, aufräumen — und schlägt dem Kapitän die heikleren Aufräumarbeiten vor, ohne je eigenmächtig zu löschen. Ein kaputtes Werkzeug ist für ihn ein Notfall.",
+      title: "Die Wartung",
+      p1: "Die Wartung kümmert sich um die Infrastruktur des Teams. Einmal am Tag macht sie eine Kontrollrunde: Sie stellt sicher, dass der Container, auf dem das Team läuft, gesund ist, dass alle Werkzeuge in Ordnung sind und dass sich keine Unordnung angesammelt hat — Speicher, der sich füllt, überflüssige Dateien.",
+      p2: "Sie repariert, was sie kann — neu installieren, konsolidieren, aufräumen — und schlägt dem Kapitän die heikleren Aufräumarbeiten vor, ohne je eigenmächtig zu löschen. Ein kaputtes Werkzeug ist für sie ein Notfall.",
     },
     pt: {
-      title: "O Mantenedor",
-      p1: "O Mantenedor cuida da infraestrutura da equipe. Uma vez por dia faz uma ronda de controle: verifica se o contêiner em que a equipe roda está saudável, se todas as ferramentas estão em ordem e se não se acumulou desordem — espaço que enche, arquivos a mais.",
+      title: "O Técnico",
+      p1: "O Técnico cuida da infraestrutura da equipe. Uma vez por dia faz uma ronda de controle: verifica se o contêiner em que a equipe roda está saudável, se todas as ferramentas estão em ordem e se não se acumulou desordem — espaço que enche, arquivos a mais.",
       p2: "Repara o que pode — reinstala, consolida, arruma — e propõe ao Capitão as limpezas mais delicadas, sem nunca apagar por conta própria. Uma ferramenta quebrada, para ele, é uma emergência.",
     },
     hu: {

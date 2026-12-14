@@ -170,7 +170,7 @@ const EN: Strings = {
 
   s5Title: "5. Save it with jht mail setup",
   s5Body: (
-    <>On the computer that runs the team, type <code>jht mail setup</code> in the terminal. It asks for the <strong>Gmail address</strong>, whether the inbox is dedicated to the job alerts (answer <strong>y</strong>) and the <strong>app password</strong>, which does not show while you type it. The password stays in the team’s protected service, on that computer: the agents cannot read it. In 0.3.x you do this from the desktop app.</>
+    <>On the computer that runs the team, type <code>jht mail setup</code> in the terminal. It asks for the <strong>Gmail address</strong>, whether the inbox is dedicated to the job alerts (answer <strong>y</strong>) and the <strong>app password</strong>, which does not show while you type it. The password stays in the team’s protected service, on that computer: the agents cannot read it. It is saved unencrypted: whoever administers that computer can read it. That is why you should use a dedicated mailbox and an app password. In 0.3.x you do this from the desktop app.</>
   ),
 
   gmxTitle: "No phone? Use GMX instead",
@@ -192,7 +192,7 @@ const EN: Strings = {
       </strong>{" "}
       (it’s off by default).
     </>,
-    <>Run <code>jht mail setup</code> with your <code>name@gmx.com</code> address. When it asks for the app password, try your <strong>normal password</strong>.</>,
+    <>Run <code>jht mail setup</code> with your <code>name@gmx.com</code> address. When it asks for the app password, try your <strong>normal password</strong>. Only with a mailbox created just for JHT, and with a password you use nowhere else.</>,
   ],
 
   forwardNote: (
@@ -218,8 +218,8 @@ const IT: Strings = {
     <>
       Il team può leggere una casella email dedicata e trasformare i job alert
       che inoltri lì in opportunità con un punteggio. Questa guida ti accompagna
-      nella creazione di una <strong>Gmail dedicata</strong> per il team e dell’
-      <strong>app-password</strong> che serve per collegarla. Per il perché
+      nella creazione di una <strong>Gmail dedicata</strong> per il team e della{" "}
+      <strong>password per app</strong> che serve per collegarla. Per il perché
       conviene e come inoltrare in automatico gli avvisi, vedi{" "}
       <Link href="/docs/guides/email-forwarding" className={LINK_CLS}>
         Inoltro email
@@ -248,14 +248,14 @@ const IT: Strings = {
   s2Title: "2. Attiva la verifica in 2 passaggi",
   s2Body: (
     <>
-      Gmail permette di creare un’“app-password” solo con la verifica in 2
+      Gmail permette di creare una “password per app” solo con la verifica in 2
       passaggi attiva. Apri <Ext href={TWOSV}>{TWOSV}</Ext> e attivala (Google
       ti chiederà una volta un numero di telefono per inviare un codice).
     </>
   ),
   s2Callout: (
     <>
-      Se più avanti la pagina delle app-password mostra{" "}
+      Se più avanti la pagina delle password per app mostra{" "}
       <em>
         “The setting you are looking for is not available for your account”
       </em>{" "}
@@ -264,7 +264,7 @@ const IT: Strings = {
     </>
   ),
 
-  s3Title: "3. Crea l’app-password",
+  s3Title: "3. Crea la password per app",
   s3Body: (
     <>
       Apri <Ext href={APPPW}>{APPPW}</Ext> e creane una:
@@ -295,14 +295,14 @@ const IT: Strings = {
 
   s5Title: "5. Salvala con jht mail setup",
   s5Body: (
-    <>Sul computer che esegue il team, scrivi <code>jht mail setup</code> nel terminale. Chiede l’<strong>indirizzo Gmail</strong>, se la casella è dedicata agli avvisi di lavoro (rispondi <strong>s</strong>) e l’<strong>app-password</strong>, che non si vede mentre la scrivi. La password resta nel servizio protetto del team, su quel computer: gli agenti non possono leggerla. Nella 0.3.x lo fai dall’app desktop.</>
+    <>Sul computer che esegue il team, scrivi <code>jht mail setup</code> nel terminale. Chiede l’<strong>indirizzo Gmail</strong>, se la casella è dedicata agli avvisi di lavoro (rispondi <strong>s</strong>) e la <strong>password per app</strong>, che non si vede mentre la scrivi. La password resta nel servizio protetto del team, su quel computer: gli agenti non possono leggerla. È salvata non cifrata: chi amministra quel computer può leggerla. Per questo usa una casella dedicata e una password per app. Nella 0.3.x lo fai dall’app desktop.</>
   ),
 
   gmxTitle: "Niente telefono? Usa GMX",
   gmxBody: (
     <>
       Non vuoi dare un numero di telefono a Google? <strong>GMX</strong> è un
-      provider gratuito che può accettare la password normale, senza app-password:
+      provider gratuito che può accettare la password normale, senza password per app:
     </>
   ),
   gmxSteps: [
@@ -317,7 +317,7 @@ const IT: Strings = {
       </strong>{" "}
       (è spento di default).
     </>,
-    <>Lancia <code>jht mail setup</code> con l’indirizzo <code>nome@gmx.com</code>. Quando chiede la password per app, prova la tua <strong>password normale</strong>.</>,
+    <>Lancia <code>jht mail setup</code> con l’indirizzo <code>nome@gmx.com</code>. Quando chiede la password per app, prova la tua <strong>password normale</strong>. Solo con una casella creata apposta per JHT, e con una password che non usi altrove.</>,
   ],
 
   forwardNote: (
@@ -425,7 +425,7 @@ const ES: Strings = {
 
   s5Title: "5. Guárdala con jht mail setup",
   s5Body: (
-    <>En el ordenador que ejecuta el equipo, escribe <code>jht mail setup</code> en el terminal. Pide la <strong>dirección de Gmail</strong>, si el buzón está dedicado a las alertas de empleo (responde <strong>s</strong>) y la <strong>contraseña de aplicación</strong>, que no se ve mientras la escribes. La contraseña se queda en el servicio protegido del equipo, en ese ordenador: los agentes no pueden leerla. En la 0.3.x lo haces desde la app de escritorio.</>
+    <>En el ordenador que ejecuta el equipo, escribe <code>jht mail setup</code> en el terminal. Pide la <strong>dirección de Gmail</strong>, si el buzón está dedicado a las alertas de empleo (responde <strong>s</strong>) y la <strong>contraseña de aplicación</strong>, que no se ve mientras la escribes. La contraseña se queda en el servicio protegido del equipo, en ese ordenador: los agentes no pueden leerla. Se guarda sin cifrar: quien administra ese ordenador puede leerla. Por eso usa un buzón dedicado y una contraseña de aplicación. En la 0.3.x lo haces desde la app de escritorio.</>
   ),
 
   gmxTitle: "¿Sin teléfono? Usa GMX",
@@ -447,7 +447,7 @@ const ES: Strings = {
       </strong>{" "}
       (está desactivado de forma predeterminada).
     </>,
-    <>Ejecuta <code>jht mail setup</code> con tu dirección <code>nombre@gmx.com</code>. Cuando pida la contraseña de aplicación, prueba tu <strong>contraseña normal</strong>.</>,
+    <>Ejecuta <code>jht mail setup</code> con tu dirección <code>nombre@gmx.com</code>. Cuando pida la contraseña de aplicación, prueba tu <strong>contraseña normal</strong>. Solo con un buzón creado expresamente para JHT, y con una contraseña que no uses en ningún otro sitio.</>,
   ],
 
   forwardNote: (
@@ -558,7 +558,7 @@ const FR: Strings = {
 
   s5Title: "5. L’enregistrer avec jht mail setup",
   s5Body: (
-    <>Sur l’ordinateur qui exécute l’équipe, tapez <code>jht mail setup</code> dans le terminal. Il demande l’<strong>adresse Gmail</strong>, si la boîte est dédiée aux alertes d’emploi (répondez <strong>y</strong>) et le <strong>mot de passe d’application</strong>, qui ne s’affiche pas pendant la saisie. Le mot de passe reste dans le service protégé de l’équipe, sur cet ordinateur : les agents ne peuvent pas le lire. Dans la 0.3.x, vous le faites depuis l’app de bureau.</>
+    <>Sur l’ordinateur qui exécute l’équipe, tapez <code>jht mail setup</code> dans le terminal. Il demande l’<strong>adresse Gmail</strong>, si la boîte est dédiée aux alertes d’emploi (répondez <strong>y</strong>) et le <strong>mot de passe d’application</strong>, qui ne s’affiche pas pendant la saisie. Le mot de passe reste dans le service protégé de l’équipe, sur cet ordinateur : les agents ne peuvent pas le lire. Il est enregistré non chiffré : la personne qui administre cet ordinateur peut le lire. Utilisez donc une boîte dédiée et un mot de passe d’application. Dans la 0.3.x, vous le faites depuis l’app de bureau.</>
   ),
 
   gmxTitle: "Pas de téléphone ? Utilisez GMX",
@@ -580,7 +580,7 @@ const FR: Strings = {
       </strong>{" "}
       (c’est désactivé par défaut).
     </>,
-    <>Lancez <code>jht mail setup</code> avec votre adresse <code>nom@gmx.com</code>. Quand il demande le mot de passe d’application, essayez votre <strong>mot de passe habituel</strong>.</>,
+    <>Lancez <code>jht mail setup</code> avec votre adresse <code>nom@gmx.com</code>. Quand il demande le mot de passe d’application, essayez votre <strong>mot de passe habituel</strong>. Seulement avec une boîte créée exprès pour JHT, et avec un mot de passe que vous n’utilisez nulle part ailleurs.</>,
   ],
 
   forwardNote: (
@@ -690,7 +690,7 @@ const DE: Strings = {
 
   s5Title: "5. Mit jht mail setup speichern",
   s5Body: (
-    <>Gib auf dem Computer, auf dem das Team läuft, <code>jht mail setup</code> im Terminal ein. Es fragt nach der <strong>Gmail-Adresse</strong>, ob das Postfach nur für die Job-Benachrichtigungen ist (antworte mit <strong>y</strong>) und nach dem <strong>App-Passwort</strong>, das beim Eingeben nicht angezeigt wird. Das Passwort bleibt im geschützten Dienst des Teams auf diesem Computer: Die Agenten können es nicht lesen. In 0.3.x machst du das in der Desktop-App.</>
+    <>Gib auf dem Computer, auf dem das Team läuft, <code>jht mail setup</code> im Terminal ein. Es fragt nach der <strong>Gmail-Adresse</strong>, ob das Postfach nur für die Job-Benachrichtigungen ist (antworte mit <strong>y</strong>) und nach dem <strong>App-Passwort</strong>, das beim Eingeben nicht angezeigt wird. Das Passwort bleibt im geschützten Dienst des Teams auf diesem Computer: Die Agenten können es nicht lesen. Es wird unverschlüsselt gespeichert: Wer diesen Computer verwaltet, kann es lesen. Verwende deshalb ein eigenes Postfach und ein App-Passwort. In 0.3.x machst du das in der Desktop-App.</>
   ),
 
   gmxTitle: "Kein Handy? Nimm stattdessen GMX",
@@ -712,7 +712,7 @@ const DE: Strings = {
       </strong>{" "}
       (standardmäßig ausgeschaltet).
     </>,
-    <>Starte <code>jht mail setup</code> mit deiner <code>name@gmx.com</code>-Adresse. Wenn es nach dem App-Passwort fragt, versuche dein <strong>normales Passwort</strong>.</>,
+    <>Starte <code>jht mail setup</code> mit deiner <code>name@gmx.com</code>-Adresse. Wenn es nach dem App-Passwort fragt, versuche dein <strong>normales Passwort</strong>. Nur mit einem Postfach, das du eigens für JHT angelegt hast, und mit einem Passwort, das du sonst nirgends verwendest.</>,
   ],
 
   forwardNote: (
@@ -821,7 +821,7 @@ const HU: Strings = {
 
   s5Title: "5. Mentsd el a jht mail setup paranccsal",
   s5Body: (
-    <>Azon a számítógépen, amelyen a csapat fut, írd be a terminálba: <code>jht mail setup</code>. Megkérdezi a <strong>Gmail-címet</strong>, hogy a postafiók csak az állásértesítőké-e (válaszolj így: <strong>y</strong>), és az <strong>alkalmazásjelszót</strong>, amely beírás közben nem látszik. A jelszó a csapat védett szolgáltatásában marad, azon a gépen: az ügynökök nem tudják elolvasni. A 0.3.x-ben ezt az asztali alkalmazásban teszed.</>
+    <>Azon a számítógépen, amelyen a csapat fut, írd be a terminálba: <code>jht mail setup</code>. Megkérdezi a <strong>Gmail-címet</strong>, hogy a postafiók csak az állásértesítőké-e (válaszolj így: <strong>y</strong>), és az <strong>alkalmazásjelszót</strong>, amely beírás közben nem látszik. A jelszó a csapat védett szolgáltatásában marad, azon a gépen: az ügynökök nem tudják elolvasni. Titkosítatlanul van elmentve: aki azt a számítógépet felügyeli, el tudja olvasni. Ezért használj külön postafiókot és alkalmazásjelszót. A 0.3.x-ben ezt az asztali alkalmazásban teszed.</>
   ),
 
   gmxTitle: "Nincs telefon? Használj inkább GMX-et",
@@ -843,7 +843,7 @@ const HU: Strings = {
       </strong>{" "}
       (alapból ki van kapcsolva).
     </>,
-    <>Futtasd a <code>jht mail setup</code> parancsot a <code>nev@gmx.com</code> címeddel. Amikor az alkalmazásjelszót kéri, próbáld a <strong>szokásos jelszavadat</strong>.</>,
+    <>Futtasd a <code>jht mail setup</code> parancsot a <code>nev@gmx.com</code> címeddel. Amikor az alkalmazásjelszót kéri, próbáld a <strong>szokásos jelszavadat</strong>. Csak olyan postafiókkal, amelyet kifejezetten a JHT-hez hoztál létre, és olyan jelszóval, amelyet máshol nem használsz.</>,
   ],
 
   forwardNote: (
@@ -950,7 +950,7 @@ const PT: Strings = {
 
   s5Title: "5. Guarda-a com jht mail setup",
   s5Body: (
-    <>No computador que executa a equipa, escreve <code>jht mail setup</code> no terminal. Pede o <strong>endereço Gmail</strong>, se a caixa é dedicada aos alertas de emprego (responde <strong>s</strong>) e a <strong>palavra-passe de app</strong>, que não se vê enquanto a escreves. A palavra-passe fica no serviço protegido da equipa, nesse computador: os agentes não conseguem lê-la. Na 0.3.x faz-se na app de ambiente de trabalho.</>
+    <>No computador que executa a equipa, escreve <code>jht mail setup</code> no terminal. Pede o <strong>endereço Gmail</strong>, se a caixa é dedicada aos alertas de emprego (responde <strong>s</strong>) e a <strong>palavra-passe de app</strong>, que não se vê enquanto a escreves. A palavra-passe fica no serviço protegido da equipa, nesse computador: os agentes não conseguem lê-la. É guardada sem cifra: quem administra esse computador pode lê-la. Por isso usa uma caixa dedicada e uma palavra-passe de app. Na 0.3.x faz-se na app de ambiente de trabalho.</>
   ),
 
   gmxTitle: "Sem telemóvel? Usa o GMX",
@@ -972,7 +972,7 @@ const PT: Strings = {
       </strong>{" "}
       (está desativado por predefinição).
     </>,
-    <>Executa <code>jht mail setup</code> com o endereço <code>nome@gmx.com</code>. Quando pedir a palavra-passe de app, experimenta a tua <strong>palavra-passe normal</strong>.</>,
+    <>Executa <code>jht mail setup</code> com o endereço <code>nome@gmx.com</code>. Quando pedir a palavra-passe de app, experimenta a tua <strong>palavra-passe normal</strong>. Só com uma caixa criada de propósito para o JHT, e com uma palavra-passe que não uses em mais lado nenhum.</>,
   ],
 
   forwardNote: (

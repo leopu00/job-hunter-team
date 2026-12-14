@@ -101,10 +101,10 @@ jht positions dashboard   # a TTY-friendly view`,
     withoutRest1: " — your data stays on your computer, in ",
     withoutRest2:
       "; the texts the agents work on go to the model's provider (OpenAI, or Anthropic for Claude).",
-    readOnlyStrong: "read-only",
-    readOnlyRest1: "🌐 On the public site the dashboard is ",
+    readOnlyStrong: "But a yes to an application given on the site sends nothing.",
+    readOnlyRest1: "🌐 With the sync on, from the site you can also write to the team and ask it for actions, with your account. ",
     readOnlyRest2:
-      " for safety. Anything that changes your team or your data happens from the CLI, on your machine.",
+      " With the sync off, the site can do nothing to your team.",
     outputH2: "📄 The output you act on",
     outputRest1:
       "Each CV you request comes back as a ready-to-send package (CV + cover letter) in your ",
@@ -161,10 +161,10 @@ jht positions dashboard   # una vista per il terminale`,
     withoutRest1: " — i tuoi dati restano sul tuo computer, in ",
     withoutRest2:
       "; i testi che gli agenti elaborano vanno al fornitore del modello (OpenAI, o Anthropic per Claude).",
-    readOnlyStrong: "in sola lettura",
-    readOnlyRest1: "🌐 Sul sito pubblico la dashboard è ",
+    readOnlyStrong: "Un sì a una candidatura dato dal sito però non invia niente.",
+    readOnlyRest1: "🌐 Con la sincronizzazione accesa, dal sito puoi anche scrivere al team e chiedergli azioni, con il tuo account. ",
     readOnlyRest2:
-      " per sicurezza. Tutto ciò che modifica il tuo team o i tuoi dati avviene dalla CLI, sulla tua macchina.",
+      " Con la sincronizzazione spenta, il sito non può fare niente sul tuo team.",
     outputH2: "📄 Il risultato su cui agisci",
     outputRest1:
       "Ogni CV che richiedi torna come pacchetto pronto all'invio (CV + lettera di presentazione) nella tua cartella documenti ",
@@ -222,10 +222,10 @@ jht positions dashboard   # una vista para terminal`,
       " — tus datos se quedan en tu ordenador, en ",
     withoutRest2:
       "; los textos que procesan los agentes van al proveedor del modelo (OpenAI, o Anthropic para Claude).",
-    readOnlyStrong: "de solo lectura",
-    readOnlyRest1: "🌐 En el sitio público el panel es ",
+    readOnlyStrong: "Pero un sí a una candidatura dado desde el sitio no envía nada.",
+    readOnlyRest1: "🌐 Con la sincronización activada, desde el sitio también puedes escribir al equipo y pedirle acciones, con tu cuenta. ",
     readOnlyRest2:
-      " por seguridad. Todo lo que cambia tu equipo o tus datos ocurre desde la CLI, en tu máquina.",
+      " Con la sincronización desactivada, el sitio no puede hacer nada en tu equipo.",
     outputH2: "📄 El resultado sobre el que actúas",
     outputRest1:
       "Cada CV que pides vuelve como paquete listo para enviar (CV + carta de presentación) en tu carpeta de documentos ",
@@ -284,10 +284,10 @@ jht positions dashboard   # une vue adaptée au terminal`,
       " — vos données restent sur votre ordinateur, dans ",
     withoutRest2:
       " ; les textes que traitent les agents vont au fournisseur du modèle (OpenAI, ou Anthropic pour Claude).",
-    readOnlyStrong: "en lecture seule",
-    readOnlyRest1: "🌐 Sur le site public, le tableau de bord est ",
+    readOnlyStrong: "Mais un oui à une candidature donné sur le site n'envoie rien.",
+    readOnlyRest1: "🌐 Avec la synchronisation activée, vous pouvez aussi, depuis le site, écrire à l'équipe et lui demander des actions, avec votre compte. ",
     readOnlyRest2:
-      " par sécurité. Tout ce qui modifie votre équipe ou vos données se fait depuis la CLI, sur votre machine.",
+      " Avec la synchronisation désactivée, le site ne peut rien faire sur votre équipe.",
     outputH2: "📄 Le résultat sur lequel vous agissez",
     outputRest1:
       "Chaque CV que vous demandez revient sous forme de dossier prêt à envoyer (CV + lettre de motivation) dans votre dossier de documents ",
@@ -345,11 +345,11 @@ jht positions dashboard   # eine TTY-freundliche Ansicht`,
       " — deine Daten bleiben auf deinem Computer, in ",
     withoutRest2:
       "; die Texte, die die Agenten verarbeiten, gehen an den Anbieter des Modells (OpenAI oder, bei Claude, Anthropic).",
-    readOnlyStrong: "schreibgeschützt",
+    readOnlyStrong: "Ein Ja zu einer Bewerbung, das du auf der Website gibst, sendet aber nichts.",
     readOnlyRest1:
-      "🌐 Auf der öffentlichen Seite ist das Dashboard zur Sicherheit ",
+      "🌐 Mit eingeschalteter Synchronisierung kannst du von der Website aus auch dem Team schreiben und es um Aktionen bitten, mit deinem Konto. ",
     readOnlyRest2:
-      ". Alles, was dein Team oder deine Daten ändert, geschieht über die CLI, auf deinem Rechner.",
+      " Mit ausgeschalteter Synchronisierung kann die Website nichts an deinem Team tun.",
     outputH2: "📄 Das Ergebnis, auf das du reagierst",
     outputRest1:
       "Jeder CV, den du anforderst, kommt als versandfertiges Paket (Lebenslauf + Anschreiben) in deinem Dokumentenordner ",
@@ -406,10 +406,10 @@ jht positions dashboard   # terminálbarát nézet`,
       " — az adataid a gépeden maradnak, itt: ",
     withoutRest2:
       "; az ügynökök által feldolgozott szövegek a modell szolgáltatójához kerülnek (az OpenAI-hoz vagy, Claude esetén, az Anthropichoz).",
-    readOnlyStrong: "csak olvasható",
-    readOnlyRest1: "🌐 A nyilvános oldalon az irányítópult biztonsági okból ",
+    readOnlyStrong: "De egy jelentkezésre a webhelyen adott igen nem küld el semmit.",
+    readOnlyRest1: "🌐 Bekapcsolt szinkronizálás mellett a webhelyről írhatsz is a csapatnak, és műveleteket kérhetsz tőle, a fiókoddal. ",
     readOnlyRest2:
-      ". Minden, ami a csapatodat vagy az adataidat módosítja, a CLI-ből történik, a saját gépeden.",
+      " Kikapcsolt szinkronizálás mellett a webhely semmit sem tehet a csapatoddal.",
     outputH2: "📄 Az eredmény, amire reagálsz",
     outputRest1:
       "Minden kért CV küldésre kész csomagként (önéletrajz + kísérőlevél) érkezik vissza a ",
@@ -467,10 +467,10 @@ jht positions dashboard   # uma vista adaptada ao terminal`,
       " — os teus dados ficam no teu computador, em ",
     withoutRest2:
       "; os textos que os agentes processam vão para o fornecedor do modelo (OpenAI, ou Anthropic para o Claude).",
-    readOnlyStrong: "apenas de leitura",
-    readOnlyRest1: "🌐 No site público o painel é ",
+    readOnlyStrong: "Mas um sim a uma candidatura dado no site não envia nada.",
+    readOnlyRest1: "🌐 Com a sincronização ligada, no site também podes escrever à equipa e pedir-lhe ações, com a tua conta. ",
     readOnlyRest2:
-      " por segurança. Tudo o que altera a tua equipa ou os teus dados acontece a partir da CLI, na tua máquina.",
+      " Com a sincronização desligada, o site não pode fazer nada na tua equipa.",
     outputH2: "📄 O resultado sobre o qual ages",
     outputRest1:
       "Cada CV que pedes volta como pacote pronto a enviar (CV + carta de apresentação) na tua pasta de documentos ",
