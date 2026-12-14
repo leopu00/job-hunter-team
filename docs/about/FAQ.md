@@ -96,7 +96,7 @@ What leaves the machine, and only that:
 | Your AI provider | Always — it is how the agents think | Prompts, and the profile or job-description context a role needs |
 | Job boards and career pages | Always — it is how positions are found | Ordinary web requests |
 | The cloud dashboard | **Only if you enable it** | Mirrored positions, scores and applications, plus the candidate profile file (capped at 64 KB) |
-| Telegram | **Only if you configure a bot** | Notifications, and the messages you send back as commands |
+| Telegram | **Only if you configure a bot** | Notifications, and the messages you write to the team. Telegram does not prove who wrote: a message from there reaches the agent marked as unverified, and the agent asks you to confirm it from your computer before it acts on it |
 
 Cloud sync is off until you turn it on, and there are three ways to do that
 (`cli/src/commands/cloud.js`): `jht cloud login` pairs the CLI with your browser

@@ -69,7 +69,7 @@ const T: Record<
    ↓  every scored position lands in your list, sorted by score
    ↓  the team stops here — no CV is written on its own
 
-👤  You      open a position and press "Write CV"  (or /cv on Telegram)
+👤  You      open a position and press "Write CV"
 ✍️  Writer   drafts a tailored CV + letter
 ⚖️  Critic   blind-reviews it · 3 rounds  → ready
 👤  You      review it and send it yourself`,
@@ -129,7 +129,7 @@ jht stats                 # found / scored / applied counts`,
    ↓  ogni posizione valutata entra nella tua lista, ordinata per punteggio
    ↓  il team si ferma qui: nessun CV viene scritto da solo
 
-👤  Tu         apri una posizione e premi "Scrivi CV"  (o /cv su Telegram)
+👤  Tu         apri una posizione e premi "Scrivi CV"
 ✍️  Scrittore  prepara un CV + lettera su misura
 ⚖️  Critico    lo rivede alla cieca · 3 round  → ready
 👤  Tu         rivedi e lo invii tu`,
@@ -190,7 +190,7 @@ jht stats                 # conteggi trovate / valutate / candidate`,
    ↓  cada posición puntuada entra en tu lista, ordenada por puntuación
    ↓  el equipo se detiene aquí: no se escribe ningún CV por su cuenta
 
-👤  Tú        abre una posición y pulsa "Escribir CV"  (o /cv en Telegram)
+👤  Tú        abre una posición y pulsa "Escribir CV"
 ✍️  Redactor  redacta un CV + carta a medida
 ⚖️  Crítico   lo revisa a ciegas · 3 rondas  → ready
 👤  Tú        lo revisas y lo envías tú`,
@@ -252,7 +252,7 @@ jht stats                 # recuentos de encontradas / puntuadas / aplicadas`,
    ↓  chaque poste noté arrive dans votre liste, trié par score
    ↓  l'équipe s'arrête ici : aucun CV n'est écrit tout seul
 
-👤  Vous       ouvrez un poste et appuyez sur "Rédiger le CV"  (ou /cv sur Telegram)
+👤  Vous       ouvrez un poste et appuyez sur "Rédiger le CV"
 ✍️  Rédacteur  rédige un CV + lettre sur mesure
 ⚖️  Critique   le relit à l'aveugle · 3 tours  → ready
 👤  Vous       vous le relisez et l'envoyez`,
@@ -315,7 +315,7 @@ jht stats                 # nombres trouvés / notés / postulés`,
    ↓  jede bewertete Stelle landet in deiner Liste, nach Score sortiert
    ↓  das Team stoppt hier — kein CV wird von selbst geschrieben
 
-👤  Du         öffne eine Stelle und drücke "CV schreiben"  (oder /cv auf Telegram)
+👤  Du         öffne eine Stelle und drücke "CV schreiben"
 ✍️  Schreiber  entwirft einen passenden CV + Brief
 ⚖️  Kritiker   prüft ihn blind · 3 Runden   → ready
 👤  Du         prüfst ihn und sendest ihn selbst`,
@@ -378,7 +378,7 @@ jht stats                 # Zähler gefunden / bewertet / beworben`,
    ↓  minden pontozott pozíció a listádba kerül, pontszám szerint rendezve
    ↓  a csapat itt megáll — magától egyetlen CV sem készül
 
-👤  Te         nyiss meg egy pozíciót és nyomd meg: "CV írása"  (vagy /cv Telegramon)
+👤  Te         nyiss meg egy pozíciót és nyomd meg: "CV írása"
 ✍️  Író        személyre szabott CV-t + levelet ír
 ⚖️  Kritikus   vakon átnézi · 3 kör          → ready
 👤  Te         átnézed és te küldöd el`,
@@ -439,7 +439,7 @@ jht stats                 # talált / pontozott / jelentkezett darabszámok`,
    ↓  cada posição pontuada entra na tua lista, ordenada por pontuação
    ↓  a equipa para aqui: nenhum CV é escrito sozinho
 
-👤  Tu        abre uma posição e carrega em "Escrever CV"  (ou /cv no Telegram)
+👤  Tu        abre uma posição e carrega em "Escrever CV"
 ✍️  Redator   redige um CV + carta à medida
 ⚖️  Crítico   revê-o às cegas · 3 rondas  → ready
 👤  Tu        revês e envias tu`,
