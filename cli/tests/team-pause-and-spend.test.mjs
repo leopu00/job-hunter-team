@@ -1,14 +1,17 @@
 // JHT-T349/T354: `jht team status` says the one pause that holds the team (the spending brake, the person's pause, the standby) and
 // the figure the brake measured at its last look, never the first one told. Synthetic flags and figures in made-up homes.
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 
 process.env.JHT_LANG = 'en';
 const { teamPause, teamPauseText, standbyPause, spendNowText } = await import('../src/lib/budget-pause.js');
-const { show } = await import('../src/lib/texts.js');
+const { say, show } = await import('../src/lib/texts.js');
+const JHT = fileURLToPath(new URL('../bin/jht.js', import.meta.url));
 
 const NOW = new Date('2026-11-27T12:00:00Z');
 function home({ brake, standby, spend } = {}) {
@@ -27,6 +30,29 @@ test('the person\'s pause is a pause of the team, in the text and in the object'
   const root = home({ standby: USER });
   assert.deepEqual(teamPause({ home: root, now: NOW }), { kind: 'user', since: 1764240000, until: USER.until, byUser: true });
   assert.match(show(teamPauseText({ home: root, now: NOW })), /^The team is paused \(you asked for it\)/);
+});
+
+test('the pause of a spent quota is not one the person asked for (JHT-T383)', () => {
+  const quota = { ...USER, requested_by: 'quota', until: '2026-11-27T15:00:00+00:00', manual: false };
+  const root = home({ standby: quota });
+  assert.deepEqual(teamPause({ home: root, now: NOW }), { kind: 'quota', since: 1764240000, until: quota.until, byUser: false });
+  for (const language of ['en', 'it', 'de', 'es', 'fr', 'hu', 'pt']) {
+    assert.equal(show(teamPauseText({ home: root, now: NOW }), language), say('agents.quota_wall', { at: '15:00' }, language), language);
+  }
+  // when nobody knows the hour of the quota, the status says so, as quota_wall.py wrote it
+  writeFileSync(join(root, 'state', 'quota-wall.json'), JSON.stringify({ on: true, resumes_at: null, probe: true }));
+  assert.match(show(teamPauseText({ home: root, now: NOW })), /It is not known when it comes back/);
+  assert.equal(teamPause({ home: home({ brake: BRAKE, standby: quota }), now: NOW }).kind, 'budget');
+});
+
+test('jht team status says the spent quota once', () => {
+  const until = new Date(Date.now() + 3600_000).toISOString();
+  const root = home({ standby: { since: 1, until, mode: 'pause', requested_by: 'quota' } });
+  writeFileSync(join(root, 'state', 'quota-wall.json'), JSON.stringify({ on: true, resumes_at: until }));
+  const out = spawnSync(process.execPath, [JHT, 'team', 'status'], { encoding: 'utf8', timeout: 60_000,
+    env: { ...process.env, JHT_HOME: root, JHT_LANG: 'en', NO_COLOR: '1' } }).stdout;
+  assert.equal(out.match(/quota of your subscription is finished/g)?.length, 1, out);
+  assert.doesNotMatch(out, /you asked for it/);
 });
 
 test('the spending brake comes first, whatever the standby says', () => {
