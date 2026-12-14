@@ -93,7 +93,8 @@ The desktop app is not in 0.4.0. What was not tried for this release is listed b
   Telegram are not in the first download; add them with `jht integration add …`.
 - `jht screen on|off|status` (the live screen of the assistant's browser) and the browser for a manual sign-in to LinkedIn run in
   separate containers, started only on request. The second one reaches the network only through a separate container that lets a
-  short list of sites through. LinkedIn's terms forbid automated access: see the README.
+  short list of sites through. LinkedIn's terms forbid automated access: before you sign in, read the two risks in the
+  README.
 - `jht uninstall --confirm` removes the team's containers, volumes and images; `--purge` deletes the data too.
 - **The installer counts new installations.** When a new installation succeeds it downloads one small file from GitHub, and the number
   of downloads is the count. It sends no identifier and nothing about your computer; GitHub sees your IP address, the time and
