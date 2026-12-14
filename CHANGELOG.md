@@ -17,7 +17,8 @@ The desktop app is not in 0.4.0. The release notes say which of this was tested 
   runs JHT on Docker the installer changes nothing and says how to move to Podman.
 - **Linux is the platform of this release**: CLI only, on rootless Podman 5.0 or later.
 - **Mac and Windows: not in this release.** On both the installer stops before it changes anything and says that 0.4.0 is for Linux
-  only for now. If you have 0.3.x there, keep it: it goes on working. They come back in later versions, the Mac first.
+  only for now. If you have 0.3.x there, keep it: it goes on working. The plan is to bring them back in
+  later versions, the Mac first.
 - **The desktop app is not in 0.4.0**; `jht game` and `jht gui` say they were removed.
 
 ### Coming from 0.3.x: `jht upgrade` does not move you to 0.4.0
@@ -144,6 +145,8 @@ The desktop app is not in 0.4.0. The release notes say which of this was tested 
   applications are waiting for it. A yes taken back on the website still counts.
 - **On Workday a dry run can still create the account.** JHT does not submit on Workday in this release, but opening the form, even
   for a dry run, can create a candidate account for you on that company's site.
+- **While the budget holds the team, the Assistant can still make a few calls**: when you write to it, and when JHT tells it that the
+  team paused or that the budget changed.
 - **After the computer restarts, run `jht team start`.** JHT does not start again by itself; the command starts the container and the
   agents. If you had stopped the team with `jht down`, run `jht up` first.
 - **The Scouts' tools arrive after the install.** The first download is the core image. At the end of the
