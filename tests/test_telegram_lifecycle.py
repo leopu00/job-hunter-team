@@ -155,7 +155,26 @@ function docker { 'Error: no such container "jht-telegram"'; $global:LASTEXITCOD
 '''
 
 
-def run_host(tmp_path, language, args, *, fail_pair=False, no_effect="", absent=False):
+# Podman on a server whose session has no systemd bus yet: it warns on stderr at every command, and the command succeeds.
+WARNINGS = r'''
+warnings() {
+  printf 'time="2026-12-14T12:58:41+01:00" level=warning msg="%s"\n' \
+    'The cgroupv2 manager is set to systemd but there is no systemd user session available' \
+    'Falling back to --cgroup-manager=cgroupfs' >&2
+}
+'''
+BASH_WARNS = WARNINGS + r'''
+docker() { warnings; cat "$ENGINE_STATE"; }
+'''
+BASH_WARNS_ABSENT = WARNINGS + r'''
+docker() { warnings; printf 'Error: no such container "jht-telegram"\n' >&2; return 125; }
+'''
+BASH_WARNS_SILENT = WARNINGS + r'''
+docker() { warnings; printf 'Error: cannot connect to Podman\n' >&2; return 125; }
+'''
+
+
+def run_host(tmp_path, language, args, *, fail_pair=False, no_effect="", absent=False, engine=""):
     events = tmp_path / "events"
     events.write_text("", encoding="utf-8")
     engine_state = tmp_path / "engine-state"
@@ -174,7 +193,7 @@ def run_host(tmp_path, language, args, *, fail_pair=False, no_effect="", absent=
            "ENGINE_STATE": str(engine_state), "NO_EFFECT": no_effect}
     if language == "bash":
         body = functions("telegram_lifecycle_plan", "telegram_lifecycle_verify", "telegram_lifecycle_steps", "telegram_lifecycle_command")
-        script = BASH_TRANSPORT + '\nTELEGRAM_SERVICE=jht-telegram\n' + body + (BASH_ABSENT if absent else "") + '\ntelegram_lifecycle_command "$@"\n'
+        script = BASH_TRANSPORT + '\nTELEGRAM_SERVICE=jht-telegram\n' + body + (BASH_ABSENT if absent else engine) + '\ntelegram_lifecycle_command "$@"\n'
         command = ["bash", "-c", script, "test-host", *args]
     else:
         body = powershell_functions("Get-TelegramLifecyclePlan", "Confirm-TelegramLifecycle", "Invoke-ComposeQuiet", "Invoke-ComposeAnswer", "Invoke-TelegramLifecycleSteps", "Invoke-TelegramLifecycle")
@@ -211,6 +230,40 @@ def test_configured_telegram_that_is_not_there_after_start_is_still_an_error(lif
     result, events = run_host(lifecycle_home, language, ["resume"], absent=True)
     assert result.returncode != 0, result.stdout + result.stderr
     assert "telegram_lifecycle_state_unconfirmed" in result.stderr + result.stdout
+
+
+def test_the_warnings_of_the_engine_are_not_its_answer_neither_at_the_start_nor_at_the_stop(lifecycle_home):
+    result, events = run_host(lifecycle_home, "bash", ["pair", "assistente"], engine=BASH_WARNS)
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert events == ["start", "pair"]
+    result, events = run_host(lifecycle_home, "bash", ["remove", "assistente"], engine=BASH_WARNS)
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert events == ["start", "bots delete assistente", "stop"]
+
+
+def test_with_the_warnings_a_container_that_is_not_there_is_stopped_and_never_started(lifecycle_home):
+    result, events = run_host(lifecycle_home, "bash", ["resume"], engine=BASH_WARNS_ABSENT)
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert events == ["stop"]
+    configure()
+    result, _ = run_host(lifecycle_home, "bash", ["resume"], engine=BASH_WARNS_ABSENT)
+    assert result.returncode != 0 and "telegram_lifecycle_state_unconfirmed" in result.stderr
+
+
+def test_with_the_warnings_an_engine_that_does_not_answer_is_not_a_stopped_service(lifecycle_home):
+    result, events = run_host(lifecycle_home, "bash", ["resume"], engine=BASH_WARNS_SILENT)
+    assert events == ["stop"]
+    assert result.returncode != 0 and "telegram_lifecycle_state_unconfirmed" in result.stderr
+
+
+@pytest.mark.parametrize("operation", ["start", "stop"])
+def test_with_the_warnings_a_missing_effect_is_still_refused(lifecycle_home, operation):
+    if operation == "stop":
+        configure()
+    args = ["pair", "assistente"] if operation == "start" else ["remove", "assistente"]
+    result, _ = run_host(lifecycle_home, "bash", args, no_effect=operation, engine=BASH_WARNS)
+    assert result.returncode != 0, result.stdout + result.stderr
+    assert "telegram_lifecycle_state_unconfirmed" in result.stderr
 
 
 @pytest.mark.parametrize("language", ["bash", "pwsh"])
@@ -267,6 +320,20 @@ def test_successful_engine_exit_without_the_requested_effect_is_refused(lifecycl
     ("start", "0\nfalse", False), ("stop", "0\ntrue", False),
     ("stop", '125\nError: no such container "jht-telegram"', True),
     ("stop", '125\nError: no such object: "jht-telegram"', True),
+    ("stop", "125\nError: no such container jht-telegram", True),
+    ("stop", "1\nError: no such container jht-telegram", True),
+    ("stop", "125\nError: no such object: jht-telegram", True),
+    ("start", "125\nError: no such object: jht-telegram", False),
+    ("stop", "125\nError: no such object: other", False),
+    ("stop", '125\nError: no such object: "jht-telegram', False),
+    ("start", "125\nError: no such container jht-telegram", False),
+    ("stop", "0\nError: no such container jht-telegram", False),
+    ("stop", "125\nError: no such container other", False),
+    ("stop", "125\nError: no such container jht-telegram-x", False),
+    ("stop", "125\nError: no such container jht-telegram and more", False),
+    ("stop", "125\nError: no such container jht-telegram\nextra error", False),
+    ("stop", '125\nError: no such container "jht-telegram', False),
+    ("stop", '125\nError: no such container jht-telegram"', False),
     ("stop", '125\nError: no such container "other"', False),
     ("stop", '125\nError: cannot connect to Podman', False),
     ("start", '125\nError: no such container "jht-telegram"', False),
