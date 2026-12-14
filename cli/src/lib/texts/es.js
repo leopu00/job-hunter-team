@@ -157,7 +157,7 @@ export default {
   "observation.stop": "Actualización cada 3 s. Ctrl-C cierra solo esta vista.",
   "observation.token_column": "Tokens/1h",
   "observation.blocked_key": "{id} está bloqueado: {provider} rechazó la clave de API (incorrecta, caducada o revocada).",
-  "observation.blocked_key_fix": "Dale la clave correcta: jht setup --non-interactive --provider {name} --harness pi --api-key-file <file> (o pasa la clave por pipe con --api-key-stdin), luego reinicia el equipo: jht team stop, jht team start.",
+  "observation.blocked_key_fix": "Dale la clave correcta: jht setup --non-interactive --provider {name} --harness pi --api-key-file <file> (o pasa la clave por pipe con --api-key-stdin), luego reinicia el equipo: jht team stop, jht team stop assistente, jht team start.",
   "observation.blocked_login": "{id} está bloqueado: {provider} rechazó el acceso (caducado o revocado).",
   "observation.blocked_login_fix": "Vuelve a iniciar sesión con: jht setup",
   "observation.chat_blocked_see": "Nadie responderá hasta que se arregle. Qué hace cada agente: jht agents.",

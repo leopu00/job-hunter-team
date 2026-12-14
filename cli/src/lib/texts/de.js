@@ -157,7 +157,7 @@ export default {
   "observation.stop": "Aktualisierung alle 3 s. Strg-C schließt nur diese Ansicht.",
   "observation.token_column": "Tokens/1h",
   "observation.blocked_key": "{id} ist blockiert: {provider} hat den API-Schlüssel abgelehnt (falsch, abgelaufen oder widerrufen).",
-  "observation.blocked_key_fix": "Gib ihm den richtigen Schlüssel: jht setup --non-interactive --provider {name} --harness pi --api-key-file <file> (oder per Pipe mit --api-key-stdin), dann starte das Team neu: jht team stop, jht team start.",
+  "observation.blocked_key_fix": "Gib ihm den richtigen Schlüssel: jht setup --non-interactive --provider {name} --harness pi --api-key-file <file> (oder per Pipe mit --api-key-stdin), dann starte das Team neu: jht team stop, jht team stop assistente, jht team start.",
   "observation.blocked_login": "{id} ist blockiert: {provider} hat die Anmeldung abgelehnt (abgelaufen oder widerrufen).",
   "observation.blocked_login_fix": "Melde dich erneut an mit: jht setup",
   "observation.chat_blocked_see": "Niemand antwortet, bis das behoben ist. Was jeder Agent tut: jht agents.",

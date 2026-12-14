@@ -157,7 +157,7 @@ export default {
   "observation.stop": "Frissítés 3 mp-enként. A Ctrl-C csak ezt a nézetet zárja be.",
   "observation.token_column": "Token/1 óra",
   "observation.blocked_key": "{id} elakadt: a(z) {provider} elutasította az API-kulcsot (hibás, lejárt vagy visszavont).",
-  "observation.blocked_key_fix": "Add meg a helyes kulcsot: jht setup --non-interactive --provider {name} --harness pi --api-key-file <file> (vagy pipe-on a --api-key-stdin kapcsolóval), majd indítsd újra a csapatot: jht team stop, jht team start.",
+  "observation.blocked_key_fix": "Add meg a helyes kulcsot: jht setup --non-interactive --provider {name} --harness pi --api-key-file <file> (vagy pipe-on a --api-key-stdin kapcsolóval), majd indítsd újra a csapatot: jht team stop, jht team stop assistente, jht team start.",
   "observation.blocked_login": "{id} elakadt: a(z) {provider} elutasította a bejelentkezést (lejárt vagy visszavont).",
   "observation.blocked_login_fix": "Jelentkezz be újra: jht setup",
   "observation.chat_blocked_see": "Senki nem válaszol, amíg ez nincs rendezve. Mit csinál az egyes ügynök: jht agents.",

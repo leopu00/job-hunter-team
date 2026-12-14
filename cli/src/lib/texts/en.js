@@ -26,7 +26,7 @@ export default {
   "observation.monitor_description": "Live agent processes and usage in this terminal",
   "observation.once_option": "one sample, including on a pipe",
   "observation.blocked_key": "{id} is blocked: {provider} rejected the API key (wrong, expired or revoked).",
-  "observation.blocked_key_fix": "Give it the right key: jht setup --non-interactive --provider {name} --harness pi --api-key-file <file> (or pipe the key in with --api-key-stdin), then restart the team: jht team stop, jht team start.",
+  "observation.blocked_key_fix": "Give it the right key: jht setup --non-interactive --provider {name} --harness pi --api-key-file <file> (or pipe the key in with --api-key-stdin), then restart the team: jht team stop, jht team stop assistente, jht team start.",
   "observation.blocked_login": "{id} is blocked: {provider} refused the login (expired or revoked).",
   "observation.blocked_login_fix": "Sign in again with: jht setup",
   "observation.chat_blocked_see": "Nobody will answer until that is fixed. What every agent is doing: jht agents.",

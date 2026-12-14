@@ -26,7 +26,7 @@ export default {
   "observation.monitor_description": "Processi e consumi degli agenti live in questo terminale",
   "observation.once_option": "un solo campione, anche su una pipe",
   "observation.blocked_key": "{id} è bloccato: {provider} ha rifiutato la chiave API (sbagliata, scaduta o revocata).",
-  "observation.blocked_key_fix": "Dagli la chiave giusta: jht setup --non-interactive --provider {name} --harness pi --api-key-file <file> (oppure passa la chiave da pipe con --api-key-stdin), poi riavvia la squadra: jht team stop, jht team start.",
+  "observation.blocked_key_fix": "Dagli la chiave giusta: jht setup --non-interactive --provider {name} --harness pi --api-key-file <file> (oppure passa la chiave da pipe con --api-key-stdin), poi riavvia la squadra: jht team stop, jht team stop assistente, jht team start.",
   "observation.blocked_login": "{id} è bloccato: {provider} ha rifiutato l'accesso (scaduto o revocato).",
   "observation.blocked_login_fix": "Accedi di nuovo con: jht setup",
   "observation.chat_blocked_see": "Nessuno risponderà finché non è sistemato. Cosa sta facendo ogni agente: jht agents.",
