@@ -1098,12 +1098,22 @@ def require_fence(agent: str, text: str) -> str:
     return binary
 
 
-def deliver(agent: str, session: str, text: str) -> tuple[str, str | None]:
+# JHT-T392: the transport takes a `@utente` turn for the person's own words only from a process the host started
+# with exec AND only when the caller says the text was handed to it in this very call. A turn read back from a
+# file the agents can write (the queue, a line of chat.jsonl that is not the text just received) is delivered
+# without saying so, and keeps its [!UNVERIFIED SENDER]. The variable can only withhold.
+DIRECT_ENV = "JHT_TMUX_SEND_DIRECT"
+
+
+def deliver(agent: str, session: str, text: str, direct: bool = False) -> tuple[str, str | None]:
     binary = require_fence(agent, text)
     envelope = envelope_of(agent, text)
+    env = {key: value for key, value in os.environ.items() if key != DIRECT_ENV}
+    if direct:
+        env[DIRECT_ENV] = "1"
     try:
         done = subprocess.run([binary, session, envelope], capture_output=True,
-                              timeout=DELIVERY_TIMEOUT_S, check=False)
+                              timeout=DELIVERY_TIMEOUT_S, check=False, env=env)
     except (OSError, subprocess.SubprocessError):
         raise Refusal("send_failed")
     if done.returncode == 0:
@@ -1360,7 +1370,8 @@ def flush_queue(agent: str, session: str) -> None:
                 if pane is None or composer_snapshot(pane)[1] or new_turn_gate(pane) not in {"empty", "none", "signed"}:
                     return
                 try:
-                    taken, signature = deliver(agent, session, str(row.get("text") or ""))
+                    # read back from the queue: never as the person's word, whoever runs the flush (JHT-T392)
+                    taken, signature = deliver(agent, session, str(row.get("text") or ""), direct=False)
                 except Refusal as refusal:
                     if refusal.code in {"send_failed", "agent_stuck"}:
                         # The text may be typed: say «not confirmed» so no later flush types it twice.
@@ -1483,8 +1494,11 @@ def send(agent: str, client_id: str, raw_text: str) -> dict:
                 retry_outside_lock = True
             else:
                 row = persist(agent, client_id, text)
+                # What is typed is the line of chat.jsonl (an id seen before keeps its first text). It is the
+                # person's word only if it is the very text received now.
+                stored = str(row.get("text") or text)
                 try:
-                    taken, signature = deliver(agent, session, str(row.get("text") or text))
+                    taken, signature = deliver(agent, session, stored, direct=stored == text)
                 except Refusal as refusal:
                     if not refusal.typed:
                         raise

@@ -205,3 +205,22 @@ export function applyRequestState(
   }
   return { kind: "authorised", at: input.apply_requested_at };
 }
+
+/** The reason of the CLOSER's stop on a LinkedIn position: the material is ready, the person applies (linkedin_manual.py). */
+export const LINKEDIN_READY_REASON = "linkedin_manual_apply";
+
+/** Any address on LinkedIn, lnkd.in included: JHT never applies there. Twin of `is_linkedin_address` (apply_flow_page.py). */
+export function isLinkedInAddress(url: string | null | undefined): boolean {
+  const raw = (url ?? "").trim();
+  if (!raw) return false;
+  let host: string;
+  try {
+    host = new URL(raw.includes("://") ? raw : `https://${raw}`).hostname;
+  } catch {
+    return false;
+  }
+  host = host.toLowerCase().replace(/\.+$/, "");
+  return ["linkedin.com", "lnkd.in"].some(
+    (known) => host === known || host.endsWith(`.${known}`),
+  );
+}

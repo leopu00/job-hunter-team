@@ -40,9 +40,18 @@ EUR = {"eur": 10}
 NO_QUOTA = {"reason": "api_key"}
 
 
+def person_zone(monkeypatch, zone):
+    """The zone the setup wrote for the person; nothing of the machine that runs the tests is read."""
+    import format_time
+    monkeypatch.setenv("JHT_USER_TZ", zone)
+    monkeypatch.setattr(format_time, "_host_env_candidates", lambda: [])
+    monkeypatch.setattr(format_time, "_profile_candidates", lambda: [])
+
+
 @pytest.fixture(autouse=True)
 def utc_day(monkeypatch):
     monkeypatch.setenv("TZ", "UTC")
+    person_zone(monkeypatch, "UTC")
     time.tzset()
     yield
     monkeypatch.undo()
@@ -184,7 +193,7 @@ def test_no_ceiling_in_the_no_quota_mode_is_a_declared_warning_not_a_pause(tmp_p
     # JHT-T354: the person reads one plain sentence that asks them to decide, in USD terms, with no figure that goes stale in the
     # chat (W1 F-09), no «pi» and no configuration key
     user = bridge.users[0][0]
-    assert "jht setup" in user and "%s" not in user and " pi " not in user and "no_quota_cap" not in user and "EUR" not in user
+    assert "jht budget set" in user and "%s" not in user and " pi " not in user and "no_quota_cap" not in user and "EUR" not in user
 
 
 def test_the_warning_is_once_a_day_not_once_a_tick(tmp_path):
@@ -256,11 +265,237 @@ def test_a_burn_intent_in_force_overrides_the_ceiling(tmp_path, capsys):
 
 # --- it never stops the tick, and it is on the tick ---------------------------------------------------------------
 
-def test_an_unreadable_config_or_home_is_a_warning_and_the_tick_goes_on(tmp_path, capsys):
+def test_an_unreadable_config_stops_the_team_until_a_look_reads_it_again(tmp_path, capsys):
+    """JHT-T345b: a brake that cannot judge the budget and the ceilings a day never leaves the team running past them. It stops it,
+    with a reason of its own, and the first look that reads them again lifts that stop."""
     bridge = Bridge(tmp_path, {})
+    read = bridge.api._read_config_json
     bridge.api._read_config_json = lambda: (_ for _ in ()).throw(OSError("unreadable"))
+    state: dict = {}
+    bridge.tick(state=state)
+    out = capsys.readouterr().out
+    assert "WARN pi spend cap" in out and "could not be judged" in out and bridge.esc == 1
+    assert flag_record(bridge)["why"] == "brake_error"
+    bridge.api._read_config_json = read
+    bridge.clock["now"] += 60
+    bridge.tick(state=state)
+    assert not bridge.flag.exists(), "read again: the stop of the brake is lifted"
+
+
+def test_a_look_that_fails_half_way_still_judges_the_budget_and_the_ceiling_a_day(tmp_path, monkeypatch):
+    """A step that raises after the config is read (here the start of the period) does not skip the verdict: the plain reading of
+    the total and of the ceiling a day stops the team."""
+    pi_calls(tmp_path, [(NOON - 600, 5.2, 100)], agent="scout-1")
+    bridge = Bridge(tmp_path, duration_budget(5, 30, NOON - HOUR))
+    monkeypatch.setattr(cap, "_start", lambda *a, **k: (_ for _ in ()).throw(RuntimeError("broken step")))
     bridge.tick()
-    assert "WARN pi spend cap" in capsys.readouterr().out and bridge.esc == 0
+    assert bridge.esc == 1 and flag_record(bridge)["why"] == "budget"
+
+
+def broken_start(monkeypatch):
+    """The main path of a look raises after the config is read, in a step its fallback does without; returns the repair."""
+    real = cap._flag
+    monkeypatch.setattr(cap, "_flag", lambda *a, **k: (_ for _ in ()).throw(RuntimeError("broken step")))
+    return lambda: monkeypatch.setattr(cap, "_flag", real)
+
+
+@pytest.mark.parametrize("started", [True, False])
+def test_the_fallback_judges_the_work_and_not_the_onboarding(tmp_path, monkeypatch, started):
+    """JHT-T345b: 4 $ of onboarding and 1 $ of work are 1 $ of a budget of 5. Judged on the total the fallback said «budget spent»,
+    a pause that does not lift by itself, and the team stayed stopped after the fault was gone."""
+    pi_calls(tmp_path, [(NOON - 3000, 4.0, 100)], agent="assistente")
+    pi_calls(tmp_path, [(NOON - 1200, 1.0, 100)], agent="scout-1")
+    bridge = Bridge(tmp_path, duration_budget(5, 600, NOON - HOUR, pace=False))
+    if started:
+        b = cap.team_budget.read(bridge.config)
+        cap.team_budget.record_start(tmp_path, b, NOON - 1200, 4.0)
+    repair = broken_start(monkeypatch)
+    state: dict = {}
+    bridge.tick(state=state)
+    assert bridge.esc == 0 and not bridge.flag.exists()
+    repair()
+    bridge.clock["now"] += 60
+    bridge.tick(state=state)
+    assert bridge.esc == 0 and not bridge.flag.exists()
+
+
+def test_the_fallback_stops_the_work_at_the_budget_at_the_end_of_the_period_and_at_the_committed_stop(tmp_path, monkeypatch):
+    broken_start(monkeypatch)
+    for name, cost, ago, stop in (("budget", 4.95, 1200, None), ("period", 1.0, 1800, None), ("stop_at", 1.0, 1200, 0.9)):
+        home = tmp_path / name
+        (home / "state").mkdir(parents=True)
+        pi_calls(home, [(NOON - 3000, 4.0, 100)], agent="assistente")
+        pi_calls(home, [(NOON - ago, cost, 100)], agent="scout-1")
+        bridge = Bridge(home, duration_budget(5, 30, NOON - HOUR))
+        cap.team_budget.record_start(home, cap.team_budget.read(bridge.config), NOON - ago, 4.0)
+        if stop:
+            (home / cap.STOP_AT_FILE).write_text(json.dumps({"usd": stop}), encoding="utf-8")
+        bridge.tick()
+        assert bridge.esc == 1 and flag_record(bridge)["why"] == name and flag_record(bridge)["spent"] == cost, name
+
+
+def paused_by_an_unreadable_config(tmp_path, config, state, **tick):
+    bridge = Bridge(tmp_path, config)
+    read = bridge.api._read_config_json
+    bridge.api._read_config_json = lambda: (_ for _ in ()).throw(OSError("unreadable"))
+    bridge.tick(state=state, **tick)
+    assert flag_record(bridge)["why"] == "brake_error"
+    bridge.api._read_config_json = read
+    bridge.clock["now"] += 60
+    return bridge
+
+
+def test_brake_error_is_not_lifted_by_a_restarted_bridge_over_the_ceiling_of_the_day(tmp_path, capsys):
+    """JHT-T345b: a bridge just started does not know the mode yet, so decide does not look at the ceiling a day: «nothing to stop»
+    is not «the day was judged»."""
+    pi_calls(tmp_path, [(NOON - 600, 2.5, 100)])
+    bridge = paused_by_an_unreadable_config(tmp_path, {"no_quota_cap": {"usd": 2}}, {}, no_quota=False)
+    bridge.tick(no_quota=False)
+    assert flag_record(bridge)["why"] == "brake_error" and "over the ceiling of the day" in capsys.readouterr().out
+    bridge.tick()    # the mode is declared: the same pause, now with its true reason
+    assert flag_record(bridge)["why"] == "eur" and bridge.esc == 1
+
+
+def test_brake_error_lifts_under_the_ceiling_of_the_day_or_when_the_quota_is_read(tmp_path):
+    for name, spent, parsed in (("under", 1.0, None), ("quota", 2.5, {"usage": 10})):
+        home = tmp_path / name
+        home.mkdir()
+        pi_calls(home, [(NOON - 600, spent, 100)])
+        bridge = paused_by_an_unreadable_config(home, {"no_quota_cap": {"usd": 2}}, {}, no_quota=False)
+        run = SimpleNamespace(state={}, now_h="12:01:00", _bi_on=False, parsed=parsed, fail_reason=None)
+        cap.step(bridge.api, run, notify_user=lambda text, reason: None)
+        assert not bridge.flag.exists(), name
+
+
+def test_the_fallback_stops_a_day_over_its_ceiling_before_the_mode_is_declared(tmp_path, monkeypatch):
+    broken_start(monkeypatch)
+    for reason, why in ((None, "brake_error"), ("no_quota_data:api_key", "eur")):
+        home = tmp_path / why
+        home.mkdir()
+        pi_calls(home, [(NOON - 600, 2.5, 100)])
+        bridge = Bridge(home, {"no_quota_cap": {"usd": 2}})
+        run = SimpleNamespace(state={}, now_h="12:00:00", _bi_on=False, parsed=None, fail_reason=reason)
+        cap.step(bridge.api, run, notify_user=lambda text, reason: None)
+        assert bridge.esc == 1 and flag_record(bridge)["why"] == why
+
+
+def unreadable(monkeypatch, path):
+    """`path` (a session file or the folder of the sessions) cannot be read; root reads everything, so the error is raised here."""
+    real_open, real_scandir = Path.open, os.scandir
+    denied = lambda p: PermissionError(13, "Permission denied", str(p))  # noqa: E731
+
+    def open_(self, *a, **k):
+        if self == path:
+            raise denied(self)
+        return real_open(self, *a, **k)
+
+    def scandir(p="."):
+        if Path(p) == path:
+            raise denied(p)
+        return real_scandir(p)
+
+    monkeypatch.setattr(Path, "open", open_)
+    monkeypatch.setattr(os, "scandir", scandir)
+
+    def repair():
+        monkeypatch.setattr(Path, "open", real_open)
+        monkeypatch.setattr(os, "scandir", real_scandir)
+    return repair
+
+
+@pytest.mark.parametrize("what", ["file", "folder"])
+def test_brake_error_is_not_lifted_by_sessions_that_cannot_be_read(tmp_path, monkeypatch, capsys, what):
+    """JHT-T345b: sessions that cannot be read look like sessions that spent nothing, and the team started again."""
+    pi_calls(tmp_path, [(NOON - 600, 1.0, 100)], agent="scout-1")
+    root = tmp_path / ".pi" / "agent" / "sessions"
+    state: dict = {}
+    bridge = paused_by_an_unreadable_config(tmp_path, {"no_quota_cap": EUR}, state)
+    repair = unreadable(monkeypatch, root if what == "folder" else next(root.rglob("*.jsonl")))
+    bridge.tick(state=state)
+    assert flag_record(bridge)["why"] == "brake_error" and "sessions not read" in capsys.readouterr().out
+    repair()
+    bridge.tick(state=state)
+    assert not bridge.flag.exists()
+
+
+def test_a_restarted_bridge_does_not_lift_the_pause_of_the_day_because_there_is_a_budget_too(tmp_path):
+    """JHT-T345b (P2 of the review): the mode of the access is known at the tick that classified it, not only once it is declared."""
+    pi_calls(tmp_path, [(NOON - 600, 2.5, 100)], agent="scout-1")
+    config = {"no_quota_cap": {"usd": 2}, "team": {"budget": {"usd": 50, "no_period": True, "saved_at": iso(NOON - HOUR)}}}
+    bridge = Bridge(tmp_path, config)
+    bridge.tick()
+    assert flag_record(bridge)["why"] == "eur"
+    for reason in ("no_quota_data:api_key", "timeout"):    # classified at this tick, or a reading that failed: not known
+        run = SimpleNamespace(state={}, now_h="12:01:00", _bi_on=False, parsed=None, fail_reason=reason)
+        cap.step(bridge.api, run, notify_user=lambda text, reason: None)
+        assert flag_record(bridge)["why"] == "eur" and bridge.esc == 1, reason
+
+
+@pytest.mark.parametrize("why", ["eur", "pace"])
+def test_no_pause_is_lifted_by_sessions_that_cannot_be_read(tmp_path, monkeypatch, why):
+    """Sessions that cannot be read summed to 0 $, «back under the ceiling», and the team started again past it."""
+    pi_calls(tmp_path, [(NOON - 600, 25.0 if why == "eur" else 9.0, 100)], agent="scout-1")
+    bridge = Bridge(tmp_path, {"no_quota_cap": EUR} if why == "eur" else budget(20, NOON - HOUR, NOON + 23 * HOUR, pace=True))
+    state: dict = {}
+    bridge.tick(state=state)
+    assert flag_record(bridge)["why"] == why
+    unreadable(monkeypatch, tmp_path / ".pi" / "agent" / "sessions")
+    bridge.clock["now"] += 60
+    bridge.tick(state=state)
+    assert flag_record(bridge)["why"] == why and bridge.esc == 1
+
+
+def test_the_start_of_the_period_is_not_written_on_sessions_not_all_read(tmp_path, monkeypatch):
+    pi_calls(tmp_path, [(NOON - 1200, 2.0, 100)], agent="scout-1")
+    pi_calls(tmp_path, [(NOON - 300, 0.1, 100)], agent="scout-2")
+    bridge = Bridge(tmp_path, duration_budget(5, 600, NOON - HOUR, pace=False))
+    repair = unreadable(monkeypatch, next((tmp_path / ".pi").rglob("*scout-1*/*.jsonl")))
+    bridge.tick()
+    assert not start_file(tmp_path).exists() and not (tmp_path / "state" / "spend-now.json").exists()
+    repair()
+    bridge.tick()
+    assert json.loads((tmp_path / "state" / "spend-now.json").read_text(encoding="utf-8"))["spent_usd"] == 2.1
+
+
+def test_the_override_of_the_person_holds_in_the_fallback_and_over_brake_error(tmp_path, monkeypatch):
+    pi_calls(tmp_path, [(NOON - 600, 25.0, 100)], agent="scout-1")
+    state: dict = {}
+    bridge = paused_by_an_unreadable_config(tmp_path, {"no_quota_cap": EUR}, state)
+    unreadable(monkeypatch, tmp_path / ".pi" / "agent" / "sessions")
+    bridge.tick(state=state, burn_intent=True)
+    assert not bridge.flag.exists()
+    bridge.api._read_config_json = lambda: (_ for _ in ()).throw(OSError("unreadable"))
+    bridge.tick(state=state, burn_intent=True)
+    assert not bridge.flag.exists() and bridge.esc == 1
+
+
+def test_brake_error_wakes_by_stages_with_a_budget(tmp_path, monkeypatch):
+    woken = []
+    monkeypatch.setattr(cap, "_wake_the_team", lambda *a, stage=None, **k: woken.append(stage) or [])
+    pi_calls(tmp_path, [(NOON - 600, 0.1, 100)], agent="scout-1")
+    state: dict = {}
+    bridge = paused_by_an_unreadable_config(tmp_path, duration_budget(5, 600, NOON - HOUR), state)
+    bridge.tick(state=state)
+    assert not bridge.flag.exists() and isinstance(woken[0], cap.Stage)
+
+
+def test_the_fallback_stops_the_team_when_the_sessions_cannot_be_read(tmp_path, monkeypatch):
+    pi_calls(tmp_path, [(NOON - 600, 1.0, 100)], agent="scout-1")
+    bridge = Bridge(tmp_path, duration_budget(5, 600, NOON - HOUR, pace=False))
+    broken_start(monkeypatch)
+    unreadable(monkeypatch, tmp_path / ".pi" / "agent" / "sessions")
+    bridge.tick()
+    assert bridge.esc == 1 and flag_record(bridge)["why"] == "brake_error"
+
+
+def test_brake_error_is_not_lifted_with_a_budget_that_cannot_be_reckoned(tmp_path):
+    state: dict = {}
+    bridge = paused_by_an_unreadable_config(tmp_path, {"team": {"budget": {"usd": "five", "duration_minutes": 30}}}, state)
+    bridge.tick(state=state)
+    assert flag_record(bridge)["why"] == "brake_error"
+    bridge.config = duration_budget(5, 30, NOON)
+    bridge.tick(state=state)
+    assert not bridge.flag.exists()
 
 
 def test_a_notice_that_does_not_go_is_retried_on_the_next_tick(tmp_path):
@@ -399,8 +634,8 @@ def test_a_trial_of_5_dollars_for_30_minutes_stops_just_before_the_5_dollars(tmp
     record = flag_record(bridge)
     assert record["why"] == "budget" and record["spent"] == 4.9 and record["ceiling"] == 5.0 and record["budget_usd"] == 5.0
     assert record["resumes_at"] is None and record["ends_at"] == "2026-11-09T12:20:00+00:00"
-    assert all("BUDGET SPENT" in t and "does NOT lift by itself" in t and "jht setup" in t for t in bridge.texts())
-    assert "4.9 USD" in bridge.users[0][0] and "5 USD" in bridge.users[0][0] and "jht setup" in bridge.users[0][0]
+    assert all("BUDGET SPENT" in t and "does NOT lift by itself" in t and "jht budget set" in t for t in bridge.texts())
+    assert "4.9 USD" in bridge.users[0][0] and "5 USD" in bridge.users[0][0] and "jht budget set" in bridge.users[0][0]
 
 
 def test_the_margin_is_two_percent_of_a_larger_budget(tmp_path):
@@ -563,12 +798,13 @@ def test_the_budget_holds_before_the_no_quota_mode_is_declared(tmp_path):
 
 
 @pytest.mark.parametrize("config, tier", [
-    (budget(5, NOON, NOON + 1800), 15),                   # every budget of the setup: the full roster, the brake paces it
+    (budget(5, NOON, NOON + 1800), 5),                    # a short budget with the pace: a team that spends at its rate
+    (budget(5, NOON, NOON + 1800, pace=False), 15),       # without the pace: the full roster
     (budget(10, NOON, NOON + 3 * 24 * HOUR), 15),
     ({"no_quota_cap": {"eur": 12}}, 5),                    # an older config: a tier per step of the ceiling
     ({"no_quota_cap": {"eur": 30}}, 15),
     ({}, 1),                                               # no limit: the smallest
-    (dict(budget(5, NOON, NOON + 1800), no_quota_cap={"eur": 5}), 15),  # the setup's budget wins
+    (dict(budget(10, NOON, NOON + 3 * 24 * HOUR), no_quota_cap={"eur": 5}), 15),  # the setup's budget wins
 ])
 def test_the_first_roster_of_an_api_key_follows_the_budget(config, tier):
     config = dict(config, providers={"zai": {"auth_method": "api_key"}})
@@ -590,8 +826,8 @@ def start_file(home: Path) -> Path:
 
 
 def onboarding_then_scout(home: Path, onboarding, scout):
-    """The Captain and the Assistente talk during the onboarding; the first Scout works later."""
-    pi_calls(home, onboarding, name="c.jsonl", agent="capitano")
+    """The Assistente talks during the onboarding; the first Scout works later."""
+    pi_calls(home, onboarding, name="c.jsonl", agent="assistente")
     if scout:
         pi_calls(home, scout, name="s.jsonl", agent="scout-1")
 
@@ -624,16 +860,55 @@ def test_the_trial_starts_at_the_first_call_of_a_worker_and_ends_30_minutes_late
     assert bridge.esc == 1
     flag = flag_record(bridge)
     assert flag["why"] == "period" and flag["starts_at"] == "2026-11-09T11:50:00+00:00"
-    assert flag["ends_at"] == "2026-11-09T12:20:00+00:00" and flag["spent"] == 0.7, "the onboarding's 0.50 counts too"
+    assert flag["ends_at"] == "2026-11-09T12:20:00+00:00" and flag["spent"] == 0.2, "the onboarding's 0.50 is not the work's (JHT-T345b)"
 
 
-def test_the_dollars_of_the_onboarding_count_and_stop_the_team_before_the_start(tmp_path):
-    onboarding_then_scout(tmp_path, [(NOON - HOUR, 4.9, 100)], [])
+def test_the_dollars_of_the_onboarding_are_not_the_works_but_the_ceiling_a_day_counts_them(tmp_path):
+    """JHT-T345b: «5 $ for 30 minutes» is 30 minutes of the team's work. 4 $ of onboarding before any Scout do not stop the
+    team on its budget of the work; the ceiling a day counts every dollar of the day, onboarding included, and stops it."""
+    onboarding_then_scout(tmp_path, [(NOON - HOUR, 4.0, 100)], [])
     bridge = Bridge(tmp_path, duration_budget(5, 30, NOON - 2 * HOUR))
     bridge.tick()
-    flag = flag_record(bridge)
-    assert bridge.esc == 1 and flag["why"] == "budget" and flag["starts_at"] is None and flag["ends_at"] is None
-    assert not start_file(tmp_path).exists()
+    assert bridge.esc == 0 and not start_file(tmp_path).exists()
+    config = {**duration_budget(5, 30, NOON - 2 * HOUR), "no_quota_cap": {"usd": 3}}
+    budget = cap.team_budget.read(config, tmp_path)
+    spent = cap.spend(tmp_path, NOON, budget["counts_from"], budget["starts"])
+    assert cap.work_cost(spent, budget) == 0.0 and spent["cost"] == 4.0
+    verdict = cap.decide(config, spent, True, NOON, budget)
+    assert verdict["action"] == "halt" and verdict["why"] != "budget", verdict
+
+
+def test_what_the_others_spend_before_the_first_scout_is_in_the_budget_of_the_work(tmp_path):
+    """JHT-T345b (P1 of the review): an Analista and a Scorer spent 4.80 of 5 $, then a Scout started and the count began again at 0:
+    5 $ became 9.55 $, with 0 $ on the screen. Only the Assistente's onboarding is left out."""
+    pi_calls(tmp_path, [(NOON - 3000, 2.0, 100)], agent="assistente")
+    pi_calls(tmp_path, [(NOON - 1800, 2.0, 100)], agent="analista-1")
+    pi_calls(tmp_path, [(NOON - 1500, 2.8, 100)], agent="scorer-1")
+    config = duration_budget(5, 600, NOON - HOUR, pace=False)
+    b = cap.team_budget.read(config)
+    assert cap.work_cost(cap.spend(tmp_path, NOON, b["counts_from"], None), b) == 4.8
+    pi_calls(tmp_path, [(NOON - 600, 0.15, 100)], agent="scout-1")
+    assert cap.work_cost(cap.spend(tmp_path, NOON, b["counts_from"], None), b) == 4.95
+    assert cap.work_cost(cap.spend(tmp_path, NOON, b["counts_from"], NOON - 600), b) == 4.95
+    bridge = Bridge(tmp_path, config)
+    bridge.tick()
+    assert bridge.esc == 1 and flag_record(bridge)["why"] == "budget" and flag_record(bridge)["spent"] == 4.95
+    assert json.loads((tmp_path / "state" / "spend-now.json").read_text(encoding="utf-8"))["spent_usd"] == 4.95
+
+
+@pytest.mark.parametrize("chain,starts", [({"scorer": 12, "analista": 0, "scouts_done": True}, True),
+                                          ({"scorer": 0, "analista": 0, "scouts_done": False}, False)])
+def test_the_period_starts_with_a_scorer_that_has_positions_and_not_with_one_that_has_none(tmp_path, monkeypatch, chain, starts):
+    """A resume with the first pass full wakes no Scout: without a start there was no period and no pace. With nothing to work on (a
+    profile just saved) the period still waits for the first Scout."""
+    monkeypatch.setattr(cap, "_chain", lambda home=None: dict(chain))
+    pi_calls(tmp_path, [(NOON - 900, 1.0, 100)], agent="assistente")
+    pi_calls(tmp_path, [(NOON - 600, 0.3, 100)], agent="scorer-1")
+    bridge = Bridge(tmp_path, duration_budget(5, 30, NOON - HOUR))
+    bridge.tick()
+    assert start_file(tmp_path).exists() is starts and bridge.esc == 0
+    if starts:
+        assert json.loads(start_file(tmp_path).read_text(encoding="utf-8"))["starts_at"] == "2026-11-09T11:50:00+00:00"
 
 
 def test_the_spending_before_the_setup_never_counts(tmp_path):
@@ -693,10 +968,10 @@ def test_a_few_days_start_at_the_first_work_and_go_at_their_pace_over_the_hours(
     assert record["starts_at"] == "2026-11-09T13:00:00+01:00"
 
 
-def test_the_first_roster_of_a_budget_of_a_duration_is_the_full_one(tmp_path):
+def test_the_first_roster_of_a_budget_of_a_duration_fits_its_rate(tmp_path):
     config = dict(duration_budget(5, 30, NOON), providers={"zai": {"auth_method": "api_key"}})
     plan = plan_registry.api_key_plan(config, "zai")
-    assert plan["tier"] == 15 and "first work of the team" in plan["label"] and "assumed" not in plan
+    assert plan["tier"] == 5 and "first work of the team" in plan["label"] and "assumed" not in plan
     assert team_budget.per_day(config) == 5.0
     assert team_budget.per_day(duration_budget(30, 3 * 1440, NOON)) == 10.0
 
@@ -774,16 +1049,17 @@ def test_the_sentinella_sleeps_between_ticks_looking_at_the_spending_every_minut
 # --- the onboarding is outside the pace, and the pace leaves the first burst something (giro Mac 21, JHT-T322 P2-3) -----
 
 def test_a_small_budget_on_claude_lets_the_scouts_search_after_an_expensive_onboarding(tmp_path):
-    """2 $ for a day on Claude: the Assistente and the Captain spend 1.71 $ in the onboarding, then the first Scout works.
-    The 1.71 $ count against the 2 $ (the budget), not against the pace: the pace spreads the 0.29 $ left over the day,
-    with a quarter of it ahead, so the Scouts search; before, the pace paused the team at their first minute."""
+    """2 $ for a day on Claude: the Assistente spends 0.71 $ in the onboarding (not the budget's) and the Captain 1.00 $, then the first
+    Scout works. The 1.00 $ count against the 2 $, not against the pace: the pace spreads the 1.00 $ left over the day, with a quarter
+    of it ahead, so the Scouts search; before, the pace paused the team at their first minute."""
     saved = NOON - 2 * HOUR
     pi_calls(tmp_path, [(saved + 600, 0.71, 100)], name="a.jsonl", agent="assistente")
     pi_calls(tmp_path, [(saved + 1200, 1.00, 100)], name="c.jsonl", agent="capitano")
     pi_calls(tmp_path, [(NOON - 1800, 0.02, 100), (NOON - 900, 0.03, 100)], name="s.jsonl", agent="scout-1")
     bridge = Bridge(tmp_path, duration_budget(2, 1440, saved))
     bridge.tick()
-    assert bridge.esc == 0, "1.76 $ spent, 0.05 $ of them since the start: within 0.29 × (25 % + 30 min of a day)"
+    assert bridge.esc == 0, "1.05 $ of the budget spent, 0.05 $ of them since the start: within 1.00 × (25 % + 30 min of a day)"
+    assert json.loads((tmp_path / "state" / "spend-now.json").read_text(encoding="utf-8"))["spent_usd"] == 1.05
     b = team_budget.read(bridge.config, tmp_path)
     assert b["starts"] == NOON - 1800
 
@@ -794,38 +1070,35 @@ def test_the_onboarding_still_counts_against_the_budget(tmp_path):
     pi_calls(tmp_path, [(NOON - 1800, 0.02, 100)], name="s.jsonl", agent="scout-1")
     bridge = Bridge(tmp_path, duration_budget(2, 1440, saved))
     bridge.tick()
-    assert bridge.esc == 1 and flag_record(bridge)["why"] == "budget", "1.90 $ of 2 is at the margin (0.10 $): the budget, whatever the pace"
+    assert bridge.esc == 0, "1.88 $ of onboarding and 0.02 $ of work: the budget of the work has 1.98 $ left (JHT-T345b)"
 
 
 def test_the_pace_after_an_onboarding_still_pauses_a_team_that_runs_ahead(tmp_path):
-    """The same 2 $: 1.71 $ of onboarding, then the Scouts spend 0.15 $ in half an hour (0.29 $ left, a quarter ahead is
-    0.07 $ plus the half hour's share): above the pace, a pause, and the flag says the ceiling with the onboarding in it."""
+    """1.71 $ of onboarding are not the work's: the pace spreads the whole 2 $ over the period from the first Scout. Scouts that spend
+    0.60 $ in half an hour run ahead of it: a pause, and the ceiling of the flag is the pace's line alone (JHT-T345b)."""
     saved = NOON - 2 * HOUR
     pi_calls(tmp_path, [(saved + 600, 1.71, 100)], name="a.jsonl", agent="assistente")
-    pi_calls(tmp_path, [(NOON - 1800, 0.05, 100), (NOON - 900, 0.10, 100)], name="s.jsonl", agent="scout-1")
-    bridge = Bridge(tmp_path, duration_budget(2, 1440, saved))
+    pi_calls(tmp_path, [(NOON - 1800, 0.20, 100), (NOON - 900, 0.40, 100)], name="s.jsonl", agent="scout-1")
+    config = duration_budget(2, 1440, saved)
+    bridge = Bridge(tmp_path, config)
     bridge.tick()
     record = flag_record(bridge)
-    allowance = 0.29 * 1800 / 86400 + 0.25 * 0.29
-    assert record["why"] == "pace" and record["ceiling"] == round(1.71 + allowance, 6)
+    budget = cap.team_budget.read(config, tmp_path)
+    allowance = cap.team_budget.allowed(config, budget, NOON)
+    assert record["why"] == "pace" and record["ceiling"] == round(allowance, 6), (record, allowance)
 
 
-def test_an_onboarding_that_ate_more_than_half_the_budget_is_said(tmp_path):
-    """The Captain is told once, to say it to the person; the start file and the flag of a later pause carry it for the
-    status (spent_before_usd, before_work)."""
+def test_an_onboarding_is_no_longer_said_as_eaten_budget_but_the_start_file_keeps_it(tmp_path):
+    """JHT-T345b: the onboarding is not in the budget of the work, so «1.71 USD of the 2 USD went into the onboarding» would be
+    false: the Captain is not told it. The start file still keeps the figure (spent_before_usd), for the status."""
     saved = NOON - 2 * HOUR
     pi_calls(tmp_path, [(saved + 600, 1.71, 100)], name="a.jsonl", agent="assistente")
     pi_calls(tmp_path, [(NOON - 1800, 0.05, 100), (NOON - 900, 0.10, 100)], name="s.jsonl", agent="scout-1")
     bridge = Bridge(tmp_path, duration_budget(2, 1440, saved))
     state: dict = {}
     bridge.tick(state=state)
-    captain = [t for s, t in bridge.sent if s == "CAPITANO" and "ONBOARDING" in t]
-    assert len(captain) == 1 and "1.71 USD of the 2 USD" in captain[0] and "0.29 USD are left" in captain[0]
+    assert [t for s, t in bridge.sent if s == "CAPITANO" and "ONBOARDING" in t] == []
     assert json.loads(start_file(tmp_path).read_text())["spent_before_usd"] == 1.71
-    assert flag_record(bridge)["before_work"] == {"spent": 1.71, "budget_usd": 2.0}
-    bridge.clock["now"] += 60
-    bridge.tick(state=state)
-    assert len([t for s, t in bridge.sent if "ONBOARDING" in t]) == 1, "once"
 
 
 def test_the_captain_is_told_when_the_person_saves_another_budget_and_not_for_the_first(tmp_path):
@@ -1376,7 +1649,7 @@ def test_reserve_when_the_restart_does_not_fit_the_person_is_told_the_pause_last
     assert record.get("stays") is True and record["resumes_at"] is None and bridge.esc == 1, "no second ESC"
     assert len(bridge.users) == 1, "told once"
     said = bridge.users[-1][0]
-    assert "stays paused until the end of the period" in said and "22:00" in said and "jht setup" in said
+    assert "stays paused until the end of the period" in said and "22:00" in said and "jht budget set" in said
     assert "resumes by itself" not in said
     assert any("does NOT lift by itself before the period ends" in t for t in bridge.texts())
     bridge.clock["now"] = NOON + 2 * HOUR + 120
@@ -1385,7 +1658,7 @@ def test_reserve_when_the_restart_does_not_fit_the_person_is_told_the_pause_last
     # the status of the CLI reads resumes_at: none, so it says the pause lasts to the end of the period
     for language in ("it", "en", "de", "es", "fr", "hu", "pt"):
         text = json.loads((Path(__file__).resolve().parent.parent / "shared" / "locales" / (language + ".json")).read_text(encoding="utf-8"))["pi_cap.halt_pace_stays"]
-        assert text.count("%s") == 3 and "jht setup" in text
+        assert text.count("%s") == 3 and "jht budget set" in text
 
 
 SEVEN_AND_THE_CAPTAIN = ["CAPITANO", "SENTINELLA", "SCOUT-1", "SCOUT-2", "SCOUT-3", "SCORER-2", "ANALISTA-5", "ANALISTA-6", "DOTTORE", "MANTENITORE"]
@@ -1488,8 +1761,9 @@ def test_the_first_instant_of_a_new_budget_has_a_line_and_not_an_infinite_room()
     room = cap._stage_room(config, read, {"budget_cost": 0.0, "before_start": 0.0}, NOON + 60)
     assert 0 < room < 0.91, room
     assert room < cap.team_budget.allowed(config, dict(read, starts=NOON + 60, ends=NOON + 60 + 7200.0), NOON + 60) + 1e-9
-    # what was spent before counts against the same line
-    assert cap._stage_room(config, read, {"budget_cost": 0.5, "before_start": 0.0}, NOON + 60) < room
+    # the onboarding is not the budget's (JHT-T345b): the same line; what the others spent is, and the line is the lead of what is left
+    assert cap._stage_room(config, read, {"budget_cost": 0.5, "before_start": 0.5}, NOON + 60) == room
+    assert 0 < cap._stage_room(config, read, {"budget_cost": 0.5, "before_start": 0.0, "work_before": 0.5}, NOON + 60) < room
 
 
 def test_the_scout_goes_first_even_when_its_reload_does_not_fit_and_nobody_overtakes_it():
@@ -1953,3 +2227,182 @@ def test_before_the_first_scout_the_period_has_not_started_but_the_ceilings_stil
     assert day["action"] == "halt", "the ceiling a day holds before the period starts: %s" % day
     dollars = cap.decide({**config, "no_quota_cap": {}}, dict(base, cost=5.1, budget_cost=5.1), True, now, budget)
     assert dollars["action"] == "halt" and dollars["why"] == "budget", dollars
+
+
+# ── JHT-T345b: the ceiling a day spread over the day (no_quota_cap.pace) ──
+
+DAILY_PACED = {"no_quota_cap": {"usd": 10, "pace": True}}
+
+
+def test_the_ceiling_a_day_with_its_pace_is_a_budget_of_one_day_that_starts_at_midnight():
+    paced = team_budget.daily_paced(DAILY_PACED, NOON)
+    midnight = datetime(2026, 11, 9, tzinfo=timezone.utc).timestamp()
+    assert paced == {"usd": 10.0, "counts_from": midnight, "starts": midnight, "ends": midnight + 86400, "duration": None,
+                     "saved_at": None, "pace": True, "daily": True}
+    assert team_budget.daily_paced({"no_quota_cap": {"usd": 10}}, NOON) is None, "no pace asked: the plain ceiling"
+    assert team_budget.daily_paced({"no_quota_cap": {"pace": True}}, NOON) is None, "no ceiling"
+    with_budget = dict(DAILY_PACED, **budget(5, NOON - HOUR, NOON + HOUR))
+    assert team_budget.daily_paced(with_budget, NOON) is None, "a budget of a period wins"
+
+
+def test_the_ceiling_a_day_spread_over_the_day_pauses_a_team_that_runs_ahead_and_says_when_it_resumes(tmp_path):
+    """10 $ over 24 hours: 0.42 $ an hour, 2.50 $ ahead (a quarter). At 12:00 it may have spent 7.50."""
+    pi_calls(tmp_path, [(NOON - HOUR, 6.0, 100)])
+    bridge = Bridge(tmp_path, DAILY_PACED)
+    state: dict = {}
+    bridge.tick(state=state)
+    assert bridge.esc == 0, "6 of 7.50 allowed by noon"
+    pi_calls(tmp_path, [(NOON - HOUR, 8.0, 100)])
+    bridge.tick(state=state)
+    assert bridge.esc == 1
+    record = flag_record(bridge)
+    assert record["why"] == "pace" and record["resumes_at"] is not None
+    assert "⏸️" in bridge.users[0][0]
+
+
+def test_the_ceiling_a_day_spread_over_the_day_is_no_period_that_ends_at_midnight(tmp_path):
+    late = datetime(2026, 11, 9, 23, 58, tzinfo=timezone.utc).timestamp()
+    pi_calls(tmp_path, [(late - HOUR, 1.0, 100)])
+    bridge = Bridge(tmp_path, DAILY_PACED)
+    bridge.clock["now"] = late
+    bridge.tick()
+    assert bridge.esc == 0 and not bridge.flag.exists(), "23:58 with 1 $ of 10: nothing to stop, and no «period over»"
+
+
+def test_a_budget_with_no_end_is_stopped_by_its_dollars_and_by_the_ceiling_a_day():
+    """JHT-T345b: «5 $ more, no time limit» is a budget with no period (`no_period`). No period and no pace: its dollars, from the
+    moment it was saved, stop the team at the total, and the ceiling a day stops it within the day as well."""
+    saved = NOON - HOUR
+    config = {"active_provider": "openai", "team": {"budget": {"usd": 5, "no_period": True, "saved_at": iso(saved)}}}
+    budget = cap.team_budget.read(config)
+    assert budget["open"] and budget["starts"] is None and budget["ends"] is None and budget["counts_from"] == saved
+    assert not cap.work_budget(budget)
+    base = {"cost": 0.0, "hour_tokens": 0, "calls": 10, "credit": None, "budget_cost": 0.0, "first_worker": None, "recent_cost": 0.0,
+            "before_start": 0.0, "restart_cost": 0.0, "restart_recent": 0.0, "since_resume": None, "reserve_open": 0.0}
+    assert cap.decide(config, dict(base, cost=3.0, budget_cost=3.0), True, NOON, budget)["action"] != "halt"
+    total = cap.decide(config, dict(base, cost=5.0, budget_cost=5.0), True, NOON, budget)
+    assert total["action"] == "halt" and total["why"] == "budget", total
+    daily = {**config, "no_quota_cap": {"usd": 2}}
+    day = cap.decide(daily, dict(base, cost=2.1, budget_cost=2.1), True, NOON, cap.team_budget.read(daily))
+    assert day["action"] == "halt" and day["why"] != "budget", day
+    # no line of a period: the stages are held only by the dollars
+    assert cap._stage_room(config, budget, dict(base, budget_cost=1.0), NOON) == float("inf")
+
+
+@pytest.mark.parametrize("shape", ["duration", "no_period", "dates"])
+def test_every_form_of_budget_stops_at_its_total_through_a_real_tick_after_a_scout(tmp_path, shape):
+    """JHT-T345b (P1 of the review): a budget with no end and a first Scout made every tick raise (the start of a period that has
+    none), so neither the total nor the ceiling a day was judged. Through Bridge.tick, with a Scout's calls, for every form."""
+    saved = NOON - 2 * HOUR
+    config = {"duration": duration_budget(5, 600, saved, pace=False),
+              "no_period": {"team": {"budget": {"usd": 5, "no_period": True, "saved_at": iso(saved), "set_by": "jht budget"}}},
+              "dates": budget(5, saved, NOON + 10 * HOUR, pace=False)}[shape]
+    pi_calls(tmp_path, [(NOON - 1800, 2.0, 100), (NOON - 600, 3.1, 100)], agent="scout-1")
+    bridge = Bridge(tmp_path, config)
+    bridge.tick()
+    assert bridge.esc == 1 and flag_record(bridge)["why"] == "budget", (shape, flag_record(bridge))
+
+
+def test_a_budget_with_no_end_and_a_scout_is_stopped_by_the_ceiling_a_day_through_a_real_tick(tmp_path):
+    saved = NOON - 2 * HOUR
+    config = {"team": {"budget": {"usd": 50, "no_period": True, "saved_at": iso(saved)}}, "no_quota_cap": {"usd": 2}}
+    pi_calls(tmp_path, [(NOON - 600, 2.5, 100)], agent="scout-1")
+    bridge = Bridge(tmp_path, config)
+    state = {"pi_spend_cap": {}, "no_quota_declared": True}
+    bridge.tick(state=state)
+    assert bridge.esc == 1 and flag_record(bridge)["why"] != "budget", flag_record(bridge)
+
+
+def test_a_short_budget_of_the_setup_is_spread_over_its_minutes(tmp_path):
+    """JHT-T345b (P2 of the review): one hour ahead was the whole of a trial of 30 minutes, so the pace let it all go at once. Its
+    lead is now a quarter of the period (or a quarter of the budget): at its first minute the line is far under 5 $."""
+    config = duration_budget(5, 30, NOON - HOUR)
+    b = cap.team_budget.read(config)
+    b = dict(b, starts=NOON, ends=NOON + 1800)
+    assert cap.team_budget.allowed(config, b, NOON + 60) < 1.6
+    assert cap.team_budget.allowed(config, b, NOON + 1500) > cap.team_budget.allowed(config, b, NOON + 600)
+
+
+def test_the_figure_of_the_report_is_never_zero_when_the_scouts_spent_and_the_start_file_is_missing(tmp_path):
+    """JHT-T345b (P2 of the review): with no start file the report said 0 USD although a Scout had spent; the start is found again
+    from the first Scout, as the brake does."""
+    pi_calls(tmp_path, [(NOON - 600, 1.5, 100)], agent="scout-1")
+    config = duration_budget(5, 600, NOON - HOUR)
+    b = cap.team_budget.read(config, tmp_path)
+    spent = cap.spend(tmp_path, NOON, b["counts_from"], b["starts"])
+    assert b["starts"] is None and cap.work_cost(spent, b) == 1.5
+
+
+# --- the ceiling a day is the person's day ------------------------------------------------------------------------------------
+
+@pytest.mark.parametrize("usd", [3, 5, 10])
+def test_a_pause_of_the_day_that_says_midnight_ends_at_midnight_with_the_reserve_of_a_restart(tmp_path, usd):
+    """JHT-T345b (P2 of the review): told «at midnight», a team on 5 $ a day started again at 07:20 and one on 0.50 $ never: the room a
+    restart asks for was asked of the new day too."""
+    nine, midnight = NOON - 3 * HOUR, NOON + 12 * HOUR
+    for agent in ("capitano", "scout-1", "scorer-1"):
+        pi_calls(tmp_path, [(nine - 600, usd / 3, 100)], agent=agent)
+    bridge = Bridge(tmp_path, {"no_quota_cap": {"usd": usd, "pace": True}})
+    bridge.clock["now"] = nine
+    state: dict = {}
+    bridge.tick(state=state)
+    record = flag_record(bridge)
+    assert record["why"] == "pace" and datetime.fromisoformat(record["resumes_at"]).timestamp() == midnight, record
+    bridge.clock["now"] = midnight - 60
+    bridge.tick(state=state)
+    assert bridge.flag.exists()
+    bridge.clock["now"] = midnight + 30
+    bridge.tick(state=state)
+    assert not bridge.flag.exists()
+
+
+def test_a_pause_of_the_day_ends_at_the_first_working_hour_and_says_so(tmp_path):
+    hours = {"timezone": "UTC", "windows": [{"days": ["mon", "tue", "wed", "thu", "fri"], "start": "09:00", "end": "18:00"}]}
+    pi_calls(tmp_path, [(NOON - 600, 4.9, 100)], agent="scout-1")
+    bridge = Bridge(tmp_path, {"no_quota_cap": {"usd": 5, "pace": True}, "team": {"working_hours": hours}})
+    state: dict = {}
+    bridge.tick(state=state)
+    opening = NOON + 21 * HOUR
+    assert datetime.fromisoformat(flag_record(bridge)["resumes_at"]).timestamp() == opening
+    bridge.clock["now"] = NOON + 13 * HOUR
+    bridge.tick(state=state)
+    assert bridge.flag.exists(), "one in the morning: nobody works"
+    bridge.clock["now"] = opening + 30
+    bridge.tick(state=state)
+    assert not bridge.flag.exists()
+
+
+def test_the_day_and_the_hours_are_those_of_the_person(tmp_path, monkeypatch):
+    """The container runs on UTC and a ceiling a day saves no zone: the day began at 01:00 in Rome and «resumes at 16:04» was 17:04."""
+    person_zone(monkeypatch, "Europe/Rome")
+    config = {"no_quota_cap": {"usd": 10, "pace": True}}
+    start = datetime(2026, 11, 8, 23, 0, tzinfo=timezone.utc).timestamp()
+    assert cap.day_start(NOON) == start and cap.day_of(NOON) == "2026-11-09" and cap.day_of(NOON + 11.5 * HOUR) == "2026-11-10"
+    b = team_budget.daily_paced(config, NOON)
+    assert (b["starts"], b["ends"]) == (start, start + 24 * HOUR)
+    assert cap.clock(NOON, config) == "13:00 (Europe/Rome)"
+    import i18n
+    assert cap.person_clock(NOON, config, NOON, i18n) == "13:00"
+    summer = datetime(2026, 10, 25, 12, 0, tzinfo=timezone.utc).timestamp()    # the day of 25 hours
+    b = team_budget.daily_paced(config, summer)
+    assert b["ends"] - b["starts"] == 25 * HOUR
+
+
+def test_with_quota_data_the_pace_of_a_ceiling_a_day_pauses_nobody(tmp_path):
+    pi_calls(tmp_path, [(NOON - 600, 9.0, 100)], agent="scout-1")
+    bridge = Bridge(tmp_path, {"no_quota_cap": {"usd": 10, "pace": True}})
+    run = SimpleNamespace(state={}, now_h="12:00:00", _bi_on=False, parsed={"usage": 10}, fail_reason=None)
+    cap.step(bridge.api, run, notify_user=lambda text, reason: None)
+    assert bridge.esc == 0
+
+
+def test_a_pause_of_the_brake_that_ends_inside_the_pause_of_the_person_does_not_say_the_team_resumes(tmp_path):
+    pi_calls(tmp_path, [(NOON - 600, 25.0, 100)])
+    bridge = Bridge(tmp_path, {"no_quota_cap": EUR})
+    state: dict = {}
+    bridge.tick(state=state)
+    (tmp_path / ".team-standby.flag").write_text("{}", encoding="utf-8")
+    told = len(bridge.users)
+    bridge.clock["now"] += 13 * HOUR
+    bridge.tick(state=state)
+    assert not bridge.flag.exists() and len(bridge.users) == told

@@ -128,6 +128,7 @@ preferences:                  # EXAKTE SCHLÜSSEL — das Frontend sucht genau d
   work_mode_flexibility: <optional, Freitext>
   relocation: <true|false|"per la giusta posizione">
   salary_annual_eur: <z.B. "30-35k" | null>
+  only_big_cities: <true | null — nur Großstädte für Büro oder hybrid>
 
 sector_details:
   <freie Schlüssel, snake_case — siehe Abschnitt unten>
@@ -135,7 +136,7 @@ sector_details:
 
 Nennt die Person ein Gehaltsziel, speichere ihre genauen Worte unter `preferences.salary_annual_eur` im YAML und aktualisiere auch `summaries/preferences.md`. Verwende nur dieses Feld, keinen Gehaltsschlüssel an der Wurzel und kein zweites Gehaltsobjekt. Betrag, Währung und Zeitraum bleiben erhalten; nichts erfinden, auf Jahreswerte hochrechnen oder umrechnen. Ohne genanntes Ziel bleibt das Feld fehlend oder null. Nach dem Schreiben validieren.
 
-Die Schlüssel `preferences.work_mode`, `preferences.relocation`, `preferences.salary_annual_eur` werden vom Frontend wörtlich gelesen, um den Abschnitt "Arbeitspräferenzen" zu füllen. `preferences` enthält nur diese vier Schlüssel: jeder andere Schlüssel dort wird von `jht profile validate` abgelehnt (`preferences: unknown field`), und das Profil lässt sich nicht importieren. Alles andere kommt dorthin, wo das Schema es vorsieht (Skill `profile-schema`): die bevorzugten Orte der Person in `location_preferences`, Genehmigungen und Visa in `work_authorization` (beide auf der obersten Ebene der Datei), zu meidende Rollen, der Zuschnitt der Rolle und jeder andere Wunsch in einen Block (`key: preferences`, `kind: key_points`).
+Die Schlüssel `preferences.work_mode`, `preferences.relocation`, `preferences.salary_annual_eur` werden vom Frontend wörtlich gelesen, um den Abschnitt "Arbeitspräferenzen" zu füllen. `preferences` enthält nur `work_mode`, `work_mode_flexibility`, `relocation`, `salary_annual_eur`, `only_big_cities`: jeder andere Schlüssel dort wird von `jht profile validate` abgelehnt (`preferences: unknown field`), und das Profil lässt sich nicht importieren. Alles andere kommt dorthin, wo das Schema es vorsieht (Skill `profile-schema`): die bevorzugten Orte der Person in `location_preferences`, Genehmigungen und Visa in `work_authorization` (beide auf der obersten Ebene der Datei), zu meidende Rollen, der Zuschnitt der Rolle und jeder andere Wunsch in einen Block (`key: preferences`, `kind: key_points`).
 
 Vollständiges Schema + Beispiele: `docs/examples/candidate_profile.yml.example` (zur Dokumentation, **NICHT die Werte kopieren** — siehe Anti-Halluzination).
 

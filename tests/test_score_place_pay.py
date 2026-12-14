@@ -38,9 +38,11 @@ def test_the_edge_of_the_radius(radius, far):
     assert (points == spp.DISTANCE_POINTS) is far
 
 
-def test_without_coordinates_another_country_is_beyond_a_commuting_radius():
+def test_without_coordinates_another_country_is_abroad_and_no_distance_is_said():
+    # a border does not say how far an office is (a town across it can be minutes away): no distance measured, no -25 (F-02)
     points, lines = spp.assess(dict(FAR, office_lat=None, office_lon=None), dict(HOME, residence={"place": "Valencia, Spain"}))
-    assert points == spp.DISTANCE_POINTS + spp.SALARY_POINTS and "in SE, the residence is in ES" in lines[0]
+    assert points == spp.FOREIGN_POINTS + spp.SALARY_POINTS
+    assert lines[0] == "COUNTRY -20: onsite job in SE, and the person lives in ES (how far it is was not measured)"
 
 
 @pytest.mark.parametrize("profile, missing", [
@@ -51,7 +53,7 @@ def test_without_coordinates_another_country_is_beyond_a_commuting_radius():
 def test_no_residence_or_no_radius_invents_nothing_and_says_so(profile, missing):
     points, lines = spp.assess(FAR, profile)
     assert points == 0
-    assert lines == [f"DISTANCE not checked: the profile has no {missing}, so no penalty for the place of a onsite job"]
+    assert lines == [f"PLACE not checked: the profile has no {missing}, so no penalty for the place of a onsite job"]
 
 
 def test_pay_that_does_not_matter_is_not_penalized():

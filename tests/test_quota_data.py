@@ -322,6 +322,30 @@ def test_no_pi_session_at_all_is_not_the_pi_harness(tmp_path, sessions):
     assert quota_data.no_quota_reason("openai", SUBSCRIPTION, sessions, NOW, tmp_path) is None
 
 
+PI_SUBSCRIPTION = dict(SUBSCRIPTION, harness="pi")
+
+
+@pytest.mark.parametrize("age_sec", [3 * 3600, None])
+def test_a_team_set_on_pi_has_no_windows_however_long_it_was_quiet(tmp_path, sessions, age_sec):
+    """After a night out of the working hours, or before any agent worked, the first tick was an outage: `[BRIDGE FAILURE]` to the
+    Sentinella, whose fallback ends in a pause of the team that no status shows and nothing lifts (JHT-T383)."""
+    if age_sec is not None:
+        pi_session(tmp_path, age_sec=age_sec)
+    assert quota_data.no_quota_reason("openai", PI_SUBSCRIPTION, sessions, NOW, tmp_path) == "harness_pi"
+
+
+def test_a_team_set_on_pi_with_one_agent_on_codex_still_reads_its_limits(tmp_path, sessions):
+    rollout(sessions, "rollout-a.jsonl", [TOKEN_COUNT, WITH_LIMITS])
+    assert quota_data.no_quota_reason("openai", PI_SUBSCRIPTION, sessions, NOW, tmp_path) is None
+
+
+def test_the_first_tick_of_a_quiet_pi_team_sends_no_failure(tmp_path, sessions):
+    api = SimpleNamespace(time=SimpleNamespace(time=lambda: NOW))
+    api._read_config_json = lambda: PI_SUBSCRIPTION
+    api._path = lambda name: sessions if name == "CODEX_SESSIONS_DIR" else tmp_path
+    assert quota_data.classify_failure(api, "openai", "codex_rollout_none") == "no_quota_data:harness_pi"
+
+
 def test_a_codex_rollout_with_limits_alive_beside_pi_keeps_a_failed_fetch_an_outage(tmp_path, sessions):
     pi_session(tmp_path)
     rollout(sessions, "rollout-a.jsonl", [TOKEN_COUNT, WITH_LIMITS])
