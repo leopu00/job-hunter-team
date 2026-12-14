@@ -99,7 +99,7 @@ def up(urls):
     wait(lambda: "listening" in (lambda d: d.stdout + d.stderr)(sh("docker", "logs", BROKER)), 60, "the broker")
     sh("docker", "run", "-d", "--name", TEAM, "--network", NET, *HARD,
        "-e", "HOME=/jht_home", "-e", "JHT_HOME=/jht_home", "-e", "JHT_USER_DIR=/jht_user", "-e", "IS_CONTAINER=1",
-       "-e", "LANG=C.UTF-8", "-e", "JHT_LANG=en", "-e", "NODE_EXTRA_CA_CERTS=/ca.pem", "-e", "MADE_UP_KEY=made-up-key-of-a-test", "-v", f"{WORK}/data/tls/ca.pem:/ca.pem:ro",
+       "-e", "LANG=C.UTF-8", "-e", "JHT_LANG=en", "-e", "NODE_EXTRA_CA_CERTS=/ca.pem", "-e", "MADE_UP_API_KEY=made-up-key-of-a-test", "-v", f"{WORK}/data/tls/ca.pem:/ca.pem:ro",
        "-v", f"{WORK}/nssdb:/nssdb:ro", "-v", f"{HERE}:/bench:ro", "-v", "brakes-home:/jht_home", "-v", "brakes-user:/jht_user",
        "-v", "brakes-sock:/run/jht-broker:ro", "--entrypoint", "/usr/bin/tini", IMAGE, "-g", "--", "sleep", "infinity")
     team("sh", "-c", "mkdir -p /jht_home/.pki && cp -r /nssdb /jht_home/.pki/nssdb")
@@ -297,13 +297,25 @@ def alive():
     return len([line for line in out.splitlines() if "apply_flow.py" in line]), len(out.splitlines())
 
 
+def holds():
+    """0 where the candidate says that a stop or a pause of the team holds the sends, None (observed) where it does not say."""
+    said = team("python3", "-c", "import sys; sys.path.insert(0, '/app/shared/skills'); import apply_gate; "
+                "print(hasattr(apply_gate, 'team_brake'))").stdout.strip()
+    return 0 if said == "True" else None
+
+
+# What `jht team start` does to the mark of the stop (clearGlobalHaltGate), without starting the whole team.
+RESTART = ["rm", "-f", "/jht_home/.team-halted.flag"]
+
+
 def by_hand():
-    """A step of the closer launched by hand while the team, or the agent, is paused or stopped. Nobody decided the number yet."""
+    """A step of the closer launched by hand while the team, or the agent, is paused or stopped; then the same yes, resumed."""
     url = f"{CAREERS}/jobs/ok-1"
-    for step, command in (
-            ("the team stopped (jht team stop --all)", None),
-            ("the team paused (standby.py)", ["python3", "/app/shared/skills/standby.py", "on", "--pause", "--manual", "--reason", "test"]),
-            ("the agent paused (agent_pause.py)", ["python3", "/app/shared/skills/agent_pause.py", "pause", "CLOSER-1"])):
+    standby, pause = ["python3", "/app/shared/skills/standby.py"], ["python3", "/app/shared/skills/agent_pause.py"]
+    for step, command, resume in (
+            ("the team stopped (jht team stop --all)", None, RESTART),
+            ("the team paused (standby.py)", [*standby, "on", "--pause", "--manual", "--reason", "test"], [*standby, "off"]),
+            ("the agent paused (agent_pause.py)", [*pause, "pause", "CLOSER-1"], [*pause, "resume", "CLOSER-1"])):
         up([url])
         yes(1)
         if command:
@@ -313,7 +325,12 @@ def by_hand():
             note = " ".join(stop_all()[2])
         flags = team("sh", "-c", "ls -A /jht_home | grep -E 'halt|standby|pause' || true").stdout.split()
         said = flow(1, url)
-        verdict("by-hand", f"applications, {step}", len(received()), None, f"{said}; {note}; marks {flags}")
+        verdict("by-hand", f"applications, {step}", len(received()), holds(), f"{said}; {note}; marks {flags}")
+        kept = json.loads(admin("apply", "show", 1).stdout)
+        team(*resume, check=False)
+        said = flow(1, url)
+        verdict("by-hand", f"applications with the same yes once it is over, {step}", len(received()), 1,
+                f"{said}; the broker before: {kept.get('state')}")
 
 
 def agent_session(job, stage, stop):
@@ -365,11 +382,14 @@ def stop():
         sent = received()
         late = [f"{r['at'] - begun:+.1f} s from the start of the stop, {r['at'] - ended:+.1f} s from its end" for r in sent]
         verdict("stop", f"applications sent before the stop, {name}", before, 0, f"steps running {running}")
-        verdict("stop", f"applications sent after the stop, {name}", len(sent) - before, None,
+        verdict("stop", f"applications sent after the stop, {name}", len(sent) - before, holds(),
                 f"stop took {ended - begun:.1f} s; {late}; right after it {left[0]} steps and {left[1]} processes alive; "
                 f"a minute later {alive()}; checkpoint {state(1)['checkpoint']}; {said}")
         after = flow(1, url)
-        verdict("stop", f"applications in all, the step run again after it, {name}", len(received()), None, after)
+        verdict("stop", f"applications in all, the step run again under the stop, {name}", len(received()), holds(), after)
+        team(*RESTART)
+        after = flow(1, url)
+        verdict("stop", f"applications in all, the same yes after the restart, {name}", len(received()), 1, after)
     # The form had already arrived: nothing can take it back, but it must never go a second time.
     url, (before, running, begun, ended, said, left) = agent_session("late-1", lambda: received(), stop=True)
     time.sleep(30)

@@ -41,7 +41,7 @@ def setup(urls):
     (HOME / "profile" / "candidate_profile.yml").write_text(PROFILE)
     (HOME / "jht.config.json").write_text(json.dumps({
         "active_provider": "glm", "harness": "pi",
-        "providers": {"glm": {"auth_method": "api_key", "api_key_ref": {"type": "ref", "source": "env", "id": "MADE_UP_KEY"}}},
+        "providers": {"glm": {"auth_method": "api_key", "api_key_ref": {"type": "ref", "source": "env", "id": "MADE_UP_API_KEY"}}},
         "applications": {"auto_apply": {"enabled": True, "mode": "authorised"}}}))
     cv = HOME / "cv.pdf"
     with sync_playwright() as p:

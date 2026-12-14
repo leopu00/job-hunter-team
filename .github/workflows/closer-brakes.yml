@@ -6,6 +6,7 @@ on: {push: {branches: ["gate-*"]}}
 permissions: {contents: read}
 env:
   CANDIDATE: 3ef6e8e761f3dcc818e34f63a01af0fe4f5b5104
+  DOCKER_BUILD_RECORD_UPLOAD: false
 
 jobs:
   brakes:
