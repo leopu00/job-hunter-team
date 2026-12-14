@@ -115,6 +115,65 @@ exit 9
         assert command + ' ' + retained in err.decode()
 
 
+def test_a_second_sign_in_of_the_same_setup_gets_its_own_relay_and_opens_its_own_link(tmp_path):
+    """The setup tries again after a sign-in that did not finish (JHT-T365). The relay of the first waits for the state of the first
+    link: the return of the second was refused by it, and the browser was not opened. The container asks again («probe»)."""
+    if os.name == 'nt':
+        pytest.skip('POSIX host bridge')
+    second = URL.replace('b' * 43, 'c' * 43)
+    calls = tmp_path / 'calls'
+    fake = tmp_path / 'docker'
+    # the container: probe, mode, link 1 (armed, then given up: no request), probe, mode, link 2, its callback
+    fake.write_text('''#!/bin/sh
+printf '%s\\n' "$*" >> "$CALLS"
+count() { grep -c -e "$1" "$CALLS"; }
+case "$1" in
+ inspect) case "$*" in *State.Running*) exit 1 ;; *) printf 'sha256:synthetic-core-image\\n' ;; esac ;;
+ ps) exit 0 ;;
+ run) printf 'synthetic-relay-id\\n' ;;
+ exec) case "$*" in
+  *--request*)
+    if [ "$(count ' --mode ')" = 0 ]; then printf probe
+    elif [ ! -f "$OPENED" ]; then printf '%s' "$FIRST"
+    elif [ ! -f "$GAVE_UP" ]; then : > "$GAVE_UP"; exit 1
+    elif [ "$(count ' --mode ')" = 1 ]; then printf probe
+    else printf '%s' "$SECOND"; fi ;;
+  *--relay-read*) [ "$(count ' --arm ')" = 2 ] && printf 'synthetic-callback_2' ;;
+  *--accept*) cat > "$ACCEPTED" ;;
+  *) exit 0 ;;
+ esac ;;
+esac
+''')
+    fake.chmod(0o755)
+    opener = tmp_path / 'open'
+    opener.write_text('#!/bin/sh\nprintf "%s\\n" "$1" >> "$OPENED"\n')
+    opener.chmod(0o755)
+    harness = tmp_path / 'case.sh'
+    harness.write_text(say_functions('en') + FUNCTIONS + '''
+warn() { printf '%s\\n' "$*" >&2; }
+ATTESTED_CONTAINER_ID=attested-team
+uname() { printf Darwin; }
+chatgpt_bridge_start
+trap 'chatgpt_bridge_cleanup' EXIT
+for attempt in $(seq 1 200); do [ ! -s "$ACCEPTED" ] || exit 9; sleep 0.1; done
+exit 6
+''')
+    env = {**{k: v for k, v in os.environ.items() if k != 'SSH_CONNECTION'}, 'PATH': str(tmp_path) + os.pathsep + os.environ['PATH'],
+           'CALLS': str(calls), 'FIRST': URL, 'SECOND': second, 'OPENED': str(tmp_path / 'opened'), 'GAVE_UP': str(tmp_path / 'gave-up'),
+           'ACCEPTED': str(tmp_path / 'accepted'), 'CONTAINER_RUNTIME': 'docker'}
+    done = subprocess.run(['bash', str(harness)], env=env, capture_output=True, text=True, timeout=60)
+    lines = calls.read_text().splitlines()
+    assert done.returncode == 9, ('the callback of the second sign-in never arrived', done.stderr, lines[-20:])
+    assert (tmp_path / 'opened').read_text().splitlines() == [URL, second]
+    runs = [i for i, line in enumerate(lines) if line.startswith('run ')]
+    stops = [i for i, line in enumerate(lines) if line.startswith('stop ')]
+    assert len(runs) == 2 and any(runs[0] < i < runs[1] for i in stops), 'the old relay leaves the port before the new one takes it'
+    name = lines[runs[0]].split(' --name ')[1].split()[0]
+    assert f' --name {name} ' in lines[runs[1]] and lines[stops[-1]].endswith(name), 'the cleanup of the wrapper stops the second one too'
+    assert [line.rsplit(' ', 1)[1] for line in lines if ' --arm ' in line] == ['b' * 43, 'c' * 43]
+    assert [line.rsplit(' ', 1)[1] for line in lines if ' --mode ' in line] == ['browser', 'browser']
+
+
 @pytest.mark.parametrize("opener_kind", ["stays", "fails", "no-screen", "ssh"])
 def test_linux_bridge_hands_the_callback_over_while_the_browser_opener_stays_in_the_foreground(tmp_path, opener_kind):
     """Linux with a screen: an xdg-open that never returns (or fails) must not hold the loop that delivers the callback.
