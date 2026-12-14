@@ -9204,12 +9204,20 @@ chatgpt_relay_start() {
   return 1
 }
 chatgpt_bridge_watch() {
-  local prepared=0 opened_auth=0 screen=0 url callback state method=paste
+  local prepared=0 opened_auth=0 screen=0 n url callback state method=paste
   if [ -z "${SSH_CONNECTION:-}" ]; then
     if [ "$(uname -s)" = Darwin ] || { [ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ] && command -v xdg-open >/dev/null 2>&1; }; then screen=1; fi
   fi
   while :; do
     url="$(docker exec "$ATTESTED_CONTAINER_ID" node "$CHATGPT_LOGIN_HELPER" --request "$CHATGPT_LOGIN_SESSION" 2>/dev/null)" || url=''
+    # A new question after a link was given: the sign-in did not finish and the setup tries again (JHT-T365). The relay waits for
+    # the state of the first link, so another one takes its place and its name (the cleanup of the wrapper knows that name).
+    if [ "$url" = probe ] && [ "$opened_auth" -eq 1 ]; then
+      prepared=0; opened_auth=0; method=paste
+      chatgpt_relay_stop || true
+      CHATGPT_RELAY="jht-chatgpt-$CHATGPT_LOGIN_SESSION"
+      for n in 1 2 3 4 5 6 7 8 9 10; do docker inspect "$CHATGPT_RELAY" --format '{{.State.Running}}' >/dev/null 2>&1 || break; sleep 0.2; done
+    fi
     if [ "$url" = probe ] && [ "$prepared" -eq 0 ]; then
       # With no browser on this computer (a server, or a terminal that came over ssh) the address is pasted; the relay is there
       # all the same, for who forwards the port.
@@ -9217,8 +9225,9 @@ chatgpt_bridge_watch() {
       if chatgpt_relay_start; then
         if [ "$screen" -eq 1 ]; then method=browser; else method=tunnel; fi
       fi
-      docker exec "$ATTESTED_CONTAINER_ID" node "$CHATGPT_LOGIN_HELPER" --mode "$CHATGPT_LOGIN_SESSION" "$method" >/dev/null 2>&1 || true
     fi
+    # said at every question: a sign-in that ended before its link (and is tried again) asks once more
+    [ "$url" != probe ] || docker exec "$ATTESTED_CONTAINER_ID" node "$CHATGPT_LOGIN_HELPER" --mode "$CHATGPT_LOGIN_SESSION" "$method" >/dev/null 2>&1 || true
     if [ "$opened_auth" -eq 0 ] && chatgpt_login_url_allowed "$url"; then
       opened_auth=1
       state="${url#*&state=}"; state="${state%%&*}"
