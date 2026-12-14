@@ -181,3 +181,51 @@ def test_jht_kill_by_marker_is_silent_when_the_kill_succeeds(tmp_path):
     assert "rc=0" in result.stdout
     assert result.stderr == ""
     assert log == ""
+
+
+# ── JHT-T399: the token meter of before is given the time to leave ───────────────────────────────────────────────────
+# One start of the team in four failed with «an old process is still running»: the old token meter got one signal and
+# two and a half seconds, and with the disk busy it was still leaving.
+
+def _kill_with(tmp_path, arguments: str):
+    fake = tmp_path / "fake-proc-kill.py"
+    fake.write_text("import sys\nopen(sys.argv[0] + '.args', 'w').write(' '.join(sys.argv[1:]))\n", encoding="utf-8")
+    # as the launcher calls it: the marker is the path of the script, in a variable
+    script = f'. "{DAEMON_LIB}"; jht_kill_by_marker "$FAKE_DAEMON_SCRIPT" {arguments}; echo "rc=$?"'
+    result = subprocess.run(["bash", "-c", script], capture_output=True, text=True, timeout=30,
+                            env={**os.environ, "JHT_HOME": str(tmp_path / "home"), "JHT_PROC_KILL_PY": str(fake),
+                                 "FAKE_DAEMON_SCRIPT": MARKER})
+    return result, (tmp_path / "fake-proc-kill.py.args").read_text(encoding="utf-8")
+
+
+def test_the_wait_for_the_old_process_can_be_asked_and_is_the_helpers_default_otherwise(tmp_path):
+    result, asked = _kill_with(tmp_path, "1 0.5 10")
+    assert "rc=0" in result.stdout and asked == f"{MARKER} --grace 1 --settle 0.5 --verify 10"
+    result, asked = _kill_with(tmp_path, "0 0.5")
+    assert asked == f"{MARKER} --grace 0 --settle 0.5", "nobody else's wait changed"
+    result, asked = _kill_with(tmp_path, '0 0.5 "ten; rm -rf x"')
+    assert asked == f"{MARKER} --grace 0 --settle 0.5", "anything but digits is not a wait"
+
+
+def test_the_start_of_the_team_gives_the_old_token_meter_a_kill_and_ten_seconds():
+    launcher = (ROOT / ".launcher" / "start-agent.sh").read_text(encoding="utf-8")
+    assert 'if jht_kill_by_marker "$METER_SCRIPT" 1 0.5 10; then' in launcher
+    assert 'jht_kill_by_marker "$METER_SCRIPT" 1 1 10 || exit 1' in launcher
+    assert 'jht_kill_by_marker "$METER_SCRIPT" 0 ' not in launcher
+
+
+@pytest.mark.skipif(not Path("/proc/self/cmdline").exists(), reason="proc-kill.py legge /proc (Linux)")
+def test_on_linux_an_old_meter_that_is_slow_to_leave_no_longer_fails_the_start(tmp_path):
+    marker = str(tmp_path / "token-meter.py")
+    slow = "import signal, time; signal.signal(signal.SIGTERM, lambda *a: time.sleep(60)); time.sleep(60)"
+    script = f'. "{DAEMON_LIB}"; jht_kill_by_marker "$OLD_METER_SCRIPT" %s; echo "rc=$?"'
+    env = {**os.environ, "JHT_HOME": str(tmp_path / "home"), "JHT_PROC_KILL_PY": str(PROC_KILL), "OLD_METER_SCRIPT": marker}
+    for arguments, wanted in (("0 0.5", "rc=1"), ("1 0.5 10", "rc=0")):
+        child = subprocess.Popen([sys.executable, "-c", slow, marker])
+        try:
+            time.sleep(0.3)
+            result = subprocess.run(["bash", "-c", script % arguments], capture_output=True, text=True, timeout=60, env=env)
+            assert wanted in result.stdout, (arguments, result.stdout, result.stderr)
+        finally:
+            child.kill()
+            child.wait(timeout=10)
