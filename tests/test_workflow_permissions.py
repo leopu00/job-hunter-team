@@ -57,6 +57,7 @@ EXPECTED_EFFECTIVE_PERMISSIONS = {
         # Mechanical checks of the range a developer branch adds (branch pushes only).
         "precheck": READ_CONTENTS,
         "api-worker": READ_CONTENTS,
+        "chatgpt-login-image": READ_CONTENTS,
         "vitest": READ_CONTENTS,
         "desktop": READ_CONTENTS,
         "desktop-rust": READ_CONTENTS,
