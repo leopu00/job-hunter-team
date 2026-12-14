@@ -473,9 +473,14 @@ def mark_message(message, trust):
 # ── sorgenti reali: sottili per costruzione, così la decisione resta pura ────
 
 def _run(argv):
-    return subprocess.run(
-        argv, text=True, capture_output=True, timeout=5, check=False
-    )
+    # JHT-T392: a tmux or a ps that does not answer in time, or is not there, is «no answer», not a crash. A
+    # crash here left the transport with no verdict at all, and the message went in with no mark.
+    try:
+        return subprocess.run(
+            argv, text=True, capture_output=True, timeout=5, check=False
+        )
+    except (OSError, subprocess.SubprocessError):
+        return subprocess.CompletedProcess(argv, 1, "", "")
 
 
 def tmux_pane_owners():
