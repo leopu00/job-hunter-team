@@ -71,6 +71,10 @@
 # ║                            (default: https://raw.githubusercontent.com/  ║
 # ║                                      leopu00/job-hunter-team/<BRANCH>)   ║
 # ║    JHT_SKIP_ONBOARD=1      Do not launch the wizard at the end           ║
+# ║    JHT_NO_INSTALL_COUNT=1  Do not count this installation: without it,   ║
+# ║                            a new install that succeeds downloads one     ║
+# ║                            small file of the release from GitHub         ║
+# ║                            (DO_NOT_TRACK=1 turns it off too)             ║
 # ║                                                                          ║
 # ║  Supports: macOS (Podman), Linux (Debian/Ubuntu/Fedora/Arch, rootless    ║
 # ║  Podman). Windows: install.ps1.                                          ║
@@ -123,6 +127,9 @@ if [ -n "$CORE_IMAGE_DIGEST" ] && [ -z "${JHT_IMAGE:-}" ]; then RUNTIME_TIER="co
 # questa release deve comunque avviare l'immagine dichiarata qui.
 export JHT_IMAGE="$IMAGE"
 MIN_NODE_MAJOR=22
+# The release whose count file a new installation downloads (count_new_install); scripts/check-release-version.sh keeps it equal
+# to the tag: never «latest», or an older installer would count on a newer release.
+INSTALL_COUNT_VERSION="0.4.0"
 
 # ── Arguments ─────────────────────────────────────────────────────────────
 USE_DOCKER=1
@@ -471,6 +478,7 @@ ts_table() {
     en:installer.host_setup_missing) printf '%s' 'host-setup.sh not available at %s — skipping preflight' ;;
     en:installer.image) printf '%s' 'image:   ' ;;
     en:installer.image_download_failed) printf '%s' 'JHT image download failed: %s' ;;
+    en:installer.install_count_notice) printf '%s' 'Once this new installation has succeeded, the installer downloads one small file from GitHub, so that we can count installations. JHT adds no identifier and nothing about you or this computer; GitHub sees what any web request shows: your IP address, the time and the user agent. To turn it off, stop here (Ctrl-C) and run the installer again with JHT_NO_INSTALL_COUNT=1 in the environment.' ;;
     en:installer.installation_complete) printf '%s' 'Installation complete!' ;;
     en:installer.installed) printf '%s' 'Installed:%s' ;;
     en:installer.installing_podman_cli) printf '%s' 'Installing Podman CLI...' ;;
@@ -630,6 +638,7 @@ ts_table() {
     it:installer.host_setup_missing) printf '%s' 'host-setup.sh non c'\''e'\'' in %s: salto i controlli preliminari' ;;
     it:installer.image) printf '%s' 'immagine: ' ;;
     it:installer.image_download_failed) printf '%s' 'Il download dell'\''immagine di JHT non e'\'' riuscito: %s' ;;
+    it:installer.install_count_notice) printf '%s' 'A nuova installazione riuscita, l'\''installer scarica un piccolo file da GitHub, per contare le installazioni. JHT non aggiunge identificativi né dati su di te o su questo computer; GitHub vede ciò che mostra qualsiasi richiesta web: l'\''indirizzo IP, l'\''ora e lo user agent. Per spegnerlo, fermati qui (Ctrl-C) e rilancia l'\''installer con JHT_NO_INSTALL_COUNT=1 nell'\''ambiente.' ;;
     it:installer.installation_complete) printf '%s' 'Installazione completata!' ;;
     it:installer.installed) printf '%s' 'Installato:%s' ;;
     it:installer.installing_podman_cli) printf '%s' 'Installo la CLI di Podman...' ;;
@@ -789,6 +798,7 @@ ts_table() {
     hu:installer.host_setup_missing) printf '%s' 'a host-setup.sh nem érhető el itt: %s — kihagyom az előzetes ellenőrzést' ;;
     hu:installer.image) printf '%s' 'kép:     ' ;;
     hu:installer.image_download_failed) printf '%s' 'a JHT képének letöltése nem sikerült: %s' ;;
+    hu:installer.install_count_notice) printf '%s' 'Ha ez az új telepítés sikerült, a telepítő letölt egy kis fájlt a GitHubról, hogy meg tudjuk számolni a telepítéseket. A JHT nem tesz hozzá azonosítót, sem adatot rólad vagy erről a gépről; a GitHub azt látja, amit bármely webes kérés megmutat: az IP-címedet, az időpontot és a user agentet. A kikapcsolásához állj meg itt (Ctrl-C), és futtasd újra a telepítőt a JHT_NO_INSTALL_COUNT=1 környezeti változóval.' ;;
     hu:installer.installation_complete) printf '%s' 'A telepítés kész!' ;;
     hu:installer.installed) printf '%s' 'Telepítve:%s' ;;
     hu:installer.installing_podman_cli) printf '%s' 'A Podman CLI telepítése...' ;;
@@ -948,6 +958,7 @@ ts_table() {
     es:installer.host_setup_missing) printf '%s' 'host-setup.sh no está disponible en %s: me salto las comprobaciones previas' ;;
     es:installer.image) printf '%s' 'imagen:  ' ;;
     es:installer.image_download_failed) printf '%s' 'La descarga de la imagen de JHT ha fallado: %s' ;;
+    es:installer.install_count_notice) printf '%s' 'Cuando esta nueva instalación haya terminado bien, el instalador descarga un pequeño archivo de GitHub, para contar las instalaciones. JHT no añade identificadores ni datos sobre ti o este ordenador; GitHub ve lo que muestra cualquier petición web: tu dirección IP, la hora y el user agent. Para desactivarlo, detente aquí (Ctrl-C) y vuelve a ejecutar el instalador con JHT_NO_INSTALL_COUNT=1 en el entorno.' ;;
     es:installer.installation_complete) printf '%s' '¡Instalación completada!' ;;
     es:installer.installed) printf '%s' 'Instalado:%s' ;;
     es:installer.installing_podman_cli) printf '%s' 'Instalando la CLI de Podman...' ;;
@@ -1107,6 +1118,7 @@ ts_table() {
     de:installer.host_setup_missing) printf '%s' 'host-setup.sh ist unter %s nicht verfügbar — Vorprüfung übersprungen' ;;
     de:installer.image) printf '%s' 'Image:   ' ;;
     de:installer.image_download_failed) printf '%s' 'Download des JHT-Images fehlgeschlagen: %s' ;;
+    de:installer.install_count_notice) printf '%s' 'Wenn diese neue Installation gelungen ist, lädt der Installer eine kleine Datei von GitHub, damit wir die Installationen zählen können. JHT fügt keine Kennung und keine Daten über dich oder diesen Computer hinzu; GitHub sieht, was jede Webanfrage zeigt: deine IP-Adresse, die Uhrzeit und den User-Agent. Zum Abschalten hier abbrechen (Strg-C) und den Installer mit JHT_NO_INSTALL_COUNT=1 in der Umgebung erneut ausführen.' ;;
     de:installer.installation_complete) printf '%s' 'Installation abgeschlossen!' ;;
     de:installer.installed) printf '%s' 'Installiert:%s' ;;
     de:installer.installing_podman_cli) printf '%s' 'Installiere die Podman-CLI...' ;;
@@ -1266,6 +1278,7 @@ ts_table() {
     fr:installer.host_setup_missing) printf '%s' 'host-setup.sh n'\''est pas disponible dans %s — je saute les vérifications préalables' ;;
     fr:installer.image) printf '%s' 'image :   ' ;;
     fr:installer.image_download_failed) printf '%s' 'Échec du téléchargement de l'\''image JHT : %s' ;;
+    fr:installer.install_count_notice) printf '%s' 'Une fois cette nouvelle installation réussie, l'\''installeur télécharge un petit fichier depuis GitHub, pour compter les installations. JHT n'\''ajoute aucun identifiant ni aucune donnée sur toi ou sur cet ordinateur ; GitHub voit ce que montre toute requête web : ton adresse IP, l'\''heure et le user agent. Pour le désactiver, arrête-toi ici (Ctrl-C) et relance l'\''installeur avec JHT_NO_INSTALL_COUNT=1 dans l'\''environnement.' ;;
     fr:installer.installation_complete) printf '%s' 'Installation terminée !' ;;
     fr:installer.installed) printf '%s' 'Installé :%s' ;;
     fr:installer.installing_podman_cli) printf '%s' 'Installation de la CLI de Podman...' ;;
@@ -1425,6 +1438,7 @@ ts_table() {
     pt:installer.host_setup_missing) printf '%s' 'host-setup.sh não está disponível em %s — vou saltar a verificação prévia' ;;
     pt:installer.image) printf '%s' 'imagem:  ' ;;
     pt:installer.image_download_failed) printf '%s' 'O descarregamento da imagem do JHT falhou: %s' ;;
+    pt:installer.install_count_notice) printf '%s' 'Quando esta nova instalação tiver sucesso, o instalador descarrega um pequeno ficheiro do GitHub, para contar as instalações. O JHT não acrescenta identificadores nem dados sobre ti ou este computador; o GitHub vê o que qualquer pedido web mostra: o teu endereço IP, a hora e o user agent. Para o desligar, para aqui (Ctrl-C) e corre de novo o instalador com JHT_NO_INSTALL_COUNT=1 no ambiente.' ;;
     pt:installer.installation_complete) printf '%s' 'Instalação concluída!' ;;
     pt:installer.installed) printf '%s' 'Instalado:%s' ;;
     pt:installer.installing_podman_cli) printf '%s' 'A instalar a CLI do Podman...' ;;
@@ -1746,6 +1760,42 @@ refuse_unsupported_platform() {
   jht_error_marker platform_not_supported
   printf "  ${RED}✗${RESET} %s%s\n" "$(jht_code_prefix platform_not_supported)" "$(ts installer.platform.linux_only 'for now Job Hunter Team installs on Linux only: installing on Mac and Windows comes later. Nothing was downloaded or changed, and a Job Hunter Team already on this computer stays as it is.')" >&2
   exit "$PLATFORM_NOT_SUPPORTED_EXIT"
+}
+
+# ── Counting the installations ────────────────────────────────────────────
+# How many times JHT is installed, with no server of ours and no identifier: a NEW installation that succeeds downloads one small
+# file attached to this release, and GitHub's public number of downloads of that file is the count. The request has no query, no
+# cookie and a fixed user agent; GitHub sees the address it comes from and the time, as for the files the installer already takes
+# from there. The person is told before anything starts (plan_install_count), and JHT_NO_INSTALL_COUNT or DO_NOT_TRACK, set to
+# anything but 0, turns it off. Not counted: a computer that has or had JHT, the test channel and other sources, CI, the native
+# mode, systems other than Linux, and an install started by the app (--pairing-token), where nobody reads the notice.
+INSTALL_COUNT=0
+switched_on() { case "${1:-}" in ""|0) return 1 ;; *) return 0 ;; esac; }
+plan_install_count() {
+  INSTALL_COUNT=0
+  switched_on "${JHT_NO_INSTALL_COUNT:-}" && return 0
+  switched_on "${DO_NOT_TRACK:-}" && return 0
+  [ -z "${CI:-}" ] || return 0
+  [ "$USE_DOCKER" -eq 1 ] && [ "$TEST_CHANNEL" -eq 0 ] && [ -z "$PAIRING_TOKEN" ] || return 0
+  [ "$BRANCH" = production ] && [ -z "$RAW_BASE_OVERRIDE" ] || return 0
+  [ -n "${OS:-}" ] || detect_os
+  [ "$OS" = linux ] || return 0
+  local trace
+  for trace in "$HOME/.jht" "$RUNTIME_DIR" "$BIN_DIR/jht"; do
+    if [ -e "$trace" ] || [ -L "$trace" ]; then return 0; fi
+  done
+  INSTALL_COUNT=1
+  info "$(ts installer.install_count_notice 'Once this new installation has succeeded, the installer downloads one small file from GitHub, so that we can count installations. JHT adds no identifier and nothing about you or this computer; GitHub sees what any web request shows: your IP address, the time and the user agent. To turn it off, stop here (Ctrl-C) and run the installer again with JHT_NO_INSTALL_COUNT=1 in the environment.')"
+}
+# In the background, with its own short limits and its outcome ignored: it can neither slow the installation down nor fail it.
+count_new_install() {
+  [ "$INSTALL_COUNT" -eq 1 ] && [ "$DRY_RUN" -eq 0 ] || return 0
+  INSTALL_COUNT=0
+  command -v curl >/dev/null 2>&1 || return 0
+  curl -q -fsSL --proto '=https' --proto-redir '=https' --connect-timeout 2 --max-time 3 -A jht-installer -o /dev/null \
+    "https://github.com/leopu00/job-hunter-team/releases/download/v$INSTALL_COUNT_VERSION/jht-install-count.txt" \
+    </dev/null >/dev/null 2>&1 &
+  return 0
 }
 
 # ── Package manager detection (Linux) ─────────────────────────────────────
@@ -3983,6 +4033,7 @@ main() {
   installer_ask_language
   [ "$USE_DOCKER" -eq 1 ] && keep_chosen_runtime
   header
+  plan_install_count
   if [ "$USE_DOCKER" -eq 1 ]; then
     main_docker
   else
@@ -3992,6 +4043,7 @@ main() {
   save_pairing_token
   run_host_setup
   final_message
+  count_new_install
   maybe_onboard; local wizard_result=$?
   [ "$path_had_bin" -eq 1 ] || path_box
   return "$wizard_result"

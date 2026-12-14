@@ -158,6 +158,12 @@ for relative in "${PAYLOAD_VERSION_FILES[@]}"; do
   fi
 done
 
+# A new installation counts itself on the file of ITS release: an installer left on the old number would count there.
+if ! grep -Fxq "INSTALL_COUNT_VERSION=\"$TAG_VERSION\"" "$ROOT/scripts/install.sh"; then
+  error "scripts/install.sh does not count its installations on release $TAG_VERSION (INSTALL_COUNT_VERSION)"
+  mismatch=1
+fi
+
 for assertion in "${STABLE_SOURCE_ASSERTIONS[@]}"; do
   relative="${assertion%%|*}"
   expected="${assertion#*|}"
