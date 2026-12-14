@@ -2351,6 +2351,12 @@ mod tests {
         assert_eq!(run("refuse", Some(secret), 20).err(), Some("ssh_rate_limited"));
         assert_eq!(run("fail", Some(secret), 20).unwrap().code, 3);
         assert_eq!(run("hang", Some(secret), 1).err(), Some("process_timeout"));
+        // another test of this process can have a call of its own under way, with its files on disk: those go when it ends.
+        // A file that one of the calls above left behind never goes, and the wait ends red.
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(20);
+        while !pipe_free_files_left().is_empty() && std::time::Instant::now() < deadline {
+            std::thread::sleep(std::time::Duration::from_millis(20));
+        }
         assert_eq!(pipe_free_files_left(), Vec::<PathBuf>::new(), "every file goes, on every path");
         // the same stand-in with the usual runner does see its pipes: the probe tells them apart
         // (it reads its input to the end, like the stand-in must: one that exits first makes the

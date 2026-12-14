@@ -38,12 +38,13 @@ import json
 import math
 import os
 import sys
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 _HERE = str(Path(__file__).resolve().parent)
 if _HERE not in sys.path:
     sys.path.insert(0, _HERE)
+import format_time  # noqa: E402
 import working_hours  # noqa: E402
 from plain_file import read_plain  # noqa: E402
 
@@ -118,6 +119,14 @@ def read(config, home=None):
         starts, ends = started if started else (None, None)
         return {"usd": usd, "counts_from": saved, "starts": starts, "ends": ends, "duration": minutes * 60.0,
                 "saved_at": raw.get("saved_at"), "pace": raw.get("pace") is True}
+    if raw.get("no_period") is True:
+        # dollars with no end (JHT-T345b: «5 $ more, no time limit»): from the moment it was saved, no period and no pace; only
+        # the dollars stop the team (and the ceiling a day)
+        saved = _moment(raw.get("saved_at"))
+        if saved is None:
+            return None
+        return {"usd": usd, "counts_from": saved, "starts": None, "ends": None, "duration": None, "saved_at": raw.get("saved_at"),
+                "pace": False, "open": True}
     starts, ends = _moment(raw.get("starts_at")), _moment(raw.get("ends_at"))
     if starts is None or ends is None or ends <= starts:
         return None
@@ -179,6 +188,27 @@ def no_quota_cap_usd(config):
     return {"usd": round(eur * rate, 6), "declared": eur, "currency": "EUR", "rate": rate}
 
 
+def daily_paced(config, now):
+    """The ceiling a day spread over the day (`no_quota_cap.pace` true, JHT-T345b), as a budget of ONE day that starts again at the
+    person's midnight: {"usd", "counts_from", "starts", "ends", "duration": None, "saved_at": None, "pace": True, "daily": True}, or None.
+
+    The brake applies to it only the pace (the share of the worked time of the day gone by, plus the lead): the stop at the ceiling
+    stays the one of no_quota_cap, which lifts by itself the next day, and the end of the day is no «period over». Only when there
+    is no team.budget: a budget of a period wins and its own pace is the one asked for."""
+    if read(config) is not None:
+        return None
+    cap = config.get("no_quota_cap") if isinstance(config, dict) else None
+    if not isinstance(cap, dict) or cap.get("pace") is not True:
+        return None
+    daily = no_quota_cap_usd(config)
+    if daily is None:
+        return None
+    _day, first, last = format_time.user_day(datetime.fromtimestamp(now, timezone.utc))   # the day of the person, not the container's
+    starts, ends = first.timestamp(), last.timestamp()
+    return {"usd": daily["usd"], "counts_from": starts, "starts": starts, "ends": ends, "duration": None, "saved_at": None,
+            "pace": True, "daily": True}
+
+
 def margin(usd):
     """What the brake leaves unspent: a call in flight when the brake looks still finishes and is paid."""
     return max(MARGIN_SHARE * usd, MARGIN_USD)
@@ -194,12 +224,16 @@ def per_day(config):
 
 
 def timezone_of(config):
-    """The person's zone: the budget's own `timezone`, else the one of the working hours; None for the local zone of the
-    machine. The intervals of the working hours are always computed in the zone of the working hours, as the gate does."""
+    """The person's zone: the budget's own `timezone`, else the one written in the working hours, else the one of the setup
+    (format_time.user_timezone: a ceiling a day saves no zone, and the clock of the container is UTC). None only where the machine has
+    no zones. The intervals of the working hours are always computed in the zone of the working hours, as the gate does."""
     team = config.get("team") if isinstance(config, dict) else None
-    budget = team.get("budget") if isinstance(team, dict) else None
-    zone = _zone(budget.get("timezone") if isinstance(budget, dict) else None)
-    return zone if zone is not None else hours_zone(config)
+    for part in ("budget", "working_hours"):
+        raw = team.get(part) if isinstance(team, dict) else None
+        zone = _zone(raw.get("timezone") if isinstance(raw, dict) else None)
+        if zone is not None:
+            return zone
+    return format_time.user_timezone()
 
 
 def _zone(name):
@@ -274,6 +308,13 @@ def worked_intervals(config, starts, ends):
     return merged
 
 
+def next_work(config, moment):
+    """The first moment of working time from `moment` on: `moment` itself with no working hours declared, or inside them."""
+    for lo, _hi in worked_intervals(config, moment, moment + 8 * 86400):
+        return lo
+    return moment
+
+
 def _worked_until(intervals, moment):
     return sum(max(0.0, min(hi, moment) - lo) for lo, hi in intervals)
 
@@ -281,7 +322,10 @@ def _worked_until(intervals, moment):
 def lead(budget, total):
     """What the pace allows ahead: one working hour of the budget, or FIRST_BURST_SHARE of it when more, so the first burst
     of a small budget (2 $ over a day: one hour is 0.08 $) can still search."""
-    return max(budget["usd"] * LEAD_SECONDS / total, FIRST_BURST_SHARE * budget["usd"])
+    # one hour ahead is the whole of a trial of half an hour: a short budget of a duration (the setup's) gets a quarter of its worked
+    # time ahead, so the pace spreads it too (JHT-T345b)
+    ahead = min(LEAD_SECONDS, total / 4.0) if budget.get("duration") else LEAD_SECONDS
+    return max(budget["usd"] * ahead / total, FIRST_BURST_SHARE * budget["usd"])
 
 
 def allowed(config, budget, now):

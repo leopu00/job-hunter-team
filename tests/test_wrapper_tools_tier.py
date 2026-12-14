@@ -80,7 +80,8 @@ def box(tmp_path):
             + body
         )
         return subprocess.run(["bash", "-c", script, *argv], capture_output=True, text=True, timeout=60,
-                              env={**os.environ, "LC_ALL": "C", "JHT_TOOLS_RETRY_FOR": "0", **env})   # one try, unless a test asks more
+                              # one try and no wait for the profile, unless a test asks more: no job outlives its test
+                              env={**os.environ, "LC_ALL": "C", "JHT_TOOLS_RETRY_FOR": "0", "JHT_TOOLS_WAIT_MAX": "0", **env})
 
     def tier(attested: bool = True, text: str = "core\n"):
         path = runtime / "runtime-tier"

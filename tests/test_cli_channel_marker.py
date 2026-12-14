@@ -41,7 +41,7 @@ def test_the_cli_sends_the_person_words_behind_its_own_marker():
     send = source[source.index("export function sendMessage("):]
     assert "bashSingleQuote(fromPerson ? cliEnvelope(session, message) : message)" in send[:send.index("\n}\n")]
     # what the person types goes behind [CLI]; what the product composes (jht profile import) does not
-    assert source.count("{ fromPerson: true }") == 2
+    assert source.count("{ fromPerson: true, typedNow:") == 2 and source.count("fromPerson: true") == 2
     profile = (ROOT / "cli" / "src" / "commands" / "profile.js").read_text(encoding="utf-8")
     assert "sendMessage(session, PROFILE_READY_MESSAGE);" in profile
 

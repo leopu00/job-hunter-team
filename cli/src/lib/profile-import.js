@@ -112,8 +112,8 @@ function utcStamp(now) {
  * @param {(path:string)=>{ok:boolean,errors?:string[],unavailable?:boolean}} o.validate  strict validation of a file
  * @param {()=>boolean} o.reviewPending  a profile review waits for the person's confirmation
  * @param {()=>{status:'sent'|'team_off'|'failed',detail?:string}} o.notify  tells the Capitano
- * @param {()=>'declared'|'missing'|'unknown'} [o.planDeclared]  the subscription plan, which the Capitano's
- *        first run cannot open without (first_run.py begin-burst refuses to guess a roster)
+ * @param {()=>'declared'|'missing'|'unknown'} [o.planDeclared]  the subscription plan, which sizes the
+ *        first run (without one it opens on the smallest plan: first_run.py begin-burst)
  * @param {()=>{status:'renewing'|'none'|'failed',workers?:string[]}} [o.renew]  after a REPLACE: the workers that are running
  *        have the replaced profile in their context (what they searched, checked and scored was for it), so they are closed
  *        and started again on the new one (roster_restore.py renew); the Capitano and the Assistente go on
@@ -207,7 +207,7 @@ export function importOutcome(result) {
   const notRenewed = result.workers?.status === 'failed' ? [say('profile.workers_not_renewed', { workers: sessions })] : [];
   const plan = result.plan === 'missing'
     ? [
-        'No subscription plan is declared, and the Capitano does not open the first run without one.',
+        'No subscription plan is declared: the team starts from the smallest one, which uses the least, until you declare yours.',
         'See the plans and declare yours with: jht providers plan   (then: jht providers plan <id>)',
       ]
     : [];

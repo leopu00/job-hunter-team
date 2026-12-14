@@ -212,6 +212,16 @@ async function loadProvider() {
   return { oauth: openaiCodexOAuth, store: AuthStorage.create(join(process.env.JHT_HOME || '/jht_home', '.pi', 'agent', 'auth.json')) };
 }
 
+const POSIX_CLIPBOARDS = { pbcopy: 'pbcopy', 'wl-copy': 'wl-copy', xclip: 'xclip -selection clipboard', xsel: 'xsel --clipboard --input' };
+
+/** The command that copies the link, for the copy tool the host said it has (the wrapper looks for it): a POSIX pipe for
+ * pbcopy, wl-copy, xclip and xsel, nothing at all for `none` (a Linux with no such tool), PowerShell where no host named one. */
+export function copyCommand(url, tool) {
+  if (tool === 'none') return '';
+  if (Object.hasOwn(POSIX_CLIPBOARDS, tool || '')) return `printf '%s' '${url.replaceAll("'", "'\\''")}' | ${POSIX_CLIPBOARDS[tool]}`;
+  return `Set-Clipboard -Value '${url.replaceAll("'", "''")}'`;
+}
+
 export async function loginChatGpt({ load = loadProvider, output = console.log, input = process.stdin, question, method = process.env.JHT_CHATGPT_LOGIN_METHOD || 'device_code', session = process.env.JHT_CHATGPT_LOGIN_SESSION } = {}) {
   if (session) sessionId(session);
   const controller = new AbortController();
@@ -241,7 +251,8 @@ export async function loginChatGpt({ load = loadProvider, output = console.log, 
           if (session) privateWrite(requestPath(), { session, expires: Date.now() + TTL, url });
           if (!instructionsShown) { output(t('chatgpt_login.instructions')); instructionsShown = true; }
           output(url);
-          output(tf('chatgpt_login.copy_link', process.env.JHT_LOGIN_CLIPBOARD === 'pbcopy' ? `printf '%s' '${url.replaceAll("'", "'\\''")}' | pbcopy` : `Set-Clipboard -Value '${url.replaceAll("'", "''")}'`));
+          const copy = copyCommand(url, process.env.JHT_LOGIN_CLIPBOARD);
+          if (copy) output(tf('chatgpt_login.copy_link', copy));
           if (event.type === 'device_code') output(tf('chatgpt_login.device_code', event.userCode));
         }
         } catch { notificationFailed = true; controller.abort(); }

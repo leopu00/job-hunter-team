@@ -31,7 +31,7 @@ const SESSIONS_DIR = join(JHT_DIR, 'sessions')
 // stanno in secrets/: un reset delle credenziali che li lasciasse sul disco non
 // avrebbe cancellato la sessione.
 const SECRETS_DIR  = join(JHT_DIR, 'secrets')
-// La sessione del browser di linkedin_apply (profilo + lock) sta in .cache/linkedin.
+// La sessione LinkedIn che il CLOSER usava prima (profilo + lock) sta in .cache/linkedin: oggi nessuno la scrive, ma si toglie ancora.
 const LINKEDIN_SESSION_DIR = join(JHT_DIR, '.cache', 'linkedin')
 // The API keys that `jht setup --api-key-file|--api-key-stdin` keeps for glm and kimi live on the container's volume, not in
 // ~/.jht: a reset of the credentials (or of everything) must take them too, or a key would outlive the config that names it.

@@ -374,6 +374,19 @@ def test_numeric_reply_to_open_question_is_not_discarded(
     assert [event["body"] for event in pulled["events"]] == ["45000"]
 
 
+@pytest.mark.parametrize("url", ["https://es.linkedin.com/jobs/view/1", "https://lnkd.in/abc"])
+def test_a_linkedin_question_asks_for_the_material_and_promises_no_send(
+    telegram_store: dict[str, Path], monkeypatch: pytest.MonkeyPatch, url: str
+) -> None:
+    transport, api = configured_runtime(telegram_store, monkeypatch)
+    parsed = protocol.parse_request(request("telegram.apply.request", {
+        "position_id": 77, "title": "Role", "company": "Example Co", "url": url,
+    }))
+    assert transport.dispatch(parsed)["status"] == "asked"
+    assert "JHT never sends on LinkedIn" in api.sent[-1][1] and "Do you want to apply" not in api.sent[-1][1]
+    assert api.markups[-1]["inline_keyboard"][0][0]["text"] == "Yes, prepare it"
+
+
 def test_apply_question_is_fixed_clean_and_records_only_its_button(
     telegram_store: dict[str, Path], monkeypatch: pytest.MonkeyPatch
 ) -> None:

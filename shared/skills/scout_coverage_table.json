@@ -1749,27 +1749,42 @@
  "country_names": {
   "it": [
    "italy",
-   "italia"
+   "italia",
+   "italien",
+   "italie",
+   "olaszorszag"
   ],
   "se": [
    "sweden",
    "sverige",
-   "svezia"
+   "svezia",
+   "schweden",
+   "suede",
+   "suecia",
+   "svedorszag"
   ],
   "dk": [
    "denmark",
    "danmark",
-   "danimarca"
+   "danimarca",
+   "danemark",
+   "dinamarca"
   ],
   "no": [
    "norway",
    "norge",
-   "norvegia"
+   "norvegia",
+   "norwegen",
+   "norvege",
+   "noruega"
   ],
   "fi": [
    "finland",
    "suomi",
-   "finlandia"
+   "finlandia",
+   "finnland",
+   "finlande",
+   "finnorszag"
   ],
   "nl": [
    "netherlands",
@@ -1777,46 +1792,74 @@
    "nederland",
    "holland",
    "olanda",
-   "paesi bassi"
+   "paesi bassi",
+   "niederlande",
+   "pays bas",
+   "paises bajos",
+   "paises baixos",
+   "holanda",
+   "hollande",
+   "hollandia"
   ],
   "be": [
    "belgium",
    "belgie",
    "belgique",
-   "belgio"
+   "belgio",
+   "belgien",
+   "belgica"
   ],
   "de": [
    "germany",
    "deutschland",
-   "germania"
+   "germania",
+   "allemagne",
+   "alemania",
+   "alemanha",
+   "nemetorszag"
   ],
   "at": [
    "austria",
-   "osterreich"
+   "osterreich",
+   "autriche",
+   "ausztria"
   ],
   "ch": [
    "switzerland",
    "schweiz",
    "suisse",
-   "svizzera"
+   "svizzera",
+   "suiza",
+   "suica",
+   "svajc"
   ],
   "fr": [
    "france",
-   "francia"
+   "francia",
+   "frankreich",
+   "franciaorszag"
   ],
   "es": [
    "spain",
    "espana",
-   "spagna"
+   "spagna",
+   "spanien",
+   "espagne",
+   "espanha",
+   "spanyolorszag"
   ],
   "pt": [
    "portugal",
-   "portogallo"
+   "portogallo",
+   "portugalia"
   ],
   "ie": [
    "ireland",
    "eire",
-   "irlanda"
+   "irlanda",
+   "irland",
+   "irlande",
+   "irorszag"
   ],
   "gb": [
    "united kingdom",
@@ -1826,119 +1869,217 @@
    "scotland",
    "wales",
    "regno unito",
-   "inghilterra"
+   "inghilterra",
+   "grossbritannien",
+   "vereinigtes konigreich",
+   "royaume uni",
+   "grande bretagne",
+   "angleterre",
+   "reino unido",
+   "gran bretana",
+   "gra bretanha",
+   "inglaterra",
+   "egyesult kiralysag",
+   "nagy britannia",
+   "gran bretagna"
   ],
   "mt": [
-   "malta"
+   "malta",
+   "malte"
   ],
   "pl": [
    "poland",
    "polska",
-   "polonia"
+   "polonia",
+   "polen",
+   "pologne",
+   "lengyelorszag"
   ],
   "cz": [
    "czech republic",
    "czechia",
-   "cesko"
+   "cesko",
+   "tschechien",
+   "tschechische republik",
+   "tchequie",
+   "republique tcheque",
+   "republica checa",
+   "chequia",
+   "csehorszag",
+   "repubblica ceca",
+   "cechia"
   ],
   "hu": [
    "hungary",
    "magyarorszag",
-   "ungheria"
+   "ungheria",
+   "ungarn",
+   "hongrie",
+   "hungria"
   ],
   "ro": [
-   "romania"
+   "romania",
+   "rumanien",
+   "roumanie",
+   "rumania",
+   "romenia"
   ],
   "gr": [
    "greece",
-   "grecia"
+   "grecia",
+   "griechenland",
+   "grece",
+   "gorogorszag"
   ],
   "lu": [
    "luxembourg",
-   "lussemburgo"
+   "lussemburgo",
+   "luxemburg",
+   "luxemburgo"
   ],
   "us": [
    "united states",
    "usa",
    "u.s.",
    "america",
-   "stati uniti"
+   "stati uniti",
+   "vereinigte staaten",
+   "etats unis",
+   "estados unidos",
+   "egyesult allamok",
+   "amerika"
   ],
   "ca": [
-   "canada"
+   "canada",
+   "kanada"
   ],
   "au": [
-   "australia"
+   "australia",
+   "australien",
+   "australie",
+   "ausztralia"
   ],
   "in": [
-   "india"
+   "india",
+   "indien",
+   "inde"
   ],
   "sg": [
    "singapore",
-   "singapour"
+   "singapour",
+   "singapur",
+   "singapura",
+   "szingapur"
   ],
   "ae": [
    "united arab emirates",
    "uae",
-   "emirati arabi"
+   "emirati arabi",
+   "vereinigte arabische emirate",
+   "emirats arabes unis",
+   "emiratos arabes unidos",
+   "emirados arabes unidos",
+   "egyesult arab emirsegek"
   ],
   "br": [
    "brazil",
    "brasil",
-   "brasile"
+   "brasile",
+   "brasilien",
+   "bresil",
+   "brazilia"
   ],
   "mx": [
    "mexico",
-   "messico"
+   "messico",
+   "mexiko",
+   "mexique"
   ],
   "jp": [
    "japan",
-   "giappone"
+   "giappone",
+   "japon",
+   "japao"
   ],
   "cn": [
    "china",
-   "cina"
+   "cina",
+   "chine",
+   "kina"
   ],
   "il": [
-   "israel"
+   "israel",
+   "izrael"
   ],
   "tr": [
    "turkey",
    "turkiye",
-   "turchia"
+   "turchia",
+   "turkei",
+   "turquie",
+   "turquia",
+   "torokorszag"
   ],
   "ua": [
    "ukraine",
-   "ucraina"
+   "ucraina",
+   "ukrajna"
   ],
   "bg": [
-   "bulgaria"
+   "bulgaria",
+   "bulgarien",
+   "bulgarie"
   ],
   "hr": [
    "croatia",
-   "croazia"
+   "croazia",
+   "kroatien",
+   "croatie",
+   "croacia",
+   "horvatorszag"
   ],
   "sk": [
    "slovakia",
-   "slovacchia"
+   "slovacchia",
+   "slowakei",
+   "slovaquie",
+   "eslovaquia",
+   "szlovakia"
   ],
   "si": [
-   "slovenia"
+   "slovenia",
+   "slowenien",
+   "slovenie",
+   "eslovenia",
+   "szlovenia"
   ],
   "ee": [
-   "estonia"
+   "estonia",
+   "estland",
+   "estonie",
+   "esztorszag"
   ],
   "lv": [
    "latvia",
-   "lettonia"
+   "lettonia",
+   "lettland",
+   "lettonie",
+   "letonia",
+   "lettorszag"
   ],
   "lt": [
    "lithuania",
-   "lituania"
+   "lituania",
+   "litauen",
+   "lituanie",
+   "litvania"
   ],
   "is": [
    "iceland",
-   "islanda"
+   "islanda",
+   "islande",
+   "islandia",
+   "izland"
   ]
  }
 }

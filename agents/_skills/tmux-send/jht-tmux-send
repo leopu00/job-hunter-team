@@ -69,7 +69,9 @@
 #       del destinatario e riprovare non serve: e' il mittente a doversi
 #       correggere. Il tentativo resta scritto in messages.jsonl con
 #       delivered=false, cosi' chi indaga trova una traccia invece del nulla
-#       (#198).
+#       (#198). Also (JHT-T392): a message signed as the person while the sender
+#       check cannot answer (no python3, no module, a module that fails). It is
+#       not delivered either; stderr says which of the two it was.
 #   7 → NON SO: il testo e' uscito dalla casella ma non c'e' prova che sia stato preso (nessuna
 #       ricorrenza in piu' nella conversazione, turno non partito), o non e' piu' nella casella dopo un
 #       Invio. NON e' un guasto e NON autorizza respawn; il chiamante guarda prima di riscrivere.
@@ -209,6 +211,11 @@ fi
 # Se il modulo manca o python non c'e', il messaggio parte ma NON eredita
 # fiducia: resta "unverified" e chi legge lo vede addosso al testo. Una difesa
 # che non sa decidere deve dirlo, non tacere.
+# JHT-T392: that is now what the code does. With no verdict (no python3, no module, a module that fails or
+# answers something else) an envelope gets [!UNVERIFIED SENDER] put after it here, and a message signed as the
+# person is NOT delivered at all: its text would go in unfenced, and a [CLI] or [CHAT] turn of the person with
+# no mark is what the agents take for the person. The check runs with `python3 -I`: it does not depend on the
+# environment of whoever sends (PYTHONHOME, PYTHONPATH, the current folder).
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ORIGIN_LIB="/app/shared/skills/message_origin.py"
 [ -f "$ORIGIN_LIB" ] || ORIGIN_LIB="${SCRIPT_DIR}/../../../shared/skills/message_origin.py"
@@ -276,28 +283,53 @@ print("%s %d/%d" % (state, actual, wanted))
 sender_trust="unverified"
 sender_claimed=""
 sender_origin=""
+sender_checked=0
+sender_unchecked=""
 if [ "$enter_mode" -eq 0 ] && [ -f "$ORIGIN_LIB" ] && command -v python3 >/dev/null 2>&1; then
-  if verdict=$(python3 "$ORIGIN_LIB" "$message" 2>/dev/null); then
+  if verdict=$(python3 -I "$ORIGIN_LIB" "$message" 2>/dev/null); then
     # La prima riga senza una pipe verso `head`: con `set -o pipefail` il
     # printf a sinistra prende SIGPIPE se head e' gia' uscito, e lo script
     # moriva con 141 senza una parola (in CI sotto xdist; in locale 3 corse
     # su 1400 del sender; la sonda ERR ha indicato questa riga).
     verdict_head=${verdict%%$'\n'*}
-    sender_trust=$(printf '%s' "$verdict_head" | cut -f1)
-    sender_claimed=$(printf '%s' "$verdict_head" | cut -f2)
-    sender_origin=$(printf '%s' "$verdict_head" | cut -f3)
-    # Il messaggio torna con il verdetto addosso: il marchio deve arrivare nel
-    # PANE, perche' l'unico consumatore che AGISCE e' l'agente che legge. Un
-    # verdetto che resta in messages.jsonl serve all'analisi a posteriori e non
-    # protegge nessuno mentre sta succedendo.
-    message=$(printf '%s' "$verdict" | tail -n +2)
+    case "$(printf '%s' "$verdict_head" | cut -f1)" in
+      verified|relayed|unverified|impersonation|unsigned|person)
+        sender_checked=1
+        sender_trust=$(printf '%s' "$verdict_head" | cut -f1)
+        sender_claimed=$(printf '%s' "$verdict_head" | cut -f2)
+        sender_origin=$(printf '%s' "$verdict_head" | cut -f3)
+        # Il messaggio torna con il verdetto addosso: il marchio deve arrivare nel
+        # PANE, perche' l'unico consumatore che AGISCE e' l'agente che legge. Un
+        # verdetto che resta in messages.jsonl serve all'analisi a posteriori e non
+        # protegge nessuno mentre sta succedendo.
+        message=$(printf '%s' "$verdict" | tail -n +2)
+        ;;
+    esac
   fi
 fi
 
-if [ "$sender_trust" = "impersonation" ]; then
+if [ "$enter_mode" -eq 0 ] && [ "$sender_checked" -eq 0 ]; then
+  # JHT-T392: nobody gave a verdict. Signed as the person, anywhere in the text: not delivered (refused below,
+  # where the impersonation is).
+  signed_as_the_person='@(utente|user)[[:space:]]*->'
+  if printf '%s' "$message" | LC_ALL=C grep -Eiq "$signed_as_the_person"; then
+    sender_unchecked="the sender check is not available, and a message signed as the person never goes in unchecked"
+  fi
+  # Any other envelope says so on itself, where the agent that reads it sees it.
+  if [[ "$message" =~ ^[[:space:]]*\[@[A-Za-z0-9_-]+[[:space:]]*-\>[[:space:]]*@[A-Za-z0-9_-]+\] ]]; then
+    unchecked_head=${BASH_REMATCH[0]}
+    unchecked_rest=${message:${#unchecked_head}}
+    case "$unchecked_rest" in
+      " [!UNVERIFIED SENDER]"*) ;;
+      *) message="${unchecked_head} [!UNVERIFIED SENDER]${unchecked_rest}" ;;
+    esac
+  fi
+fi
+
+if [ "$sender_trust" = "impersonation" ] || [ -n "$sender_unchecked" ]; then
   # Il tentativo si registra PRIMA di rifiutarlo: una difesa che blocca in
   # silenzio non lascia niente da guardare a chi indaga.
-  if command -v python3 >/dev/null 2>&1; then
+  if [ -z "$sender_unchecked" ] && command -v python3 >/dev/null 2>&1; then
     python3 - "$session" "$sender_claimed" "$sender_origin" "$message" <<'REFUSEDEOF' 2>/dev/null || true
 import json, os, sys
 from datetime import datetime, timezone
@@ -313,7 +345,11 @@ with open(os.path.join(log_dir, "messages.jsonl"), "a") as f:
     }, ensure_ascii=False) + "\n")
 REFUSEDEOF
   fi
-  echo "jht-tmux-send: refusing to deliver — the envelope claims '@${sender_claimed}' but this process runs in '${sender_origin}'" >&2
+  if [ -n "$sender_unchecked" ]; then
+    echo "jht-tmux-send: refusing to deliver — ${sender_unchecked}" >&2
+  else
+    echo "jht-tmux-send: refusing to deliver — the envelope claims '@${sender_claimed}' but this process runs in '${sender_origin}'" >&2
+  fi
   exit 6
 fi
 
