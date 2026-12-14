@@ -11,7 +11,7 @@ from windows_native_fakes import ENGINE_CHECK, WINDOWS, assert_engine, install_f
 ROOT = Path(__file__).resolve().parent.parent
 FAKE = r'''#!/bin/sh
 printf '%s\n' "$*" >> "$FAKE_STATE/calls"
-[ -z "${BASH_VERSION:-}" ] || printf '%(%T)T fake %s\n' -1 "$*" >> "$FAKE_STATE/trace"
+[ -z "${BASH_VERSION:-}" ] || printf '%(%T)T fake %s\n' -1 "$*" >> "$FAKE_STATE/trace-fake"
 case "$1" in
  inspect) case "$*" in *State.Running*) case "$FAKE_CLEANUP" in running) printf true ;; unknown|gone|listed) printf '%s\n' "$2" > "$FAKE_STATE/relay-ref"; exit 1 ;; *) printf false ;; esac ;; *) printf 'sha256:synthetic-core-image\n' ;; esac ;;
  ps) [ "$FAKE_CLEANUP" != unknown ] || exit 1; if [ "$FAKE_CLEANUP" = listed ]; then cat "$FAKE_STATE/relay-ref"; fi ;;
@@ -28,7 +28,7 @@ esac
 '''
 HARNESS = r'''
 $ErrorActionPreference = 'Stop'
-function Trace { param($Step) [IO.File]::AppendAllText((Join-Path $env:FAKE_STATE 'trace'), ([DateTime]::Now.ToString('HH:mm:ss.fff') + ' harness ' + $Step + [Environment]::NewLine)) }
+function Trace { param($Step) [IO.File]::AppendAllText((Join-Path $env:FAKE_STATE 'trace-harness'), ([DateTime]::Now.ToString('HH:mm:ss.fff') + ' harness ' + $Step + [Environment]::NewLine)) }
 Trace 'begin'
 $tokens = $null; $errors = $null
 $ast = [System.Management.Automation.Language.Parser]::ParseFile($env:JHT_UNDER_TEST, [ref]$tokens, [ref]$errors)
@@ -95,6 +95,12 @@ else { if (-not $script:ChatGptRelay) { throw 'running or unknown relay was forg
 '''
 
 
+def read_trace(state):
+    """The steps of the harness and of the fake, in two files: on Windows a write to a file the other has open is refused."""
+    files = [path for path in (state / "trace-harness", state / "trace-fake") if path.exists()]
+    return "\n".join(path.read_text(encoding="utf-8", errors="replace") for path in files) or "no trace"
+
+
 @pytest.mark.parametrize("shell", ["powershell", "pwsh"] if WINDOWS else ["pwsh"])
 @pytest.mark.parametrize("busy,dead,probe,observer_error,cleanup", [(False,False,True,False,"stopped"),(True,False,True,False,"stopped"),(False,True,True,False,"stopped"),(False,False,False,False,"stopped"),(False,False,False,True,"stopped"),(False,False,True,False,"running"),(False,False,True,False,"unknown"),(False,False,True,False,"gone"),(False,False,True,False,"listed")])
 def test_chatgpt_host_allowlist_and_core_relay_cleanup(tmp_path, busy, dead, probe, observer_error, cleanup, shell, monkeypatch):
@@ -129,11 +135,11 @@ def test_chatgpt_host_allowlist_and_core_relay_cleanup(tmp_path, busy, dead, pro
             else:
                 process.kill()
             process.wait(timeout=30)
-            trace = (state / "trace").read_text(encoding="utf-8", errors="replace") if (state / "trace").exists() else "no trace"
+            trace = read_trace(state)
             pytest.fail("the case did not end in 300 s. Trace:\n" + trace)
     done = subprocess.CompletedProcess(process.args, process.returncode, out_path.read_text(encoding="utf-8", errors="replace"),
                                        err_path.read_text(encoding="utf-8", errors="replace"))
-    trace = (state / "trace").read_text(encoding="utf-8", errors="replace") if (state / "trace").exists() else "no trace"
+    trace = read_trace(state)
     assert_engine(engine, done.stderr)
     assert done.returncode == 0, done.stdout + done.stderr + "\nTrace:\n" + trace
     calls = (state / "calls").read_text().splitlines()
