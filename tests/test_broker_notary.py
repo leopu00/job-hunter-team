@@ -305,6 +305,7 @@ def test_the_company_by_mail_is_the_same_place_as_its_website(broker):
 
 
 def test_web_receipts_are_bound_to_the_host_account_and_consumed_once(broker, monkeypatch):
+    monkeypatch.setattr(broker.webauth, "WEB_YES_OPEN", True)  # closed in this version: test_broker_web_yes_closed.py
     account = "11111111-1111-4111-8111-111111111111"
     assert admin(broker, "apply", "account", account) == (0, {"ok": True, "account_id": account})
     monkeypatch.setattr(sys, "stdin", type("I", (), {"buffer": io.BytesIO(b"jht_sync_abcdefghijklmnopqrstuvwxyz")})())
@@ -382,6 +383,7 @@ def test_web_receipt_for_another_account_records_no_authorisation(broker, monkey
 
 
 def test_a_later_web_withdrawal_wins_over_the_same_position(broker, monkeypatch):
+    monkeypatch.setattr(broker.webauth, "WEB_YES_OPEN", True)  # closed in this version: test_broker_web_yes_closed.py
     account = "11111111-1111-4111-8111-111111111111"
     broker.webauth.set_account(account)
     broker.webauth.set_token(b"jht_sync_abcdefghijklmnopqrstuvwxyz")
@@ -405,6 +407,7 @@ def test_a_later_web_withdrawal_wins_over_the_same_position(broker, monkeypatch)
 
 
 def test_a_stale_web_row_is_marked_used_and_does_not_block_later_rows(broker, monkeypatch):
+    monkeypatch.setattr(broker.webauth, "WEB_YES_OPEN", True)  # closed in this version: test_broker_web_yes_closed.py
     account = "11111111-1111-4111-8111-111111111111"
     broker.webauth.set_account(account)
     broker.webauth.set_token(b"jht_sync_abcdefghijklmnopqrstuvwxyz")
@@ -430,6 +433,7 @@ def test_a_stale_web_row_is_marked_used_and_does_not_block_later_rows(broker, mo
 
 
 def test_a_full_web_page_is_followed_without_waiting_for_the_next_poll(broker, monkeypatch):
+    monkeypatch.setattr(broker.webauth, "WEB_YES_OPEN", True)  # closed in this version: test_broker_web_yes_closed.py
     account = "11111111-1111-4111-8111-111111111111"
     broker.webauth.set_account(account)
     broker.webauth.set_token(b"jht_sync_abcdefghijklmnopqrstuvwxyz")

@@ -58,7 +58,7 @@ solo quando il comando esce con `0`.
 | `authorisation_not_from_user` | il flag non l'ha impostato un canale utente. Un flag acceso da un processo non è un'autorizzazione |
 | `position_not_ready` | la posizione non è più `ready` |
 | `earlier_send_unknown` | un giro precedente aveva iniziato a inviare questa candidatura e l'esito è ignoto: potrebbe essere già partita, quindi JHT non la invia mai più, nemmeno con un nuovo sì. All'utente lo dice il codice: non dire mai che non è partito niente |
-| `web_sync_paused` / `web_sync_waiting` | il sì è stato dato dal sito e la sincronizzazione è in pausa, o il sito non ha ancora risposto dopo la ripresa. All'utente dice il codice da dove ridarlo: tu non fai niente |
+| `web_yes_closed` | il sì è stato dato dal sito, e in questa versione un sì dato lì non fa partire niente. All'utente dice il codice da dove darlo: tu non fai niente |
 | `url_missing` / `cv_pdf_missing` | non c'è con cosa compilare il form |
 | `checkpoint_blocked_human` | il flusso si è già fermato su questa posizione e ha chiesto all'utente. Torna solo quando l'utente la autorizza di nuovo |
 | `checkpoint_dry_run` | già compilata in modalità diagnostica |
