@@ -149,7 +149,9 @@ warn() { printf '%s\\n' "$*" >&2; }
 ATTESTED_CONTAINER_ID=attested-team
 uname() { printf Linux; }
 chatgpt_login_clipboard > "$CLIPBOARD"
+CHATGPT_LOGIN_LANG=hu
 chatgpt_bridge_start
+case " ${CHATGPT_LOGIN_ENV[*]} " in *" -e JHT_COMMAND_LANG=hu "*) ;; *) exit 5 ;; esac
 trap 'chatgpt_bridge_cleanup' EXIT
 for attempt in $(seq 1 80); do [ ! -s "$ACCEPTED" ] || exit 9; sleep 0.1; done
 exit 6
@@ -177,6 +179,7 @@ exit 6
         else:
             assert (tmp_path / 'opened').read_text().splitlines() == [URL], 'the address is opened once'
         assert any('--publish 127.0.0.1:1455:1455' in line for line in lines)
+        assert any(line.startswith('run ') and ' -e JHT_LANG=hu ' in line for line in lines), 'the page of the return speaks it too'
         assert any(line.endswith('--arm ' + 'b' * 43) for line in lines)
         assert (tmp_path / 'accepted').read_text().split()[0] == 'synthetic-callback_1'
         assert any(line.startswith('stop --time 10 jht-chatgpt-') for line in lines)
@@ -211,3 +214,17 @@ def test_the_copy_tool_named_to_the_sign_in_is_one_this_computer_has(tmp_path, s
     result = subprocess.run(['bash', str(harness)], env=env, capture_output=True, text=True, timeout=20)
     assert result.returncode == 0 and result.stdout == expected, result
     assert '-e "JHT_LOGIN_CLIPBOARD=$(chatgpt_login_clipboard)"' in SOURCE
+
+
+@pytest.mark.parametrize("caller,wrapper,expected", [("de", "it", "de"), ("", "it", "it"), ("klingon", "fr", "fr")])
+def test_the_sign_in_speaks_the_language_of_who_launches_it(tmp_path, caller, wrapper, expected):
+    if os.name == 'nt':
+        pytest.skip('POSIX host bridge')
+    branch = SOURCE[SOURCE.index('    CHATGPT_LOGIN_LANG="$JHT_SAY_LANG"'):]
+    branch = branch[:branch.index('    chatgpt_bridge_start')]
+    valid = SOURCE[SOURCE.index('jht_host_env_value_valid() {'):]
+    valid = valid[:valid.index('\n}\n') + 3]
+    harness = tmp_path / 'case.sh'
+    harness.write_text(f'set -eu\n{valid}JHT_SAY_LANG={wrapper}\nJHT_CALLER_LANG={caller}\n{branch}printf %s "$CHATGPT_LOGIN_LANG"\n')
+    result = subprocess.run(['bash', str(harness)], capture_output=True, text=True, timeout=20)
+    assert (result.returncode, result.stdout) == (0, expected), result

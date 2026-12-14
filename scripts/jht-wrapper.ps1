@@ -8163,6 +8163,7 @@ function Stop-SubscriptionLoginBridge {
 }
 
 function Start-SubscriptionLoginBridge {
+  param([string]$Language)
   $script:ChatGptHelper = '/app/cli/src/auth/chatgpt-login.js'
   $script:ChatGptSession = [Guid]::NewGuid().ToString('N')
   $script:ChatGptRelay = 'jht-chatgpt-' + $script:ChatGptSession
@@ -8171,8 +8172,8 @@ function Start-SubscriptionLoginBridge {
     $script:ChatGptTeam = Get-RunningComposeServiceId 'jht'
     if (-not $script:ChatGptTeam -or $script:ChatGptTeam -cnotmatch '^[0-9a-f]{12,64}\z') { return }
     $dockerPath = (Get-Command docker -CommandType Application -ErrorAction Stop | Select-Object -First 1).Source
-    $script:ChatGptWatcher = Start-Job -ArgumentList $dockerPath, $script:ChatGptTeam, $script:ChatGptHelper, $script:ChatGptSession, $script:ChatGptRelay, (${function:Test-SubscriptionLoginUrl}.ToString()), (${function:Stop-SubscriptionRelay}.ToString()), (Get-JhtText 'chatgpt_login.cleanup_failed'), $ContainerRuntime, $env:CONTAINER_CONNECTION -ScriptBlock {
-      param($Engine, $Team, $Helper, $Session, $Relay, $UrlCheck, $StopBody, $CleanupText, $Runtime, $Connection)
+    $script:ChatGptWatcher = Start-Job -ArgumentList $dockerPath, $script:ChatGptTeam, $script:ChatGptHelper, $script:ChatGptSession, $script:ChatGptRelay, (${function:Test-SubscriptionLoginUrl}.ToString()), (${function:Stop-SubscriptionRelay}.ToString()), (Get-JhtText 'chatgpt_login.cleanup_failed'), $ContainerRuntime, $env:CONTAINER_CONNECTION, $Language -ScriptBlock {
+      param($Engine, $Team, $Helper, $Session, $Relay, $UrlCheck, $StopBody, $CleanupText, $Runtime, $Connection, $Language)
       Set-Item Function:Test-SubscriptionLoginUrl ([ScriptBlock]::Create($UrlCheck))
       Set-Item Function:Stop-SubscriptionRelay ([ScriptBlock]::Create($StopBody))
       $ErrorActionPreference = 'Continue'
@@ -8182,14 +8183,14 @@ function Start-SubscriptionLoginBridge {
         $url = ((& $Engine exec $Team node $Helper --request $Session 2>$null) -join '').Trim()
         if ($url -ceq 'probe' -and -not $prepared) {
           $prepared = $true
-          $language = ((& $Engine exec $Team node $Helper --language 2>$null) -join '').Trim()
-          if ($language -cnotmatch '^(en|it|hu|de|es|fr|pt)\z') { $language = 'en' }
+          if (-not $Language) { $Language = ((& $Engine exec $Team node $Helper --language 2>$null) -join '').Trim() }
+          if ($Language -cnotmatch '^(en|it|hu|de|es|fr|pt)\z') { $Language = 'en' }
           $image = ((& $Engine inspect $Team --format '{{.Image}}' 2>$null) -join '').Trim()
           if ($LASTEXITCODE -eq 0 -and $image) {
             # Podman copies what the image has in /tmp into the new one, which is too small for it: the relay died at its start.
             $scratch = '/tmp:rw,noexec,nosuid,size=1m'
             if ($Runtime -ceq 'podman') { $scratch += ',notmpcopyup' }
-            & $Engine run -d --rm --pull=never -e "JHT_LANG=$language" --name $Relay --publish '127.0.0.1:1455:1455' --read-only --tmpfs $scratch --cap-drop ALL --security-opt no-new-privileges --log-driver none --user '1001:1001' --entrypoint node $image $Helper --relay 2>$null | Out-Null
+            & $Engine run -d --rm --pull=never -e "JHT_LANG=$Language" --name $Relay --publish '127.0.0.1:1455:1455' --read-only --tmpfs $scratch --cap-drop ALL --security-opt no-new-privileges --log-driver none --user '1001:1001' --entrypoint node $image $Helper --relay 2>$null | Out-Null
             if ($LASTEXITCODE -eq 0) {
               foreach ($attempt in 1..5) {
                 & $Engine exec $Relay node $Helper --health 2>$null | Out-Null
@@ -8215,6 +8216,7 @@ function Start-SubscriptionLoginBridge {
       }
     }
     $script:ChatGptEnv = @('-e', "JHT_CHATGPT_LOGIN_SESSION=$script:ChatGptSession", '-e', 'JHT_CHATGPT_LOGIN_METHOD=bridge')
+    if ($Language) { $script:ChatGptEnv += @('-e', "JHT_COMMAND_LANG=$Language") }
   } catch {
     # The CLI falls back to the pasted address: observer errors never block an API-key or headless setup.
     $script:ChatGptEnv = @()
@@ -8549,8 +8551,11 @@ switch ($Sub) {
     Require-ComposeFile
     Require-Docker
     Ensure-Up
+    # The sign-in speaks to the person who launches it: JHT_LANG as they set it in this terminal, otherwise the language of the
+    # wrapper. The setup does not get this: there the person chooses the language on the way.
+    $loginLanguage = if ($script:JhtCallerLang -cmatch '^(en|it|hu|es|de|fr|pt)\z') { $script:JhtCallerLang } else { Get-JhtTextLanguage }
     try {
-      Start-SubscriptionLoginBridge
+      Start-SubscriptionLoginBridge -Language $loginLanguage
       if (-not $script:ChatGptTeam) { throw (Get-JhtText 'chatgpt_login.attestation_failed') }
       & { $ErrorActionPreference = 'Continue'; & docker exec @ExecFlags @JhtTerminalEnv @ChatGptEnv $script:ChatGptTeam node $NodeEntry login chatgpt }
       $loginCode = $LASTEXITCODE
