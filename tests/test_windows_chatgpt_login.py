@@ -64,11 +64,12 @@ if ($env:OS -eq 'Windows_NT') {
 }
 try {
   Trace 'bridge-start'
-  Start-SubscriptionLoginBridge
+  Start-SubscriptionLoginBridge -Language $env:LOGIN_LANGUAGE
   Trace 'bridge-started'
   if ($env:FAKE_OBSERVER_ERROR -eq '1') {
     if ($script:ChatGptEnv.Count) { throw 'observer failure did not fall back' }
   } elseif ($env:FAKE_PROBE -eq '1') {
+    if (($script:ChatGptEnv -contains 'JHT_COMMAND_LANG=hu') -ne ($env:LOGIN_LANGUAGE -eq 'hu')) { throw 'the language of who launches it is not handed over' }
     if (-not $script:ChatGptEnv.Count) { throw ('observer startup: ' + ($Error | Select-Object -First 3 | Out-String)) }
     $deadline = [DateTime]::UtcNow.AddSeconds(15)
     while (-not (Test-Path (Join-Path $env:FAKE_STATE 'mode')) -and [DateTime]::UtcNow -lt $deadline) { Start-Sleep -Milliseconds 100 }
@@ -78,10 +79,11 @@ try {
     }
     $mode = [IO.File]::ReadAllText((Join-Path $env:FAKE_STATE 'mode'))
     if (($env:FAKE_BUSY -eq '1' -or $env:FAKE_DEAD -eq '1') -and $mode -notmatch ' paste$') { throw 'no pasted address' }
-    if ($env:FAKE_BUSY -ne '1' -and $env:FAKE_DEAD -ne '1' -and $mode -notmatch ' browser$') { throw 'no browser flow' }
+    $expected = if ($env:SSH_CONNECTION) { ' tunnel$' } else { ' browser$' }
+    if ($env:FAKE_BUSY -ne '1' -and $env:FAKE_DEAD -ne '1' -and $mode -notmatch $expected) { throw ('not the expected way: ' + $mode) }
     # the observer opens the page on its next round: waited for, not given a fixed time a loaded machine may exceed
     $deadline = [DateTime]::UtcNow.AddSeconds(20)
-    while (-not (Test-Path $env:OPENED) -and [DateTime]::UtcNow -lt $deadline) { Start-Sleep -Milliseconds 100 }
+    while (-not $env:SSH_CONNECTION -and -not (Test-Path $env:OPENED) -and [DateTime]::UtcNow -lt $deadline) { Start-Sleep -Milliseconds 100 }
     Trace 'page-opened'
     Start-Sleep -Milliseconds 300
   } else { Start-Sleep -Milliseconds 1800 }
@@ -102,7 +104,7 @@ def read_trace(state):
 
 
 @pytest.mark.parametrize("shell", ["powershell", "pwsh"] if WINDOWS else ["pwsh"])
-@pytest.mark.parametrize("busy,dead,probe,observer_error,cleanup", [(False,False,True,False,"stopped"),(True,False,True,False,"stopped"),(False,True,True,False,"stopped"),(False,False,False,False,"stopped"),(False,False,False,True,"stopped"),(False,False,True,False,"running"),(False,False,True,False,"unknown"),(False,False,True,False,"gone"),(False,False,True,False,"listed")])
+@pytest.mark.parametrize("busy,dead,probe,observer_error,cleanup", [(False,False,True,False,"stopped"),(False,False,True,False,"ssh"),(True,False,True,False,"stopped"),(False,True,True,False,"stopped"),(False,False,False,False,"stopped"),(False,False,False,True,"stopped"),(False,False,True,False,"running"),(False,False,True,False,"unknown"),(False,False,True,False,"gone"),(False,False,True,False,"listed")])
 def test_chatgpt_host_allowlist_and_core_relay_cleanup(tmp_path, busy, dead, probe, observer_error, cleanup, shell, monkeypatch):
     monkeypatch.setenv("JHT_TEST_SHELL", shell)
     auth_url = ('https://auth.openai.com/api/accounts/authorize?client_id=dynamic_agent_client&agent_name_hint=Pi&ext_agent_host_id=urn%3Auuid%3A00000000-0000-4000-8000-000000000001'
@@ -117,7 +119,11 @@ def test_chatgpt_host_allowlist_and_core_relay_cleanup(tmp_path, busy, dead, pro
     harness = tmp_path / "harness.ps1"
     harness.write_text(ENGINE_CHECK + say_functions("it") + HARNESS, encoding="utf-8")
     engine = tmp_path / "engine.txt"
-    env = {**(windows_env(tmp_path) if WINDOWS else os.environ),
+    # The machine that runs the tests may itself be reached over ssh: only the «ssh» case says so to the wrapper.
+    over_ssh = cleanup == "ssh"
+    cleanup = "stopped" if over_ssh else cleanup
+    env = {**{key: value for key, value in (windows_env(tmp_path) if WINDOWS else os.environ).items() if key != "SSH_CONNECTION"},
+           **({"SSH_CONNECTION": "192.0.2.1 50000 192.0.2.2 22"} if over_ssh else {}), "LOGIN_LANGUAGE": "hu" if over_ssh else "",
            "PATH": str(bin_dir) + os.pathsep + os.environ["PATH"], "FAKE_STATE": str(state),
            "FAKE_BUSY": str(int(busy)), "FAKE_DEAD": str(int(dead)), "FAKE_PROBE": str(int(probe)),
            "FAKE_CLEANUP": cleanup, "FAKE_OBSERVER_ERROR": str(int(observer_error)), "AUTH_URL": auth_url, "OPENED": str(tmp_path / "opened"), "JHT_ENGINE_FILE": str(engine),
@@ -153,7 +159,11 @@ def test_chatgpt_host_allowlist_and_core_relay_cleanup(tmp_path, busy, dead, pro
         assert "--publish 127.0.0.1:1455:1455" in launch
         assert "--entrypoint node sha256:synthetic-core-image" in launch
         assert "--volume" not in launch and "--mount" not in launch
-        assert (tmp_path / "opened").read_text().splitlines() == [auth_url]
+        assert ("JHT_LANG=hu " in launch) == over_ssh
+        if over_ssh:
+            assert not (tmp_path / "opened").exists(), "nothing is opened on a computer the person is not at"
+        else:
+            assert (tmp_path / "opened").read_text().splitlines() == [auth_url]
     assert all('untrusted-name-must-not-be-used' not in line for line in calls)
     assert any(line.startswith("stop --time 10 jht-chatgpt-") for line in calls)
     assert any(" --cancel " in line for line in calls)
