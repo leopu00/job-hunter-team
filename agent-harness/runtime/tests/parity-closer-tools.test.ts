@@ -495,6 +495,12 @@ describe.skipIf(skills === null || !pythonReady)("apply_gate against apply_gate.
       position(db, { id: 12 });
       application(db, 12);
       checkpoint(12, { state: "blocked_human", reason: "cv_pdf_layout_bad", updated_at: "2026-09-21T00:00:00Z" }, "email-application");
+      // 13-15: an email held back by a stop or a pause of the team is free again without a new yes.
+      ["team_stopped", "team_paused", "agent_paused"].forEach((reason, n) => {
+        position(db, { id: 13 + n });
+        application(db, 13 + n);
+        checkpoint(13 + n, { state: "denied", reason, updated_at: "2026-09-21T00:00:00Z" }, "email-application");
+      });
     };
     const runs = compareGate([["queue", "--json"], ["queue"]], seed, true);
     expect(runs[0]![0]).toContain('"reason": "queue_ready"');
