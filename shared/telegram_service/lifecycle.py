@@ -58,7 +58,8 @@ def verify_state(operation: str, result: str) -> bool:
     return bool(re.fullmatch(
         r'(?:Error response from daemon: )?No such (?:container|object): jht-telegram'
         r'|Error: no container with name or ID "jht-telegram" found: no such container'
-        r'|Error: no such (?:container "|object: ")jht-telegram"', value,
+        r'|Error: no such (?:container "|object: ")jht-telegram"'
+        r'|Error: no such container jht-telegram|Error: no such object: jht-telegram', value,  # Podman 4.9 and 5.4: no quotes
     ))
 
 
