@@ -105,7 +105,7 @@ describe("jht reset CLI", () => {
   it("il protocollo host include i volumi broker nella conferma e segnala il nuovo login", () => {
     expect(src).toContain("JHT_HOST_RESET_PROTOCOL");
     expect(src).toContain("HOST_RESET_CONFIRMED_EXIT = 20");
-    for (const volume of ["jht-secrets", "jht-broker-state", "jht-broker-sock"])
+    for (const volume of ["jht-secrets", "jht-broker-state", "jht-broker-sock", "jht-telegram-secrets", "jht-telegram-state", "jht-telegram-inbox", "jht-media-in", "jht-media-out"])
       expect(src).toContain(volume);
     expect(src).toContain("say('reset.warn.broker'");
   });
@@ -125,6 +125,7 @@ describe("jht reset CLI", () => {
       expect(run.status).toBe(20);
       expect(fs.existsSync(config)).toBe(false);
       expect(run.stdout + run.stderr).toContain("jht-broker-state");
+      expect(run.stdout + run.stderr).toContain("jht-telegram-secrets");
       expect(run.stdout + run.stderr).toContain("The saved mail password, the Telegram tokens and the logins of the portals will be deleted too");
       // the volumes go after this process ends: it does not call the reset finished
       expect(run.stdout + run.stderr).not.toContain("Reset finished");

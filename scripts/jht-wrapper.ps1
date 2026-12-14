@@ -2978,7 +2978,8 @@ $Container   = if ($env:JHT_CONTAINER_NAME) { $env:JHT_CONTAINER_NAME } else { '
 $BrokerContainer = 'jht-broker'
 $TelegramContainer = 'jht-telegram'
 $LegacySecretNames = @('email_monitor', 'email_transport')
-$BrokerVolumeNames = @('jht-secrets', 'jht-broker-state', 'jht-broker-sock')
+# What `jht reset` removes after the files: the same list as jht-wrapper.sh and cli/src/commands/reset.js.
+$BrokerVolumeNames = @('jht-secrets', 'jht-broker-state', 'jht-broker-sock', 'jht-telegram-secrets', 'jht-telegram-state', 'jht-telegram-inbox', 'jht-media-in', 'jht-media-out')
 $RuntimeMigrationVolumes = @('jht-broker-state', 'jht-secrets', 'jht-telegram-secrets', 'jht-telegram-state')
 $HostResetConfirmedExit = 20
 $LocalAppData = if ($env:LOCALAPPDATA) { $env:LOCALAPPDATA } else { [Environment]::GetFolderPath('LocalApplicationData') }

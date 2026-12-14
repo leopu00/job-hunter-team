@@ -2,7 +2,8 @@
 
 The CLI owns the existing reset preview and confirmation.  It returns the
 private exit code 20 only after a confirmed reset; the wrappers then stop the
-Compose project and remove the three broker volumes by their Compose labels.
+Compose project and remove by their Compose labels the volumes of the mail, the
+portals and Telegram, and those with the files in transit.
 """
 
 from __future__ import annotations
@@ -24,7 +25,24 @@ from wrapper_ps_texts import say_functions as ps_say_functions  # noqa: E402
 
 POWERSHELL_WRAPPER = ROOT / "scripts" / "jht-wrapper.ps1"
 RESET_COMMAND = ROOT / "cli" / "src" / "commands" / "reset.js"
-VOLUMES = ("jht-secrets", "jht-broker-state", "jht-broker-sock")
+BROKER = ("jht-secrets", "jht-broker-state", "jht-broker-sock")
+VOLUMES = (*BROKER, "jht-telegram-secrets", "jht-telegram-state", "jht-telegram-inbox", "jht-media-in", "jht-media-out")
+SCOPES = ("config", "creds", "full")
+OTHER = "other_jht-telegram-secrets"
+SHELL_LIST = re.search(r"^BROKER_VOLUME_NAMES=.*$", SHELL_WRAPPER.read_text(encoding="utf-8"), re.M).group(0)
+POWERSHELL_LIST = re.search(r"^\$BrokerVolumeNames = .*$", POWERSHELL_WRAPPER.read_text(encoding="utf-8"), re.M).group(0)
+
+
+def make_volumes(tmp_path: Path, runtime: str, present: tuple[str, ...]) -> Path:
+    """The volumes the engine has, one name per line: those of this project, and one of another project."""
+    project = "jht" if runtime == "podman" else "host-runtime"
+    listed = tmp_path / "volumes.txt"
+    listed.write_text("".join(f"{project}_{logical}\n" for logical in present) + OTHER + "\n", encoding="utf-8")
+    return listed
+
+
+def left(tmp_path: Path) -> list[str]:
+    return (tmp_path / "volumes.txt").read_text(encoding="utf-8-sig").split()
 
 
 def shell_functions(*names: str) -> str:
@@ -44,6 +62,9 @@ def run_shell_reset(
     broker_running: bool,
     reset_code: int = 20,
     volume_rm_code: int = 0,
+    scope: str = "creds",
+    present: tuple[str, ...] = VOLUMES,
+    stays: str = "",
 ) -> tuple[subprocess.CompletedProcess[str], Path, Path]:
     runtime_dir = tmp_path / "runtime"
     runtime_dir.mkdir()
@@ -52,6 +73,7 @@ def run_shell_reset(
     marker = runtime_dir / ".broker-legacy-migrated"
     marker.write_text("done\n", encoding="utf-8")
     log = tmp_path / "calls.log"
+    listed = make_volumes(tmp_path, runtime, present)
     # The wrapper's own shell options, and the call written as the wrapper writes it: a bare `reset_command`. Without them
     # the test cannot see what `set -e` does to an exit 20 (the wrapper ended there, the mail password still in its volume).
     options = re.search(r"^set -\w+(?: pipefail)?$", SHELL_WRAPPER.read_text(encoding="utf-8"), re.M)
@@ -62,7 +84,9 @@ CONTAINER_RUNTIME={runtime!r}
 RUNTIME_DIR={str(runtime_dir)!r}
 COMPOSE_FILE={str(compose_file)!r}
 BROKER_LEGACY_MARKER={str(marker)!r}
-BROKER_VOLUME_NAMES="{' '.join(VOLUMES)}"
+{SHELL_LIST}
+VOLUMES_FILE={str(listed)!r}
+FAKE_STAYS={stays!r}
 COMPOSE_ALL_PROFILES="telegram,broker"
 BROKER_WANTED_MARKER={str(runtime_dir / ".broker-wanted")!r}
 HOST_RESET_CONFIRMED_EXIT=20
@@ -99,22 +123,26 @@ docker() {{
       esac
     done
     if [ "$CONTAINER_RUNTIME" = podman ]; then
-      printf '%s_%s\n' "$project" jht-secrets
-      printf '%s_%s\n' "$project" jht-broker-state
-      printf '%s_%s\n' "$project" jht-broker-sock
+      grep "^${{project}}_" "$VOLUMES_FILE" || true
     else
-      printf '%s_%s\n' "$project" "$logical"
+      grep -x "${{project}}_$logical" "$VOLUMES_FILE" || true
     fi
     return 0
   fi
-  if [ "$1 ${{2:-}}" = "volume rm" ]; then return "$FAKE_VOLUME_RM_CODE"; fi
+  if [ "$1 ${{2:-}}" = "volume rm" ]; then
+    [ "$FAKE_VOLUME_RM_CODE" -eq 0 ] || return "$FAKE_VOLUME_RM_CODE"
+    [ -z "$FAKE_STAYS" ] || [ "${{3%_"$FAKE_STAYS"}}" = "$3" ] || return 1
+    kept="$(grep -vx "$3" "$VOLUMES_FILE")"
+    printf '%s\n' "$kept" > "$VOLUMES_FILE"
+    return 0
+  fi
   return 97
 }}
 
 {shell_functions('reset_compose_project_name', 'remove_broker_reset_data', 'reset_command')}
 {say_functions("it")}
 trap 'printf "rc=%s\n" "$?"' EXIT
-reset_command --scope creds --non-interactive --confirm-reset
+reset_command --scope {scope} --non-interactive --confirm-reset
 exit $?
 '''
     result = subprocess.run(
@@ -129,14 +157,16 @@ exit $?
 
 @pytest.mark.parametrize("runtime,project", [("docker", "host-runtime"), ("podman", "jht")])
 @pytest.mark.parametrize("broker_running", [False, True], ids=["broker-down", "broker-up"])
+@pytest.mark.parametrize("scope", SCOPES)
 def test_shell_reset_removes_all_broker_volumes_by_compose_labels(
-    tmp_path: Path, runtime: str, project: str, broker_running: bool
+    tmp_path: Path, runtime: str, project: str, broker_running: bool, scope: str
 ):
     result, log, marker = run_shell_reset(
-        tmp_path, runtime=runtime, broker_running=broker_running
+        tmp_path, runtime=runtime, broker_running=broker_running, scope=scope
     )
 
     assert result.returncode == 0, result.stderr
+    assert left(tmp_path) == [OTHER], "the Telegram tokens are gone, another project is not touched"
     calls = log.read_text(encoding="utf-8")
     assert "docker exec -e JHT_HOST_TYPE=test -e JHT_HOST_RESET_PROTOCOL=1 agent-id " in calls
     assert f"compose down broker={int(broker_running)}" in calls
@@ -161,6 +191,26 @@ def test_shell_reset_cancellation_never_stops_compose_or_removes_volumes(tmp_pat
     assert "compose down" not in calls
     assert "volume rm" not in calls
     assert marker.exists()
+    assert len(left(tmp_path)) == len(VOLUMES) + 1
+
+
+@pytest.mark.parametrize("runtime", ["docker", "podman"])
+def test_shell_reset_without_telegram_nor_media_succeeds(tmp_path: Path, runtime: str):
+    result, log, _ = run_shell_reset(tmp_path, runtime=runtime, broker_running=True, present=BROKER)
+
+    assert result.returncode == 0, result.stderr
+    assert left(tmp_path) == [OTHER]
+    assert "rifai i login dei portali" in log.read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("runtime,project", [("docker", "host-runtime"), ("podman", "jht")])
+def test_shell_reset_with_the_telegram_tokens_that_stay_is_an_error(tmp_path: Path, runtime: str, project: str):
+    result, log, _ = run_shell_reset(tmp_path, runtime=runtime, broker_running=True, stays="jht-telegram-secrets")
+
+    assert result.returncode == 1
+    assert left(tmp_path) == [f"{project}_jht-telegram-secrets", OTHER]
+    calls = log.read_text(encoding="utf-8")
+    assert "ERR reset:" in calls and "rifai i login dei portali" not in calls
 
 
 def test_shell_reset_that_could_not_delete_the_files_leaves_the_volumes_and_is_an_error(tmp_path: Path):
@@ -200,9 +250,13 @@ def run_powershell_reset(
     runtime: str,
     broker_running: bool,
     reset_code: int = 20,
+    scope: str = "creds",
+    present: tuple[str, ...] = VOLUMES,
+    stays: str = "",
 ) -> tuple[subprocess.CompletedProcess[str], Path, Path]:
     runtime_dir = tmp_path / "runtime"
     runtime_dir.mkdir()
+    listed = make_volumes(tmp_path, runtime, present)
     marker = runtime_dir / ".broker-legacy-migrated"
     marker.write_text("done\n", encoding="utf-8")
     log = tmp_path / "calls.log"
@@ -216,7 +270,9 @@ $ContainerRuntime = {runtime!r}
 $RuntimeDir = {str(runtime_dir)!r}
 $ComposeFile = Join-Path $RuntimeDir 'docker-compose.yml'
 $BrokerLegacyMarker = {str(marker)!r}
-$BrokerVolumeNames = @('jht-secrets', 'jht-broker-state', 'jht-broker-sock')
+{POWERSHELL_LIST}
+$VolumesFile = {str(listed)!r}
+$Stays = {stays!r}
 $HostResetConfirmedExit = 20
 $ExecFlags = @()
 $Container = 'agent-id'
@@ -251,18 +307,19 @@ function docker {{
     $projectArg = @($argv | Where-Object {{ "$_" -like 'label=com.docker.compose.project=*' }})[0]
     $project = $projectArg.Substring($projectArg.LastIndexOf('=') + 1)
     if ($ContainerRuntime -eq 'podman') {{
-      Write-Output "${{project}}_jht-secrets"
-      Write-Output "${{project}}_jht-broker-state"
-      Write-Output "${{project}}_jht-broker-sock"
+      Get-Content -LiteralPath $VolumesFile | Where-Object {{ $_.StartsWith("${{project}}_") }}
     }} else {{
       $logicalArg = @($argv | Where-Object {{ "$_" -like 'label=com.docker.compose.volume=*' }})[0]
       $logical = $logicalArg.Substring($logicalArg.LastIndexOf('=') + 1)
-      Write-Output "${{project}}_${{logical}}"
+      Get-Content -LiteralPath $VolumesFile | Where-Object {{ $_ -eq "${{project}}_${{logical}}" }}
     }}
     $global:LASTEXITCODE = 0
     return
   }}
   if ($argv[0] -eq 'volume' -and $argv[1] -eq 'rm') {{
+    if ($Stays -and "$($argv[2])".EndsWith("_$Stays")) {{ $global:LASTEXITCODE = 1; return }}
+    $kept = @(Get-Content -LiteralPath $VolumesFile | Where-Object {{ $_ -ne "$($argv[2])" }})
+    Set-Content -LiteralPath $VolumesFile -Value $kept -Encoding utf8
     $global:LASTEXITCODE = 0
     return
   }}
@@ -270,7 +327,7 @@ function docker {{
 }}
 
 {functions}
-$code = Invoke-ResetCommand @('--scope', 'creds', '--non-interactive', '--confirm-reset')
+$code = Invoke-ResetCommand @('--scope', '{scope}', '--non-interactive', '--confirm-reset')
 Write-Output "rc=$code"
 exit [int]$code
 ''',
@@ -289,14 +346,16 @@ exit [int]$code
 @pytest.mark.skipif(POWERSHELL is None, reason="PowerShell is not installed")
 @pytest.mark.parametrize("runtime,project", [("docker", "host-runtime"), ("podman", "jht")])
 @pytest.mark.parametrize("broker_running", [False, True], ids=["broker-down", "broker-up"])
+@pytest.mark.parametrize("scope", SCOPES)
 def test_powershell_reset_removes_all_broker_volumes_by_compose_labels(
-    tmp_path: Path, runtime: str, project: str, broker_running: bool
+    tmp_path: Path, runtime: str, project: str, broker_running: bool, scope: str
 ):
     result, log, marker = run_powershell_reset(
-        tmp_path, runtime=runtime, broker_running=broker_running
+        tmp_path, runtime=runtime, broker_running=broker_running, scope=scope
     )
 
     assert result.returncode == 0, result.stderr
+    assert left(tmp_path) == [OTHER], "the Telegram tokens are gone, another project is not touched"
     calls = log.read_text(encoding="utf-8")
     assert "-e JHT_HOST_TYPE=test -e JHT_HOST_RESET_PROTOCOL=1 agent-id" in calls
     # The runtime goes down WITH the telegram profile: the Telegram service mounts the broker volumes too, and a volume
@@ -326,6 +385,35 @@ def test_powershell_reset_cancellation_never_stops_compose_or_removes_volumes(tm
     assert "compose" not in calls
     assert "volume rm" not in calls
     assert marker.exists()
+    assert len(left(tmp_path)) == len(VOLUMES) + 1
+
+
+@pytest.mark.skipif(POWERSHELL is None, reason="PowerShell is not installed")
+@pytest.mark.parametrize("runtime", ["docker", "podman"])
+def test_powershell_reset_without_telegram_nor_media_succeeds(tmp_path: Path, runtime: str):
+    result, log, _ = run_powershell_reset(tmp_path, runtime=runtime, broker_running=True, present=BROKER)
+
+    assert result.returncode == 0, result.stderr
+    assert left(tmp_path) == [OTHER]
+    assert "rifai i login dei portali" in log.read_text(encoding="utf-8")
+
+
+@pytest.mark.skipif(POWERSHELL is None, reason="PowerShell is not installed")
+@pytest.mark.parametrize("runtime,project", [("docker", "host-runtime"), ("podman", "jht")])
+def test_powershell_reset_with_the_telegram_tokens_that_stay_is_an_error(tmp_path: Path, runtime: str, project: str):
+    result, log, _ = run_powershell_reset(tmp_path, runtime=runtime, broker_running=True, stays="jht-telegram-secrets")
+
+    assert result.returncode == 1
+    assert left(tmp_path) == [f"{project}_jht-telegram-secrets", OTHER]
+    calls = log.read_text(encoding="utf-8")
+    assert "ERR reset:" in calls and "rifai i login dei portali" not in calls
+
+
+def test_the_list_shown_and_the_two_lists_removed_are_the_same():
+    shown = re.search(r"^const BROKER_VOLUMES = \[(.*?)\]", RESET_COMMAND.read_text(encoding="utf-8"), re.S | re.M)
+    assert shown and tuple(re.findall(r"'([^']+)'", shown.group(1))) == VOLUMES
+    assert tuple(SHELL_LIST.split('"')[1].split()) == VOLUMES
+    assert tuple(re.findall(r"'([^']+)'", POWERSHELL_LIST)) == VOLUMES
 
 
 def test_cli_and_both_wrappers_share_the_confirmed_reset_contract():
