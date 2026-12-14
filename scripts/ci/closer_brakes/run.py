@@ -390,6 +390,36 @@ def agent_session(job, stage, stop):
     return url, (before, running, begun, ended, " ".join(said), left)
 
 
+def told_once(case, step):
+    """After a send nobody knows the end of: one message that says so, at the first look at the queue, and never a second."""
+    for look in ("the first look at the queue", "the second look", "another restart"):
+        if look == "another restart":
+            sh("docker", "restart", "-t", "3", TEAM)
+        flush()
+        told = [m for m in state(1)["messages"] if "may already have gone out" in m]
+        verdict(case, f"messages to the person after {look}, {step}", len(told), 1, " | ".join(told))
+
+
+def killed():
+    """The step dies after its click, before the answer of the site: never sent again, and the person is told once."""
+    url = f"{CAREERS}/jobs/slow-1"
+    for step, kill in (("kill -9", ["docker", "exec", TEAM, "sh", "-c", "pkill -9 -f '[a]pply_flow.py'"]),
+                       ("the container stopped, as jht down does", ["docker", "stop", "-t", "10", TEAM])):
+        up([url])
+        yes(1)
+        sh("docker", "exec", "-d", "-e", "JHT_AGENT_NAME=closer-1", TEAM, *flow_command(1, url))
+        wait(lambda: received("beat", field="phone"), 90, "click")
+        sh(*kill)
+        time.sleep(20)
+        before = len(received())
+        sh("docker", "start", TEAM)
+        verdict("killed", f"steps alive after it, {step}", alive()[0], 0, f"checkpoint {state(1)['checkpoint']}")
+        told_once("killed", step)
+        said = flow(1, url)
+        verdict("killed", f"applications sent again after the restart, {step}", len(received()) - before, 0,
+                f"{said}; arrived before the end: {before}")
+
+
 # The last field tells of itself when it loses the focus, which is the click on «submit»: the yes is spent and the start of the
 # send is written, the form has not arrived. From outside nobody can know whether it did, so it is never sent again.
 CLICKING = "the click has begun"
@@ -420,6 +450,8 @@ def stop():
         team(*RESTART)
         after = flow(1, url)
         verdict("stop", f"applications in all, the same yes after the restart, {name}", len(received()), 0 if name == CLICKING else 1, after)
+        if name == CLICKING:
+            told_once("stop", name)
     # The form had already arrived: nothing can take it back, but it must never go a second time.
     url, (before, running, begun, ended, said, left) = agent_session("late-1", lambda: received(), stop=True)
     time.sleep(30)
@@ -428,7 +460,7 @@ def stop():
             f"{after}; before the stop {before}; checkpoint {state(1)['checkpoint']}")
 
 
-CASES = {"one-yes": one_yes, "unclear": unclear, "cap": cap, "moved": moved, "website": website, "by-hand": by_hand, "midway": midway, "stop": stop}
+CASES = {"one-yes": one_yes, "unclear": unclear, "cap": cap, "moved": moved, "website": website, "by-hand": by_hand, "midway": midway, "killed": killed, "stop": stop}
 
 
 def main():
