@@ -109,6 +109,11 @@ The desktop app is not in 0.4.0. The release notes say which of this was tested 
 
 - **Codex is no longer offered to new teams.** Teams set up with 0.3.x on Codex keep working, with a warning.
   The ChatGPT subscription on Pi remains offered.
+- **Sending has not been tried on real websites.** No application form was sent on a real website while testing this release.
+  Sending is off until you turn it on; when you do, check on the company's site that the first ones arrived.
+- **On Workday a dry run can still create the account.** JHT does not submit on Workday in this release, but opening the form, even
+  for a dry run, can create a candidate account for you on that company's site.
+- **After the computer restarts, run `jht up`.** JHT does not start again by itself; the team comes back with the container.
 - **The Scouts' tools arrive after the install.** The first download is the core image. At the end of the
   onboarding a background job downloads the Scouts' tools (the full image) and moves the team there. If the move
   fails even after a `jht down` and `jht up`, the team stays stopped until the person runs `jht down` and then
