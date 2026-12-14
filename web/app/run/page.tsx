@@ -35,37 +35,37 @@ const MODES: Mode[] = [
     },
     it: {
       title: "Sul tuo PC",
-      body: "Il modo più immediato per provarlo. Avvii e fermi la squadra con un clic dall'app desktop, e i tuoi dati restano sul tuo computer, senza il cloud di JHT se non lo vuoi; i testi che gli agenti elaborano vanno al fornitore del modello (Z.ai per GLM, Moonshot per Kimi, OpenAI per OpenAI, Anthropic per Claude).",
+      body: "Il modo più immediato per provarlo. Avvii e fermi la squadra dal terminale, e i tuoi dati restano sul tuo computer, senza il cloud di JHT se non lo vuoi; i testi che gli agenti elaborano vanno al fornitore del modello (nella 0.4.0 OpenAI, o Anthropic per Claude).",
       req: "Un computer con Linux: per ora la 0.4.0 si installa da zero solo lì, e l’installer prepara Podman, il runtime dei container. Un Job Hunter Team già su Mac o Windows resta com’è.",
     },
     en: {
       title: "On your PC",
-      body: "The most immediate way to try it. Start and stop the team with one click from the desktop app, and your data stays on your computer, without JHT's cloud unless you want it; the texts the agents work on go to the model's provider (Z.ai for GLM, Moonshot for Kimi, OpenAI for OpenAI, Anthropic for Claude).",
+      body: "The most immediate way to try it. Start and stop the team from the terminal, and your data stays on your computer, without JHT's cloud unless you want it; the texts the agents work on go to the model's provider (in 0.4.0 OpenAI, or Anthropic for Claude).",
       req: "A Linux computer: for now 0.4.0 installs from scratch only there, and the installer sets up Podman, the container runtime. A Job Hunter Team already on a Mac or on Windows stays as it is.",
     },
     es: {
       title: "En tu PC",
-      body: "La forma más inmediata de probarlo. Inicias y detienes el equipo con un clic desde la app de escritorio, y tus datos se quedan en tu ordenador, sin la nube de JHT si no la quieres; los textos que procesan los agentes van al proveedor del modelo (Z.ai para GLM, Moonshot para Kimi, OpenAI para OpenAI, Anthropic para Claude).",
+      body: "La forma más inmediata de probarlo. Inicias y detienes el equipo desde el terminal, y tus datos se quedan en tu ordenador, sin la nube de JHT si no la quieres; los textos que procesan los agentes van al proveedor del modelo (en la 0.4.0 OpenAI, o Anthropic para Claude).",
       req: "Un ordenador con Linux: por ahora la 0.4.0 se instala desde cero solo ahí, y el instalador prepara Podman, el entorno de contenedores. Un Job Hunter Team que ya esté en Mac o Windows sigue como está.",
     },
     fr: {
       title: "Sur votre PC",
-      body: "La façon la plus immédiate de l'essayer. Vous démarrez et arrêtez l'équipe d'un clic depuis l'app de bureau, et vos données restent sur votre ordinateur, sans le cloud de JHT sauf si vous le voulez ; les textes que traitent les agents vont au fournisseur du modèle (Z.ai pour GLM, Moonshot pour Kimi, OpenAI pour OpenAI, Anthropic pour Claude).",
+      body: "La façon la plus immédiate de l'essayer. Vous démarrez et arrêtez l'équipe depuis le terminal, et vos données restent sur votre ordinateur, sans le cloud de JHT sauf si vous le voulez ; les textes que traitent les agents vont au fournisseur du modèle (dans la 0.4.0 OpenAI, ou Anthropic pour Claude).",
       req: "Un ordinateur sous Linux : pour l’instant, la 0.4.0 s’installe à partir de zéro uniquement là, et l’installateur prépare Podman, l’environnement de conteneurs. Un Job Hunter Team déjà présent sur Mac ou Windows reste tel quel.",
     },
     de: {
       title: "Auf deinem PC",
-      body: "Der unmittelbarste Weg, es auszuprobieren. Du startest und stoppst das Team mit einem Klick aus der Desktop-App, und deine Daten bleiben auf deinem Computer, ohne die Cloud von JHT, sofern du sie nicht willst; die Texte, die die Agenten verarbeiten, gehen an den Anbieter des Modells (Z.ai für GLM, Moonshot für Kimi, OpenAI für OpenAI, Anthropic für Claude).",
+      body: "Der unmittelbarste Weg, es auszuprobieren. Du startest und stoppst das Team im Terminal, und deine Daten bleiben auf deinem Computer, ohne die Cloud von JHT, sofern du sie nicht willst; die Texte, die die Agenten verarbeiten, gehen an den Anbieter des Modells (in 0.4.0 OpenAI oder, bei Claude, Anthropic).",
       req: "Ein Computer mit Linux: Vorerst lässt sich 0.4.0 nur dort neu installieren, und der Installer richtet Podman ein, die Container-Laufzeit. Ein Job Hunter Team, das schon auf Mac oder Windows ist, bleibt, wie es ist.",
     },
     pt: {
       title: "No teu PC",
-      body: "A forma mais imediata de o experimentar. Inicias e paras a equipa com um clique a partir da app de ambiente de trabalho, e os teus dados ficam no teu computador, sem a nuvem do JHT se não a quiseres; os textos que os agentes processam vão para o fornecedor do modelo (Z.ai para GLM, Moonshot para Kimi, OpenAI para OpenAI, Anthropic para Claude).",
+      body: "A forma mais imediata de o experimentar. Inicias e paras a equipa a partir do terminal, e os teus dados ficam no teu computador, sem a nuvem do JHT se não a quiseres; os textos que os agentes processam vão para o fornecedor do modelo (na 0.4.0 OpenAI, ou Anthropic para o Claude).",
       req: "Um computador com Linux: por agora a 0.4.0 instala-se do zero só aí, e o instalador prepara o Podman, o ambiente de contentores. Um Job Hunter Team que já esteja no Mac ou no Windows fica como está.",
     },
     hu: {
       title: "A saját géped",
-      body: "A legközvetlenebb módja a kipróbálásnak. Egy kattintással indítod és állítod le a csapatot az asztali appból, és az adataid a számítógépeden maradnak, a JHT felhője nélkül, ha nem akarod; az ügynökök által feldolgozott szövegek a modell szolgáltatójához kerülnek (GLM esetén a Z.ai-hoz, Kimi esetén a Moonshothoz, OpenAI esetén az OpenAI-hoz, Claude esetén az Anthropichoz).",
+      body: "A legközvetlenebb módja a kipróbálásnak. A terminálból indítod és állítod le a csapatot, és az adataid a számítógépeden maradnak, a JHT felhője nélkül, ha nem akarod; az ügynökök által feldolgozott szövegek a modell szolgáltatójához kerülnek (a 0.4.0-ban az OpenAI-hoz vagy, Claude esetén, az Anthropichoz).",
       req: "Linuxos számítógép: a 0.4.0 egyelőre csak oda telepíthető újonnan, és a telepítő beállítja a Podmant, a konténer-futtatókörnyezetet. A Macen vagy Windowson már meglévő Job Hunter Team úgy marad, ahogy van.",
     },
   },
@@ -131,37 +131,37 @@ const MODES: Mode[] = [
     },
     it: {
       title: "Su una VPS",
-      body: "Un piccolo server in cloud, sempre acceso, da circa €6–10 al mese. Non devi comprare un computer nuovo, non rischi spegnimenti improvvisi, ed è il modo più economico per averlo attivo 24 ore su 24. Lo colleghi e lo controlli dall'app desktop.",
+      body: "Un piccolo server in cloud, sempre acceso, da circa €6–10 al mese. Non devi comprare un computer nuovo, non rischi spegnimenti improvvisi, ed è il modo più economico per averlo attivo 24 ore su 24. Ci entri via SSH e lo controlli dal terminale.",
       req: "Una VPS da 4 GB di RAM (es. ~€6–10/mese).",
     },
     en: {
       title: "On a VPS",
-      body: "A small cloud server, always on, for about €6–10 a month. No need to buy a new computer, no risk of sudden shutdowns, and it's the cheapest way to keep it running 24/7. You connect and control it from the desktop app.",
+      body: "A small cloud server, always on, for about €6–10 a month. No need to buy a new computer, no risk of sudden shutdowns, and it's the cheapest way to keep it running 24/7. You sign in over SSH and control it from the terminal.",
       req: "A 4 GB-RAM VPS (e.g. ~€6–10/month).",
     },
     es: {
       title: "En una VPS",
-      body: "Un pequeño servidor en la nube, siempre encendido, por unos €6–10 al mes. No tienes que comprar un ordenador nuevo, no arriesgas apagones repentinos, y es la forma más económica de tenerlo activo 24 horas al día. Lo conectas y lo controlas desde la app de escritorio.",
+      body: "Un pequeño servidor en la nube, siempre encendido, por unos €6–10 al mes. No tienes que comprar un ordenador nuevo, no arriesgas apagones repentinos, y es la forma más económica de tenerlo activo 24 horas al día. Entras por SSH y lo controlas desde el terminal.",
       req: "Una VPS de 4 GB de RAM (p. ej. ~€6–10/mes).",
     },
     fr: {
       title: "Sur un VPS",
-      body: "Un petit serveur cloud, toujours allumé, pour environ €6–10 par mois. Pas besoin d'acheter un nouvel ordinateur, aucun risque d'arrêts soudains, et c'est la façon la plus économique de le garder actif 24h/24. Vous le connectez et le contrôlez depuis l'app de bureau.",
+      body: "Un petit serveur cloud, toujours allumé, pour environ €6–10 par mois. Pas besoin d'acheter un nouvel ordinateur, aucun risque d'arrêts soudains, et c'est la façon la plus économique de le garder actif 24h/24. Vous vous y connectez en SSH et le contrôlez depuis le terminal.",
       req: "Un VPS de 4 Go de RAM (p. ex. ~€6–10/mois).",
     },
     de: {
       title: "Auf einem VPS",
-      body: "Ein kleiner Cloud-Server, stets eingeschaltet, für etwa €6–10 im Monat. Du musst keinen neuen Computer kaufen, riskierst keine plötzlichen Abschaltungen, und es ist der günstigste Weg, ihn rund um die Uhr laufen zu lassen. Du verbindest und steuerst ihn über die Desktop-App.",
+      body: "Ein kleiner Cloud-Server, stets eingeschaltet, für etwa €6–10 im Monat. Du musst keinen neuen Computer kaufen, riskierst keine plötzlichen Abschaltungen, und es ist der günstigste Weg, ihn rund um die Uhr laufen zu lassen. Du meldest dich per SSH an und steuerst ihn im Terminal.",
       req: "Ein VPS mit 4 GB RAM (z. B. ~€6–10/Monat).",
     },
     pt: {
       title: "Num VPS",
-      body: "Um pequeno servidor na nuvem, sempre ligado, por cerca de €6–10 por mês. Não precisas de comprar um computador novo, não arriscas encerramentos repentinos, e é a forma mais económica de o ter ativo 24 horas por dia. Ligas e controla-lo a partir da app de ambiente de trabalho.",
+      body: "Um pequeno servidor na nuvem, sempre ligado, por cerca de €6–10 por mês. Não precisas de comprar um computador novo, não arriscas encerramentos repentinos, e é a forma mais económica de o ter ativo 24 horas por dia. Entras por SSH e controla-lo a partir do terminal.",
       req: "Um VPS de 4 GB de RAM (p. ex. ~€6–10/mês).",
     },
     hu: {
       title: "Egy VPS-en",
-      body: "Egy kis felhőszerver, mindig bekapcsolva, havi körülbelül €6–10 áron. Nem kell új számítógépet venned, nem kockáztatsz váratlan leállásokat, és ez a legolcsóbb módja annak, hogy a nap 24 órájában működjön. Az asztali appból csatlakoztatod és vezérled.",
+      body: "Egy kis felhőszerver, mindig bekapcsolva, havi körülbelül €6–10 áron. Nem kell új számítógépet venned, nem kockáztatsz váratlan leállásokat, és ez a legolcsóbb módja annak, hogy a nap 24 órájában működjön. SSH-n keresztül lépsz be, és a terminálból vezérled.",
       req: "Egy 4 GB RAM-os VPS (pl. ~€6–10/hó).",
     },
   },
@@ -181,6 +181,9 @@ const PAGE = {
     ctrlTerminalLabel: "Terminale (CLI / TUI)",
     ctrlTerminalBody:
       "Le stesse funzioni dalla riga di comando. Puoi anche affidarle al tuo assistente AI personale, come Claude Code o OpenClaw.",
+    ctrlDesktopLabel: "App desktop (0.3)",
+    ctrlDesktopBody:
+      "Solo con la 0.3, non nella 0.4.0. Il telecomando con interfaccia grafica: prepara il runtime dei container, avvia e ferma il team, ne mostra lo stato in tempo reale e collega anche una VPS.",
     ctrlBrowserLabel: "Browser",
     ctrlBrowserBody:
       "Con il login apri la dashboard da qualsiasi browser, anche dal telefono, e segui la squadra ovunque ti trovi.",
@@ -202,6 +205,9 @@ const PAGE = {
     ctrlTerminalLabel: "Terminal (CLI / TUI)",
     ctrlTerminalBody:
       "The same features from the command line. You can also hand them to your personal AI assistant, like Claude Code or OpenClaw.",
+    ctrlDesktopLabel: "Desktop app (0.3)",
+    ctrlDesktopBody:
+      "Only with 0.3, not in 0.4.0. The graphical remote control: it sets up the container runtime, starts and stops the team, shows its status in real time, and connects to a VPS too.",
     ctrlBrowserLabel: "Browser",
     ctrlBrowserBody:
       "With login, open the dashboard from any browser, even your phone, and follow the team wherever you are.",
@@ -223,6 +229,9 @@ const PAGE = {
     ctrlTerminalLabel: "Terminal (CLI / TUI)",
     ctrlTerminalBody:
       "Las mismas funciones desde la línea de comandos. También puedes confiárselas a tu asistente de IA personal, como Claude Code u OpenClaw.",
+    ctrlDesktopLabel: "App de escritorio (0.3)",
+    ctrlDesktopBody:
+      "Solo con la 0.3, no en la 0.4.0. El mando a distancia con interfaz gráfica: prepara el entorno de contenedores, inicia y detiene el equipo, muestra su estado en tiempo real y también conecta una VPS.",
     ctrlBrowserLabel: "Navegador",
     ctrlBrowserBody:
       "Con el inicio de sesión abres la dashboard desde cualquier navegador, incluso desde el móvil, y sigues al equipo estés donde estés.",
@@ -244,6 +253,9 @@ const PAGE = {
     ctrlTerminalLabel: "Terminal (CLI / TUI)",
     ctrlTerminalBody:
       "Les mêmes fonctions depuis la ligne de commande. Vous pouvez aussi les confier à votre assistant d'IA personnel, comme Claude Code ou OpenClaw.",
+    ctrlDesktopLabel: "App de bureau (0.3)",
+    ctrlDesktopBody:
+      "Seulement avec la 0.3, pas dans la 0.4.0. La télécommande à interface graphique : elle prépare l'environnement de conteneurs, démarre et arrête l'équipe, affiche son état en temps réel et connecte aussi un VPS.",
     ctrlBrowserLabel: "Navigateur",
     ctrlBrowserBody:
       "Avec la connexion, ouvrez la dashboard depuis n'importe quel navigateur, même votre téléphone, et suivez l'équipe où que vous soyez.",
@@ -265,6 +277,9 @@ const PAGE = {
     ctrlTerminalLabel: "Terminal (CLI / TUI)",
     ctrlTerminalBody:
       "Dieselben Funktionen über die Kommandozeile. Du kannst sie auch deinem persönlichen KI-Assistenten überlassen, wie Claude Code oder OpenClaw.",
+    ctrlDesktopLabel: "Desktop-App (0.3)",
+    ctrlDesktopBody:
+      "Nur mit 0.3, nicht in 0.4.0. Die Fernbedienung mit grafischer Oberfläche: Sie richtet die Container-Laufzeit ein, startet und stoppt das Team, zeigt seinen Status in Echtzeit und verbindet auch einen VPS.",
     ctrlBrowserLabel: "Browser",
     ctrlBrowserBody:
       "Mit Anmeldung öffnest du die Dashboard von jedem Browser aus, sogar vom Handy, und verfolgst das Team, wo immer du bist.",
@@ -286,6 +301,9 @@ const PAGE = {
     ctrlTerminalLabel: "Terminál (CLI / TUI)",
     ctrlTerminalBody:
       "Ugyanazok a funkciók a parancssorból. Rá is bízhatod őket a személyes AI-asszisztensedre, mint a Claude Code vagy az OpenClaw.",
+    ctrlDesktopLabel: "Asztali app (0.3)",
+    ctrlDesktopBody:
+      "Csak a 0.3-mal, a 0.4.0-ban nincs. A grafikus felületű távirányító: előkészíti a konténer-futtatókörnyezetet, elindítja és leállítja a csapatot, valós időben mutatja az állapotát, és VPS-hez is csatlakozik.",
     ctrlBrowserLabel: "Böngésző",
     ctrlBrowserBody:
       "Bejelentkezéssel bármelyik böngészőből megnyitod a dashboardot, akár a telefonodról is, és bárhol követheted a csapatot.",
@@ -307,6 +325,9 @@ const PAGE = {
     ctrlTerminalLabel: "Terminal (CLI / TUI)",
     ctrlTerminalBody:
       "As mesmas funções a partir da linha de comandos. Também podes confiá-las ao teu assistente de IA pessoal, como o Claude Code ou o OpenClaw.",
+    ctrlDesktopLabel: "App de ambiente de trabalho (0.3)",
+    ctrlDesktopBody:
+      "Só com a 0.3, não na 0.4.0. O comando à distância com interface gráfica: prepara o ambiente de contentores, inicia e para a equipa, mostra o seu estado em tempo real e também liga um VPS.",
     ctrlBrowserLabel: "Navegador",
     ctrlBrowserBody:
       "Com o início de sessão abres a dashboard a partir de qualquer navegador, até do telemóvel, e acompanhas a equipa onde quer que estejas.",
@@ -324,6 +345,7 @@ function SetupContent() {
 
   const ctrlRows: { label: string; body: string }[] = [
     { label: p.ctrlTerminalLabel, body: p.ctrlTerminalBody },
+    { label: p.ctrlDesktopLabel, body: p.ctrlDesktopBody },
   ];
   if ("ctrlBrowserLabel" in p && "ctrlBrowserBody" in p) {
     ctrlRows.push({ label: p.ctrlBrowserLabel, body: p.ctrlBrowserBody });
