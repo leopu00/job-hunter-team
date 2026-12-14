@@ -58,8 +58,8 @@ UPLOAD_SUBDIR = "allegati"
 EXTS = {"markdown": ".md", "pdf": ".pdf"}
 MAX_BYTES = 10 * 1024 * 1024
 
-# Stesso elenco di VpsBackend.UPLOAD_EXTS e della route web di upload: quello
-# che il team sa leggere, non "qualunque file".
+# Quello che il team sa leggere, non "qualunque file". `odt` e `rtf` si caricano solo da qui (`jht artifact upload`):
+# gli elenchi dell'app desktop e del sito non li hanno.
 UPLOAD_EXTS = (
     "pdf", "doc", "docx", "odt", "rtf", "txt", "md", "png", "jpg", "jpeg",
     "csv", "xlsx", "xls", "json", "yaml", "yml",
