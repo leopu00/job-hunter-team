@@ -136,7 +136,7 @@ the ChatGPT subscription instead of a key: the wizard then opens the sign-in. Wi
 
 > 📖 Full command list — including the host wrapper (`up`/`down`/`upgrade`/`logs`/`shell`/…) vs the Node CLI split, all subcommands and flags: see [`CLI-REFERENCE.md`](CLI-REFERENCE.md).
 
-The container runs `restart: unless-stopped`, so it survives host reboots. To stop everything: `jht down`. To upgrade: `jht upgrade`.
+**After the computer restarts, run `jht up`**: JHT does not start again by itself, and the team comes back with the container. To stop everything: `jht down`. To upgrade: `jht upgrade`.
 
 You'll end up with two folders:
 
