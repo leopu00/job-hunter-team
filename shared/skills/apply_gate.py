@@ -547,6 +547,16 @@ def position_verdict(
     # broker's register (`shared/broker/notary.py`), which records it from the person's own
     # channels. Read only here; `claim_verdict` spends it right before the send.
     proven, why, held = _notary().check(pid)
+    if why == WEB_YES_CLOSED or held.get("origin") == WEB_ORIGIN or (why == "not_authorised" and by == WEB_ORIGIN):
+        # A yes of the website is not recorded by the broker any more: here it is known by who asked. A broker still running the
+        # version of before may hold one and say yes: its origin says what it is.
+        return Verdict(
+            False,
+            WEB_YES_CLOSED,
+            "the yes was given on the website, and in this version a yes given there sends nothing: the person gives it on "
+            "Telegram or in the terminal",
+            {"position_id": pid},
+        )
     if why in WEBSITE_YES_WAITS:
         return Verdict(
             False,
@@ -601,8 +611,12 @@ def claim_verdict(position_id: int, *, url: str | None = None, address: str | No
             {"position_id": pid},
         )
     claimed, why, held = notary.claim(pid, destination)
+    if claimed and held.get("origin") == WEB_ORIGIN:  # a broker of before, see `position_verdict`
+        claimed, why = False, WEB_YES_CLOSED
     if not claimed:
         reason = "destination_not_authorised" if why == "destination_mismatch" else "authorisation_unproven"
+        if why in WEBSITE_YES_WAITS:
+            reason = why
         return Verdict(
             False,
             reason,
@@ -1032,7 +1046,8 @@ CAP_CHANNELS = ("email", "browser")
 
 
 # The broker holds a yes of the website that does not count now (shared/broker/webauth.py: web_yes_waits_for).
-WEBSITE_YES_WAITS = ("web_sync_paused", "web_sync_waiting")
+WEB_YES_CLOSED = "web_yes_closed"
+WEBSITE_YES_WAITS = ("web_sync_paused", "web_sync_waiting", WEB_YES_CLOSED)
 # A send may have started for this position and nobody knows how it ended: no channel sends it again.
 EARLIER_SEND = "earlier_send_unknown"
 _EARLIER_SEND_DETAIL = (
@@ -1648,7 +1663,7 @@ def _tell_the_person(queue: dict[str, Any]) -> None:
     except ImportError:  # pragma: no cover - package import
         from shared.skills import closer_notices
     for tell in (closer_notices.notify_daily_cap, closer_notices.notify_earlier_sends, closer_notices.notify_withdrawn_yeses,
-                 closer_notices.notify_paused_website_yes):
+                 closer_notices.notify_website_yes):
         try:
             tell(queue=queue)
         except Exception as err:  # noqa: BLE001

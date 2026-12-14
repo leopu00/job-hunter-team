@@ -490,24 +490,37 @@ def notify_earlier_sends(notifier: Callable[..., Any] | None = None, *, queue: M
     return told
 
 
-def notify_paused_website_yes(notifier: Callable[..., Any] | None = None, *, queue: Mapping[str, Any]) -> int:
-    """Applications authorised on the website while the sync is paused: why they are still, and where to give the yes again.
-    One message for all the new ones, once per yes."""
+def _told_on_arrival(position_id: int, instant: Any) -> bool:
+    """Did the pull of the website already tell the person about this yes (web_action_notice.py), with the same words?"""
+    at = _gate()._parse_instant(instant)
+    if at is None:
+        return False
+    source = f"web-action:apply_authorized_from_web:apply:{position_id}:{(at - datetime(1970, 1, 1, tzinfo=timezone.utc)) // timedelta(milliseconds=1)}"
+    try:
+        with contextlib.closing(sqlite3.connect(f"{_db_path().resolve().as_uri()}?mode=ro", uri=True, timeout=5)) as conn:
+            return conn.execute("SELECT 1 FROM pending_user_messages WHERE source_id = ? LIMIT 1", (source,)).fetchone() is not None
+    except sqlite3.Error:
+        return False
+
+
+def notify_website_yes(notifier: Callable[..., Any] | None = None, *, queue: Mapping[str, Any]) -> int:
+    """Applications authorised on the website, where a yes sends nothing in this version: why they are still, and where to give
+    it. One message for all the new ones, once per yes; one given before an update is told here."""
     fresh = []
     sent = set(_read_state(_state_path())["sent"])
     for item in queue.get("held", []):
-        if item.get("reason") == "web_sync_paused":
+        if item.get("reason") == _gate().WEB_YES_CLOSED:
             pid = int(item["position_id"])
             facts = _position(pid)
-            key = f"web_paused:{pid}:{facts['apply_requested_at']}"
-            if key not in sent:
+            key = f"web_yes:{pid}:{facts['apply_requested_at']}"
+            if key not in sent and not _told_on_arrival(pid, facts["apply_requested_at"]):
                 fresh.append((key, pid, _position_label(pid, facts)))
     if not fresh:
         return 0
     shown = ", ".join(label for _, _, label in fresh[:MAX_LINES]) + (" …" if len(fresh) > MAX_LINES else "")
     keys = [key for key, _, _ in fresh]
     (notifier or _default_notifier)(
-        message=text("closer.web_paused.message", positions=shown),
+        message=text("closer.web_yes.message", positions=shown),
         source_id="closer-" + hashlib.sha256("\n".join(keys).encode("utf-8")).hexdigest()[:24],
         payload={"position_ids": [pid for _, pid, _ in fresh]},
     )

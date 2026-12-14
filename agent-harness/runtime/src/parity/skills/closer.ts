@@ -126,7 +126,7 @@ export function createBrokerNotary(command = "jht-broker"): NotaryCall {
 }
 
 /** `apply_notary.check`: (proven, reason, what the broker holds). Read only. */
-function notaryCheck(notary: NotaryCall, pid: number): { proven: boolean; why: string; destination: unknown } {
+function notaryCheck(notary: NotaryCall, pid: number): { proven: boolean; why: string; destination: unknown; origin?: unknown } {
   let answer: unknown;
   try {
     answer = notary("apply.check", { position_id: pid });
@@ -139,7 +139,7 @@ function notaryCheck(notary: NotaryCall, pid: number): { proven: boolean; why: s
     return { proven: false, why: typeof reason === "string" && NOTARY_CODE.test(reason) ? reason : "broker_bad_answer", destination: null };
   }
   if (dict["proven"] !== true) return { proven: false, why: "not_authorised", destination: null };
-  return { proven: true, why: "proven", destination: typeof dict["destination"] === "string" ? dict["destination"] : null };
+  return { proven: true, why: "proven", destination: typeof dict["destination"] === "string" ? dict["destination"] : null, origin: dict["origin"] };
 }
 
 const RULE_COPY = fileURLToPath(new URL("./apply-request-rule.json", import.meta.url));
@@ -609,6 +609,14 @@ function positionVerdict(db: Database, rule: Rule, rulePath: string, pid: number
     );
   }
   const held = notaryCheck(notary, pid);
+  if (held.why === "web_yes_closed" || held.origin === "user_web" || (held.why === "not_authorised" && by === "user_web")) {
+    return verdict(
+      false,
+      "web_yes_closed",
+      "the yes was given on the website, and in this version a yes given there sends nothing: the person gives it on Telegram or in the terminal",
+      { position_id: pid },
+    );
+  }
   if (held.why === "web_sync_paused" || held.why === "web_sync_waiting") {
     return verdict(
       false,
