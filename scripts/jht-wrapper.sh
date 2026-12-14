@@ -790,8 +790,9 @@ This help starts nothing and downloads nothing.' ;;
     status.title) printf '%s' 'Status' ;;
     team.stopped) printf '%s' 'Job Hunter Team is stopped: '\''jht up'\'' starts it again.' ;;
     tools.arriving) printf '%s' 'The Scouts'\'' tools are on their way: the full image is downloading in the background (about 3 GB). The search for positions starts by itself once they are here; there is nothing to do.' ;;
-    tools.chat_reconnecting) printf '%s' 'The team is moving onto the Scouts'\'' full tools, so the chat stops for a moment: it comes back by itself once the team is running again (a couple of minutes).' ;;
+    tools.chat_reconnecting) printf '%s' 'The team is moving onto the Scouts'\'' full tools, so the chat stops for a moment: it comes back by itself once the team is running again. It usually takes a couple of minutes, on a slow disk ten or more: leave it open.' ;;
     tools.chat_resumed) printf '%s' 'The team has moved onto the full tools: let'\''s pick up again.' ;;
+    tools.chat_still_switching) printf '%s' 'The team is still moving onto the full tools: on a slow disk it takes ten minutes or more. Leave the chat open, it comes back by itself.' ;;
     tools.chat_switched) printf '%s' 'The team is moving onto the Scouts'\'' full tools, so this chat has closed. Open it again in a couple of minutes with jht team chat.' ;;
     tools.chat_update_closed) printf '%s' 'JHT is updating, so this chat has closed. Open it again in a couple of minutes with jht team chat.' ;;
     tools.chat_update_resumed) printf '%s' 'JHT is up to date: let'\''s pick up again.' ;;
@@ -802,7 +803,7 @@ This help starts nothing and downloads nothing.' ;;
     tools.not_started) printf '%s' 'The download of the Scouts'\'' tools has not started, so the team cannot search for positions yet. Run jht tools pull to start it (jht up starts it too).' ;;
     tools.ready) printf '%s' 'The Scouts'\'' tools are here: the team searches with the full image.' ;;
     tools.switch_failed) printf '%s' 'The Scouts'\'' tools are here, but the team could not be restarted on them: run jht down, then jht up.' ;;
-    tools.switch_wait) printf '%s' 'The team is moving onto the Scouts'\'' full tools: waiting for it to start again (a couple of minutes at most).' ;;
+    tools.switch_wait) printf '%s' 'The team is moving onto the Scouts'\'' full tools: waiting for it to start again (usually a couple of minutes, more on a slow disk).' ;;
     tools.waiting) printf '%s' 'The Scouts'\'' tools are here: the team moves onto them by itself once the onboarding is closed.' ;;
     uninstall.bad_home) printf '%s' 'HOME is not valid: removal refused.' ;;
     uninstall.colima_busy) printf '%s' 'Colima is still running: the JHT installer started it, but other containers are running in it, so it is left on. To stop it: colima stop.' ;;
@@ -1274,8 +1275,9 @@ Questo aiuto non avvia niente e non scarica niente.' ;;
     status.title) printf '%s' 'Stato' ;;
     team.stopped) printf '%s' 'Job Hunter Team e'\'' fermato: jht up per riaccenderlo.' ;;
     tools.arriving) printf '%s' 'Gli strumenti degli Scout stanno arrivando: l'\''immagine piena si scarica in background (circa 3 GB). La ricerca delle posizioni parte da sola quando sono arrivati; non devi fare niente.' ;;
-    tools.chat_reconnecting) printf '%s' 'La squadra passa agli strumenti completi degli Scout, quindi la chat si ferma un momento: riprende da sola appena la squadra e'\'' ripartita (un paio di minuti).' ;;
+    tools.chat_reconnecting) printf '%s' 'La squadra passa agli strumenti completi degli Scout, quindi la chat si ferma un momento: riprende da sola appena la squadra è ripartita. Di solito ci vogliono un paio di minuti, su un disco lento dieci o più: lasciala aperta.' ;;
     tools.chat_resumed) printf '%s' 'La squadra e'\'' passata agli strumenti completi: riprendiamo.' ;;
+    tools.chat_still_switching) printf '%s' 'La squadra sta ancora passando agli strumenti completi: su un disco lento ci vogliono dieci minuti o più. Lascia aperta la chat, riprende da sola.' ;;
     tools.chat_switched) printf '%s' 'La squadra passa agli strumenti completi degli Scout, quindi questa chat si e'\'' chiusa. Riaprila fra un paio di minuti con jht team chat.' ;;
     tools.chat_update_closed) printf '%s' 'JHT si sta aggiornando, quindi questa chat si è chiusa. Riaprila fra un paio di minuti con jht team chat.' ;;
     tools.chat_update_resumed) printf '%s' 'JHT è aggiornato: riprendiamo.' ;;
@@ -1286,7 +1288,7 @@ Questo aiuto non avvia niente e non scarica niente.' ;;
     tools.not_started) printf '%s' 'Il download degli strumenti degli Scout non è partito, quindi la squadra non può ancora cercare posizioni. Lancia jht tools pull per avviarlo (lo avvia anche jht up).' ;;
     tools.ready) printf '%s' 'Gli strumenti degli Scout sono arrivati: la squadra cerca con l'\''immagine piena.' ;;
     tools.switch_failed) printf '%s' 'Gli strumenti degli Scout sono arrivati, ma la squadra non si e'\'' potuta riavviare con loro: esegui jht down, poi jht up.' ;;
-    tools.switch_wait) printf '%s' 'La squadra sta passando agli strumenti completi degli Scout: aspetto che riparta (al massimo un paio di minuti).' ;;
+    tools.switch_wait) printf '%s' 'La squadra sta passando agli strumenti completi degli Scout: aspetto che riparta (di solito un paio di minuti, di più su un disco lento).' ;;
     tools.waiting) printf '%s' 'Gli strumenti degli Scout sono arrivati: la squadra ci passa da sola quando l'\''onboarding e'\'' chiuso.' ;;
     uninstall.bad_home) printf '%s' 'HOME non valida: rimozione negata.' ;;
     uninstall.colima_busy) printf '%s' 'Colima resta accesa: l'\''ha accesa l'\''installer di JHT, ma dentro girano altri container, quindi la lascio. Per fermarla: colima stop.' ;;
@@ -1759,8 +1761,9 @@ Ez a súgó semmit nem indít el és semmit nem tölt le.' ;;
     status.title) printf '%s' 'Állapot' ;;
     team.stopped) printf '%s' 'A Job Hunter Team le van állítva: a '\''jht up'\'' újraindítja.' ;;
     tools.arriving) printf '%s' 'A felderítők (Scout) eszközei úton vannak: a teljes kép a háttérben töltődik le (kb. 3 GB). Az állások keresése magától elindul, amint megérkeztek; nincs teendőd.' ;;
-    tools.chat_reconnecting) printf '%s' 'A csapat átáll a felderítők (Scout) teljes eszközeire, ezért a csevegés egy pillanatra megáll: magától folytatódik, amint a csapat újra fut (pár perc).' ;;
+    tools.chat_reconnecting) printf '%s' 'A csapat átáll a felderítők (Scout) teljes eszközeire, ezért a csevegés egy pillanatra megáll: magától folytatódik, amint a csapat újra fut. Ez általában pár perc, lassú lemezen tíz vagy több: hagyd nyitva.' ;;
     tools.chat_resumed) printf '%s' 'A csapat átállt a teljes eszközökre: folytassuk.' ;;
+    tools.chat_still_switching) printf '%s' 'A csapat még mindig áll át a teljes eszközökre: lassú lemezen ez tíz percig vagy tovább tart. Hagyd nyitva a csevegést, magától folytatódik.' ;;
     tools.chat_switched) printf '%s' 'A csapat átáll a felderítők (Scout) teljes eszközeire, ezért ez a csevegés bezárult. Pár perc múlva nyisd meg újra a jht team chat paranccsal.' ;;
     tools.chat_update_closed) printf '%s' 'A JHT frissül, ezért ez a csevegés bezárult. Pár perc múlva nyisd meg újra a jht team chat paranccsal.' ;;
     tools.chat_update_resumed) printf '%s' 'A JHT frissült: folytassuk.' ;;
@@ -1771,7 +1774,7 @@ Ez a súgó semmit nem indít el és semmit nem tölt le.' ;;
     tools.not_started) printf '%s' 'A Scoutok eszközeinek letöltése nem indult el, ezért a csapat még nem tud állásokat keresni. Indítsd el a jht tools pull paranccsal (a jht up is elindítja).' ;;
     tools.ready) printf '%s' 'A felderítők (Scout) eszközei megérkeztek: a csapat a teljes képpel keres.' ;;
     tools.switch_failed) printf '%s' 'A felderítők (Scout) eszközei megérkeztek, de a csapatot nem sikerült velük újraindítani: futtasd a jht down, majd a jht up parancsot.' ;;
-    tools.switch_wait) printf '%s' 'A csapat átáll a felderítők (Scout) teljes eszközeire: megvárom, amíg újraindul (legfeljebb pár perc).' ;;
+    tools.switch_wait) printf '%s' 'A csapat átáll a felderítők (Scout) teljes eszközeire: megvárom, amíg újraindul (általában pár perc, lassú lemezen több).' ;;
     tools.waiting) printf '%s' 'A felderítők (Scout) eszközei megérkeztek: a csapat magától átvált rájuk, amint a bevezetés lezárult.' ;;
     uninstall.bad_home) printf '%s' 'A HOME érvénytelen: az eltávolítás megtagadva.' ;;
     uninstall.colima_busy) printf '%s' 'A Colima még fut: a JHT telepítője indította el, de más konténerek is futnak benne, ezért bekapcsolva hagyom. Leállítás: colima stop.' ;;
@@ -2247,8 +2250,9 @@ Esta ayuda no arranca nada ni descarga nada.' ;;
     status.title) printf '%s' 'Estado' ;;
     team.stopped) printf '%s' 'Job Hunter Team está detenido: '\''jht up'\'' lo vuelve a arrancar.' ;;
     tools.arriving) printf '%s' 'Las herramientas de los Scout están en camino: la imagen completa se descarga en segundo plano (unos 3 GB). La búsqueda de puestos empieza sola cuando lleguen; no tienes que hacer nada.' ;;
-    tools.chat_reconnecting) printf '%s' 'El equipo pasa a las herramientas completas de los Scout, así que el chat se detiene un momento: vuelve solo en cuanto el equipo esté en marcha de nuevo (un par de minutos).' ;;
+    tools.chat_reconnecting) printf '%s' 'El equipo pasa a las herramientas completas de los Scout, así que el chat se detiene un momento: vuelve solo en cuanto el equipo esté en marcha de nuevo. Suele tardar un par de minutos, en un disco lento diez o más: déjalo abierto.' ;;
     tools.chat_resumed) printf '%s' 'El equipo ya usa las herramientas completas: sigamos.' ;;
+    tools.chat_still_switching) printf '%s' 'El equipo sigue pasando a las herramientas completas: en un disco lento tarda diez minutos o más. Deja el chat abierto, vuelve solo.' ;;
     tools.chat_switched) printf '%s' 'El equipo pasa a las herramientas completas de los Scout, así que este chat se ha cerrado. Vuelve a abrirlo en un par de minutos con jht team chat.' ;;
     tools.chat_update_closed) printf '%s' 'JHT se está actualizando, así que este chat se ha cerrado. Vuelve a abrirlo en un par de minutos con jht team chat.' ;;
     tools.chat_update_resumed) printf '%s' 'JHT ya está actualizado: sigamos.' ;;
@@ -2259,7 +2263,7 @@ Esta ayuda no arranca nada ni descarga nada.' ;;
     tools.not_started) printf '%s' 'La descarga de las herramientas de los Scouts no ha empezado, así que el equipo aún no puede buscar puestos. Lanza jht tools pull para iniciarla (jht up también la inicia).' ;;
     tools.ready) printf '%s' 'Las herramientas de los Scout ya están aquí: el equipo busca con la imagen completa.' ;;
     tools.switch_failed) printf '%s' 'Las herramientas de los Scout ya están aquí, pero el equipo no se ha podido reiniciar con ellas: ejecuta jht down y luego jht up.' ;;
-    tools.switch_wait) printf '%s' 'El equipo está pasando a las herramientas completas de los Scout: espero a que vuelva a arrancar (un par de minutos como mucho).' ;;
+    tools.switch_wait) printf '%s' 'El equipo está pasando a las herramientas completas de los Scout: espero a que vuelva a arrancar (suele tardar un par de minutos, más en un disco lento).' ;;
     tools.waiting) printf '%s' 'Las herramientas de los Scout ya están aquí: el equipo pasa a ellas solo cuando el onboarding esté cerrado.' ;;
     uninstall.bad_home) printf '%s' 'HOME no es válida: eliminación rechazada.' ;;
     uninstall.colima_busy) printf '%s' 'Colima sigue en marcha: la arrancó el instalador de JHT, pero dentro hay otros contenedores en marcha, así que la dejo encendida. Para detenerla: colima stop.' ;;
@@ -2731,8 +2735,9 @@ Diese Hilfe startet nichts und lädt nichts herunter.' ;;
     status.title) printf '%s' 'Status' ;;
     team.stopped) printf '%s' 'Job Hunter Team ist gestoppt: '\''jht up'\'' startet es wieder.' ;;
     tools.arriving) printf '%s' 'Die Werkzeuge der Scouts sind unterwegs: Das vollständige Image wird im Hintergrund heruntergeladen (etwa 3 GB). Die Stellensuche startet von selbst, sobald sie da sind; du musst nichts tun.' ;;
-    tools.chat_reconnecting) printf '%s' 'Das Team wechselt auf die vollständigen Werkzeuge der Scouts, deshalb hält der Chat kurz an: Er kommt von selbst zurück, sobald das Team wieder läuft (ein paar Minuten).' ;;
+    tools.chat_reconnecting) printf '%s' 'Das Team wechselt auf die vollständigen Werkzeuge der Scouts, deshalb hält der Chat kurz an: Er kommt von selbst zurück, sobald das Team wieder läuft. Meist dauert es ein paar Minuten, auf einer langsamen Festplatte zehn oder mehr: Lass ihn offen.' ;;
     tools.chat_resumed) printf '%s' 'Das Team nutzt jetzt die vollständigen Werkzeuge: Machen wir weiter.' ;;
+    tools.chat_still_switching) printf '%s' 'Das Team wechselt noch auf die vollständigen Werkzeuge: Auf einer langsamen Festplatte dauert es zehn Minuten oder länger. Lass den Chat offen, er kommt von selbst zurück.' ;;
     tools.chat_switched) printf '%s' 'Das Team wechselt auf die vollständigen Werkzeuge der Scouts, deshalb wurde dieser Chat geschlossen. Öffne ihn in ein paar Minuten wieder mit jht team chat.' ;;
     tools.chat_update_closed) printf '%s' 'JHT wird gerade aktualisiert, deshalb wurde dieser Chat geschlossen. Öffne ihn in ein paar Minuten wieder mit jht team chat.' ;;
     tools.chat_update_resumed) printf '%s' 'JHT ist aktualisiert: Machen wir weiter.' ;;
@@ -2743,7 +2748,7 @@ Diese Hilfe startet nichts und lädt nichts herunter.' ;;
     tools.not_started) printf '%s' 'Der Download der Scout-Werkzeuge hat nicht begonnen, das Team kann also noch nicht nach Stellen suchen. Starte ihn mit jht tools pull (auch jht up startet ihn).' ;;
     tools.ready) printf '%s' 'Die Werkzeuge der Scouts sind da: Das Team sucht mit dem vollständigen Image.' ;;
     tools.switch_failed) printf '%s' 'Die Werkzeuge der Scouts sind da, aber das Team konnte damit nicht neu gestartet werden: Führe jht down und dann jht up aus.' ;;
-    tools.switch_wait) printf '%s' 'Das Team wechselt gerade auf die vollständigen Werkzeuge der Scouts: Ich warte, bis es wieder läuft (höchstens ein paar Minuten).' ;;
+    tools.switch_wait) printf '%s' 'Das Team wechselt gerade auf die vollständigen Werkzeuge der Scouts: Ich warte, bis es wieder läuft (meist ein paar Minuten, auf einer langsamen Festplatte länger).' ;;
     tools.waiting) printf '%s' 'Die Werkzeuge der Scouts sind da: Das Team wechselt von selbst darauf, sobald das Onboarding abgeschlossen ist.' ;;
     uninstall.bad_home) printf '%s' 'HOME ist ungültig: Entfernen verweigert.' ;;
     uninstall.colima_busy) printf '%s' 'Colima läuft noch: Der JHT-Installer hat es gestartet, aber darin laufen andere Container, also bleibt es an. Zum Stoppen: colima stop.' ;;
@@ -3215,8 +3220,9 @@ Cette aide ne démarre rien et ne télécharge rien.' ;;
     status.title) printf '%s' 'État' ;;
     team.stopped) printf '%s' 'Job Hunter Team est arrêté : '\''jht up'\'' le redémarre.' ;;
     tools.arriving) printf '%s' 'Les outils des Scout arrivent : l'\''image complète se télécharge en arrière-plan (environ 3 Go). La recherche d'\''offres démarre toute seule dès qu'\''ils sont là ; tu n'\''as rien à faire.' ;;
-    tools.chat_reconnecting) printf '%s' 'L'\''équipe passe aux outils complets des Scout, donc le chat s'\''arrête un instant : il revient tout seul dès que l'\''équipe tourne à nouveau (quelques minutes).' ;;
+    tools.chat_reconnecting) printf '%s' 'L'\''équipe passe aux outils complets des Scout, donc le chat s'\''arrête un instant : il revient tout seul dès que l'\''équipe tourne à nouveau. Cela prend en général quelques minutes, dix ou plus sur un disque lent : laisse-le ouvert.' ;;
     tools.chat_resumed) printf '%s' 'L'\''équipe est passée aux outils complets : reprenons.' ;;
+    tools.chat_still_switching) printf '%s' 'L'\''équipe passe encore aux outils complets : sur un disque lent, cela prend dix minutes ou plus. Laisse le chat ouvert, il revient tout seul.' ;;
     tools.chat_switched) printf '%s' 'L'\''équipe passe aux outils complets des Scout, donc ce chat s'\''est fermé. Rouvre-le dans quelques minutes avec jht team chat.' ;;
     tools.chat_update_closed) printf '%s' 'JHT se met à jour, donc ce chat s'\''est fermé. Rouvre-le dans quelques minutes avec jht team chat.' ;;
     tools.chat_update_resumed) printf '%s' 'JHT est à jour : reprenons.' ;;
@@ -3227,7 +3233,7 @@ Cette aide ne démarre rien et ne télécharge rien.' ;;
     tools.not_started) printf '%s' 'Le téléchargement des outils des Scouts n'\''a pas commencé, l'\''équipe ne peut donc pas encore chercher d'\''offres. Lance jht tools pull pour le démarrer (jht up le démarre aussi).' ;;
     tools.ready) printf '%s' 'Les outils des Scout sont là : l'\''équipe cherche avec l'\''image complète.' ;;
     tools.switch_failed) printf '%s' 'Les outils des Scout sont là, mais l'\''équipe n'\''a pas pu redémarrer avec eux : lance jht down, puis jht up.' ;;
-    tools.switch_wait) printf '%s' 'L'\''équipe passe aux outils complets des Scout : j'\''attends qu'\''elle redémarre (quelques minutes au plus).' ;;
+    tools.switch_wait) printf '%s' 'L'\''équipe passe aux outils complets des Scout : j'\''attends qu'\''elle redémarre (en général quelques minutes, plus sur un disque lent).' ;;
     tools.waiting) printf '%s' 'Les outils des Scout sont là : l'\''équipe passe dessus toute seule dès que l'\''onboarding est terminé.' ;;
     uninstall.bad_home) printf '%s' 'HOME n'\''est pas valide : suppression refusée.' ;;
     uninstall.colima_busy) printf '%s' 'Colima tourne encore : l'\''installeur JHT l'\''a démarré, mais d'\''autres conteneurs y tournent, donc il reste allumé. Pour l'\''arrêter : colima stop.' ;;
@@ -3699,8 +3705,9 @@ Esta ajuda não inicia nada nem descarrega nada.' ;;
     status.title) printf '%s' 'Estado' ;;
     team.stopped) printf '%s' 'O Job Hunter Team está parado: '\''jht up'\'' volta a ligá-lo.' ;;
     tools.arriving) printf '%s' 'As ferramentas dos Scout estão a caminho: a imagem completa está a ser descarregada em segundo plano (cerca de 3 GB). A procura de vagas começa sozinha quando chegarem; não tens de fazer nada.' ;;
-    tools.chat_reconnecting) printf '%s' 'A equipa passa para as ferramentas completas dos Scout, por isso o chat para por um momento: volta sozinho assim que a equipa estiver a funcionar outra vez (alguns minutos).' ;;
+    tools.chat_reconnecting) printf '%s' 'A equipa passa para as ferramentas completas dos Scout, por isso o chat para por um momento: volta sozinho assim que a equipa estiver a funcionar outra vez. Costuma demorar alguns minutos, num disco lento dez ou mais: deixa-o aberto.' ;;
     tools.chat_resumed) printf '%s' 'A equipa passou para as ferramentas completas: vamos continuar.' ;;
+    tools.chat_still_switching) printf '%s' 'A equipa ainda está a passar para as ferramentas completas: num disco lento demora dez minutos ou mais. Deixa o chat aberto, ele volta sozinho.' ;;
     tools.chat_switched) printf '%s' 'A equipa passa para as ferramentas completas dos Scout, por isso este chat fechou-se. Volta a abri-lo dentro de alguns minutos com jht team chat.' ;;
     tools.chat_update_closed) printf '%s' 'O JHT está a atualizar-se, por isso este chat fechou-se. Volta a abri-lo dentro de alguns minutos com jht team chat.' ;;
     tools.chat_update_resumed) printf '%s' 'O JHT está atualizado: vamos continuar.' ;;
@@ -3711,7 +3718,7 @@ Esta ajuda não inicia nada nem descarrega nada.' ;;
     tools.not_started) printf '%s' 'A descarga das ferramentas dos Scouts não começou, por isso a equipa ainda não pode procurar posições. Corre jht tools pull para a iniciar (jht up também a inicia).' ;;
     tools.ready) printf '%s' 'As ferramentas dos Scout já chegaram: a equipa procura com a imagem completa.' ;;
     tools.switch_failed) printf '%s' 'As ferramentas dos Scout já chegaram, mas não foi possível reiniciar a equipa com elas: corre jht down e depois jht up.' ;;
-    tools.switch_wait) printf '%s' 'A equipa está a passar para as ferramentas completas dos Scout: espero que volte a arrancar (no máximo alguns minutos).' ;;
+    tools.switch_wait) printf '%s' 'A equipa está a passar para as ferramentas completas dos Scout: espero que volte a arrancar (costuma demorar alguns minutos, mais num disco lento).' ;;
     tools.waiting) printf '%s' 'As ferramentas dos Scout já chegaram: a equipa passa para elas sozinha quando o onboarding estiver concluído.' ;;
     uninstall.bad_home) printf '%s' 'HOME não é válida: remoção recusada.' ;;
     uninstall.colima_busy) printf '%s' 'O Colima continua a correr: foi o instalador do JHT que o ligou, mas há outros contentores a correr nele, por isso fica ligado. Para o parar: colima stop.' ;;
@@ -4054,12 +4061,22 @@ team_chat_ended_by_switch() {
 # A command that starts the team (ensure_up) while the switch of the tools is between its down and its up: it waits for the switch
 # to end instead of starting a second `compose up` next to the job's (two creates at once lose the keep-id map on Podman <= 6.0.2,
 # and an up before the tier goes starts the core image again). A tetto: JHT_TOOLS_SWITCH_WAIT_MAX seconds, 300 by default.
+# With `chat` it is the open chat that waits: it promised to come back by itself, so it waits as long as the switch goes on (1800
+# seconds by default; on a slow disk the full image alone took thirteen minutes) and says every three minutes that it still does.
 wait_for_tools_switch() {
-  local left="${JHT_TOOLS_SWITCH_WAIT_MAX:-300}"
-  case "$left" in ''|*[!0-9]*) left=300 ;; esac
+  local max=300 left waited=0
+  [ "${1:-}" != chat ] || max=1800
+  left="${JHT_TOOLS_SWITCH_WAIT_MAX:-$max}"
+  case "$left" in ''|*[!0-9]*) left="$max" ;; esac
   team_chat_ended_by_switch || return 0
-  [ "${1:-}" = quiet ] || info "$(jht_say tools.switch_wait)"
-  while team_chat_ended_by_switch && [ "$left" -gt 0 ]; do sleep 2; left=$((left - 2)); done
+  [ -n "${1:-}" ] || info "$(jht_say tools.switch_wait)"
+  while team_chat_ended_by_switch && [ "$left" -gt 0 ]; do
+    sleep 2
+    left=$((left - 2))
+    waited=$((waited + 2))
+    if [ "${1:-}" = chat ] && [ $((waited % 180)) -eq 0 ]; then info "$(jht_say tools.chat_still_switching)"; fi
+  done
+  [ -z "${RUNTIME_IMAGE_SELECTED:-}" ] || runtime_image_select   # the image of after the switch
 }
 
 # The agent a `jht team chat <agent>` talks to is there again (its tmux session in the container): after the switch the container
@@ -4096,7 +4113,8 @@ team_chat_through_switch() {
   # on a line of its own: the REPL ended in the middle of the person's line (JHT-T346); the line itself the chat kept, and gives back
   [ -t 2 ] && printf '\n' >&2
   info "$(jht_say tools.chat_reconnecting)"
-  wait_for_tools_switch quiet
+  wait_for_tools_switch chat
+  [ -z "${RUNTIME_IMAGE_SELECTED:-}" ] || runtime_image_select   # the fresh wrapper inherits JHT_IMAGE
   export JHT_TEAM_CHAT_RESUME=$((round + 1)) JHT_TEAM_CHAT_RESUME_AFTER=switch
   exec bash "$WRAPPER_PATH" "$@"
 }
@@ -4133,6 +4151,7 @@ team_chat_through_update() {
     info "$(jht_say tools.chat_update_closed)"
     return 0
   fi
+  [ -z "${RUNTIME_IMAGE_SELECTED:-}" ] || runtime_image_select   # as after the switch
   export JHT_TEAM_CHAT_RESUME=$((round + 1)) JHT_TEAM_CHAT_RESUME_AFTER=update
   exec bash "$WRAPPER_PATH" "$@"
 }
@@ -4418,11 +4437,21 @@ require_trusted_runtime() {
     fi
     return 1
   }
-  # Il pin del canale di test vince su un JHT_IMAGE dell'ambiente: il canale
-  # e' deciso all'installazione, non da chi lancia il comando.
+  runtime_image_select
+}
+
+# Il pin del canale di test vince su un JHT_IMAGE dell'ambiente: il canale
+# e' deciso all'installazione, non da chi lancia il comando.
+# The image of NOW: one this wrapper had selected before goes first. The switch of the tools takes the core tier away, and with the
+# core image still exported the full container was never the expected one (JHT-T346). An image the person set stays.
+RUNTIME_IMAGE_SELECTED=""
+runtime_image_select() {
+  [ -z "${RUNTIME_IMAGE_SELECTED:-}" ] || unset JHT_IMAGE
+  RUNTIME_IMAGE_SELECTED=""
   if [ -f "$RUNTIME_IMAGE_PIN" ] || [ -f "$RUNTIME_TIER_FILE" ]; then
     JHT_IMAGE="$(runtime_selected_image)" || return 1
     export JHT_IMAGE
+    RUNTIME_IMAGE_SELECTED=1
   fi
 }
 
