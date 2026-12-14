@@ -47,7 +47,7 @@ test('how to answer a card, and what the answer did, are said in Italian', () =>
   const text = plain(formatCard(card, 'it'));
   assert.match(text, /Rispondi con il numero .*«Q1A2B 1»/);
   assert.doesNotMatch(text, /Answer with/);
-  assert.match(plain(formatCard({ ...card, multiple: true }, 'it')), /rispondi dall'app/);
+  assert.match(plain(formatCard({ ...card, multiple: true }, 'it')), /scrivi in chat quali/);
   assert.equal(describeAnswer({ result: 'answered', label: 'Conferma e salva' }, 'it').text, 'Risposta registrata: Conferma e salva');
   assert.equal(describeAnswer({ result: 'answered', label: '' }, 'it').text, 'Risposta registrata');
   assert.match(describeAnswer({ result: 'closed' }, 'it').text, /già chiusa/);

@@ -1416,7 +1416,7 @@ fi
 
 # A team on the ChatGPT subscription (Codex) from before 0.4.0: it starts, with the one warning (release-providers.js,
 # CODEX_LEGACY_WARNING; the CLI says the same in team start, doctor, status and the setup).
-JHT_CODEX_LEGACY_WARNING="The ChatGPT subscription (Codex) is no longer offered to new users from 0.4.0: your team keeps working; to move to GLM, Kimi, OpenAI or Claude with an API key: jht setup"
+JHT_CODEX_LEGACY_WARNING="The ChatGPT subscription (Codex) is no longer offered to new users from 0.4.0: your team keeps working; to move to Pi, with an OpenAI or Claude API key or with the ChatGPT subscription: jht setup"
 if [ "$CLI_BIN" = "codex" ]; then
   echo "Warning: $JHT_CODEX_LEGACY_WARNING" >&2
 fi

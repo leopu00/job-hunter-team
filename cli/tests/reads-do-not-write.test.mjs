@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { nothingYetAnswer } from '../src/commands/positions.js';
+import { listText, nothingYetAnswer } from '../src/commands/positions.js';
 
 const entry = fileURLToPath(new URL('../bin/jht.js', import.meta.url));
 const jht = (home, ...args) => {
@@ -71,4 +71,9 @@ test('only reads are answered this way: the writes and the queue of the agents g
   const home = empty();
   writeFileSync(join(home, 'jobs.db'), '');
   assert.equal(nothingYetAnswer('db_query.py', ['positions'], join(home, 'jobs.db')), null);
+});
+
+test('an empty list of positions is said to the person in words of its own, and a list is printed as it is', () => {
+  assert.match(listText('No positions found.\n'), /^No positions to show\. .*jht team status/);
+  assert.equal(listText('\n  ID Score\n   1    80\n'), '\n  ID Score\n   1    80\n');
 });

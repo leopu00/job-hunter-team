@@ -170,7 +170,7 @@ function Get-JhtTextTable {
     'en:host_setup.timezone_explain' { return 'The Captain uses it to convert times in Telegram messages and charts.' }
     'en:host_setup.timezone_header' { return 'User timezone' }
     'en:host_setup.timezone_label' { return 'Timezone' }
-    'en:host_setup.timezone_vps_utc' { return 'Timezone was not detected: the team will use UTC. Set yours with jht wh --tz Europe/Rome (or in the dashboard), otherwise Telegram times and working hours will be in UTC.' }
+    'en:host_setup.timezone_vps_utc' { return 'Timezone was not detected: the team will use UTC, also for the times on Telegram. For working hours in yours, for example: jht wh set-custom mon-fri 09:00-18:00 --tz Europe/Rome' }
     'en:host_setup.tz.bad_number' { return 'Choose a number between 1 and %d.' }
     'en:host_setup.tz.how' { return 'Type a country, a city or a timezone (for example Italy, Rome, Europe/Rome).' }
     'en:host_setup.tz.how_default' { return 'Press Enter to keep %s, or type a country, a city or a timezone to look for another one.' }
@@ -398,8 +398,8 @@ function Get-JhtTextTable {
     'en:tools.arriving' { return 'The Scouts'' tools are on their way: the full image is downloading in the background (about 3 GB). The search for positions starts by itself once they are here; there is nothing to do.' }
     'en:tools.chat_reconnecting' { return 'The team is moving onto the Scouts'' full tools, so the chat stops for a moment: it comes back by itself once the team is running again. It usually takes a couple of minutes, on a slow disk ten or more: leave it open.' }
     'en:tools.chat_resumed' { return 'The team has moved onto the full tools: let''s pick up again.' }
-    'en:tools.chat_switched' { return 'The team is moving onto the Scouts'' full tools, so this chat has closed. Open it again in a couple of minutes with jht team chat.' }
-    'en:tools.chat_update_closed' { return 'JHT is updating, so this chat has closed. Open it again in a couple of minutes with jht team chat.' }
+    'en:tools.chat_switched' { return 'The team is moving onto the Scouts'' full tools, so this chat has closed. Open it again in a couple of minutes with jht team chat assistente.' }
+    'en:tools.chat_update_closed' { return 'JHT is updating, so this chat has closed. Open it again in a couple of minutes with jht team chat assistente.' }
     'en:tools.chat_update_resumed' { return 'JHT is up to date: let''s pick up again.' }
     'en:tools.chat_updating' { return 'JHT is updating, so the chat stops for a moment: it comes back by itself in a minute or two.' }
     'en:tools.disk_low' { return 'The Scouts'' tools were not downloaded: they need about %s GiB free on the disk and there are %s GiB, so the team cannot search for positions yet. Free some space (empty the Trash, delete large files you do not need), then run jht up: the download starts again by itself.' }
@@ -435,7 +435,7 @@ function Get-JhtTextTable {
     'it:host_setup.timezone_explain' { return 'Il Capitano lo usa per convertire gli orari nei messaggi Telegram e nei grafici.' }
     'it:host_setup.timezone_header' { return 'Fuso orario' }
     'it:host_setup.timezone_label' { return 'Fuso orario' }
-    'it:host_setup.timezone_vps_utc' { return 'Il fuso orario non e'' stato rilevato: la squadra usera'' UTC. Imposta il tuo con jht wh --tz Europe/Rome (o nella dashboard), altrimenti gli orari di Telegram e di lavoro saranno in UTC.' }
+    'it:host_setup.timezone_vps_utc' { return 'Il fuso orario non e'' stato rilevato: la squadra usera'' UTC, anche per gli orari di Telegram. Per gli orari di lavoro nel tuo, per esempio: jht wh set-custom mon-fri 09:00-18:00 --tz Europe/Rome' }
     'it:host_setup.tz.bad_number' { return 'Scegli un numero fra 1 e %d.' }
     'it:host_setup.tz.how' { return ('Scrivi un paese, una citt' + [char]0x00E0 + ' o un fuso orario (per esempio Italia, Roma, Europe/Rome).') }
     'it:host_setup.tz.how_default' { return ('Premi Invio per tenere %s, oppure scrivi un paese, una citt' + [char]0x00E0 + ' o un fuso orario per cercarne un altro.') }
@@ -663,8 +663,8 @@ function Get-JhtTextTable {
     'it:tools.arriving' { return 'Gli strumenti degli Scout stanno arrivando: l''immagine piena si scarica in background (circa 3 GB). La ricerca delle posizioni parte da sola quando sono arrivati; non devi fare niente.' }
     'it:tools.chat_reconnecting' { return ('La squadra passa agli strumenti completi degli Scout, quindi la chat si ferma un momento: riprende da sola appena la squadra ' + [char]0x00E8 + ' ripartita. Di solito ci vogliono un paio di minuti, su un disco lento dieci o pi' + [char]0x00F9 + ': lasciala aperta.') }
     'it:tools.chat_resumed' { return 'La squadra e'' passata agli strumenti completi: riprendiamo.' }
-    'it:tools.chat_switched' { return 'La squadra passa agli strumenti completi degli Scout, quindi questa chat si e'' chiusa. Riaprila fra un paio di minuti con jht team chat.' }
-    'it:tools.chat_update_closed' { return ('JHT si sta aggiornando, quindi questa chat si ' + [char]0x00E8 + ' chiusa. Riaprila fra un paio di minuti con jht team chat.') }
+    'it:tools.chat_switched' { return 'La squadra passa agli strumenti completi degli Scout, quindi questa chat si e'' chiusa. Riaprila fra un paio di minuti con jht team chat assistente.' }
+    'it:tools.chat_update_closed' { return ('JHT si sta aggiornando, quindi questa chat si ' + [char]0x00E8 + ' chiusa. Riaprila fra un paio di minuti con jht team chat assistente.') }
     'it:tools.chat_update_resumed' { return ('JHT ' + [char]0x00E8 + ' aggiornato: riprendiamo.') }
     'it:tools.chat_updating' { return 'JHT si sta aggiornando, quindi la chat si ferma un momento: riparte da sola fra poco.' }
     'it:tools.disk_low' { return 'Gli strumenti degli Scout non sono stati scaricati: servono circa %s GiB liberi sul disco e ce ne sono %s, quindi la squadra non puo'' ancora cercare posizioni. Libera spazio (svuota il Cestino, elimina i file grandi che non ti servono), poi esegui jht up: il download riparte da solo.' }
@@ -700,7 +700,7 @@ function Get-JhtTextTable {
     'hu:host_setup.timezone_explain' { return ('A Kapit' + [char]0x00E1 + 'ny ezt haszn' + [char]0x00E1 + 'lja az id' + [char]0x0151 + 'pontok ' + [char]0x00E1 + 'tv' + [char]0x00E1 + 'lt' + [char]0x00E1 + 's' + [char]0x00E1 + 'ra Telegram ' + [char]0x00FC + 'zenetekben ' + [char]0x00E9 + 's grafikonokon.') }
     'hu:host_setup.timezone_header' { return ('Id' + [char]0x0151 + 'z' + [char]0x00F3 + 'na') }
     'hu:host_setup.timezone_label' { return ('Id' + [char]0x0151 + 'z' + [char]0x00F3 + 'na') }
-    'hu:host_setup.timezone_vps_utc' { return ('Az id' + [char]0x0151 + 'z' + [char]0x00F3 + 'n' + [char]0x00E1 + 't nem siker' + [char]0x00FC + 'lt felismerni: a csapat UTC-t fog haszn' + [char]0x00E1 + 'lni. ' + [char]0x00C1 + 'll' + [char]0x00ED + 'tsd be a saj' + [char]0x00E1 + 'todat a jht wh --tz Europe/Budapest paranccsal (vagy a vez' + [char]0x00E9 + 'rl' + [char]0x0151 + 'pulton), k' + [char]0x00FC + 'l' + [char]0x00F6 + 'nben a Telegram ' + [char]0x00E9 + 's a munkaid' + [char]0x0151 + ' id' + [char]0x0151 + 'pontjai UTC-ben lesznek.') }
+    'hu:host_setup.timezone_vps_utc' { return ('Az id' + [char]0x0151 + 'z' + [char]0x00F3 + 'n' + [char]0x00E1 + 't nem siker' + [char]0x00FC + 'lt felismerni: a csapat UTC-t fog haszn' + [char]0x00E1 + 'lni, a Telegram id' + [char]0x0151 + 'pontjaihoz is. Munkaid' + [char]0x0151 + ' a saj' + [char]0x00E1 + 't id' + [char]0x0151 + 'z' + [char]0x00F3 + 'n' + [char]0x00E1 + 'dban, p' + [char]0x00E9 + 'ld' + [char]0x00E1 + 'ul: jht wh set-custom mon-fri 09:00-18:00 --tz Europe/Budapest') }
     'hu:host_setup.tz.bad_number' { return ('V' + [char]0x00E1 + 'lassz egy sz' + [char]0x00E1 + 'mot 1 ' + [char]0x00E9 + 's %d k' + [char]0x00F6 + 'z' + [char]0x00F6 + 'tt.') }
     'hu:host_setup.tz.how' { return ('' + [char]0x00CD + 'rj be egy orsz' + [char]0x00E1 + 'got, egy v' + [char]0x00E1 + 'rost vagy egy id' + [char]0x0151 + 'z' + [char]0x00F3 + 'n' + [char]0x00E1 + 't (p' + [char]0x00E9 + 'ld' + [char]0x00E1 + 'ul Magyarorsz' + [char]0x00E1 + 'g, Budapest, Europe/Budapest).') }
     'hu:host_setup.tz.how_default' { return ('Nyomj Entert, ha megtartod ezt: %s, vagy ' + [char]0x00ED + 'rj be egy orsz' + [char]0x00E1 + 'got, egy v' + [char]0x00E1 + 'rost vagy egy id' + [char]0x0151 + 'z' + [char]0x00F3 + 'n' + [char]0x00E1 + 't, hogy m' + [char]0x00E1 + 'sikat keress.') }
@@ -928,8 +928,8 @@ function Get-JhtTextTable {
     'hu:tools.arriving' { return ('A felder' + [char]0x00ED + 't' + [char]0x0151 + 'k (Scout) eszk' + [char]0x00F6 + 'zei ' + [char]0x00FA + 'ton vannak: a teljes k' + [char]0x00E9 + 'p a h' + [char]0x00E1 + 'tt' + [char]0x00E9 + 'rben t' + [char]0x00F6 + 'lt' + [char]0x0151 + 'dik le (kb. 3 GB). Az ' + [char]0x00E1 + 'll' + [char]0x00E1 + 'sok keres' + [char]0x00E9 + 'se mag' + [char]0x00E1 + 't' + [char]0x00F3 + 'l elindul, amint meg' + [char]0x00E9 + 'rkeztek; nincs teend' + [char]0x0151 + 'd.') }
     'hu:tools.chat_reconnecting' { return ('A csapat ' + [char]0x00E1 + 't' + [char]0x00E1 + 'll a felder' + [char]0x00ED + 't' + [char]0x0151 + 'k (Scout) teljes eszk' + [char]0x00F6 + 'zeire, ez' + [char]0x00E9 + 'rt a cseveg' + [char]0x00E9 + 's egy pillanatra meg' + [char]0x00E1 + 'll: mag' + [char]0x00E1 + 't' + [char]0x00F3 + 'l folytat' + [char]0x00F3 + 'dik, amint a csapat ' + [char]0x00FA + 'jra fut. Ez ' + [char]0x00E1 + 'ltal' + [char]0x00E1 + 'ban p' + [char]0x00E1 + 'r perc, lass' + [char]0x00FA + ' lemezen t' + [char]0x00ED + 'z vagy t' + [char]0x00F6 + 'bb: hagyd nyitva.') }
     'hu:tools.chat_resumed' { return ('A csapat ' + [char]0x00E1 + 't' + [char]0x00E1 + 'llt a teljes eszk' + [char]0x00F6 + 'z' + [char]0x00F6 + 'kre: folytassuk.') }
-    'hu:tools.chat_switched' { return ('A csapat ' + [char]0x00E1 + 't' + [char]0x00E1 + 'll a felder' + [char]0x00ED + 't' + [char]0x0151 + 'k (Scout) teljes eszk' + [char]0x00F6 + 'zeire, ez' + [char]0x00E9 + 'rt ez a cseveg' + [char]0x00E9 + 's bez' + [char]0x00E1 + 'rult. P' + [char]0x00E1 + 'r perc m' + [char]0x00FA + 'lva nyisd meg ' + [char]0x00FA + 'jra a jht team chat paranccsal.') }
-    'hu:tools.chat_update_closed' { return ('A JHT friss' + [char]0x00FC + 'l, ez' + [char]0x00E9 + 'rt ez a cseveg' + [char]0x00E9 + 's bez' + [char]0x00E1 + 'rult. P' + [char]0x00E1 + 'r perc m' + [char]0x00FA + 'lva nyisd meg ' + [char]0x00FA + 'jra a jht team chat paranccsal.') }
+    'hu:tools.chat_switched' { return ('A csapat ' + [char]0x00E1 + 't' + [char]0x00E1 + 'll a felder' + [char]0x00ED + 't' + [char]0x0151 + 'k (Scout) teljes eszk' + [char]0x00F6 + 'zeire, ez' + [char]0x00E9 + 'rt ez a cseveg' + [char]0x00E9 + 's bez' + [char]0x00E1 + 'rult. P' + [char]0x00E1 + 'r perc m' + [char]0x00FA + 'lva nyisd meg ' + [char]0x00FA + 'jra a jht team chat assistente paranccsal.') }
+    'hu:tools.chat_update_closed' { return ('A JHT friss' + [char]0x00FC + 'l, ez' + [char]0x00E9 + 'rt ez a cseveg' + [char]0x00E9 + 's bez' + [char]0x00E1 + 'rult. P' + [char]0x00E1 + 'r perc m' + [char]0x00FA + 'lva nyisd meg ' + [char]0x00FA + 'jra a jht team chat assistente paranccsal.') }
     'hu:tools.chat_update_resumed' { return ('A JHT friss' + [char]0x00FC + 'lt: folytassuk.') }
     'hu:tools.chat_updating' { return ('A JHT friss' + [char]0x00FC + 'l, ez' + [char]0x00E9 + 'rt a cseveg' + [char]0x00E9 + 's egy pillanatra meg' + [char]0x00E1 + 'll: mag' + [char]0x00E1 + 't' + [char]0x00F3 + 'l ' + [char]0x00FA + 'jraindul egy-k' + [char]0x00E9 + 't percen bel' + [char]0x00FC + 'l.') }
     'hu:tools.disk_low' { return ('A felder' + [char]0x00ED + 't' + [char]0x0151 + 'k (Scout) eszk' + [char]0x00F6 + 'zei nem t' + [char]0x00F6 + 'lt' + [char]0x0151 + 'dtek le: kb. %s GiB szabad lemezter' + [char]0x00FC + 'let kell hozz' + [char]0x00E1 + 'juk, ' + [char]0x00E9 + 's %s GiB van, ' + [char]0x00ED + 'gy a csapat m' + [char]0x00E9 + 'g nem tud ' + [char]0x00E1 + 'll' + [char]0x00E1 + 'sokat keresni. Szabad' + [char]0x00ED + 'ts fel helyet (' + [char]0x00FC + 'r' + [char]0x00ED + 'tsd ki a Kuk' + [char]0x00E1 + 't, t' + [char]0x00F6 + 'r' + [char]0x00F6 + 'ld a nagy f' + [char]0x00E1 + 'jlokat, amelyekre nincs sz' + [char]0x00FC + 'ks' + [char]0x00E9 + 'ged), majd futtasd a jht up parancsot: a let' + [char]0x00F6 + 'lt' + [char]0x00E9 + 's mag' + [char]0x00E1 + 't' + [char]0x00F3 + 'l ' + [char]0x00FA + 'jraindul.') }
@@ -965,7 +965,7 @@ function Get-JhtTextTable {
     'es:host_setup.timezone_explain' { return ('El Capit' + [char]0x00E1 + 'n la usa para convertir las horas en los mensajes de Telegram y en los gr' + [char]0x00E1 + 'ficos.') }
     'es:host_setup.timezone_header' { return 'Zona horaria' }
     'es:host_setup.timezone_label' { return 'Zona horaria' }
-    'es:host_setup.timezone_vps_utc' { return ('No se ha detectado la zona horaria: el equipo usar' + [char]0x00E1 + ' UTC. Configura la tuya con jht wh --tz Europe/Madrid (o en el panel); si no, las horas de Telegram y del horario de trabajo estar' + [char]0x00E1 + 'n en UTC.') }
+    'es:host_setup.timezone_vps_utc' { return ('No se ha detectado la zona horaria: el equipo usar' + [char]0x00E1 + ' UTC, tambi' + [char]0x00E9 + 'n para las horas de Telegram. Para un horario de trabajo en la tuya, por ejemplo: jht wh set-custom mon-fri 09:00-18:00 --tz Europe/Madrid') }
     'es:host_setup.tz.bad_number' { return ('Elige un n' + [char]0x00FA + 'mero entre 1 y %d.') }
     'es:host_setup.tz.how' { return ('Escribe un pa' + [char]0x00ED + 's, una ciudad o una zona horaria (por ejemplo Espa' + [char]0x00F1 + 'a, Madrid, Europe/Madrid).') }
     'es:host_setup.tz.how_default' { return ('Pulsa Intro para mantener %s, o escribe un pa' + [char]0x00ED + 's, una ciudad o una zona horaria para buscar otra.') }
@@ -1193,8 +1193,8 @@ function Get-JhtTextTable {
     'es:tools.arriving' { return ('Las herramientas de los Scout est' + [char]0x00E1 + 'n en camino: la imagen completa se descarga en segundo plano (unos 3 GB). La b' + [char]0x00FA + 'squeda de puestos empieza sola cuando lleguen; no tienes que hacer nada.') }
     'es:tools.chat_reconnecting' { return ('El equipo pasa a las herramientas completas de los Scout, as' + [char]0x00ED + ' que el chat se detiene un momento: vuelve solo en cuanto el equipo est' + [char]0x00E9 + ' en marcha de nuevo. Suele tardar un par de minutos, en un disco lento diez o m' + [char]0x00E1 + 's: d' + [char]0x00E9 + 'jalo abierto.') }
     'es:tools.chat_resumed' { return 'El equipo ya usa las herramientas completas: sigamos.' }
-    'es:tools.chat_switched' { return ('El equipo pasa a las herramientas completas de los Scout, as' + [char]0x00ED + ' que este chat se ha cerrado. Vuelve a abrirlo en un par de minutos con jht team chat.') }
-    'es:tools.chat_update_closed' { return ('JHT se est' + [char]0x00E1 + ' actualizando, as' + [char]0x00ED + ' que este chat se ha cerrado. Vuelve a abrirlo en un par de minutos con jht team chat.') }
+    'es:tools.chat_switched' { return ('El equipo pasa a las herramientas completas de los Scout, as' + [char]0x00ED + ' que este chat se ha cerrado. Vuelve a abrirlo en un par de minutos con jht team chat assistente.') }
+    'es:tools.chat_update_closed' { return ('JHT se est' + [char]0x00E1 + ' actualizando, as' + [char]0x00ED + ' que este chat se ha cerrado. Vuelve a abrirlo en un par de minutos con jht team chat assistente.') }
     'es:tools.chat_update_resumed' { return ('JHT ya est' + [char]0x00E1 + ' actualizado: sigamos.') }
     'es:tools.chat_updating' { return ('JHT se est' + [char]0x00E1 + ' actualizando, as' + [char]0x00ED + ' que el chat se detiene un momento: vuelve solo en un minuto o dos.') }
     'es:tools.disk_low' { return ('Las herramientas de los Scout no se han descargado: necesitan unos %s GiB libres en el disco y hay %s GiB, as' + [char]0x00ED + ' que el equipo a' + [char]0x00FA + 'n no puede buscar puestos. Libera espacio (vac' + [char]0x00ED + 'a la Papelera, borra los archivos grandes que no necesites) y luego ejecuta jht up: la descarga vuelve a empezar sola.') }
@@ -1230,7 +1230,7 @@ function Get-JhtTextTable {
     'de:host_setup.timezone_explain' { return ('Der Kapit' + [char]0x00E4 + 'n verwendet sie, um die Zeiten in Telegram-Nachrichten und Diagrammen umzurechnen.') }
     'de:host_setup.timezone_header' { return 'Zeitzone' }
     'de:host_setup.timezone_label' { return 'Zeitzone' }
-    'de:host_setup.timezone_vps_utc' { return 'Die Zeitzone wurde nicht erkannt: Das Team verwendet UTC. Stelle deine mit jht wh --tz Europe/Berlin ein (oder im Dashboard), sonst stehen die Telegram-Zeiten und die Arbeitszeiten in UTC.' }
+    'de:host_setup.timezone_vps_utc' { return ('Die Zeitzone wurde nicht erkannt: Das Team verwendet UTC, auch f' + [char]0x00FC + 'r die Zeiten in Telegram. F' + [char]0x00FC + 'r Arbeitszeiten in deiner Zeitzone zum Beispiel: jht wh set-custom mon-fri 09:00-18:00 --tz Europe/Berlin') }
     'de:host_setup.tz.bad_number' { return ('W' + [char]0x00E4 + 'hle eine Zahl zwischen 1 und %d.') }
     'de:host_setup.tz.how' { return 'Gib ein Land, eine Stadt oder eine Zeitzone ein (zum Beispiel Deutschland, Berlin, Europe/Berlin).' }
     'de:host_setup.tz.how_default' { return ('Dr' + [char]0x00FC + 'cke Enter, um %s zu behalten, oder gib ein Land, eine Stadt oder eine Zeitzone ein, um eine andere zu suchen.') }
@@ -1458,8 +1458,8 @@ function Get-JhtTextTable {
     'de:tools.arriving' { return ('Die Werkzeuge der Scouts sind unterwegs: Das vollst' + [char]0x00E4 + 'ndige Image wird im Hintergrund heruntergeladen (etwa 3 GB). Die Stellensuche startet von selbst, sobald sie da sind; du musst nichts tun.') }
     'de:tools.chat_reconnecting' { return ('Das Team wechselt auf die vollst' + [char]0x00E4 + 'ndigen Werkzeuge der Scouts, deshalb h' + [char]0x00E4 + 'lt der Chat kurz an: Er kommt von selbst zur' + [char]0x00FC + 'ck, sobald das Team wieder l' + [char]0x00E4 + 'uft. Meist dauert es ein paar Minuten, auf einer langsamen Festplatte zehn oder mehr: Lass ihn offen.') }
     'de:tools.chat_resumed' { return ('Das Team nutzt jetzt die vollst' + [char]0x00E4 + 'ndigen Werkzeuge: Machen wir weiter.') }
-    'de:tools.chat_switched' { return ('Das Team wechselt auf die vollst' + [char]0x00E4 + 'ndigen Werkzeuge der Scouts, deshalb wurde dieser Chat geschlossen. ' + [char]0x00D6 + 'ffne ihn in ein paar Minuten wieder mit jht team chat.') }
-    'de:tools.chat_update_closed' { return ('JHT wird gerade aktualisiert, deshalb wurde dieser Chat geschlossen. ' + [char]0x00D6 + 'ffne ihn in ein paar Minuten wieder mit jht team chat.') }
+    'de:tools.chat_switched' { return ('Das Team wechselt auf die vollst' + [char]0x00E4 + 'ndigen Werkzeuge der Scouts, deshalb wurde dieser Chat geschlossen. ' + [char]0x00D6 + 'ffne ihn in ein paar Minuten wieder mit jht team chat assistente.') }
+    'de:tools.chat_update_closed' { return ('JHT wird gerade aktualisiert, deshalb wurde dieser Chat geschlossen. ' + [char]0x00D6 + 'ffne ihn in ein paar Minuten wieder mit jht team chat assistente.') }
     'de:tools.chat_update_resumed' { return 'JHT ist aktualisiert: Machen wir weiter.' }
     'de:tools.chat_updating' { return ('JHT wird gerade aktualisiert, deshalb h' + [char]0x00E4 + 'lt der Chat kurz an: Er startet in ein bis zwei Minuten von selbst neu.') }
     'de:tools.disk_low' { return ('Die Werkzeuge der Scouts wurden nicht heruntergeladen: Sie brauchen etwa %s GiB freien Speicherplatz, verf' + [char]0x00FC + 'gbar sind %s GiB, daher kann das Team noch keine Stellen suchen. Gib Platz frei (leere den Papierkorb, l' + [char]0x00F6 + 'sche gro' + [char]0x00DF + 'e Dateien, die du nicht brauchst), dann f' + [char]0x00FC + 'hre jht up aus: Der Download startet von selbst neu.') }
@@ -1495,7 +1495,7 @@ function Get-JhtTextTable {
     'fr:host_setup.timezone_explain' { return 'Le Capitaine l''utilise pour convertir les heures dans les messages Telegram et les graphiques.' }
     'fr:host_setup.timezone_header' { return 'Fuseau horaire' }
     'fr:host_setup.timezone_label' { return 'Fuseau horaire' }
-    'fr:host_setup.timezone_vps_utc' { return ('Le fuseau horaire n''a pas ' + [char]0x00E9 + 't' + [char]0x00E9 + ' d' + [char]0x00E9 + 'tect' + [char]0x00E9 + ' : l''' + [char]0x00E9 + 'quipe utilisera UTC. R' + [char]0x00E8 + 'gle le tien avec jht wh --tz Europe/Paris (ou dans le tableau de bord), sinon les heures de Telegram et les horaires de travail seront en UTC.') }
+    'fr:host_setup.timezone_vps_utc' { return ('Le fuseau horaire n''a pas ' + [char]0x00E9 + 't' + [char]0x00E9 + ' d' + [char]0x00E9 + 'tect' + [char]0x00E9 + ' : l''' + [char]0x00E9 + 'quipe utilisera UTC, aussi pour les heures de Telegram. Pour des horaires de travail dans le tien, par exemple : jht wh set-custom mon-fri 09:00-18:00 --tz Europe/Paris') }
     'fr:host_setup.tz.bad_number' { return 'Choisis un nombre entre 1 et %d.' }
     'fr:host_setup.tz.how' { return 'Tape un pays, une ville ou un fuseau horaire (par exemple France, Paris, Europe/Paris).' }
     'fr:host_setup.tz.how_default' { return ('Appuie sur Entr' + [char]0x00E9 + 'e pour garder %s, ou tape un pays, une ville ou un fuseau horaire pour en chercher un autre.') }
@@ -1723,8 +1723,8 @@ function Get-JhtTextTable {
     'fr:tools.arriving' { return ('Les outils des Scout arrivent : l''image compl' + [char]0x00E8 + 'te se t' + [char]0x00E9 + 'l' + [char]0x00E9 + 'charge en arri' + [char]0x00E8 + 're-plan (environ 3 Go). La recherche d''offres d' + [char]0x00E9 + 'marre toute seule d' + [char]0x00E8 + 's qu''ils sont l' + [char]0x00E0 + ' ; tu n''as rien ' + [char]0x00E0 + ' faire.') }
     'fr:tools.chat_reconnecting' { return ('L''' + [char]0x00E9 + 'quipe passe aux outils complets des Scout, donc le chat s''arr' + [char]0x00EA + 'te un instant : il revient tout seul d' + [char]0x00E8 + 's que l''' + [char]0x00E9 + 'quipe tourne ' + [char]0x00E0 + ' nouveau. Cela prend en g' + [char]0x00E9 + 'n' + [char]0x00E9 + 'ral quelques minutes, dix ou plus sur un disque lent : laisse-le ouvert.') }
     'fr:tools.chat_resumed' { return ('L''' + [char]0x00E9 + 'quipe est pass' + [char]0x00E9 + 'e aux outils complets : reprenons.') }
-    'fr:tools.chat_switched' { return ('L''' + [char]0x00E9 + 'quipe passe aux outils complets des Scout, donc ce chat s''est ferm' + [char]0x00E9 + '. Rouvre-le dans quelques minutes avec jht team chat.') }
-    'fr:tools.chat_update_closed' { return ('JHT se met ' + [char]0x00E0 + ' jour, donc ce chat s''est ferm' + [char]0x00E9 + '. Rouvre-le dans quelques minutes avec jht team chat.') }
+    'fr:tools.chat_switched' { return ('L''' + [char]0x00E9 + 'quipe passe aux outils complets des Scout, donc ce chat s''est ferm' + [char]0x00E9 + '. Rouvre-le dans quelques minutes avec jht team chat assistente.') }
+    'fr:tools.chat_update_closed' { return ('JHT se met ' + [char]0x00E0 + ' jour, donc ce chat s''est ferm' + [char]0x00E9 + '. Rouvre-le dans quelques minutes avec jht team chat assistente.') }
     'fr:tools.chat_update_resumed' { return ('JHT est ' + [char]0x00E0 + ' jour : reprenons.') }
     'fr:tools.chat_updating' { return ('JHT se met ' + [char]0x00E0 + ' jour, donc le chat s''arr' + [char]0x00EA + 'te un instant : il repart tout seul dans une minute ou deux.') }
     'fr:tools.disk_low' { return ('Les outils des Scout n''ont pas ' + [char]0x00E9 + 't' + [char]0x00E9 + ' t' + [char]0x00E9 + 'l' + [char]0x00E9 + 'charg' + [char]0x00E9 + 's : il leur faut environ %s Gio libres sur le disque et il y en a %s, l''' + [char]0x00E9 + 'quipe ne peut donc pas encore chercher d''offres. Lib' + [char]0x00E8 + 're de l''espace (vide la Corbeille, supprime les gros fichiers dont tu n''as pas besoin), puis lance jht up : le t' + [char]0x00E9 + 'l' + [char]0x00E9 + 'chargement repart tout seul.') }
@@ -1760,7 +1760,7 @@ function Get-JhtTextTable {
     'pt:host_setup.timezone_explain' { return ('O Capit' + [char]0x00E3 + 'o usa para converter hor' + [char]0x00E1 + 'rios nas mensagens do Telegram e nos gr' + [char]0x00E1 + 'ficos.') }
     'pt:host_setup.timezone_header' { return ('Fuso hor' + [char]0x00E1 + 'rio') }
     'pt:host_setup.timezone_label' { return ('Fuso hor' + [char]0x00E1 + 'rio') }
-    'pt:host_setup.timezone_vps_utc' { return ('O fuso hor' + [char]0x00E1 + 'rio n' + [char]0x00E3 + 'o foi detetado: a equipa vai usar UTC. Define o teu com jht wh --tz Europe/Lisbon (ou no painel); caso contr' + [char]0x00E1 + 'rio, as horas do Telegram e o hor' + [char]0x00E1 + 'rio de trabalho ficam em UTC.') }
+    'pt:host_setup.timezone_vps_utc' { return ('O fuso hor' + [char]0x00E1 + 'rio n' + [char]0x00E3 + 'o foi detetado: a equipa vai usar UTC, tamb' + [char]0x00E9 + 'm nas horas do Telegram. Para um hor' + [char]0x00E1 + 'rio de trabalho no teu, por exemplo: jht wh set-custom mon-fri 09:00-18:00 --tz Europe/Lisbon') }
     'pt:host_setup.tz.bad_number' { return ('Escolhe um n' + [char]0x00FA + 'mero entre 1 e %d.') }
     'pt:host_setup.tz.how' { return ('Escreve um pa' + [char]0x00ED + 's, uma cidade ou um fuso hor' + [char]0x00E1 + 'rio (por exemplo Portugal, Lisboa, Europe/Lisbon).') }
     'pt:host_setup.tz.how_default' { return ('Prime Enter para manter %s, ou escreve um pa' + [char]0x00ED + 's, uma cidade ou um fuso hor' + [char]0x00E1 + 'rio para procurar outro.') }
@@ -1988,8 +1988,8 @@ function Get-JhtTextTable {
     'pt:tools.arriving' { return ('As ferramentas dos Scout est' + [char]0x00E3 + 'o a caminho: a imagem completa est' + [char]0x00E1 + ' a ser descarregada em segundo plano (cerca de 3 GB). A procura de vagas come' + [char]0x00E7 + 'a sozinha quando chegarem; n' + [char]0x00E3 + 'o tens de fazer nada.') }
     'pt:tools.chat_reconnecting' { return 'A equipa passa para as ferramentas completas dos Scout, por isso o chat para por um momento: volta sozinho assim que a equipa estiver a funcionar outra vez. Costuma demorar alguns minutos, num disco lento dez ou mais: deixa-o aberto.' }
     'pt:tools.chat_resumed' { return 'A equipa passou para as ferramentas completas: vamos continuar.' }
-    'pt:tools.chat_switched' { return 'A equipa passa para as ferramentas completas dos Scout, por isso este chat fechou-se. Volta a abri-lo dentro de alguns minutos com jht team chat.' }
-    'pt:tools.chat_update_closed' { return ('O JHT est' + [char]0x00E1 + ' a atualizar-se, por isso este chat fechou-se. Volta a abri-lo dentro de alguns minutos com jht team chat.') }
+    'pt:tools.chat_switched' { return 'A equipa passa para as ferramentas completas dos Scout, por isso este chat fechou-se. Volta a abri-lo dentro de alguns minutos com jht team chat assistente.' }
+    'pt:tools.chat_update_closed' { return ('O JHT est' + [char]0x00E1 + ' a atualizar-se, por isso este chat fechou-se. Volta a abri-lo dentro de alguns minutos com jht team chat assistente.') }
     'pt:tools.chat_update_resumed' { return ('O JHT est' + [char]0x00E1 + ' atualizado: vamos continuar.') }
     'pt:tools.chat_updating' { return ('O JHT est' + [char]0x00E1 + ' a atualizar-se, por isso o chat para por um momento: volta sozinho dentro de um ou dois minutos.') }
     'pt:tools.disk_low' { return ('As ferramentas dos Scout n' + [char]0x00E3 + 'o foram descarregadas: precisam de cerca de %s GiB livres no disco e h' + [char]0x00E1 + ' %s GiB, por isso a equipa ainda n' + [char]0x00E3 + 'o pode procurar vagas. Liberta espa' + [char]0x00E7 + 'o (esvazia o Lixo, apaga os ficheiros grandes de que n' + [char]0x00E3 + 'o precisas) e depois corre jht up: o descarregamento recome' + [char]0x00E7 + 'a sozinho.') }

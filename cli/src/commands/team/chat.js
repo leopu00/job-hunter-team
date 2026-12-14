@@ -46,8 +46,9 @@ function bashSingleQuote(msg) {
 function noSessionError(agentArg) {
   const running = getActiveSessions().filter((s) => AGENTS.some((a) => isAgentSession(s, a)));
   return running.length === 0
-    ? errorBlock({ what: 'the team is not running', why: `There is nobody to talk to as '${agentArg}' yet.`, fix: 'Start it with: jht team start' })
-    : errorBlock({ what: `'${agentArg}' is not running`, why: `Running now: ${running.join(', ')}.`, fix: `Start it with: jht team start ${agentArg}` });
+    ? errorBlock({ what: say('chat.team_off'), why: say('chat.team_off_why', { agent: agentArg }), fix: say('chat.start_with', { command: 'jht team start' }) })
+    : errorBlock({ what: say('chat.agent_off', { agent: agentArg }), why: say('chat.agent_off_why', { names: running.join(', ') }),
+      fix: say('chat.start_with', { command: `jht team start ${agentArg}` }) });
 }
 
 export function resolveSession(agentArg) {
@@ -477,7 +478,8 @@ export function sendAction(agentArg, message) {
 
   const r = sendMessage(session, message, { fromPerson: true, typedNow: true });   // the argument of this very command
   if (!r.ok) {
-    console.error(c.red(`Failed sending: ${(r.error || '').split('\n')[0]}`));
+    console.error(c.red(say('chat.repl.send_failed', { why: sendFailure(r) })));
+    if (r.code === 3 || r.code === 5) console.error(c.dim(`  ${say('chat.repl.send_failed_fix', { agent: String(agentArg).toLowerCase() })}`));
     process.exitCode = 1;
     return;
   }

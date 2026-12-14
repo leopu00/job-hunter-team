@@ -2,7 +2,7 @@
 // Every other text is said in English (texts.js, PARTIAL).
 export default {
   "credit.gone": "El crédito en {provider} se ha agotado: los agentes no pueden responder. Recárgalo en el sitio del proveedor; el equipo se reanuda solo en media hora.",
-  "release.codex_legacy": "La suscripción de ChatGPT (Codex) ya no se ofrece a usuarios nuevos desde la 0.4.0: tu equipo sigue funcionando; para pasar a GLM, Kimi, OpenAI o Claude con una clave de API: jht setup",
+  "release.codex_legacy": "La suscripción de ChatGPT (Codex) ya no se ofrece a usuarios nuevos desde la 0.4.0: tu equipo sigue funcionando; para pasar a Pi, con una clave de API de OpenAI o Claude o con la suscripción de ChatGPT: jht setup",
   "team.starting_container": "Arrancando los agentes en el contenedor jht...",
   "team.result": "Resultado: {started}, {skipped}{errors}",
   "team.n_started": "{n} arrancados",
@@ -91,7 +91,7 @@ export default {
   "budget.paused_hour": "El equipo está en pausa: en la última hora usó {spent} tokens, el límite por hora que elegiste ({ceiling}). Se reanuda solo cuando la cuenta por hora baje de él.",
   "budget.paused_credit": "El equipo está en pausa: se acabó el crédito de tu cuenta con el proveedor de IA. Recárgala: el equipo se reanuda solo cuando una llamada vuelva a pasar.",
   "budget.stop_released": "El límite que el Capitán se había comprometido a respetar ya no está: solo valen los de arriba.",
-  "agents.paused_user": "El equipo está en pausa (lo pediste tú): las sesiones siguen encendidas y nadie trabaja hasta que digas que se reanude.",
+  "agents.paused_user": "El equipo está en pausa (lo pediste tú): las sesiones siguen encendidas y nadie trabaja hasta que digas que se reanude. Para reanudar: jht standby off",
   "agents.tools_switching": "El equipo está pasando a las herramientas completas de los Scout: vuelve a arrancar solo en un par de minutos. No tienes que hacer nada.",
   "agents.paused_standby": "El equipo está en standby hasta las {until}: las sesiones siguen encendidas y nadie trabaja.",
   "budget.spend_now_today": "Gastado hoy: ${spent} · ${rate} por minuto en los últimos {window} min (actualizado a las {at})",
@@ -161,7 +161,7 @@ export default {
   "chat.answer.reason.code_mismatch": "ese código no es el de la pregunta abierta",
   "chat.answer.reason.reply_not_an_option": "eso no es una de las opciones",
   "chat.card.answer_number": "Responde con el número (con varias tarjetas abiertas, escribe primero el código, p. ej. «{code} 1»).",
-  "chat.card.answer_in_app": "En esta tarjeta se pueden elegir varias opciones: responde en la app.",
+  "chat.card.answer_in_app": "En esta tarjeta se pueden elegir varias opciones: escribe en el chat cuáles.",
   "chat.card.question": "pregunta",
   "chat.repl.unreadable": "(aquí no se puede leer el chat: /pane muestra el terminal)",
   "chat.repl.empty": "(vacío)",
@@ -399,4 +399,10 @@ export default {
   "budget.both_limits": "El tope de {usd} $ al día sigue: el equipo se detiene en el primero de los dos que alcance. Para gastar más hoy, sube el tope con: jht budget set --daily-usd <dólares>",
   "budget.error_config": "No se encontró ninguna configuración: ejecuta primero jht setup.",
   "budget.error_unreadable": "La configuración (jht.config.json) no se puede leer: no se ha cambiado nada.",
+  "chat.team_off": "el equipo no está en marcha",
+  "chat.team_off_why": "Todavía no hay nadie con quien hablar como «{agent}».",
+  "chat.start_with": "Arranca con: {command}",
+  "chat.agent_off": "«{agent}» no está en marcha",
+  "chat.agent_off_why": "En marcha ahora: {names}.",
+  "positions.none": "No hay posiciones que mostrar. Los Scout las añaden a medida que las encuentran: jht team status dice si el equipo está trabajando.",
 };

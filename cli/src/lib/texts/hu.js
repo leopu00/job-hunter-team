@@ -2,7 +2,7 @@
 // Every other text is said in English (texts.js, PARTIAL).
 export default {
   "credit.gone": "A(z) {provider} egyenlege elfogyott: az ügynökök nem tudnak válaszolni. Töltsd fel a szolgáltató oldalán; a csapat fél órán belül magától folytatja.",
-  "release.codex_legacy": "A ChatGPT-előfizetést (Codex) a 0.4.0 óta nem kínáljuk új felhasználóknak: a csapatod tovább működik; ha GLM-re, Kimire, OpenAI-ra vagy Claude-ra váltanál API-kulccsal: jht setup",
+  "release.codex_legacy": "A ChatGPT-előfizetést (Codex) a 0.4.0 óta nem kínáljuk új felhasználóknak: a csapatod tovább működik; ha Pi-re váltanál, OpenAI- vagy Claude-API-kulccsal vagy a ChatGPT-előfizetéssel: jht setup",
   "team.starting_container": "Az ügynökök indítása a jht konténerben...",
   "team.result": "Eredmény: {started}, {skipped}{errors}",
   "team.n_started": "{n} elindítva",
@@ -91,7 +91,7 @@ export default {
   "budget.paused_hour": "A csapat szünetel: az elmúlt órában {spent} tokent használt, ez az általad megadott óránkénti korlát ({ceiling}). Magától folytatja, amint az óránkénti szám a korlát alá esik.",
   "budget.paused_credit": "A csapat szünetel: elfogyott a fiókod egyenlege az MI-szolgáltatónál. Töltsd fel: a csapat magától folytatja, amint egy hívás ismét átmegy.",
   "budget.stop_released": "A Kapitány által vállalt korlát megszűnt: csak a fentiek érvényesek.",
-  "agents.paused_user": "A csapat szünetel (te kérted): a munkamenetek bekapcsolva maradnak, és senki nem dolgozik, amíg nem mondod, hogy folytassa.",
+  "agents.paused_user": "A csapat szünetel (te kérted): a munkamenetek bekapcsolva maradnak, és senki nem dolgozik, amíg nem mondod, hogy folytassa. Folytatás: jht standby off",
   "agents.tools_switching": "A csapat átáll a felderítők (Scout) teljes eszközeire: pár perc múlva magától újraindul. Nincs teendőd.",
   "agents.paused_standby": "A csapat készenlétben van eddig: {until}. A munkamenetek bekapcsolva maradnak, és senki nem dolgozik.",
   "budget.spend_now_today": "Ma elköltve: ${spent} · ${rate} percenként az utolsó {window} percben (frissítve: {at})",
@@ -161,7 +161,7 @@ export default {
   "chat.answer.reason.code_mismatch": "ez a kód nem a nyitott kérdésé",
   "chat.answer.reason.reply_not_an_option": "ez nincs a lehetőségek között",
   "chat.card.answer_number": "Válaszolj a számmal (ha több kártya nyitva van, előbb írd a kódot, pl. «{code} 1»).",
-  "chat.card.answer_in_app": "Ezen a kártyán több lehetőség is választható: válaszolj az appban.",
+  "chat.card.answer_in_app": "Ezen a kártyán több lehetőség is választható: írd meg a csevegésben, melyek.",
   "chat.card.question": "kérdés",
   "chat.repl.unreadable": "(a csevegés itt nem olvasható: a /pane megmutatja a terminált)",
   "chat.repl.empty": "(üres)",
@@ -399,4 +399,10 @@ export default {
   "budget.both_limits": "A napi {usd} $ plafon megmarad: a csapat annál áll meg, amelyiket előbb éri el. Ha ma többet szeretnél költeni, emeld meg a plafont: jht budget set --daily-usd <dollár>",
   "budget.error_config": "Nem található beállítás: először futtasd a jht setup parancsot.",
   "budget.error_unreadable": "A beállítás (jht.config.json) nem olvasható: semmi sem változott.",
+  "chat.team_off": "a csapat nem fut",
+  "chat.team_off_why": "«{agent}» néven még nincs kivel beszélni.",
+  "chat.start_with": "Indítás: {command}",
+  "chat.agent_off": "«{agent}» nem fut",
+  "chat.agent_off_why": "Most fut: {names}.",
+  "positions.none": "Nincs megjeleníthető állás. A felderítők (Scout) folyamatosan adják hozzá, amit találnak: a jht team status megmutatja, dolgozik-e a csapat.",
 };

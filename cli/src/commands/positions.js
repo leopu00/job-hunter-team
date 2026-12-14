@@ -152,8 +152,20 @@ function listAction(options, command) {
   if (o.maxScore) args.push('--max-score', String(o.maxScore));
   if (o.source) args.push('--source', o.source);
   if (o.json) args.push('--json');
-  const code = runDbQuery(args);
-  if (code !== 0) process.exitCode = code;
+  if (o.json) {
+    const code = runDbQuery(args);
+    if (code !== 0) process.exitCode = code;
+    return;
+  }
+  const r = nothingYetAnswer('db_query.py', args) ?? runSkillCaptured('db_query.py', args);
+  process.stdout.write(listText(r.stdout));
+  if (r.stderr) process.stderr.write(r.stderr);
+  if (r.code !== 0) process.exitCode = r.code;
+}
+
+/** The list as the person reads it: the skill's own words for an empty one are for the agents, in English. */
+export function listText(stdout) {
+  return stdout.trim() === 'No positions found.' ? `${say('positions.none')}\n` : stdout;
 }
 
 function showAction(id, options, command) {

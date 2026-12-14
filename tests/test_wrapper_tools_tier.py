@@ -711,7 +711,7 @@ def test_a_chat_the_switch_ended_starts_a_fresh_wrapper_and_starts_nothing_itsel
 
 def test_after_three_switches_in_a_row_the_chat_says_to_open_it_again(tmp_path):
     done = _chat_functions(tmp_path, "exit 0\n", "", "team_chat_through_switch team chat assistente\n", JHT_TEAM_CHAT_RESUME="3")
-    assert done.returncode == 0 and "Open it again in a couple of minutes with jht team chat." in done.stderr
+    assert done.returncode == 0 and "Open it again in a couple of minutes with jht team chat assistente." in done.stderr
     assert not (tmp_path / "calls").exists()
 
 
@@ -729,7 +729,7 @@ def test_the_fresh_wrapper_never_starts_a_container_that_is_not_there(tmp_path):
                            'container_up() { return 3; }\n', "team_chat_resume team chat assistente\necho ATTACH\n",
                            JHT_TOOLS_CHAT_RECONNECT_MAX="2")
     assert done.returncode == 0 and "ATTACH" not in done.stdout
-    assert "Open it again in a couple of minutes with jht team chat." in done.stderr
+    assert "Open it again in a couple of minutes with jht team chat assistente." in done.stderr
     assert not (tmp_path / "calls").exists()                                 # no ensure_up, no docker at all
 
 
@@ -752,7 +752,7 @@ def test_an_agent_that_does_not_come_back_in_time_leaves_the_line_to_open_it_aga
                            'container_up() { :; }\n', "team_chat_resume team chat assistente\necho ATTACH\n",
                            JHT_TOOLS_CHAT_RECONNECT_MAX="2")
     assert done.returncode == 0 and "ATTACH" not in done.stdout
-    assert "Open it again in a couple of minutes with jht team chat." in done.stderr
+    assert "Open it again in a couple of minutes with jht team chat assistente." in done.stderr
 
 
 def _ready(box, age: float = 0):
@@ -1350,7 +1350,7 @@ def test_a_chat_the_engine_ended_that_does_not_come_back_says_to_open_it_again(t
     done = _team_arm_chat(tmp_path, switching=False, engine_line=RAW_ENGINE_LINE, engine_up=False, JHT_CHAT_UPDATE_WAIT_MAX="0")
     assert done.returncode == 0, done.stderr
     assert "libpod" not in done.stderr
-    assert "JHT is updating, so this chat has closed. Open it again in a couple of minutes with jht team chat." in done.stderr
+    assert "JHT is updating, so this chat has closed. Open it again in a couple of minutes with jht team chat assistente." in done.stderr
     assert (tmp_path / "calls").read_text(encoding="utf-8").splitlines() == ["ENSURE_UP"]   # no fresh wrapper, nothing started after
 
 
