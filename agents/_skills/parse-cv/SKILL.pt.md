@@ -1,7 +1,7 @@
 ---
 name: parse-cv
 description: Pré-processar um ficheiro CV/perfil (PDF, DOCX, ODT, RTF) em texto simples ANTES de o alimentar ao contexto LLM. Reduz o custo de tokens em 5-10x em CVs longos e produz extração mais fiável do que ler PDFs binários diretamente via visão multimodal. O Assistente chama esta skill em cada documento carregado em `$JHT_HOME/profile/sources/` antes de popular `candidate_profile.yml`. Para imagens (jpg/png de CV em papel) pular esta skill — lê-las via visão diretamente (o LLM é multimodal). Para formatos não suportados a skill sai com código não-zero e o Assistente pede ao utilizador uma alternativa.
-allowed-tools: Bash(pdftotext *), Bash(pandoc *), Bash(file *), Bash(test *), Bash(cat *), Bash(wc *), Bash(head *)
+allowed-tools: Bash(pdftotext *), Bash(python3 *), Bash(file *), Bash(test *), Bash(cat *), Bash(wc *), Bash(head *)
 ---
 <!-- @translation: pt, ai-translated 2026-06-06 -->
 
@@ -17,7 +17,7 @@ faz o parsing diretamente. Funciona mas:
 - Resultados variáveis em PDFs digitalizados / formatos não-standard
 - Erro silencioso em .pages/.numbers (formatos Apple não legíveis)
 
-**Com pré-processamento** (esta skill): pdftotext/pandoc extraem o
+**Com pré-processamento** (esta skill): pdftotext/doc_text.py extraem o
 texto simples em 50-200ms, o LLM recebe apenas o texto (500-2000 tokens).
 Cinco a dez vezes menos tokens, parsing mais fiável.
 
@@ -35,7 +35,7 @@ O Assistente chama parse-cv:
 
 Já instaladas (verificar com `command -v`):
 - `pdftotext` (via `poppler-utils`) — PDF → texto
-- `pandoc` — docx/odt/rtf/html → texto/markdown
+- `doc_text.py` — docx/odt/rtf → text (`.doc`: exit 6)
 - `file` — detetar tipo MIME
 - NÃO disponível: `tesseract` (OCR), `unrtf` — para digitalizações de baixa
   qualidade o LLM usa visão multimodal ou pede retry ao utilizador
@@ -68,14 +68,13 @@ case "$MIME" in
     fi
     ;;
   application/vnd.openxmlformats-officedocument.wordprocessingml.document|\
-  application/msword|\
   application/vnd.oasis.opendocument.text|\
   application/rtf|\
   text/rtf)
-    # Word/ODT/RTF: pandoc → texto simples
-    OUT="$(pandoc -f auto -t plain --wrap=none "$SRC" 2>/dev/null)"
+    # Word/ODT/RTF: doc_text.py (docx | odt | rtf) → texto simples
+    OUT="$(python3 /app/agents/_skills/parse-cv/doc_text.py docx "$SRC" 2>/dev/null)"
     if [ -z "$OUT" ]; then
-      echo "ERROR: pandoc não consegue extrair texto de $SRC ($MIME)"
+      echo "ERROR: doc_text.py não consegue extrair texto de $SRC ($MIME)"
       exit 5
     fi
     ;;
@@ -84,7 +83,7 @@ case "$MIME" in
     ;;
   *)
     echo "ERROR: tipo MIME não suportado: $MIME"
-    echo "       Formatos suportados: pdf, docx, doc, odt, rtf, txt, md"
+    echo "       Formatos suportados: pdf, docx, odt, rtf, txt, md"
     echo "       Para imagens usar visão multimodal diretamente."
     exit 6
     ;;
@@ -102,7 +101,7 @@ echo "$OUT"
 | 2 | Ficheiro não encontrado | Bug interno, log + skip |
 | 3 | Ficheiro >5 MB | Perguntar ao utilizador: "Este ficheiro é grande, é mesmo um CV? Envia-me apenas o CV." |
 | 4 | PDF sem camada de texto (digitalização) | Fallback: ler o PDF via visão multimodal (o LLM "vê" a imagem). Se isso também falhar, pedir retry: "A digitalização é pouco legível, podes tirar uma foto mais nítida ou enviar-me o ficheiro original Word/PDF?" |
-| 5 | Falha do pandoc | Perguntar: "O ficheiro parece corrompido. Podes tentar exportá-lo novamente?" |
+| 5 | DOCX/ODT/RTF sem texto legível | Perguntar: "O ficheiro parece corrompido. Podes tentar exportá-lo novamente?" |
 | 6 | MIME não suportado (ex. `.pages` Apple) | Perguntar: "Não consigo ler o formato. Podes exportá-lo como PDF e reenviar?" |
 
 ## Output esperado
