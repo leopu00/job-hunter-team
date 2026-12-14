@@ -37,7 +37,7 @@ export const fr: Record<string, string> = {
 
   // Footer
   footer_brand_desc:
-    "Une équipe d'agents IA autonomes qui cherche un emploi pour vous. Open source. Vos données restent sur votre ordinateur ; les textes que traitent les agents vont au fournisseur du modèle (Z.ai pour GLM, Moonshot pour Kimi, OpenAI pour OpenAI, Anthropic pour Claude).",
+    "Une équipe d'agents IA autonomes qui cherche un emploi pour vous. Open source. Vos données restent sur votre ordinateur ; les textes que traitent les agents vont au fournisseur du modèle (OpenAI, ou Anthropic pour Claude).",
   footer_product: "Produit",
   footer_stats: "Projet",
   footer_resources: "Ressources",
@@ -79,7 +79,7 @@ export const fr: Record<string, string> = {
     "Uniquement les Mac avec Apple silicon (M1 et suivants). Les Mac Intel ne sont pas pris en charge dans la 0.4.",
   dl_windows_not_in_version: "Pas dans cette version",
   dl_windows_cli_preview:
-    "Windows : aperçu dans la 0.4.0, CLI uniquement (installateur PowerShell, Podman dans WSL), testé sur Windows 10, pas sur Windows 11. Les étapes sont dans le Quickstart du dépôt.",
+    "Pour l'instant, la 0.4.0 s'installe à partir de zéro uniquement sous Linux. Sur Mac et Windows, l'installateur le dit et s'arrête sans rien changer ; un Job Hunter Team déjà présent reste tel quel, et vous pouvez continuer à l'utiliser.",
   dl_help_text: "Vous avez installé la CLI ?",
   dl_help_link: "Suivez la configuration pas à pas",
 

@@ -71,6 +71,10 @@
 # ║                            (default: https://raw.githubusercontent.com/  ║
 # ║                                      leopu00/job-hunter-team/<BRANCH>)   ║
 # ║    JHT_SKIP_ONBOARD=1      Do not launch the wizard at the end           ║
+# ║    JHT_NO_INSTALL_COUNT=1  Do not count this installation: without it,   ║
+# ║                            a new install that succeeds downloads one     ║
+# ║                            small file of the release from GitHub         ║
+# ║                            (DO_NOT_TRACK=1 turns it off too)             ║
 # ║                                                                          ║
 # ║  Supports: macOS (Podman), Linux (Debian/Ubuntu/Fedora/Arch, rootless    ║
 # ║  Podman). Windows: install.ps1.                                          ║
@@ -123,10 +127,15 @@ if [ -n "$CORE_IMAGE_DIGEST" ] && [ -z "${JHT_IMAGE:-}" ]; then RUNTIME_TIER="co
 # questa release deve comunque avviare l'immagine dichiarata qui.
 export JHT_IMAGE="$IMAGE"
 MIN_NODE_MAJOR=22
+# The release whose count file a new installation downloads (count_new_install); scripts/check-release-version.sh keeps it equal
+# to the tag: never «latest», or an older installer would count on a newer release.
+INSTALL_COUNT_VERSION="0.4.0"
 
 # ── Arguments ─────────────────────────────────────────────────────────────
 USE_DOCKER=1
 DRY_RUN=0
+ALLOW_UNSUPPORTED_PLATFORM=0  # --allow-unsupported-platform (refuse_unsupported_platform)
+OS=""  # detect_os sets it: an OS exported in the person's environment is not this computer's system
 PAIRING_TOKEN=""
 # The sync with the site is a choice: a device paired by --pairing-token starts paused unless this is "on".
 CLOUD_SYNC="off"
@@ -172,6 +181,7 @@ while [ $# -gt 0 ]; do
       ;;
     --runtime=*) RUNTIME_CHOICE="${1#*=}"; shift ;;
     --dry-run) DRY_RUN=1; shift ;;
+    --allow-unsupported-platform) ALLOW_UNSUPPORTED_PLATFORM=1; shift ;;
     --publish-runtime-bundle) PUBLISH_RUNTIME_BUNDLE=1; shift ;;
     --expected-installer-sha256)
       [ -n "${2:-}" ] || { printf "%s requires an argument\n" "$1" >&2; exit 2; }
@@ -471,6 +481,7 @@ ts_table() {
     en:installer.host_setup_missing) printf '%s' 'host-setup.sh not available at %s — skipping preflight' ;;
     en:installer.image) printf '%s' 'image:   ' ;;
     en:installer.image_download_failed) printf '%s' 'JHT image download failed: %s' ;;
+    en:installer.install_count_notice) printf '%s' 'Once this new installation has succeeded, the installer downloads one small file from GitHub, so that we can count installations. JHT adds no identifier and nothing about you or this computer; GitHub sees what any web request shows: your IP address, the time and the user agent. To turn it off, stop here (Ctrl-C) and run the installer again with JHT_NO_INSTALL_COUNT=1 in the environment.' ;;
     en:installer.installation_complete) printf '%s' 'Installation complete!' ;;
     en:installer.installed) printf '%s' 'Installed:%s' ;;
     en:installer.installing_podman_cli) printf '%s' 'Installing Podman CLI...' ;;
@@ -517,6 +528,7 @@ ts_table() {
     en:installer.path_box_new_terminals) printf '%s' 'It is only for this terminal: the new ones find jht by themselves.' ;;
     en:installer.path_box_no_profile) printf '%s' 'No profile file could be written: new terminals will not find jht either. Add the export line above to your shell profile.' ;;
     en:installer.path_box_title) printf '%s' 'This terminal does not know jht yet. Paste this line here:' ;;
+    en:installer.platform.linux_only) printf '%s' 'for now Job Hunter Team installs on Linux only: installing on Mac and Windows comes later. Nothing was downloaded or changed, and a Job Hunter Team already on this computer stays as it is.' ;;
     en:installer.podman.answers_rootful) printf '%s' 'podman answers as rootful for %s (Rootless=%s): JHT needs Podman rootless.' ;;
     en:installer.podman.apt_failed) printf '%s' 'apt-get install%s failed. To see why, run: sudo apt-get install%s' ;;
     en:installer.podman.apt_would_remove) printf '%s' 'installing%s would REMOVE other packages of this computer (often containerd.io, Docker'\''s): nothing was changed. To see which, run: sudo apt-get -s install%s. Install Podman yourself in a way that keeps them (or decide to remove them), then run this installer again.' ;;
@@ -533,7 +545,7 @@ ts_table() {
     en:installer.podman.root_refused) printf '%s' 'JHT runs on Podman rootless, as a user that is not root. Sign in as that user and run the install again.' ;;
     en:installer.podman.runtime_dir_missing) printf '%s' 'there is no runtime directory for this user (%s): the session has no user manager. Sign in again, or ask the administrator to run, as root: loginctl enable-linger %s' ;;
     en:installer.podman.still_missing) printf '%s' 'podman is still not there after the install. Ask the administrator of this server to run, as root: %s' ;;
-    en:installer.podman.subuid_missing) printf '%s' '%s has no subordinate uid/gid range in %s/subuid and %s/subgid. Ask the administrator of this server to run, as root: usermod --add-subuids 100000-165535 --add-subgids 100000-165535 %s' ;;
+    en:installer.podman.subuid_missing) printf '%s' '%s has no subordinate uid/gid range in %s/subuid and %s/subgid. Ask the administrator of this server to run, as root: usermod --add-subuids %s --add-subgids %s %s' ;;
     en:installer.podman.sudo_denied) printf '%s' 'sudo did not let %s go on: nothing was installed. If this account is not an administrator of this computer, ask one to run, as root: %s' ;;
     en:installer.podman.sudo_question) printf '%s' 'Podman needs an administrator of this computer, once (missing:%s). Type the password of %s:' ;;
     en:installer.podman.sudo_required) printf '%s' 'Podman needs a setup that only an administrator can do (missing:%s), and sudo for %s is not available without a password. Ask the administrator of this server to allow %s sudo without a password, or to run, as root: %s' ;;
@@ -634,6 +646,7 @@ ts_table() {
     it:installer.host_setup_missing) printf '%s' 'host-setup.sh non c'\''e'\'' in %s: salto i controlli preliminari' ;;
     it:installer.image) printf '%s' 'immagine: ' ;;
     it:installer.image_download_failed) printf '%s' 'Il download dell'\''immagine di JHT non e'\'' riuscito: %s' ;;
+    it:installer.install_count_notice) printf '%s' 'A nuova installazione riuscita, l'\''installer scarica un piccolo file da GitHub, per contare le installazioni. JHT non aggiunge identificativi né dati su di te o su questo computer; GitHub vede ciò che mostra qualsiasi richiesta web: l'\''indirizzo IP, l'\''ora e lo user agent. Per spegnerlo, fermati qui (Ctrl-C) e rilancia l'\''installer con JHT_NO_INSTALL_COUNT=1 nell'\''ambiente.' ;;
     it:installer.installation_complete) printf '%s' 'Installazione completata!' ;;
     it:installer.installed) printf '%s' 'Installato:%s' ;;
     it:installer.installing_podman_cli) printf '%s' 'Installo la CLI di Podman...' ;;
@@ -680,6 +693,7 @@ ts_table() {
     it:installer.path_box_new_terminals) printf '%s' 'Serve solo a questo terminale: quelli nuovi trovano jht da soli.' ;;
     it:installer.path_box_no_profile) printf '%s' 'Non è stato possibile scrivere un file di profilo: neanche i terminali nuovi troveranno jht. Aggiungi la riga export qui sopra al profilo della tua shell.' ;;
     it:installer.path_box_title) printf '%s' 'Questo terminale non conosce ancora jht. Incolla qui questa riga:' ;;
+    it:installer.platform.linux_only) printf '%s' 'per ora Job Hunter Team si installa solo su Linux: Mac e Windows arrivano più avanti. Non è stato scaricato né cambiato niente, e un Job Hunter Team già presente su questo computer resta com'\''è.' ;;
     it:installer.podman.answers_rootful) printf '%s' 'podman risponde come rootful per %s (Rootless=%s): JHT vuole Podman rootless.' ;;
     it:installer.podman.apt_failed) printf '%s' 'apt-get install%s non e'\'' riuscito. Per vedere perche'\'', lancia: sudo apt-get install%s' ;;
     it:installer.podman.apt_would_remove) printf '%s' 'installare%s TOGLIEREBBE altri pacchetti di questo computer (spesso containerd.io, di Docker): non e'\'' stato cambiato niente. Per vedere quali, lancia: sudo apt-get -s install%s. Installa tu Podman in un modo che li tenga (o decidi di toglierli), poi rilancia questo installer.' ;;
@@ -696,7 +710,7 @@ ts_table() {
     it:installer.podman.root_refused) printf '%s' 'JHT gira su Podman rootless, come un utente che non e'\'' root. Entra con quell'\''utente e rilancia l'\''installazione.' ;;
     it:installer.podman.runtime_dir_missing) printf '%s' 'per questo utente non c'\''e'\'' la cartella di runtime (%s): la sessione non ha un gestore dell'\''utente. Rientra, o chiedi all'\''amministratore di lanciare, come root: loginctl enable-linger %s' ;;
     it:installer.podman.still_missing) printf '%s' 'podman non c'\''e'\'' ancora dopo l'\''installazione. Chiedi all'\''amministratore di questo server di lanciare, come root: %s' ;;
-    it:installer.podman.subuid_missing) printf '%s' '%s non ha un intervallo di uid/gid subordinati in %s/subuid e %s/subgid. Chiedi all'\''amministratore di questo server di lanciare, come root: usermod --add-subuids 100000-165535 --add-subgids 100000-165535 %s' ;;
+    it:installer.podman.subuid_missing) printf '%s' '%s non ha un intervallo di uid/gid subordinati in %s/subuid e %s/subgid. Chiedi all'\''amministratore di questo server di lanciare, come root: usermod --add-subuids %s --add-subgids %s %s' ;;
     it:installer.podman.sudo_denied) printf '%s' 'sudo non ha lasciato proseguire %s: non ho installato niente. Se questo account non e'\'' amministratore del computer, chiedi a chi lo e'\'' di lanciare, come root: %s' ;;
     it:installer.podman.sudo_question) printf '%s' 'Podman ha bisogno di un amministratore di questo computer, una volta sola (manca:%s). Scrivi la password di %s:' ;;
     it:installer.podman.sudo_required) printf '%s' 'Podman ha bisogno di una preparazione che solo un amministratore puo'\'' fare (manca:%s), e sudo per %s non e'\'' disponibile senza password. Chiedi all'\''amministratore di questo server di dare a %s sudo senza password, o di lanciare, come root: %s' ;;
@@ -797,6 +811,7 @@ ts_table() {
     hu:installer.host_setup_missing) printf '%s' 'a host-setup.sh nem érhető el itt: %s — kihagyom az előzetes ellenőrzést' ;;
     hu:installer.image) printf '%s' 'kép:     ' ;;
     hu:installer.image_download_failed) printf '%s' 'a JHT képének letöltése nem sikerült: %s' ;;
+    hu:installer.install_count_notice) printf '%s' 'Ha ez az új telepítés sikerült, a telepítő letölt egy kis fájlt a GitHubról, hogy meg tudjuk számolni a telepítéseket. A JHT nem tesz hozzá azonosítót, sem adatot rólad vagy erről a gépről; a GitHub azt látja, amit bármely webes kérés megmutat: az IP-címedet, az időpontot és a user agentet. A kikapcsolásához állj meg itt (Ctrl-C), és futtasd újra a telepítőt a JHT_NO_INSTALL_COUNT=1 környezeti változóval.' ;;
     hu:installer.installation_complete) printf '%s' 'A telepítés kész!' ;;
     hu:installer.installed) printf '%s' 'Telepítve:%s' ;;
     hu:installer.installing_podman_cli) printf '%s' 'A Podman CLI telepítése...' ;;
@@ -843,6 +858,7 @@ ts_table() {
     hu:installer.path_box_new_terminals) printf '%s' 'Csak erre a terminálra kell: az újak maguktól megtalálják a jht-t.' ;;
     hu:installer.path_box_no_profile) printf '%s' 'Nem sikerült profilfájlt írni: az új terminálok sem fogják megtalálni a jht-t. Add hozzá a fenti export sort a shelled profiljához.' ;;
     hu:installer.path_box_title) printf '%s' 'Ez a terminál még nem ismeri a jht-t. Illeszd be ide ezt a sort:' ;;
+    hu:installer.platform.linux_only) printf '%s' 'a Job Hunter Team egyelőre csak Linuxra telepíthető: a Mac és a Windows később jön. Semmi sem töltődött le és semmi sem változott, a gépen már meglévő Job Hunter Team pedig úgy marad, ahogy van.' ;;
     hu:installer.podman.answers_rootful) printf '%s' 'a podman rootfulként válaszol ennek: %s (Rootless=%s): a JHT-nak Podman rootless kell.' ;;
     hu:installer.podman.apt_failed) printf '%s' 'az apt-get install%s nem sikerült. Hogy lásd, miért, futtasd: sudo apt-get install%s' ;;
     hu:installer.podman.apt_would_remove) printf '%s' 'a(z)%s telepítése ELTÁVOLÍTANA más csomagokat erről a gépről (gyakran a containerd.io-t, a Dockerét): semmi sem változott. Hogy lásd, melyeket, futtasd: sudo apt-get -s install%s. Telepítsd a Podmant magad úgy, hogy azok megmaradjanak (vagy döntsd el, hogy eltávolítod őket), majd futtasd újra ezt a telepítőt.' ;;
@@ -859,7 +875,7 @@ ts_table() {
     hu:installer.podman.root_refused) printf '%s' 'A JHT Podman rootless módban fut, egy nem root felhasználóként. Jelentkezz be azzal a felhasználóval, és futtasd újra a telepítést.' ;;
     hu:installer.podman.runtime_dir_missing) printf '%s' 'ennek a felhasználónak nincs runtime könyvtára (%s): a munkamenetnek nincs felhasználói kezelője. Jelentkezz be újra, vagy kérd meg a rendszergazdát, hogy futtassa rootként: loginctl enable-linger %s' ;;
     hu:installer.podman.still_missing) printf '%s' 'a podman a telepítés után sincs meg. Kérd meg a szerver rendszergazdáját, hogy futtassa rootként: %s' ;;
-    hu:installer.podman.subuid_missing) printf '%s' 'a(z) %s felhasználónak nincs alárendelt uid/gid tartománya itt: %s/subuid és %s/subgid. Kérd meg a szerver rendszergazdáját, hogy futtassa rootként: usermod --add-subuids 100000-165535 --add-subgids 100000-165535 %s' ;;
+    hu:installer.podman.subuid_missing) printf '%s' 'a(z) %s felhasználónak nincs alárendelt uid/gid tartománya itt: %s/subuid és %s/subgid. Kérd meg a szerver rendszergazdáját, hogy futtassa rootként: usermod --add-subuids %s --add-subgids %s %s' ;;
     hu:installer.podman.sudo_denied) printf '%s' 'a sudo nem engedte tovább ezt a felhasználót: %s. Semmi sem lett telepítve. Ha ez a fiók nem rendszergazda ezen a számítógépen, kérj meg egyet, hogy futtassa rootként: %s' ;;
     hu:installer.podman.sudo_question) printf '%s' 'A Podmanhez egyszer a számítógép rendszergazdája kell (hiányzik:%s). Írd be %s jelszavát:' ;;
     hu:installer.podman.sudo_required) printf '%s' 'A Podmanhez olyan beállítás kell, amelyet csak rendszergazda végezhet el (hiányzik:%s), és a(z) %s felhasználónak nincs jelszó nélküli sudója. Kérd meg a szerver rendszergazdáját, hogy engedjen a(z) %s felhasználónak jelszó nélküli sudót, vagy futtassa rootként: %s' ;;
@@ -960,6 +976,7 @@ ts_table() {
     es:installer.host_setup_missing) printf '%s' 'host-setup.sh no está disponible en %s: me salto las comprobaciones previas' ;;
     es:installer.image) printf '%s' 'imagen:  ' ;;
     es:installer.image_download_failed) printf '%s' 'La descarga de la imagen de JHT ha fallado: %s' ;;
+    es:installer.install_count_notice) printf '%s' 'Cuando esta nueva instalación haya terminado bien, el instalador descarga un pequeño archivo de GitHub, para contar las instalaciones. JHT no añade identificadores ni datos sobre ti o este ordenador; GitHub ve lo que muestra cualquier petición web: tu dirección IP, la hora y el user agent. Para desactivarlo, detente aquí (Ctrl-C) y vuelve a ejecutar el instalador con JHT_NO_INSTALL_COUNT=1 en el entorno.' ;;
     es:installer.installation_complete) printf '%s' '¡Instalación completada!' ;;
     es:installer.installed) printf '%s' 'Instalado:%s' ;;
     es:installer.installing_podman_cli) printf '%s' 'Instalando la CLI de Podman...' ;;
@@ -1006,6 +1023,7 @@ ts_table() {
     es:installer.path_box_new_terminals) printf '%s' 'Solo hace falta en este terminal: los nuevos encuentran jht solos.' ;;
     es:installer.path_box_no_profile) printf '%s' 'No se pudo escribir ningún archivo de perfil: tampoco los terminales nuevos encontrarán jht. Añade la línea export de arriba al perfil de tu shell.' ;;
     es:installer.path_box_title) printf '%s' 'Este terminal todavía no conoce jht. Pega aquí esta línea:' ;;
+    es:installer.platform.linux_only) printf '%s' 'por ahora Job Hunter Team solo se instala en Linux: Mac y Windows llegarán más adelante. No se ha descargado ni cambiado nada, y el Job Hunter Team que ya esté en este ordenador sigue como está.' ;;
     es:installer.podman.answers_rootful) printf '%s' 'podman responde como rootful para %s (Rootless=%s): JHT necesita Podman rootless.' ;;
     es:installer.podman.apt_failed) printf '%s' 'apt-get install%s ha fallado. Para ver por qué, ejecuta: sudo apt-get install%s' ;;
     es:installer.podman.apt_would_remove) printf '%s' 'instalar%s QUITARÍA otros paquetes de este ordenador (a menudo containerd.io, el de Docker): no se ha cambiado nada. Para ver cuáles, ejecuta: sudo apt-get -s install%s. Instala tú Podman de forma que se queden (o decide quitarlos) y luego vuelve a ejecutar este instalador.' ;;
@@ -1022,7 +1040,7 @@ ts_table() {
     es:installer.podman.root_refused) printf '%s' 'JHT funciona con Podman rootless, como un usuario que no es root. Entra con ese usuario y vuelve a ejecutar la instalación.' ;;
     es:installer.podman.runtime_dir_missing) printf '%s' 'no hay carpeta de runtime para este usuario (%s): la sesión no tiene un gestor de usuario. Vuelve a iniciar sesión, o pide al administrador que ejecute, como root: loginctl enable-linger %s' ;;
     es:installer.podman.still_missing) printf '%s' 'podman sigue sin estar después de la instalación. Pide al administrador de este servidor que ejecute, como root: %s' ;;
-    es:installer.podman.subuid_missing) printf '%s' '%s no tiene un rango de uid/gid subordinados en %s/subuid y %s/subgid. Pide al administrador de este servidor que ejecute, como root: usermod --add-subuids 100000-165535 --add-subgids 100000-165535 %s' ;;
+    es:installer.podman.subuid_missing) printf '%s' '%s no tiene un rango de uid/gid subordinados en %s/subuid y %s/subgid. Pide al administrador de este servidor que ejecute, como root: usermod --add-subuids %s --add-subgids %s %s' ;;
     es:installer.podman.sudo_denied) printf '%s' 'sudo no ha dejado continuar a %s: no se ha instalado nada. Si esta cuenta no es administradora de este ordenador, pide a quien lo sea que ejecute, como root: %s' ;;
     es:installer.podman.sudo_question) printf '%s' 'Podman necesita a un administrador de este ordenador, una sola vez (falta:%s). Escribe la contraseña de %s:' ;;
     es:installer.podman.sudo_required) printf '%s' 'Podman necesita una preparación que solo puede hacer un administrador (falta:%s), y sudo para %s no está disponible sin contraseña. Pide al administrador de este servidor que dé a %s sudo sin contraseña, o que ejecute, como root: %s' ;;
@@ -1123,6 +1141,7 @@ ts_table() {
     de:installer.host_setup_missing) printf '%s' 'host-setup.sh ist unter %s nicht verfügbar — Vorprüfung übersprungen' ;;
     de:installer.image) printf '%s' 'Image:   ' ;;
     de:installer.image_download_failed) printf '%s' 'Download des JHT-Images fehlgeschlagen: %s' ;;
+    de:installer.install_count_notice) printf '%s' 'Wenn diese neue Installation gelungen ist, lädt der Installer eine kleine Datei von GitHub, damit wir die Installationen zählen können. JHT fügt keine Kennung und keine Daten über dich oder diesen Computer hinzu; GitHub sieht, was jede Webanfrage zeigt: deine IP-Adresse, die Uhrzeit und den User-Agent. Zum Abschalten hier abbrechen (Strg-C) und den Installer mit JHT_NO_INSTALL_COUNT=1 in der Umgebung erneut ausführen.' ;;
     de:installer.installation_complete) printf '%s' 'Installation abgeschlossen!' ;;
     de:installer.installed) printf '%s' 'Installiert:%s' ;;
     de:installer.installing_podman_cli) printf '%s' 'Installiere die Podman-CLI...' ;;
@@ -1169,6 +1188,7 @@ ts_table() {
     de:installer.path_box_new_terminals) printf '%s' 'Das gilt nur für dieses Terminal: Neue Terminals finden jht von selbst.' ;;
     de:installer.path_box_no_profile) printf '%s' 'Es konnte keine Profildatei geschrieben werden: Auch neue Terminals finden jht nicht. Füge die export-Zeile oben in das Profil deiner Shell ein.' ;;
     de:installer.path_box_title) printf '%s' 'Dieses Terminal kennt jht noch nicht. Füge diese Zeile hier ein:' ;;
+    de:installer.platform.linux_only) printf '%s' 'Job Hunter Team lässt sich vorerst nur unter Linux installieren: Mac und Windows folgen später. Es wurde nichts heruntergeladen oder geändert, und ein Job Hunter Team, das schon auf diesem Computer ist, bleibt, wie es ist.' ;;
     de:installer.podman.answers_rootful) printf '%s' 'podman antwortet für %s als rootful (Rootless=%s): JHT braucht Podman rootless.' ;;
     de:installer.podman.apt_failed) printf '%s' 'apt-get install%s fehlgeschlagen. Um zu sehen, warum, führe aus: sudo apt-get install%s' ;;
     de:installer.podman.apt_would_remove) printf '%s' 'die Installation von%s würde ANDERE Pakete dieses Computers ENTFERNEN (oft containerd.io, das von Docker): Nichts wurde geändert. Um zu sehen, welche, führe aus: sudo apt-get -s install%s. Installiere Podman selbst so, dass sie bleiben (oder entscheide dich, sie zu entfernen), dann führe diesen Installer erneut aus.' ;;
@@ -1185,7 +1205,7 @@ ts_table() {
     de:installer.podman.root_refused) printf '%s' 'JHT läuft auf Podman rootless, als ein Benutzer, der nicht root ist. Melde dich als dieser Benutzer an und führe die Installation erneut aus.' ;;
     de:installer.podman.runtime_dir_missing) printf '%s' 'es gibt kein Runtime-Verzeichnis für diesen Benutzer (%s): Die Sitzung hat keinen Benutzer-Manager. Melde dich neu an, oder bitte den Administrator, als root auszuführen: loginctl enable-linger %s' ;;
     de:installer.podman.still_missing) printf '%s' 'podman ist nach der Installation immer noch nicht da. Bitte den Administrator dieses Servers, als root auszuführen: %s' ;;
-    de:installer.podman.subuid_missing) printf '%s' '%s hat keinen untergeordneten uid/gid-Bereich in %s/subuid und %s/subgid. Bitte den Administrator dieses Servers, als root auszuführen: usermod --add-subuids 100000-165535 --add-subgids 100000-165535 %s' ;;
+    de:installer.podman.subuid_missing) printf '%s' '%s hat keinen untergeordneten uid/gid-Bereich in %s/subuid und %s/subgid. Bitte den Administrator dieses Servers, als root auszuführen: usermod --add-subuids %s --add-subgids %s %s' ;;
     de:installer.podman.sudo_denied) printf '%s' 'sudo hat %s nicht weitermachen lassen: Nichts wurde installiert. Wenn dieses Konto kein Administrator dieses Computers ist, bitte einen, als root auszuführen: %s' ;;
     de:installer.podman.sudo_question) printf '%s' 'Podman braucht einmal einen Administrator dieses Computers (fehlt:%s). Gib das Passwort von %s ein:' ;;
     de:installer.podman.sudo_required) printf '%s' 'Podman braucht eine Einrichtung, die nur ein Administrator machen kann (fehlt:%s), und sudo ist für %s nicht ohne Passwort verfügbar. Bitte den Administrator dieses Servers, %s sudo ohne Passwort zu erlauben, oder als root auszuführen: %s' ;;
@@ -1286,6 +1306,7 @@ ts_table() {
     fr:installer.host_setup_missing) printf '%s' 'host-setup.sh n'\''est pas disponible dans %s — je saute les vérifications préalables' ;;
     fr:installer.image) printf '%s' 'image :   ' ;;
     fr:installer.image_download_failed) printf '%s' 'Échec du téléchargement de l'\''image JHT : %s' ;;
+    fr:installer.install_count_notice) printf '%s' 'Une fois cette nouvelle installation réussie, l'\''installeur télécharge un petit fichier depuis GitHub, pour compter les installations. JHT n'\''ajoute aucun identifiant ni aucune donnée sur toi ou sur cet ordinateur ; GitHub voit ce que montre toute requête web : ton adresse IP, l'\''heure et le user agent. Pour le désactiver, arrête-toi ici (Ctrl-C) et relance l'\''installeur avec JHT_NO_INSTALL_COUNT=1 dans l'\''environnement.' ;;
     fr:installer.installation_complete) printf '%s' 'Installation terminée !' ;;
     fr:installer.installed) printf '%s' 'Installé :%s' ;;
     fr:installer.installing_podman_cli) printf '%s' 'Installation de la CLI de Podman...' ;;
@@ -1332,6 +1353,7 @@ ts_table() {
     fr:installer.path_box_new_terminals) printf '%s' 'C'\''est seulement pour ce terminal : les nouveaux trouvent jht tout seuls.' ;;
     fr:installer.path_box_no_profile) printf '%s' 'Aucun fichier de profil n'\''a pu être écrit : les nouveaux terminaux ne trouveront pas jht non plus. Ajoute la ligne export ci-dessus au profil de ton shell.' ;;
     fr:installer.path_box_title) printf '%s' 'Ce terminal ne connaît pas encore jht. Colle ici cette ligne :' ;;
+    fr:installer.platform.linux_only) printf '%s' 'pour l'\''instant, Job Hunter Team s'\''installe uniquement sous Linux : Mac et Windows viendront plus tard. Rien n'\''a été téléchargé ni modifié, et un Job Hunter Team déjà présent sur cet ordinateur reste tel quel.' ;;
     fr:installer.podman.answers_rootful) printf '%s' 'podman répond en rootful pour %s (Rootless=%s) : JHT a besoin de Podman rootless.' ;;
     fr:installer.podman.apt_failed) printf '%s' 'échec de apt-get install%s. Pour voir pourquoi, lance : sudo apt-get install%s' ;;
     fr:installer.podman.apt_would_remove) printf '%s' 'installer%s SUPPRIMERAIT d'\''autres paquets de cet ordinateur (souvent containerd.io, celui de Docker) : rien n'\''a été modifié. Pour voir lesquels, lance : sudo apt-get -s install%s. Installe Podman toi-même d'\''une façon qui les garde (ou décide de les supprimer), puis relance cet installeur.' ;;
@@ -1348,7 +1370,7 @@ ts_table() {
     fr:installer.podman.root_refused) printf '%s' 'JHT tourne sur Podman rootless, avec un utilisateur qui n'\''est pas root. Connecte-toi avec cet utilisateur et relance l'\''installation.' ;;
     fr:installer.podman.runtime_dir_missing) printf '%s' 'il n'\''y a pas de dossier de runtime pour cet utilisateur (%s) : la session n'\''a pas de gestionnaire utilisateur. Reconnecte-toi, ou demande à l'\''administrateur de lancer, en root : loginctl enable-linger %s' ;;
     fr:installer.podman.still_missing) printf '%s' 'podman n'\''est toujours pas là après l'\''installation. Demande à l'\''administrateur de ce serveur de lancer, en root : %s' ;;
-    fr:installer.podman.subuid_missing) printf '%s' '%s n'\''a pas de plage d'\''uid/gid subordonnés dans %s/subuid et %s/subgid. Demande à l'\''administrateur de ce serveur de lancer, en root : usermod --add-subuids 100000-165535 --add-subgids 100000-165535 %s' ;;
+    fr:installer.podman.subuid_missing) printf '%s' '%s n'\''a pas de plage d'\''uid/gid subordonnés dans %s/subuid et %s/subgid. Demande à l'\''administrateur de ce serveur de lancer, en root : usermod --add-subuids %s --add-subgids %s %s' ;;
     fr:installer.podman.sudo_denied) printf '%s' 'sudo n'\''a pas laissé %s continuer : rien n'\''a été installé. Si ce compte n'\''est pas administrateur de cet ordinateur, demande à quelqu'\''un qui l'\''est de lancer, en root : %s' ;;
     fr:installer.podman.sudo_question) printf '%s' 'Podman a besoin d'\''un administrateur de cet ordinateur, une seule fois (manque :%s). Tape le mot de passe de %s :' ;;
     fr:installer.podman.sudo_required) printf '%s' 'Podman a besoin d'\''une préparation que seul un administrateur peut faire (manque :%s), et sudo pour %s n'\''est pas disponible sans mot de passe. Demande à l'\''administrateur de ce serveur de donner à %s sudo sans mot de passe, ou de lancer, en root : %s' ;;
@@ -1449,6 +1471,7 @@ ts_table() {
     pt:installer.host_setup_missing) printf '%s' 'host-setup.sh não está disponível em %s — vou saltar a verificação prévia' ;;
     pt:installer.image) printf '%s' 'imagem:  ' ;;
     pt:installer.image_download_failed) printf '%s' 'O descarregamento da imagem do JHT falhou: %s' ;;
+    pt:installer.install_count_notice) printf '%s' 'Quando esta nova instalação tiver sucesso, o instalador descarrega um pequeno ficheiro do GitHub, para contar as instalações. O JHT não acrescenta identificadores nem dados sobre ti ou este computador; o GitHub vê o que qualquer pedido web mostra: o teu endereço IP, a hora e o user agent. Para o desligar, para aqui (Ctrl-C) e corre de novo o instalador com JHT_NO_INSTALL_COUNT=1 no ambiente.' ;;
     pt:installer.installation_complete) printf '%s' 'Instalação concluída!' ;;
     pt:installer.installed) printf '%s' 'Instalado:%s' ;;
     pt:installer.installing_podman_cli) printf '%s' 'A instalar a CLI do Podman...' ;;
@@ -1495,6 +1518,7 @@ ts_table() {
     pt:installer.path_box_new_terminals) printf '%s' 'Só é preciso neste terminal: os novos encontram o jht sozinhos.' ;;
     pt:installer.path_box_no_profile) printf '%s' 'Não foi possível escrever nenhum ficheiro de perfil: também os terminais novos não vão encontrar o jht. Acrescenta a linha export acima ao perfil da tua shell.' ;;
     pt:installer.path_box_title) printf '%s' 'Este terminal ainda não conhece o jht. Cola aqui esta linha:' ;;
+    pt:installer.platform.linux_only) printf '%s' 'por agora o Job Hunter Team só se instala no Linux: Mac e Windows chegam mais tarde. Não foi descarregado nem alterado nada, e um Job Hunter Team que já esteja neste computador fica como está.' ;;
     pt:installer.podman.answers_rootful) printf '%s' 'o podman responde como rootful para %s (Rootless=%s): o JHT precisa do Podman rootless.' ;;
     pt:installer.podman.apt_failed) printf '%s' 'apt-get install%s falhou. Para ver porquê, corre: sudo apt-get install%s' ;;
     pt:installer.podman.apt_would_remove) printf '%s' 'instalar%s REMOVERIA outros pacotes deste computador (muitas vezes containerd.io, do Docker): não foi alterado nada. Para ver quais, corre: sudo apt-get -s install%s. Instala tu o Podman de uma forma que os mantenha (ou decide removê-los) e depois corre este instalador de novo.' ;;
@@ -1511,7 +1535,7 @@ ts_table() {
     pt:installer.podman.root_refused) printf '%s' 'O JHT corre no Podman rootless, como um utilizador que não é root. Inicia sessão com esse utilizador e corre a instalação de novo.' ;;
     pt:installer.podman.runtime_dir_missing) printf '%s' 'não há pasta de runtime para este utilizador (%s): a sessão não tem gestor de utilizador. Inicia sessão de novo, ou pede ao administrador que corra, como root: loginctl enable-linger %s' ;;
     pt:installer.podman.still_missing) printf '%s' 'o podman continua a não estar lá depois da instalação. Pede ao administrador deste servidor que corra, como root: %s' ;;
-    pt:installer.podman.subuid_missing) printf '%s' '%s não tem um intervalo de uid/gid subordinados em %s/subuid e %s/subgid. Pede ao administrador deste servidor que corra, como root: usermod --add-subuids 100000-165535 --add-subgids 100000-165535 %s' ;;
+    pt:installer.podman.subuid_missing) printf '%s' '%s não tem um intervalo de uid/gid subordinados em %s/subuid e %s/subgid. Pede ao administrador deste servidor que corra, como root: usermod --add-subuids %s --add-subgids %s %s' ;;
     pt:installer.podman.sudo_denied) printf '%s' 'o sudo não deixou %s continuar: não foi instalado nada. Se esta conta não é administradora deste computador, pede a quem o seja que corra, como root: %s' ;;
     pt:installer.podman.sudo_question) printf '%s' 'O Podman precisa de um administrador deste computador, uma só vez (em falta:%s). Escreve a palavra-passe de %s:' ;;
     pt:installer.podman.sudo_required) printf '%s' 'O Podman precisa de uma preparação que só um administrador pode fazer (em falta:%s), e o sudo para %s não está disponível sem palavra-passe. Pede ao administrador deste servidor que dê a %s sudo sem palavra-passe, ou que corra, como root: %s' ;;
@@ -1757,6 +1781,59 @@ keep_chosen_runtime() {
   exit "$RUNTIME_CHANGE_REQUIRES_MIGRATION_EXIT"
 }
 
+# ── Linux only, for now ───────────────────────────────────────────────────
+# The public command is the same for every system, and this release was tried on Linux only: on a Mac, and inside WSL (which is
+# Windows: install.ps1 stops the same way), a run stops before anything is read from the network, written or started, whatever is
+# already on the computer. Before keep_chosen_runtime: a team on Docker must not be told to uninstall itself for an install that
+# would then stop here. --allow-unsupported-platform, or JHT_ALLOW_UNSUPPORTED_PLATFORM=1, is for our own tests on those systems
+# and for the release that brings them. The sentence does not name it.
+PLATFORM_NOT_SUPPORTED_EXIT=83  # 84-98 have a meaning of their own in the app
+refuse_unsupported_platform() {
+  [ "${ALLOW_UNSUPPORTED_PLATFORM:-0}" -eq 1 ] && return 0
+  [ "${JHT_ALLOW_UNSUPPORTED_PLATFORM:-}" = 1 ] && return 0
+  [ -n "${OS:-}" ] || detect_os
+  [ "$OS" = linux ] && return 0
+  jht_error_marker platform_not_supported
+  printf "  ${RED}✗${RESET} %s%s\n" "$(jht_code_prefix platform_not_supported)" "$(ts installer.platform.linux_only 'for now Job Hunter Team installs on Linux only: installing on Mac and Windows comes later. Nothing was downloaded or changed, and a Job Hunter Team already on this computer stays as it is.')" >&2
+  exit "$PLATFORM_NOT_SUPPORTED_EXIT"
+}
+
+# ── Counting the installations ────────────────────────────────────────────
+# How many times JHT is installed, with no server of ours and no identifier: a NEW installation that succeeds downloads one small
+# file attached to this release, and GitHub's public number of downloads of that file is the count. The request has no query, no
+# cookie and a fixed user agent; GitHub sees the address it comes from and the time, as for the files the installer already takes
+# from there. The person is told before anything starts (plan_install_count), and JHT_NO_INSTALL_COUNT or DO_NOT_TRACK, set to
+# anything but 0, turns it off. Not counted: a computer that has or had JHT, the test channel and other sources, CI, the native
+# mode, systems other than Linux, and an install started by the app (--pairing-token), where nobody reads the notice.
+INSTALL_COUNT=0
+switched_on() { case "${1:-}" in ""|0) return 1 ;; *) return 0 ;; esac; }
+plan_install_count() {
+  INSTALL_COUNT=0
+  switched_on "${JHT_NO_INSTALL_COUNT:-}" && return 0
+  switched_on "${DO_NOT_TRACK:-}" && return 0
+  [ -z "${CI:-}" ] || return 0
+  [ "$USE_DOCKER" -eq 1 ] && [ "$TEST_CHANNEL" -eq 0 ] && [ -z "$PAIRING_TOKEN" ] || return 0
+  [ "$BRANCH" = production ] && [ -z "$RAW_BASE_OVERRIDE" ] || return 0
+  [ -n "${OS:-}" ] || detect_os
+  [ "$OS" = linux ] || return 0
+  local trace
+  for trace in "$HOME/.jht" "$RUNTIME_DIR" "$BIN_DIR/jht"; do
+    if [ -e "$trace" ] || [ -L "$trace" ]; then return 0; fi
+  done
+  INSTALL_COUNT=1
+  info "$(ts installer.install_count_notice 'Once this new installation has succeeded, the installer downloads one small file from GitHub, so that we can count installations. JHT adds no identifier and nothing about you or this computer; GitHub sees what any web request shows: your IP address, the time and the user agent. To turn it off, stop here (Ctrl-C) and run the installer again with JHT_NO_INSTALL_COUNT=1 in the environment.')"
+}
+# In the background, with its own short limits and its outcome ignored: it can neither slow the installation down nor fail it.
+count_new_install() {
+  [ "$INSTALL_COUNT" -eq 1 ] && [ "$DRY_RUN" -eq 0 ] || return 0
+  INSTALL_COUNT=0
+  command -v curl >/dev/null 2>&1 || return 0
+  curl -q -fsSL --proto '=https' --proto-redir '=https' --connect-timeout 2 --max-time 3 -A jht-installer -o /dev/null \
+    "https://github.com/leopu00/job-hunter-team/releases/download/v$INSTALL_COUNT_VERSION/jht-install-count.txt" \
+    </dev/null >/dev/null 2>&1 &
+  return 0
+}
+
 # ── Package manager detection (Linux) ─────────────────────────────────────
 detect_pkg_mgr() {
   if command -v apt-get &>/dev/null; then PKG="apt"
@@ -1915,6 +1992,14 @@ podman_free_subid_start() {
   awk -F: 'BEGIN { top = 100000 } { end = $2 + $3; if (end > top) top = end } END { print top }' "${files[@]}"
 }
 
+# The free range for this user, as usermod takes it: a fixed one may be somebody else's on a computer with more than one user, and two
+# people would share the uids of their containers.
+podman_free_subid_range() { # etc
+  local start
+  start="$(podman_free_subid_start "$1")"
+  printf '%s-%s' "$start" "$((start + 65535))"
+}
+
 # The version the package manager WOULD install (empty when it cannot tell): read before anything is installed, so that a distribution
 # whose Podman is too old is said before sudo changes the computer. Only the dotted number: an epoch («5:») and a Debian suffix
 # («+ds1-1ubuntu0.2») go.
@@ -1976,8 +2061,8 @@ podman_sudo_ready() { # what is missing
 }
 
 # The commands an administrator runs for this user, with exactly what is missing here.
-podman_admin_commands() { # missing user need_subid need_linger
-  local out=""
+podman_admin_commands() { # missing user need_subid need_linger etc
+  local out="" range=""
   if [ -n "$1" ]; then
     case "$PKG" in
       dnf) out="dnf install$1" ;;
@@ -1985,7 +2070,10 @@ podman_admin_commands() { # missing user need_subid need_linger
       *) out="apt install$1" ;;
     esac
   fi
-  [ "$3" = 0 ] || out="${out:+$out; }usermod --add-subuids 100000-165535 --add-subgids 100000-165535 $2"
+  if [ "$3" != 0 ]; then
+    range="$(podman_free_subid_range "$5")"
+    out="${out:+$out; }usermod --add-subuids $range --add-subgids $range $2"
+  fi
   [ "$4" = 0 ] || out="${out:+$out; }loginctl enable-linger $2"
   printf '%s' "$out"
 }
@@ -2024,7 +2112,7 @@ provision_podman_linux() {
     if [ -z "$missing" ] && [ "$need_subid$need_linger" = "00" ]; then
       printf "  ${DIM}[dry-run]${RESET} Podman is ready for this user: nothing to install\n"
     else
-      printf "  ${DIM}[dry-run]${RESET} would run with sudo: %s\n" "$(podman_admin_commands "$missing" "$user" "$need_subid" "$need_linger")"
+      printf "  ${DIM}[dry-run]${RESET} would run with sudo: %s\n" "$(podman_admin_commands "$missing" "$user" "$need_subid" "$need_linger" "$etc")"
     fi
   elif [ -z "$missing" ] && [ "$need_subid$need_linger" = "01" ] && podman_enable_own_linger "$user" "$run_user"; then
     need_linger=0
@@ -2034,7 +2122,7 @@ provision_podman_linux() {
   fi
   # Nothing but linger is missing and this is a dry run: the user may well turn it on alone, so no refusal is foretold.
   if [ "$DRY_RUN" -eq 1 ] && [ -z "$missing" ] && [ "$need_subid" = 0 ]; then return 0; fi
-  podman_sudo_ready "${missing:- subuid, linger}" || admin="$(podman_admin_commands "$missing" "$user" "$need_subid" "$need_linger")"
+  podman_sudo_ready "${missing:- subuid, linger}" || admin="$(podman_admin_commands "$missing" "$user" "$need_subid" "$need_linger" "$etc")"
   [ "$PODMAN_SUDO_ASKED" -eq 0 ] || [ -z "${admin:-}" ] \
     || podman_refuse podman_sudo_required 89 "$(tsf installer.podman.sudo_denied 'sudo did not let %s go on: nothing was installed. If this account is not an administrator of this computer, ask one to run, as root: %s' "$user" "$admin")"
   [ -z "${admin:-}" ] \
@@ -2132,7 +2220,7 @@ check_podman_linux() {
     return 0
   fi
   command -v podman >/dev/null 2>&1 \
-    || podman_refuse podman_missing 90 "$(tsf installer.podman.still_missing 'podman is still not there after the install. Ask the administrator of this server to run, as root: %s' "$(podman_admin_commands ' podman' "$user" 0 0)")"
+    || podman_refuse podman_missing 90 "$(tsf installer.podman.still_missing 'podman is still not there after the install. Ask the administrator of this server to run, as root: %s' "$(podman_admin_commands ' podman' "$user" 0 0 "$etc")")"
   # A session without a user manager has no XDG_RUNTIME_DIR: the directory
   # linger has just started is the one Podman wants.
   xdg="${XDG_RUNTIME_DIR:-}"
@@ -2152,7 +2240,7 @@ check_podman_linux() {
     warn "$(ts installer.loginctl_not_found_linger 'loginctl not found: linger was not checked.')"
   fi
   { podman_subid_range "$etc/subuid" "$user" "$uid" && podman_subid_range "$etc/subgid" "$user" "$uid"; } \
-    || podman_refuse podman_subuid_missing 96 "$(tsf installer.podman.subuid_missing '%s has no subordinate uid/gid range in %s/subuid and %s/subgid. Ask the administrator of this server to run, as root: usermod --add-subuids 100000-165535 --add-subgids 100000-165535 %s' "$user" "$etc" "$etc" "$user")"
+    || podman_refuse podman_subuid_missing 96 "$(tsf installer.podman.subuid_missing '%s has no subordinate uid/gid range in %s/subuid and %s/subgid. Ask the administrator of this server to run, as root: usermod --add-subuids %s --add-subgids %s %s' "$user" "$etc" "$etc" "$(podman_free_subid_range "$etc")" "$(podman_free_subid_range "$etc")" "$user")"
   rootless="$(podman info --format '{{.Host.Security.Rootless}}' 2>/dev/null)" \
     || podman_refuse podman_rootless_unavailable 97 "$(tsf installer.podman.info_fails ''\''podman info'\'' fails for %s, so the rootless storage or runtime is not ready. Run it by hand to see why.' "$user")"
   [ "$rootless" = "true" ] \
@@ -4138,9 +4226,11 @@ main() {
   # works there and the last line has nothing to say.
   local path_had_bin=0
   case ":$PATH:" in *":$BIN_DIR:"*) path_had_bin=1 ;; esac
+  refuse_unsupported_platform
   installer_ask_language
   [ "$USE_DOCKER" -eq 1 ] && keep_chosen_runtime
   header
+  plan_install_count
   if [ "$USE_DOCKER" -eq 1 ]; then
     main_docker
   else
@@ -4150,6 +4240,7 @@ main() {
   save_pairing_token
   run_host_setup
   final_message
+  count_new_install
   # `||`, not `;`: under `set -e` a wizard that failed ended the installer there, and the person was told to run a `jht` that this
   # terminal does not find.
   local wizard_result=0

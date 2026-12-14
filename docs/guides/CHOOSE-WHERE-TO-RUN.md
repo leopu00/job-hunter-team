@@ -2,8 +2,9 @@
 
 Job Hunter Team (JHT) has one containerized team and more than one place to
 run it. **The desktop app is not in 0.4.0**: the team is driven from the `jht`
-CLI. On macOS the CLI installer runs the container in Podman (installed with
-Homebrew); on Linux the team runs in rootless Podman, experimental. Windows is a preview in 0.4.0, CLI only: tested on Windows 10, not on Windows 11.
+CLI, in rootless Podman. **For now 0.4.0 installs from scratch on Linux only**:
+on a Mac and on Windows the installer stops before it changes anything.
+A Job Hunter Team already there stays as it is and can still be used.
 Where this guide speaks of the desktop app (the VPS pairing, the remote control
 from the desktop), it describes what the app does in the releases that have it,
 not 0.4.0.
@@ -16,8 +17,7 @@ host.
 ## Decision tree
 
 1. **Do you want the shortest path to a first working team?** Run it on your
-   **local PC** (a Mac with Apple silicon: the installer sets up Podman with
-   Homebrew, which must already be installed).
+   **local PC**, if it runs Linux: the installer sets up Podman.
 2. **Do you already have a spare computer that can stay on, and will you use
    it mainly from the same trusted local network?** A **dedicated Linux PC on
    the LAN** can work through the existing SSH transport. This is an advanced
@@ -38,7 +38,7 @@ choosing.
 
 | | Local PC | Dedicated PC on the LAN | VPS |
 |---|---|---|---|
-| **Current product path** | Supported on macOS with Apple silicon (Podman), from the CLI; Linux (Podman) is built but not tested yet; Windows is a preview in 0.4.0, CLI only: tested on Windows 10, not on Windows 11 | Existing SSH transport; advanced topology, not separately validated as a guided path | Supported remote runtime on every desktop platform |
+| **Current product path** | Linux (Podman), from the CLI; no new installation on a Mac or on Windows in 0.4.0 | Existing SSH transport; advanced topology, not separately validated as a guided path | Supported remote runtime on every desktop platform |
 | **Where the team runs** | Your everyday computer | A Linux computer you own or control | A Linux virtual server from an infrastructure provider |
 | **How the desktop reaches it** | The `jht` command of the local runtime | SSH over your network | SSH over the internet |
 | **Must your everyday PC stay on?** | Yes | No; only while you use the desktop | No; only while you use the desktop |
@@ -88,22 +88,19 @@ awake while the agents work.
 
 ### What you need
 
-- The CLI installer for your system: macOS on Apple silicon (M1 and later; Intel
-  Macs are not supported in 0.4), Linux (experimental). Windows is a preview in 0.4.0, CLI only: tested on Windows 10, not on Windows 11.
+- A computer with Linux, and the CLI installer. On a Mac and on Windows 0.4.0 does
+  not install from scratch for now.
   The desktop app is not in 0.4.0.
-- On macOS, **Homebrew already installed** (it needs macOS 15 or later): the
-  installer sets up Podman with it, and Docker Desktop is not needed. On
-  Linux, rootless Podman 5.0 or later (on Ubuntu 24.04 LTS, its own 4.9.3),
-  which the CLI installer sets up.
-- A Mac with at least **16 GB of RAM** is recommended. The container machine the
-  app creates uses 2 CPUs and 4 GiB of memory, and a disk that grows up to 30 GiB.
+- Docker Desktop is not needed: rootless Podman 5.0 or later (on Ubuntu 24.04 LTS, its own 4.9.3), which the CLI
+  installer sets up.
 - No minimum of free disk space has been measured: leave room for the image and
   your data.
 
 ### Availability and operations
 
-The container uses `restart: unless-stopped`, so it can return after a normal
-host reboot once its container runtime is running. The team cannot work
+After the computer restarts, run `jht team start`: JHT does not start again by
+itself, and this starts the container and the agents. If you had stopped the
+team with `jht down`, run `jht up` first. The team cannot work
 while the computer is powered off or asleep, while its runtime is stopped, or
 while its required network services are unavailable. Closing the desktop app
 or a CLI terminal does not stop the container; use the documented lifecycle
@@ -209,9 +206,10 @@ native desktop or install through the CLI.
 
 ### Availability and operations
 
-The container can continue after the desktop closes and uses
-`restart: unless-stopped` after normal host restarts. Availability still
-depends on the VPS provider, account and billing state, host health, the
+The team keeps working after you close the connection to the server. After the
+server restarts, sign in and run `jht team start`: JHT does not start again by itself.
+If you had stopped the team with `jht down`, run `jht up` first.
+Availability still depends on the VPS provider, account and billing state, host health, the
 container runtime, network access and the services the agents call. “VPS” does not mean managed
 by the JHT project.
 

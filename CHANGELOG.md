@@ -13,16 +13,15 @@ The desktop app is not in 0.4.0. The release notes say which of this was tested 
 
 ### Platforms
 
-- **One engine: Podman**, on every platform. Colima and Docker are no longer supported: on a computer that
+- **One engine: Podman.** Colima and Docker are no longer supported: on a computer that
   runs JHT on Docker the installer changes nothing and says how to move to Podman.
-- **Mac** (Apple silicon, macOS 15 or later): CLI. The installer sets up Podman and its machine; Podman 6.1 from
-  6.1.3 on. Intel Macs are not supported.
 - **Linux is the platform of this release**: CLI only, on rootless Podman 5.0 or later. On **Ubuntu 24.04 LTS** it runs on
   the Podman of the system (4.9.3). podman-compose is JHT's own (1.6.0, checked by its hash): the one of the system is not used
   and not touched. Where sudo wants a password the installer asks for it, once, at the terminal. The first `jht up` says that it
   is downloading and preparing the image, however long that takes.
-- **Windows**: preview, CLI only — PowerShell installer, Podman inside WSL, tested on Windows 10 and not on
-  Windows 11.
+- **Mac and Windows: not in this release.** On both the installer stops before it changes anything and says that 0.4.0 is for Linux
+  only for now. If you have 0.3.x there, keep it: it goes on working. The plan is to bring them back in
+  later versions, the Mac first.
 - **The desktop app is not in 0.4.0**; `jht game` and `jht gui` say they were removed.
 
 ### Coming from 0.3.x: `jht upgrade` does not move you to 0.4.0
@@ -31,7 +30,8 @@ The desktop app is not in 0.4.0. The release notes say which of this was tested 
 
 - **From 0.3.4 to 0.3.9**: JHT may tell you that 0.4.0 is out and to run `jht upgrade`, on a Mac and on Windows too. The command
   stops before it downloads the new image: it says that JHT 0.4 requires Podman, or only that the remote runtime is not valid.
-  Nothing is replaced and the version you have keeps running. You can stay on it.
+  Nothing is replaced and the version you have keeps running. You can stay on it. There is no 0.4.0 for a Mac or Windows yet, so
+  on those stay on the version you have.
 - **Up to 0.3.3: do not run `jht upgrade`.** Those versions have no such check. The command downloads the newest image and starts
   it on Docker with the old files, a mix that nobody has tested. If you already ran it, move to Podman as below.
 - **To move to 0.4.0 on Linux**, run the installer of the [quick start](docs/guides/QUICKSTART.md). On a computer that runs JHT on
@@ -56,14 +56,25 @@ The desktop app is not in 0.4.0. The release notes say which of this was tested 
 ### Providers
 
 - **Tested for 0.4.0: Pi with Claude (Anthropic)** and **Pi with OpenAI**, each with an **API key** that `jht setup`
-  asks for (typed hidden) or takes from a file or from standard input. Its cost is yours: set a spending ceiling
-  (`no_quota_cap`, see PROVIDERS) and the team pauses there; without one nothing stops the spending.
+  asks for (typed hidden) or takes from a file or from standard input. Its cost is yours; a limit on the spending is below.
+- **A limit on what the team spends, with an API key.** `jht setup` proposes 10 $ a day, and you can choose another amount, a
+  budget for a period, or no limit: then nothing stops the spending until your credit ends. The least a day is 3 $. The team
+  spreads the amount over the day or the period and pauses for a while when it goes faster. A limit a day starts again at
+  midnight in your time zone. A budget for a period, such as 5 $ for 30 minutes, counts from the first work of the team and not
+  from the first talk with the Assistant, which costs about 1 to 2 $ more; at the end the team stops, and you start it again with
+  `jht budget set`. JHT counts the spending itself and can go a little over: the safe limit is the one you set with the provider.
+- **In the first run part of a budget is kept for the scores**, so that it does not all go into searching. A role that does not
+  start says why.
 - **The ChatGPT subscription on Pi** is offered without an API key, with one command: `jht login chatgpt`. It opens the sign-in page
   in your browser and finishes by itself. On a computer without a screen, such as a VPS, you open the link on your own computer and
   paste in the terminal of the server the address of its last page, or forward port 1455 over ssh and paste nothing. It says
   «complete» only after a first small call that OpenAI accepts; if that call does not work, the access you had before comes back.
 - **If you signed in with `jht login chatgpt` on an earlier test version of 0.4.0, run it again**: OpenAI refuses the calls made with
   that sign-in.
+- **A ChatGPT sign-in that did not finish can be tried again** inside `jht setup`, with a new link. If you leave instead, your answers
+  stay saved: run `jht setup` again and choose «Keep existing values».
+- **If you do not know your subscription plan**, or do not answer the question, the team starts all the same, on the smallest plan,
+  and tells you. You can say yours later in the chat.
 - **Teams set up with 0.3.x on Codex keep working**, with one warning (in `jht team start`, `jht doctor`, `jht status`
   and `jht providers`); Codex is no longer offered for new teams.
 - **The Claude subscription is not part of 0.4.0.** Pi itself warns that using a Claude subscription from Pi may be billed
@@ -83,8 +94,11 @@ The desktop app is not in 0.4.0. The release notes say which of this was tested 
   (a manual LinkedIn sign-in in an isolated browser with no network) run in separate containers, started only
   on request.
 - `jht uninstall --confirm` removes the team's containers, volumes and images; `--purge` deletes the data too.
-- The installer scripts have their SHA-256 published; on Windows the recommended command checks it before running.
-- The installer for Mac and Linux speaks the 7 languages of JHT (en, it, hu, es, de, fr, pt): the system's language
+- **The installer counts new installations.** When a new installation succeeds it downloads one small file from GitHub, and the number
+  of downloads is the count. It sends no identifier and nothing about your computer; GitHub sees your IP address, the time and
+  the user agent, as for any download. To turn it off, set `JHT_NO_INSTALL_COUNT=1` before you run it.
+- The installer scripts have their SHA-256 published.
+- The installer speaks the 7 languages of JHT (en, it, hu, es, de, fr, pt): the system's language
   on a first install, the one chosen at the setup on a reinstall. `jht integration` and `jht linkedin login` say their
   lines in the language chosen too; in the JSON they print (`--json`) the state words and codes stay the same in every
   language, and only the sentence for the person (`reason`) is in that language.
@@ -97,10 +111,22 @@ The desktop app is not in 0.4.0. The release notes say which of this was tested 
   them into a distance only when they are clear, and asks you again when they are not. A distance that JHT could not check is marked
   «not verified» and costs a position 10 points, or 20 in another country unless you named it and would move there; one measured
   beyond your limit costs 25. If you do not want to move, jobs in countries that do not border yours are left out.
+- **JHT reads a CV in DOCX, ODT or RTF**, besides PDF. Save an old `.doc` as PDF or DOCX first.
 - **Only big cities**, if you ask for it, for jobs on site and hybrid. The list is complete for Italy and has only the main cities
   for the other countries.
 - **The roles have a name in your language** in the CLI, the chat and the notices: Captain, Capitano, Kapitány. Commands and folders
   keep the same ids.
+- **JHT's apply flow never sends an application on LinkedIn, not even with your yes.** It puts in a file next to your CV the link,
+  the few recurring details it knows and the steps, and you send the application yourself. The README says the limit of this check.
+  On the other sites a form is sent only after your yes for that position. Applications by email are not sent in 0.4.0.
+- **At most 10 applications a day.** The others stay authorised and go out from the next day, which starts at midnight in your time
+  zone; JHT tells you how many wait. To change the limit, set `applications.auto_apply.max_per_day` in `~/.jht/jht.config.json` to
+  another number, or to `null` for no limit.
+- **An application is not sent a second time after an unclear outcome.** When JHT cannot tell whether an application went out, it does
+  not send it again, not even with a new yes, and asks you to check. The one exception is Greenhouse, when the site shows its code
+  screen and no code was typed: there the application was not sent, and a new yes sends it again. If the vacancy changes address or
+  company, or is excluded, the yes you gave no longer holds. This is per installation: two computers with the same profile each keep
+  their own record.
 
 ### Security
 
@@ -116,6 +142,17 @@ The desktop app is not in 0.4.0. The release notes say which of this was tested 
 
 - **Codex is no longer offered to new teams.** Teams set up with 0.3.x on Codex keep working, with a warning.
   The ChatGPT subscription on Pi remains offered.
+- **Sending was not tried on real websites for this release.** No application form was sent on a real website while testing this release.
+  Sending is off until you turn it on; when you do, check on the company's site that the first ones arrived.
+- **In 0.4.0 an authorisation given on the website sends nothing**, even with the sync on, and even if you gave it before updating.
+  To send an application, give your yes on Telegram, or in the terminal with `jht apply request <number>`. JHT tells you which
+  applications are waiting for it. A yes taken back on the website still counts.
+- **On Workday a dry run can still create the account.** JHT does not submit on Workday in this release, but opening the form, even
+  for a dry run, can create a candidate account for you on that company's site.
+- **While the budget holds the team, the Assistant can still make a few calls**: when you write to it, and when JHT tells it that the
+  team paused or that the budget changed.
+- **After the computer restarts, run `jht team start`.** JHT does not start again by itself; the command starts the container and the
+  agents. If you had stopped the team with `jht down`, run `jht up` first.
 - **The Scouts' tools arrive after the install.** The first download is the core image. At the end of the
   onboarding a background job downloads the Scouts' tools (the full image) and moves the team there. If the move
   fails even after a `jht down` and `jht up`, the team stays stopped until the person runs `jht down` and then

@@ -372,6 +372,20 @@ jobs:
             --repository "$GITHUB_REPOSITORY" \
             --source-root .
 
+      # A new installation downloads this file once (scripts/install.sh, count_new_install): its downloads are the count.
+      - name: Record the install count file as a release asset
+        env:
+          TAG_SHA: ${{ steps.source.outputs.tag_sha }}
+        run: |
+          cp release/jht-install-count.txt release-assets/jht-install-count.txt
+          python scripts/release_artifacts.py record \
+            --asset release-assets/jht-install-count.txt \
+            --output release-assets/jht-install-count.txt.provenance.json \
+            --tag "$GITHUB_REF_NAME" \
+            --commit "$TAG_SHA" \
+            --repository "$GITHUB_REPOSITORY" \
+            --source-root .
+
       - name: Verify tagged artifact provenance and write SHA-256 checksums
         env:
           TAG_SHA: ${{ steps.source.outputs.tag_sha }}
@@ -387,6 +401,7 @@ jobs:
             --directory release-assets \
             "${desktop[@]}" \
             --expected-asset RUNTIME-IMAGE.json \
+            --expected-asset jht-install-count.txt \
             --tag "$GITHUB_REF_NAME" \
             --commit "$TAG_SHA" \
             --repository "$GITHUB_REPOSITORY" \
@@ -418,6 +433,7 @@ jobs:
           files: |
             release-assets/*.dmg
             release-assets/RUNTIME-IMAGE.json
+            release-assets/jht-install-count.txt
             release-assets/SHA256SUMS
             release-assets/RELEASE-PROVENANCE.json
         env:

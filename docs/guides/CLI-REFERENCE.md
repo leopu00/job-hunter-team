@@ -87,7 +87,7 @@ via wipe + re-pair, not concurrent runs.
 | `jht health`                     | Node  | Granular service health (Supabase pairing, provider creds, bridge).                     |
 
 The supported public onboarding path is the interactive wizard, or an API key
-(GLM, Kimi, OpenAI or Claude, on the Pi harness) with `jht setup --non-interactive --provider glm|kimi|openai|claude --harness pi --api-key-file <file>`
+(OpenAI or Claude, on the Pi harness) with `jht setup --non-interactive --provider openai|claude --harness pi --api-key-file <file>`
 (or `--api-key-stdin`). The CLI still
 exposes legacy non-interactive and secret-bearing setup flags for controlled
 development environments; they are not a public install path and must never
@@ -161,9 +161,11 @@ There is no command for it: edit `~/.jht/jht.config.json`.
 { "applications": { "auto_apply": { "enabled": true, "max_per_day": 25 } } }
 ```
 
-The new value counts from the next application, with no restart. The
-applications authorised from the website keep their own limit too
-(`max_web_per_day`, 5 a day when it is not in the file).
+The new value counts from the next application, with no restart.
+
+In this version a yes given on the website sends nothing, with the sync on or
+off: give it on Telegram, or here with `jht apply request <number>`. A yes taken
+back on the website still counts.
 
 The limit is for applications. The emails an agent writes for you in the chat
 are not applications and do not count: each one waits as a draft
@@ -563,8 +565,8 @@ jht setup
 # Reload after editing jht.config.json
 jht team stop --all && jht team start
 
-# Switch provider (glm, kimi, openai or claude in 0.4.0)
-jht providers use kimi
+# Switch provider (openai or claude in 0.4.0; its key must already be set: jht setup)
+jht providers use claude
 jht team stop --all && jht team start
 
 # Daily check

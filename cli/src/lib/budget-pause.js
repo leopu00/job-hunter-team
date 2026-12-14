@@ -100,7 +100,8 @@ export function budgetPauseText(options = {}) {
 /**
  * The person's pause or the technical standby ($JHT_HOME/.team-standby.flag, shared/skills/standby.py), read the way standby.py reads
  * it: an object with an exit condition (an `until` still ahead, or `wake_on.weekly_below`). Null otherwise.
- * @returns {{ kind: 'user'|'standby', since: number|null, until: string|null, byUser: boolean } | null}
+ * The pause of a spent quota (quota_wall.py) is written with the mode of the person's, and is not theirs: `requested_by` says it.
+ * @returns {{ kind: 'user'|'quota'|'standby', since: number|null, until: string|null, byUser: boolean } | null}
  */
 export function standbyPause({ home = JHT_HOME, now = new Date() } = {}) {
   try {
@@ -111,8 +112,9 @@ export function standbyPause({ home = JHT_HOME, now = new Date() } = {}) {
     let until = NaN;
     if (typeof flag.until === 'string' && flag.until) until = Date.parse(/([zZ]|[+-]\d\d:?\d\d)$/.test(flag.until) ? flag.until : `${flag.until}Z`);
     if (Number.isFinite(until) ? now.getTime() >= until : !wakes) return null;
-    return { kind: flag.mode === 'pause' ? 'user' : 'standby', since: Number.isFinite(Number(flag.since)) ? Number(flag.since) : null,
-      until: typeof flag.until === 'string' ? flag.until : null, byUser: flag.mode === 'pause' };
+    const kind = flag.mode !== 'pause' ? 'standby' : flag.requested_by === 'quota' ? 'quota' : 'user';
+    return { kind, since: Number.isFinite(Number(flag.since)) ? Number(flag.since) : null,
+      until: typeof flag.until === 'string' ? flag.until : null, byUser: kind === 'user' };
   } catch {
     return null;
   }
@@ -135,7 +137,9 @@ export function teamPauseText(options = {}) {
   if (pause.kind === 'budget') return budgetPauseText(options);
   if (pause.kind === 'user') return later('agents.paused_user', {});
   const now = options.now ?? new Date();
-  return later('agents.paused_standby', { until: whenOf(pause.until, now, zoneOf(options.home ?? JHT_HOME)) ?? '?' });
+  const until = whenOf(pause.until, now, zoneOf(options.home ?? JHT_HOME)) ?? '?';
+  if (pause.kind === 'quota') return quotaWallText(options) ?? later('agents.quota_wall', { at: until });
+  return later('agents.paused_standby', { until });
 }
 
 const SPEND_NOW_MAX_AGE_MS = 24 * 3600 * 1000;
