@@ -5045,7 +5045,7 @@ podman_native_override_ensure() {
   content='services:
   jht:
     userns_mode: "keep-id:uid=1001,gid=1001"'
-  # Every service of the compose that runs as 1001, as docker-compose.podman.yml has them: they share volumes with jht and write in
+  # Every service of the compose that runs as 1001, as the override of Windows has them: they share volumes with jht and write in
   # folders of this user (the screen's password, the LinkedIn profile). Without the map 1001 is another user there, and can do neither.
   for service in jht-broker jht-telegram jht-media jht-screen jht-playwright-populate jht-login jht-login-proxy jht-login-view; do
     grep -Eq "^  $service:" "$file" 2>/dev/null && content="$content
