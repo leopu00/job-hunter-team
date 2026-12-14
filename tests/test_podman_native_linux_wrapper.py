@@ -30,6 +30,7 @@ FUNCTIONS = (
     "podman_mac_version_supported", "podman_compose_pair_supported", "podman_native_override_path", "podman_native_override_ensure",
     "compose_project_name", "podman_binary", "podman_compose_binary", "podman_native_rootless", "compose_file", "compose_file_run", "attest_cache_clear", "attest_cache_path", "attest_cache_folder_ok",
     "podman_native_no_pod_arg", "podman_expected_config_hash", "runtime_image_pin_value", "runtime_selected_image",
+    "podman_native_prepare_image",
 )
 
 
@@ -45,6 +46,7 @@ def _source() -> str:
     mac = re.findall(r'^PODMAN_(?:MAC_SERIES|MAC_MIN_PATCH|COMPOSE_MAC_VERSION)=.*$', text, re.M)
     assert len(mac) == 3
     constants += mac
+    constants.append(re.search(r"^PODMAN_PREPARE_CONTAINER=.*$", text, re.M).group(0))
     cap = re.search(r"^PODMAN_NATIVE_UP_TIMEOUT=300\ncase .*?^esac\n", text, re.S | re.M)
     assert cap
     constants.append(cap.group(0))
@@ -158,6 +160,48 @@ def test_the_override_names_only_services_the_compose_has_and_is_rewritten_when_
     path.unlink()
     path.symlink_to(box.runtime / "elsewhere")
     assert box.run("native", f'podman_native_override_ensure "{box.base}"').returncode == 1  # never written through a link
+
+
+def test_every_service_of_the_compose_that_runs_as_1001_has_the_map_of_the_windows_override(box):
+    # Screen, sign-in to LinkedIn and media had none: 1001 was another user in there, and they could write neither in the volumes shared
+    # with jht nor in the folders of the person («the browser of the closer does not copy into the volume», Ubuntu 24.04).
+    import yaml
+
+    class Loader(yaml.SafeLoader):
+        pass
+
+    Loader.add_constructor("!reset", lambda loader, node: None)
+    root = WRAPPER.parents[1]
+    windows = yaml.load((root / "docker-compose.podman.yml").read_text(encoding="utf-8"), Loader=Loader)["services"]
+    mapped = {name for name, service in windows.items() if service.get("userns_mode") == "keep-id:uid=1001,gid=1001"}
+    box.base.write_text((root / "docker-compose.yml").read_text(encoding="utf-8"), encoding="utf-8")
+    done = box.run("native", f'podman_native_override_ensure "{box.base}"')
+    linux = yaml.safe_load(Path(done.stdout.strip()).read_text(encoding="utf-8"))["services"]
+    assert set(linux) == mapped and len(mapped) == 9
+    assert all(service == {"userns_mode": "keep-id:uid=1001,gid=1001"} for service in linux.values())
+
+
+def test_the_copy_of_the_tools_image_is_made_on_a_container_never_started_before_the_cap(box):
+    asked = box.runtime / "asked"
+    done = box.run("native", f'JHT_EXTRAS_IMAGE=extras\ncompose_file "{box.base}" up -d jht-screen', fakes=lambda: (
+        (box.bin / "podman").write_text((box.bin / "podman").read_text(encoding="utf-8").replace(
+            "#!/bin/sh\n", f'#!/bin/sh\necho "$*" >> "{asked}"\n', 1), encoding="utf-8")))
+    assert done.returncode == 0, done.stderr
+    made = [line for line in asked.read_text(encoding="utf-8").splitlines() if "jht-image-prepare" in line]
+    assert len(made) == 2 and made[0].startswith("create ") and "--userns keep-id:uid=1001,gid=1001" in made[0] and made[0].endswith(" extras")
+    assert made[1] == "rm -f -v jht-image-prepare"
+
+
+@pytest.mark.parametrize(("words", "image"), [
+    ("up -d jht-screen", "extras"), ("up -d jht-media", "extras"), ("up -d jht-login-proxy jht-login-view jht-login", "extras"),
+    ("run --rm --no-deps -T jht-playwright-populate", "extras"), ("run --rm --no-deps -T --entrypoint python3 jht-login x.py", "extras"),
+    ("up -d", ""), ("up -d jht-telegram", ""), ("run --rm jht true", ""), ("stop jht-screen", ""),
+])
+def test_the_image_of_the_tools_is_made_ready_before_the_containers_that_use_it(box, words, image):
+    done = box.run("native", 'podman_native_prepare_image() { echo "READY $1"; }\nJHT_EXTRAS_IMAGE=extras JHT_IMAGE=team\n'
+                             f'compose_file "{box.base}" {words}')
+    assert done.returncode == 0, done.stderr
+    assert [line for line in done.stdout.splitlines() if line.startswith("READY")] == ([f"READY {image}"] if image else [])
 
 
 def test_up_on_native_linux_passes_the_base_file_then_the_override(box):

@@ -821,9 +821,15 @@ integration_extras_after_off() { # tool remove_image → appends to INTEGRATION_
 # Stops and removes one tool's container: what counts is what is left. podman-compose's stop/rm answered non-zero on a Mac with Podman
 # while the screen's container had stopped (`jht screen off` said «non si ferma» and the screen stayed «chiesto acceso ma spento»).
 # So after them the service is looked up again: none left is done; one left that is attested ours (running or stopped) is removed by
-# its id; one that cannot be attested is never touched.
+# its id; one that cannot be attested is never touched. podman-compose (1.6.0, on Linux and on the Mac) has no `rm` at all: on Podman
+# a service that is not there is asked of nobody, and what is there goes by its id.
 integration_stop_remove() { # service profile → 0 none left · 1 failed
   local service="$1" profile="$2" id status=0
+  if [ "${CONTAINER_RUNTIME:-docker}" = podman ]; then
+    read_only_service_id "$service" any-config >/dev/null 2>&1 || status=$?
+    [ "$status" -ne 3 ] || return 0
+    status=0
+  fi
   COMPOSE_PROFILES="$profile" compose stop "$service" >/dev/null 2>&1 || true
   COMPOSE_PROFILES="$profile" compose rm -f "$service" >/dev/null 2>&1 || true
   id="$(read_only_service_id "$service" any-config 2>/dev/null)" || status=$?
@@ -845,8 +851,7 @@ integration_do_remove() { # id purge remove_image → 0 done · 1 failed
       return 0
       ;;
     telegram)
-      COMPOSE_PROFILES=telegram compose stop "$TELEGRAM_SERVICE" >/dev/null 2>&1 \
-        && COMPOSE_PROFILES=telegram compose rm -f "$TELEGRAM_SERVICE" >/dev/null 2>&1 \
+      integration_stop_remove "$TELEGRAM_SERVICE" telegram \
         || { INTEGRATION_WHY="$(itx integration.remove.telegram_stop 'the Telegram service does not stop')"; return 1; }
       ;;
     media)
@@ -864,8 +869,7 @@ integration_do_remove() { # id purge remove_image → 0 done · 1 failed
       # An older compose still starts the broker with `jht up`: removing it there would only be undone by the next start.
       awk -v head="  $BROKER_SERVICE:" '$0 == head { in_service = 1; next } in_service && /^  [^ ]/ { exit } in_service && /^    profiles:/ { found = 1 } END { exit !found }' \
         "$COMPOSE_FILE" 2>/dev/null || { INTEGRATION_WHY="$(itx integration.state.not_yet 'not available yet')"; return 3; }
-      COMPOSE_PROFILES=broker compose stop "$BROKER_SERVICE" >/dev/null 2>&1 \
-        && COMPOSE_PROFILES=broker compose rm -f "$BROKER_SERVICE" >/dev/null 2>&1 \
+      integration_stop_remove "$BROKER_SERVICE" broker \
         || { INTEGRATION_WHY="$(itx integration.remove.broker_stop 'the mail broker does not stop')"; return 1; }
       rm -f -- "$BROKER_WANTED_MARKER"
       ;;
@@ -1054,8 +1058,7 @@ linkedin_any_running() {
 linkedin_remove_all() {
   local svc rc=0
   for svc in $LOGIN_SERVICES; do
-    COMPOSE_PROFILES=login compose stop "$svc" >/dev/null 2>&1 || rc=1
-    COMPOSE_PROFILES=login compose rm -f "$svc" >/dev/null 2>&1 || rc=1
+    integration_stop_remove "$svc" login || rc=1
   done
   return $rc
 }
@@ -1067,8 +1070,11 @@ LINKEDIN_TOKEN_PATTERN='^[A-Za-z0-9_-]{43}$'
 linkedin_read_token() {
   local token=""
   [ ! -t 0 ] || return 1
-  token="$(head -c 200 2>/dev/null | head -n 1 | tr -d '\r')" || return 1
-  printf '%s' "$token" | grep -Eq "$LINKEDIN_TOKEN_PATTERN" || return 1
+  # Read by the shell alone: in `head -c 200 | head -n 1 | tr` the first could be writing when the second had already gone, and under
+  # `pipefail` a good token was then refused, now and then, on a busy computer.
+  IFS= read -r -n 200 token || [ -n "$token" ] || return 1
+  token="${token%$'\r'}"
+  [[ "$token" =~ $LINKEDIN_TOKEN_PATTERN ]] || return 1
   printf '%s' "$token"
 }
 
