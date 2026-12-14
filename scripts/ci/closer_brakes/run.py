@@ -212,6 +212,10 @@ def unclear():
     flush()
     told = state(1)["messages"]
     truth("unclear", "the person is told", told, " | ".join(told))
+    sh("docker", "restart", "-t", "3", TEAM)
+    flush()
+    told = state(1)["messages"]
+    verdict("unclear", "messages in all, the step that stopped by itself, after another look and a restart", len(told), 1, " | ".join(told))
     said = flow(1, url)
     verdict("unclear", "applications after running it again", len(received()), 1, said)
     said = yes(1, check=False)
