@@ -93,13 +93,15 @@ if [ "${1:-}" = "-storepasswd" ]; then
   printf 'rfbauth-for:%s' "$2" > "$3"
   exit 0
 fi
-printf '%s\\n' "$@" > "$FAKE_LOG_DIR/x11vnc.args"
+printf '%s\\n' "$@" > "$FAKE_LOG_DIR/x11vnc.args.part"
+mv "$FAKE_LOG_DIR/x11vnc.args.part" "$FAKE_LOG_DIR/x11vnc.args"
 exec sleep 600
 """
 
 FAKE_WEBSOCKIFY = """\
 #!/usr/bin/env bash
-printf '%s\\n' "$@" > "$FAKE_LOG_DIR/websockify.args"
+printf '%s\\n' "$@" > "$FAKE_LOG_DIR/websockify.args.part"
+mv "$FAKE_LOG_DIR/websockify.args.part" "$FAKE_LOG_DIR/websockify.args"
 exec sleep "${FAKE_WEBSOCKIFY_LIFETIME:-600}"
 """
 
@@ -172,7 +174,8 @@ def _password_file(env):
 def test_vnc_is_loopback_only_view_only_and_password_protected(env):
     proc = _start(env)
     try:
-        assert _wait_for(lambda: _args(env, "websockify") is not None), proc.stdout
+        # the script starts x11vnc and websockify in the background, one after the other: the second can write its arguments first
+        assert _wait_for(lambda: None not in (_args(env, "x11vnc"), _args(env, "websockify"))), proc.stdout
         vnc = _args(env, "x11vnc")
         assert "-localhost" in vnc
         assert "-viewonly" in vnc
