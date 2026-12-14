@@ -759,6 +759,7 @@ integration_do_add() { # id → 0 done · 1 failed (reason in INTEGRATION_WHY)
       integration_screen_folder_ok || { INTEGRATION_WHY="$(itx integration.add.screen_folder 'live-screen in ~/.jht is not a plain folder (a link?): I do not use it')"; return 1; }
       [ -d "$(integration_screen_folder)" ] || (umask 077 && mkdir -p -- "${JHT_HOME_HOST:-$HOME/.jht}" && mkdir -- "$(integration_screen_folder)") 2>/dev/null \
         || { INTEGRATION_WHY="$(itx integration.add.screen_password 'the folder of the screen password was not made')"; return 1; }
+      chmod go-rwx -- "$(integration_screen_folder)" 2>/dev/null || true   # one podman-compose made first is open to others
       # The closer's browser with a window comes from the volume the one-shot fills: ready before the screen is.
       JHT_EXTRAS_IMAGE="$ref" JHT_EXTRAS_DIGEST="$EXTRAS_IMAGE_DIGEST" COMPOSE_PROFILES=playwright compose run --rm --no-deps -T "$PLAYWRIGHT_POPULATE_SERVICE" >/dev/null 2>&1 \
         || { INTEGRATION_WHY="$(itx integration.add.closer_browser 'the browser of the closer does not copy into the volume')"; return 1; }
@@ -1031,7 +1032,9 @@ linkedin_profile_make() {
     [ -d "$(linkedin_base)" ] || mkdir -p -- "$(linkedin_base)"
     [ -d "$(linkedin_base)/secrets" ] || mkdir -- "$(linkedin_base)/secrets"
     [ -d "$(linkedin_profile_dir)" ] || mkdir -- "$(linkedin_profile_dir)"
-  ) 2>/dev/null && linkedin_profile_ok
+  ) 2>/dev/null && linkedin_profile_ok || return 1
+  # podman-compose makes the folders of every bind mount it reads, open to others: one it made first is closed here.
+  chmod go-rwx -- "$(linkedin_base)/secrets" "$(linkedin_profile_dir)" 2>/dev/null || true
 }
 
 linkedin_fail() { printf '{"ok": false, "reason": "%s"}\n' "$1"; }
@@ -1085,7 +1088,8 @@ linkedin_login() {
   ref="$(integration_extras_ref)"
   [ -n "$ref" ] || { err "$(itx integration.state.not_yet 'not available yet')"; linkedin_fail view_unavailable; return 1; }
   if linkedin_any_running; then linkedin_fail view_busy; return 1; fi
-  linkedin_remove_all   # what an ended session left, stopped
+  # what an ended session left, stopped; one that is there and is not ours is never touched, and nothing is opened on it
+  linkedin_remove_all || { linkedin_fail view_unavailable; return 1; }
   linkedin_profile_make || { err "$(itx integration.linkedin.profile_not_plain 'the LinkedIn profile in ~/.jht is not a plain folder (a link?): I do not use it')"; linkedin_fail view_unavailable; return 1; }
   docker pull "$ref" >/dev/null 2>&1 || { err "$(itx integration.add.extras_pull 'downloading the tools image did not work')"; linkedin_fail view_unavailable; return 1; }
   # Checked again right before the up (the pull took time): what is left is the instant between this test and the mount of the engine.

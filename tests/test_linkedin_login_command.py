@@ -38,7 +38,7 @@ BROKER_SERVICE=jht-broker; TELEGRAM_SERVICE=jht-telegram; JHT_HOST_TYPE=local
 compose_project_name() {{ echo jht; }}
 docker_reachable() {{ docker info >/dev/null 2>&1; }}
 require_docker() {{ docker_reachable || {{ err "motore spento"; exit 1; }}; }}
-read_only_service_id() {{ grep -qx "$1" "$FAKE_RUNNING" && {{ echo "id-$1"; return 0; }}; return 3; }}
+read_only_service_id() {{ [ "$1" != "${{FAKE_FOREIGN:-}}" ] || return 1; grep -qx "$1" "$FAKE_RUNNING" && {{ echo "id-$1"; return 0; }}; return 3; }}
 compose() {{
   printf 'COMPOSE profiles=%s image=%s %s\\n' "${{COMPOSE_PROFILES:-}}" "${{JHT_EXTRAS_IMAGE:-}}" "$*" >> "$FAKE_LOG"
   [ -z "${{COMPOSE_EXTRA_FILE:-}}" ] || printf 'COMPOSE_EXTRA %s\\n' "$COMPOSE_EXTRA_FILE" >> "$FAKE_LOG"
@@ -195,6 +195,23 @@ def test_a_reason_of_the_contract_from_the_view_is_passed_on_and_the_containers_
     done = run(host, "login", FAKE_GRANT=json.dumps({"ok": False, "reason": reason}))
     assert done.returncode == 1 and last_line(done) == {"ok": False, "reason": reason}
     assert host.running.read_text().strip() == "", "nothing is left running"
+
+
+def test_folders_the_engine_made_first_open_to_others_are_closed(host):
+    profile = host.tmp / "jht-home" / "secrets" / "linkedin-profile"
+    profile.mkdir(parents=True)
+    for folder in (profile, profile.parent):
+        folder.chmod(0o775)
+    assert run(host, "login", FAKE_GRANT=GOOD).returncode == 0
+    assert [stat.S_IMODE(folder.stat().st_mode) for folder in (profile, profile.parent)] == [0o700, 0o700]
+
+
+def test_a_container_that_is_not_ours_opens_nothing_and_the_command_says_so(host):
+    # One it cannot attest: it ended there with an exit code and not a word.
+    done = run(host, "login", CONTAINER_RUNTIME="podman", FAKE_GRANT=GOOD, FAKE_FOREIGN="jht-login-proxy")
+    assert done.returncode == 1 and last_line(done) == {"ok": False, "reason": "view_unavailable"}
+    log = host.log.read_text()
+    assert "up -d" not in log and "DOCKER rm" not in log
 
 
 @pytest.mark.parametrize("running", ["", "jht-login\njht-login-proxy\njht-login-view\n"], ids=["nothing", "a-session"])
