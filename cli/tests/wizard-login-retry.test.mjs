@@ -93,9 +93,10 @@ test('the words are there in the seven languages, and the last one names the cho
 // The real sign-in and the real prompter in a terminal: the hidden line of the sign-in is closed by Ctrl+C, and the question after it
 // must still read the keyboard. The provider is a stand-in that gives a new link each time.
 const TERMINAL = String.raw`
-import os, pty, select, sys, time
+import fcntl, os, pty, select, struct, sys, termios, time
 pid, fd = pty.fork()
 if pid == 0:
+    fcntl.ioctl(0, termios.TIOCSWINSZ, struct.pack('HHHH', 40, 120, 0, 0))
     os.execvp('node', ['node', '--input-type=module', '-e', os.environ['SCRIPT']])
 seen = b''
 def until(mark, limit=30):
