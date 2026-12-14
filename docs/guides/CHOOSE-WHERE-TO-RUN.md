@@ -98,8 +98,9 @@ awake while the agents work.
 
 ### Availability and operations
 
-After the computer restarts, run `jht up`: JHT does not start again by itself,
-and the team comes back with the container. The team cannot work
+After the computer restarts, run `jht team start`: JHT does not start again by
+itself, and this starts the container and the agents. If you had stopped the
+team with `jht down`, run `jht up` first. The team cannot work
 while the computer is powered off or asleep, while its runtime is stopped, or
 while its required network services are unavailable. Closing the desktop app
 or a CLI terminal does not stop the container; use the documented lifecycle
@@ -206,7 +207,8 @@ native desktop or install through the CLI.
 ### Availability and operations
 
 The team keeps working after you close the connection to the server. After the
-server restarts, sign in and run `jht up`: JHT does not start again by itself.
+server restarts, sign in and run `jht team start`: JHT does not start again by itself.
+If you had stopped the team with `jht down`, run `jht up` first.
 Availability still depends on the VPS provider, account and billing state, host health, the
 container runtime, network access and the services the agents call. “VPS” does not mean managed
 by the JHT project.

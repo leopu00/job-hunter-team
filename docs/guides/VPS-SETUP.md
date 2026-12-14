@@ -109,8 +109,9 @@ jht cloud status      # optional: verify cloud sync only if you enabled it
 - `jht cloud status` should confirm the VPS pairing only when optional cloud
   sync was enabled.
 
-After the server restarts, sign in and run `jht up`: JHT does not start again by
-itself, and the team comes back with the container. Generated files remain under `~/Documents/Job Hunter Team/`; runtime,
+After the server restarts, sign in and run `jht team start`: JHT does not start
+again by itself, and this starts the container and the agents. If you had stopped
+the team with `jht down`, run `jht up` first. Generated files remain under `~/Documents/Job Hunter Team/`; runtime,
 configuration and credentials remain under `~/.jht/`.
 
 ## Lifecycle and updates

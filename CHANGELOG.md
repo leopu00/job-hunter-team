@@ -144,7 +144,8 @@ The desktop app is not in 0.4.0. The release notes say which of this was tested 
   applications are waiting for it. A yes taken back on the website still counts.
 - **On Workday a dry run can still create the account.** JHT does not submit on Workday in this release, but opening the form, even
   for a dry run, can create a candidate account for you on that company's site.
-- **After the computer restarts, run `jht up`.** JHT does not start again by itself; the team comes back with the container.
+- **After the computer restarts, run `jht team start`.** JHT does not start again by itself; the command starts the container and the
+  agents. If you had stopped the team with `jht down`, run `jht up` first.
 - **The Scouts' tools arrive after the install.** The first download is the core image. At the end of the
   onboarding a background job downloads the Scouts' tools (the full image) and moves the team there. If the move
   fails even after a `jht down` and `jht up`, the team stays stopped until the person runs `jht down` and then
