@@ -144,7 +144,8 @@ The desktop app is not in 0.4.0. What was not tried for this release is listed b
 - **Codex is no longer offered to new teams.** Teams set up with 0.3.x on Codex keep working, with a warning.
   The ChatGPT subscription on Pi remains offered.
 - **Not tried for this release:**
-  - installing on Debian 13, Fedora and Arch: the installer supports them, and was tried on Ubuntu 24.04 only;
+  - installing on Fedora and Arch: the installer supports them, and was tried on Ubuntu 24.04 and Debian 13 only;
+  - the team at work on Debian 13: the install, the setup, a restart and the removal were tried there, with a made-up API key;
   - the OpenAI API key, as said above; the Claude API key was last tried on an earlier build;
   - replacing a working API key with another one;
   - the ChatGPT sign-in on a Linux computer with its own screen. It finished by itself once, on an earlier build, and pasting the
@@ -167,6 +168,8 @@ The desktop app is not in 0.4.0. What was not tried for this release is listed b
 - **`jht team stop --all` also holds the sends.** JHT's apply flow starts no new send while the team is stopped or paused, and your
   yes stays. If the stop comes while a form is being sent, JHT cannot tell whether it went out: it does not send it again and, once
   the team is running again, asks you to check on the site. To be sure that nothing runs, use `jht down`. Tried with Pi only.
+- **`jht team status` shows the time in UTC**, not in your time zone.
+- **`jht reset` can print lines that start with «Error: no container»** even when it succeeds.
 - **The Scouts' tools arrive after the install.** The first download is the core image. At the end of the
   onboarding a background job downloads the Scouts' tools (the full image) and moves the team there. If the move
   fails even after a `jht down` and `jht up`, the team stays stopped until the person runs `jht down` and then

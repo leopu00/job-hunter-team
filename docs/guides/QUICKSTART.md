@@ -109,7 +109,7 @@ does not change Defender.
 
 The installer:
 
-1. Detects your OS (Linux with apt, dnf or pacman; on macOS and inside WSL it stops here for now). Tried for 0.4.0 on Ubuntu 24.04 only; Debian 13, Fedora and Arch are supported by the installer but not tried yet.
+1. Detects your OS (Linux with apt, dnf or pacman; on macOS and inside WSL it stops here for now). Tried for 0.4.0 on Ubuntu 24.04 and Debian 13; Fedora and Arch are supported by the installer but not tried yet.
 2. Installs the **container runtime**, Podman, the only one since 0.4: on macOS, Podman and its Compose provider through Homebrew (which must already be installed) and a dedicated rootless `jht-podman` machine with 2 CPUs, 4 GiB of memory and a disk of up to 30 GiB; on Linux, rootless Podman 5.0 or later (on Ubuntu 24.04 LTS, its own 4.9.3) for your user, with JHT's own podman-compose; `sudo` is needed only for what is missing, and at a terminal it may ask for your password. It never installs Docker or Colima.
 3. Downloads `docker-compose.yml`, the host wrapper and the host preflight helper.
 4. Creates `~/.jht/host.env` and registers the wrapper directory on `PATH` when needed.
