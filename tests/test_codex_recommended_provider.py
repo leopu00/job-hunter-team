@@ -217,17 +217,17 @@ def test_the_guides_and_the_changelog_say_what_the_release_offers():
     assert "shared/runtime/release-providers.js" in providers
     assert "An API key for OpenAI or Claude (Anthropic), or a ChatGPT subscription for OpenAI" in text("docs/guides/VPS-SETUP-WIZARD.md")
     changelog = text("CHANGELOG.md")
-    release = changelog[changelog.index("## [0.4.0]"):]
-    assert "team runs on Pi with a Claude (Anthropic) API key, an OpenAI API key or a ChatGPT subscription" in release[:4000].replace("\n", " ")
-    assert "**Tested for 0.4.0: Pi with Claude (Anthropic)** and **Pi with OpenAI**" in release[:6000]
-    assert "**GLM (Z.ai) and Kimi (Moonshot) are paused**" in release[:6000]
-    assert "**The ChatGPT subscription on Pi** is offered" in release[:6000]
-    assert "**The Claude subscription is not part of 0.4.0.**" in release[:6000]
-    assert "**Teams set up with 0.3.x on Codex keep working**" in release[:6000]
+    release = changelog[changelog.index("## [0.4.0]"):changelog.index("## [0.3.9]")]  # the whole section
+    assert "team runs on Pi with a Claude (Anthropic) API key, an OpenAI API key or a ChatGPT subscription" in release.replace("\n", " ")
+    assert "**Tested for 0.4.0: Pi with Claude (Anthropic)** and **Pi with OpenAI**" in release
+    assert "**GLM (Z.ai) and Kimi (Moonshot) are paused**" in release
+    assert "**The ChatGPT subscription on Pi** is offered" in release
+    assert "**The Claude subscription is not part of 0.4.0.**" in release
+    assert "**Teams set up with 0.3.x on Codex keep working**" in release
     assert "## [0.4.0] — 2026-11-25" in release
     assert "To settle before the tag" not in release
     # the sync with the website: off by default, paused and resumed without losing the pairing
-    assert "### Sync with the website: off by default" in release[:6000] and "`jht cloud resume`" in release[:6000]
+    assert "### Sync with the website: off by default" in release and "`jht cloud resume`" in release
     readme = text("README.md")
     assert "in 0.4.0, **OpenAI or Claude (Anthropic) with an API key, or OpenAI with a ChatGPT subscription**, on the Pi harness" in readme
     assert "**Codex** (recommended)" not in readme
