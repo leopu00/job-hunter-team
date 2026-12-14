@@ -416,7 +416,7 @@ concentrates the same budget into fewer hours rather than saving it.
 | `jht backup scrub`                   | Node  | Remove the keys from backups made before they were left out.  |
 | `jht reset --scope config`           | Host + Node | Delete the settings (`jht.config.json`), then the saved mail password, the Telegram tokens and the logins of the portals. |
 | `jht reset --scope creds`            | Host + Node | The same, plus the saved API keys, the sign-in of the AI provider, the sessions and the saved LinkedIn session. Database, profile and documents stay. |
-| `jht reset --scope full`             | Host + Node | The same, plus everything else in `~/.jht` (database, profile, backups). `~/Documents/Job Hunter Team` stays. Asks for confirmation, like the other two, and exits with an error when something could not be deleted. |
+| `jht reset --scope full`             | Host + Node | The same, plus everything else in `~/.jht` (database, profile, backups). `~/Documents/Job Hunter Team` stays. Asks for confirmation, like the other two, stops the whole team before it deletes, and exits with an error when something could not be deleted. |
 | `jht export <source>`                | Node  | Export one table of `jobs.db` (read only) or the config. `<source>` is `positions` \| `scores` \| `applications` \| `companies` \| `feedback` \| `notes` \| `config`. See below. |
 | `jht import <file> -t <target>`      | Node  | Import a previously-exported file. `-t/--target` is **required**: `sessions` \| `tasks` \| `config`. |
 | `jht migrate`                        | Node  | Apply pending config migrations.                              |

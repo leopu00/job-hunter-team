@@ -1,9 +1,10 @@
-import { rm, lstat, readdir } from 'node:fs/promises'
+import { rm, lstat, readdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import clack from '../lib/clack-ui.js'
 import pc from 'picocolors'
 import { JHT_HOME } from '../jht-paths.js';
 import { say, textLanguage } from '../lib/texts.js'
+import { holdHomeWriters, inTeamContainer } from '../lib/home-writers.js'
 import { isInteractive } from './_colors.js'
 import { keyStoreDir } from '../../wizard/key-store.js'
 
@@ -151,6 +152,35 @@ async function executeReset(list) {
   return { deleted, skipped, failed }
 }
 
+/** What is in a folder that was emptied. An empty folder is not a leftover: a mount inside it stays. */
+async function leftIn(dir) {
+  const left = []
+  for (const name of await readdir(dir).catch(() => [])) {
+    const path = join(dir, name)
+    const inside = await readdir(path).catch(() => null)
+    if (inside === null || inside.length > 0) left.push(path)
+  }
+  return left
+}
+
+/** Looks at the list again once everything is gone: a process still at work may have written a file back. */
+async function cameBack(list) {
+  const back = []
+  for (const t of list) {
+    if (!t.exists) continue
+    if (t.contents) back.push(...(await leftIn(t.path)).map((path) => ({ of: t.label, label: path.replace(JHT_DIR, '~/.jht') })))
+    else if (await pathExists(t.path)) back.push({ of: t.label, label: t.label })
+  }
+  return back
+}
+
+const TEAM_HALTED_FLAG = join(JHT_DIR, '.team-halted.flag')
+/** A reset that did not finish leaves the team stopped: without this flag the watchdog would start the agents on what is left. */
+async function keepTeamStopped() {
+  const text = await pathExists(CONFIG_PATH) ? 'user-stop\n' : 'initial-setup\n'
+  await writeFile(TEAM_HALTED_FLAG, text, { flag: 'wx', mode: 0o600 }).catch(() => {})
+}
+
 // ── Main handler ──────────────────────────────────────────────────────────
 
 // Ogni uscita anticipata e' `process.exitCode` + `return`, mai `process.exit()`.
@@ -161,7 +191,7 @@ async function executeReset(list) {
 // "Annullato" e' esattamente quella che non si puo' perdere. I codici osservati
 // non cambiano: 1 sugli errori d'uso, 0 sull'annullamento volontario.
 // Vedi [CLI-NO-GLOBAL-ERROR-HANDLER].
-async function handleReset(opts) {
+export async function handleReset(opts, { hold = () => (inTeamContainer() ? holdHomeWriters() : null) } = {}) {
   // once, before anything goes: the choice of the language is in the files this command deletes
   const lang = textLanguage()
   const cancelled = () => clack.outro(pc.dim(say('reset.cancelled', {}, lang)))
@@ -188,7 +218,7 @@ async function handleReset(opts) {
 
   // ── Build delete list ─────────────────────────────────────────────────
 
-  const files = await buildDeleteList(scope.targets, lang)
+  let files = await buildDeleteList(scope.targets, lang)
   const list = [...files]
   if (HOST_RESET_PROTOCOL) {
     list.push(...BROKER_VOLUMES.map(name => ({ label: say('reset.item.volume', { name }, lang), exists: true })))
@@ -222,24 +252,51 @@ async function handleReset(opts) {
 
   // ── Execute ───────────────────────────────────────────────────────────
 
+  // The team first, the Assistente included: an agent at work would write its files back (the sign-in it renews, the database).
+  // From here Ctrl+C does nothing: it would leave the team held still and some of the files gone.
+  process.on('SIGINT', () => {})
+  const held = await hold()
+  if (held && !held.ok) {
+    held.undo()
+    return refused(say('reset.cannot_stop', {}, lang))
+  }
+  if (held) clack.log.info(say('reset.team_stopped', {}, lang))
+  // what is there now, not what was there when the question was asked: the team was at work until a moment ago
+  files = await buildDeleteList(scope.targets, lang)
+
   const s = spinner()
   s.start(say('reset.deleting', {}, lang))
-  const { deleted, skipped, failed } = await executeReset(files)
-  s.stop(failed.length ? say('reset.stopped', {}, lang) : say('reset.files_done', {}, lang))
+  const result = await executeReset(files)
+  // nobody was held still outside the container: whoever writes there gets the time to show
+  if (!held) await new Promise((resolve) => { setTimeout(resolve, 200) })
+  const back = (await cameBack(files)).filter(({ label }) => !result.failed.some((f) => f.label === label || label.startsWith(`${f.label}/`) || f.label.startsWith(`${label}/`)))
+  const { skipped, failed } = result
+  const deleted = result.deleted.filter((what) => !back.some(({ of }) => of === what))
+  const unfinished = failed.length + back.length > 0
+  s.stop(unfinished ? say('reset.stopped', {}, lang) : say('reset.files_done', {}, lang))
 
   for (const what of deleted) clack.log.success(say('reset.deleted', { what }, lang))
   for (const what of skipped) clack.log.info(pc.dim(say('reset.skipped', { what }, lang)))
   for (const { label, code } of failed) clack.log.error(say('reset.failed', { what: label, code }, lang))
+  for (const { label } of back) clack.log.error(say('reset.came_back', { what: label }, lang))
 
-  if (failed.length) {
+  if (unfinished) {
     // the wrapper deletes the broker's volumes only after exit 20: without it the mail password is still there, and it is said
     if (HOST_RESET_PROTOCOL) clack.log.error(say('reset.failed_broker', {}, lang))
+    if (held) {
+      await keepTeamStopped()
+      held.end({ restart: true })
+      clack.log.info(say('reset.team_stays', {}, lang))
+    }
     clack.outro(pc.red(say('reset.failed_end', {}, lang)))
     process.exitCode = 1
     return
   }
+  if (scopeKey !== 'config') clack.log.info(say('reset.signin_valid', {}, lang))
   if (scopeKey === 'creds' && await pathExists(CLOUD_FILE)) clack.log.info(say('reset.cloud_stays', {}, lang))
 
+  // under the wrapper nothing starts again: it stops the container now
+  held?.end({ restart: !HOST_RESET_PROTOCOL })
   if (HOST_RESET_PROTOCOL) {
     // not «done» yet: the mail password goes now, and the wrapper says it volume by volume
     clack.outro(say('reset.broker_next', {}, lang))
@@ -258,5 +315,5 @@ export function registerResetCommand(program) {
     .option('--scope <scope>', 'Scope: config | creds | full')
     .option('--non-interactive', 'Non-interactive mode')
     .option('--confirm-reset', 'confirm reset in --non-interactive mode')
-    .action(handleReset)
+    .action((opts) => handleReset(opts))
 }

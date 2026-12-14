@@ -9,7 +9,7 @@
  * Sintetico: una cartella temporanea come JHT_HOME, un file finto nel profilo.
  */
 import { describe, it, expect } from "vitest";
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -209,6 +209,91 @@ describe("the sign-in of the AI provider", () => {
       expect(fs.existsSync(path.join(home, "cloud.json"))).toBe(true);
       expect(run.stdout).toContain("jht cloud disable");
     } finally {
+      fs.rmSync(home, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("an agent at work while the reset deletes", () => {
+  // writes the sign-in back as fast as it can, as an agent that renews it; `wx`-free, so a deleted file comes back at once
+  const WRITER =
+    "const fs=require('fs'),p=require('path');const f=p.join(process.argv[1],'.pi/agent/auth.json');" +
+    "setInterval(()=>{try{fs.mkdirSync(p.dirname(f),{recursive:true});fs.writeFileSync(f,'synthetic')}catch{}},1);console.log('ready')";
+
+  async function withWriter(hold: string, scope: string, check: (run: ReturnType<typeof spawnSync>, home: string, pid: number) => Promise<void> | void) {
+    const home = homeWithProfile();
+    const writer = spawn(process.execPath, ["-e", WRITER, home], { stdio: ["ignore", "pipe", "ignore"] });
+    await new Promise((resolve) => writer.stdout.once("data", resolve));
+    try {
+      const run = spawnSync(process.execPath, ["--input-type=module", "-e",
+        "import fs from 'node:fs'; import { handleReset } from './src/commands/reset.js'; import { holdHomeWriters } from './src/lib/home-writers.js'; " +
+        // only the writer is looked at: this machine is not a container of ours, and nothing else here may be stopped
+        `const among = () => { try { const s = fs.readFileSync('/proc/${writer.pid}/stat', 'utf8'); const [state, ppid] = s.slice(s.lastIndexOf(')') + 2).split(' '); return [{ pid: ${writer.pid}, ppid: Number(ppid), state }]; } catch { return []; } }; ` +
+        `await handleReset({ scope: '${scope}', nonInteractive: true, confirmReset: true }, { hold: ${hold} });`],
+        { cwd: CLI, encoding: "utf-8", env: { ...process.env, JHT_LANG: "en", JHT_HOME: home, JHT_HOST_RESET_PROTOCOL: "1" } });
+      await check(run, home, writer.pid!);
+    } finally {
+      const gone = new Promise((resolve) => (writer.exitCode !== null || writer.signalCode !== null ? resolve(null) : writer.once("exit", resolve)));
+      writer.kill("SIGKILL");
+      await gone;
+      fs.rmSync(home, { recursive: true, force: true });
+    }
+  }
+
+  const onLinux = process.platform === "linux" ? it : it.skip; // the processes are read from /proc, as in the container
+  for (const scope of ["creds", "full"]) {
+    onLinux(`${scope}: it is held still first, and nothing comes back`, async () => {
+      await withWriter("() => holdHomeWriters({ among })", scope, async (run, home) => {
+        expect(run.stdout).toContain("The team is stopped, the Assistente too");
+        expect(run.stdout).not.toContain("NOT deleted");
+        expect(run.status).toBe(20);
+        await new Promise((resolve) => setTimeout(resolve, 200));
+        expect(fs.existsSync(path.join(home, ".pi", "agent", "auth.json"))).toBe(false);
+        if (scope === "full") expect(fs.readdirSync(home)).toEqual([]);
+      });
+    });
+  }
+
+  it("a file that comes back is said NOT deleted, with exit 1, and never the 20 of the wrapper", async () => {
+    await withWriter("() => null", "creds", (run) => {
+      const out = `${run.stdout}${run.stderr}`;
+      expect(out).toContain("NOT deleted: ~/.jht/.pi/agent/auth.json");
+      expect(out).not.toContain("Deleted: ~/.jht/.pi/agent/auth.json");
+      expect(out).toContain("The saved mail password, the Telegram tokens and the logins of the portals were NOT deleted either");
+      expect(run.status).toBe(1);
+    });
+  });
+
+  it("a team that cannot be stopped: nothing is deleted, and the team goes on", async () => {
+    const home = homeWithProfile();
+    try {
+      const run = spawnSync(process.execPath, ["--input-type=module", "-e",
+        "import { handleReset } from './src/commands/reset.js'; " +
+        "await handleReset({ scope: 'full', nonInteractive: true, confirmReset: true }, { hold: () => ({ ok: false, undo: () => console.log('UNDONE'), end() {} }) });"],
+        { cwd: CLI, encoding: "utf-8", env: { ...process.env, JHT_LANG: "en", JHT_HOME: home, JHT_HOST_RESET_PROTOCOL: "1" } });
+      expect(run.stdout).toContain("UNDONE");
+      expect(run.stdout + run.stderr).toContain("nothing was deleted");
+      expect(run.status).toBe(1);
+      expect(fs.existsSync(path.join(home, "secrets", "linkedin-profile", "Cookies"))).toBe(true);
+    } finally {
+      fs.rmSync(home, { recursive: true, force: true });
+    }
+  });
+
+  asUser("a reset that did not finish leaves the team stopped", async () => {
+    const home = homeWithProfile();
+    const locked = path.join(home, "secrets", "linkedin-profile");
+    fs.chmodSync(locked, 0o500);
+    try {
+      const run = spawnSync(process.execPath, ["--input-type=module", "-e",
+        "import { handleReset } from './src/commands/reset.js'; " +
+        "await handleReset({ scope: 'full', nonInteractive: true, confirmReset: true }, { hold: () => ({ ok: true, undo() {}, end: (o) => console.log('END', JSON.stringify(o)) }) });"],
+        { cwd: CLI, encoding: "utf-8", env: { ...process.env, JHT_LANG: "en", JHT_HOME: home, JHT_HOST_RESET_PROTOCOL: "1" } });
+      expect(run.status).toBe(1);
+      expect(run.stdout).toContain('END {"restart":true}');
+      expect(fs.readFileSync(path.join(home, ".team-halted.flag"), "utf-8")).toBe("initial-setup\n");
+    } finally {
+      fs.chmodSync(locked, 0o700);
       fs.rmSync(home, { recursive: true, force: true });
     }
   });
