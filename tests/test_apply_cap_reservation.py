@@ -174,8 +174,8 @@ def test_a_position_never_takes_a_second_slot_from_its_own_reservation(tmp_path,
     db = str(home / "jobs.db")
 
     assert apply_gate.reserve_daily_slot(41, "browser", db_path=db).allowed
-    # A rerun of the same position after a crash before its click: still one slot.
-    assert apply_gate.reserve_daily_slot(41, "browser", db_path=db).allowed
+    # A rerun after a crash cannot know whether the click happened: it is refused, also with room under the cap.
+    assert apply_gate.reserve_daily_slot(41, "browser", db_path=db).reason == "earlier_send_unknown"
     assert apply_gate.daily_cap_verdict(db_path=db).context["sent_today"] == 1
     assert apply_gate.reserve_daily_slot(42, "browser", db_path=db).reason == "daily_cap_reached"
 

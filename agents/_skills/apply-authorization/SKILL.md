@@ -29,7 +29,7 @@ Exit `0` only when something can go out now; exit `1` otherwise. The JSON:
 | `ready` | `true` = at least one position can be taken now |
 | `reason` | stable token, see below |
 | `mode` | `authorised` (sends) or `dry_run` (diagnostic, fills and stops before the button) |
-| `max_per_day` / `sent_today` / `remaining_today` | sent today by the CLOSER, and the daily cap if the user set one (null = no cap, nothing is refused for the number) |
+| `max_per_day` / `sent_today` / `remaining_today` | sent today by the CLOSER, and the daily cap: 10 unless the user changed it (null = no cap, nothing is refused for the number) |
 | `positions` | what you may take, in authorisation order: `position_id`, `url`, `cv_pdf_path` |
 | `held` | authorised positions that must NOT be taken now, each with its `reason` |
 
@@ -45,7 +45,7 @@ only when the command exits `0`.
 | `consent_mode_unknown` / `consent_cap_invalid` | the block exists but a value is not recognised | nothing: the gate refuses rather than guessing |
 | `db_unavailable` / `queue_unreadable` | the local database cannot be read | report `[BLOCKED]` to the Capitano |
 | `queue_empty` | no authorised position can be taken | exit |
-| `daily_cap_reached` | the user set `max_per_day` and the CLOSER already sent that many today (never without a cap) | exit; the queue reopens tomorrow |
+| `daily_cap_reached` | the CLOSER already sent today as many as `max_per_day` (never without a cap); the others stay authorised | exit; the queue reopens tomorrow |
 
 ## Why a position is held (`held[].reason`)
 
@@ -55,6 +55,9 @@ only when the command exits `0`.
 | `position_not_authorised` | the flag is off (the user revoked it) |
 | `authorisation_undated` | the flag has no timestamp |
 | `authorisation_not_from_user` | the flag was not set by a user channel. A flag set by a process is not an authorisation |
+| `position_not_ready` | the position is no longer `ready` |
+| `earlier_send_unknown` | an earlier run started to send this application and its outcome is unknown: it may already have gone out, so JHT never sends it again, not even with a new yes. The user is told by the code: never say that nothing was sent |
+| `web_sync_paused` / `web_sync_waiting` | the yes was given on the website and the website sync is paused, or has not answered yet after the resume. The code tells the user where to give it again: nothing for you to do |
 | `url_missing` / `cv_pdf_missing` | there is nothing to fill the form with |
 | `checkpoint_blocked_human` | the flow already stopped on this position and asked the user. It comes back only when the user authorises it again |
 | `checkpoint_dry_run` | already filled in diagnostic mode |

@@ -34,6 +34,8 @@ describe("the country of a position at the INSERT (scout_area.derive_country)", 
     ["Bra (CN), Piemonte", null], ["Montiglio Monferrato (AT), Piemonte", null], ["Bra (CN)", null], ["Asti, AT, Piemonte", null],
     ["Torino, TO, Italia", "it"], ["Lyon, FR, Piemonte", null], ["Zürich, CH", "ch"], ["Wien, AT", "at"], ["Stockholm (SE)", "se"],
     ["Basel, CH (ibrido 50/50)", "ch"], ["Bra, CN", "cn"], ["Palma de Mallorca / Spain", "es"], ["Data Analyst IT", null],
+    ["Rom, Italien", "it"], ["Londres, Royaume-Uni", "gb"], ["Amsterdam, Pays-Bas", "nl"], ["Paris, França", "fr"], ["Koppenhága, Dánia", "dk"],
+    ["Zona Franca, Barcelona", null], ["Dania Beach, FL", null], ["Franca, SP, Brasil", "br"], ["Saint-Denis, Île-de-France", "fr"],
   ])("the countries a location names: %s", (location, code) => {
     expect(countryOf(location)).toBe(code);
   });

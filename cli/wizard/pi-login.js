@@ -8,6 +8,7 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { JHT_CONFIG_DIR } from './setup-helpers.js';
 import { recordLoginFailure } from './codex-device-login.js';
+import { WizardCancelledError } from './prompts.js';
 import { PI_IMAGE_BIN } from '../../shared/runtime/agent-harness.js';
 import { loginChatGpt } from '../src/auth/chatgpt-login.js';
 
@@ -64,16 +65,38 @@ export async function announcePiLogin({ prompter, tf, provider, model, path, rea
   await prompter.note(tf('wizard.oauth.pi_found', labelOf(provider), names, model || '-', path), tf('wizard.oauth.inline_title', 'Pi'));
 }
 
+/** The question after a sign-in that did not finish. Ctrl+C on it is a «no»: as a cancel of the setup it would take back the answers
+ *  already saved, and the person only left the sign-in (JHT-T365). */
+async function askToRetry(prompter, t) {
+  try {
+    return await prompter.confirm({
+      message: t('wizard.oauth.retry_prompt'),
+      active: t('wizard.oauth.retry_yes'),
+      inactive: t('wizard.oauth.retry_no'),
+      initialValue: true,
+    }) === true;
+  } catch (error) {
+    if (error instanceof WizardCancelledError) return false;
+    throw error;
+  }
+}
+
 /**
  * The marker found, or null when the login did not come (the wizard stops there). A file that is there counts only when it holds the
  * provider of the setup: a file with only Anthropic's entry (the Claude subscription, billed per token from Pi) is said and refused.
  */
 export async function runPiLoginStep({
   prompter, t, tf, find, login, report = recordLoginFailure, provider, model, read = null,
+  interactive = process.stdin.isTTY === true && process.stdout.isTTY === true,
 }) {
   if (['openai', 'codex'].includes(provider)) {
-    const result = await (login || loginChatGpt)();
-    const found = result.status === 0 ? find('pi') : null;
+    let found = null;
+    for (;;) {
+      const result = await (login || loginChatGpt)({ model });
+      found = result.status === 0 ? find('pi') : null;
+      // cancelled, refused or failed (it has said why): a new sign-in has a new link
+      if (found || !interactive || !(await askToRetry(prompter, t))) break;
+    }
     if (found) await announcePiLogin({ prompter, tf, provider, model, path: found, read });
     return found;
   }

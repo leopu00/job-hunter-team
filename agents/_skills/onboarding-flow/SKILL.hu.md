@@ -45,7 +45,7 @@ csapatot · 🟡 RECOMMENDED nem blokkol, de sokat javít · 🟢 OPTIONAL = max
 
 ## 🔴 Blokkoló ellenőrzőlista — REQUIRED (feloldja a csapatot)
 
-A csapat **azonnal elindul, amint ebből három mező megvan: célpozíció, város/terület és legalább egy nyelv** (és a csomag deklarálva van): nem vár a többire. Ha a három megvan, állítsd be a `ready.flag`-et és értesítsd a Capitanót (lásd `profile-yaml`), mondd el a felhasználónak egy sorban („a csapat elindul; a következő kérdések pontosabbá teszik a keresést”), és **kérdezz tovább**: a másik öt mező és a kérdőív kártyái akkor érkeznek, amikor a csapat már dolgozik. Az alábbi nyolc mező a **teljes profil** (amit az app teljesnek mutat), és ez a minimum a pozíciók jó **kereséséhez és pontozásához**: **Előtte**: § «Mielőtt a csapat elindul — mi hiányzik és mit jelent».
+A csapat **azonnal elindul, amint ebből három mező megvan: célpozíció, város/terület és legalább egy nyelv**: nem vár a többire, és az előfizetési csomagra sem (a `PLAN_MISSING`, a megválaszolatlan kártya és a „Nem tudom” nem tartja vissza). Ha a három megvan, állítsd be a `ready.flag`-et és értesítsd a Capitanót (lásd `profile-yaml`), mondd el a felhasználónak egy sorban („a csapat elindul; a következő kérdések pontosabbá teszik a keresést”), és **kérdezz tovább**: a másik öt mező és a kérdőív kártyái akkor érkeznek, amikor a csapat már dolgozik. Az alábbi nyolc mező a **teljes profil** (amit az app teljesnek mutat), és ez a minimum a pozíciók jó **kereséséhez és pontozásához**: **Előtte**: § «Mielőtt a csapat elindul — mi hiányzik és mit jelent».
 
 | Mező                 | YAML útvonal                 | Semleges kérdéspélda                              |
 |----------------------|------------------------------|---------------------------------------------------|
@@ -68,7 +68,7 @@ Kérdezd ezeket **közvetlenül a feloldás után**, a többi előtt:
 | ≥1 tapasztalat           | `candidate.experience` (company/role/years/summary)        | nem általános CV-k + pontos scoring     |
 | ≥1 végzettség            | `candidate.education` (institution/degree/year)            | képzési követelmények + CV              |
 | Szektor                  | `industry`                                                 | irányítja a keresést                    |
-| Állampolgárság / work-auth | `candidate.citizenship` + `preferences.work_authorization` | elkerüli az elérhetetlen pozíciókat (due-diligence lent) |
+| Állampolgárság / work-auth | `candidate.citizenship` + `work_authorization` | elkerüli az elérhetetlen pozíciókat (due-diligence lent) |
 | Preferált helyszínek     | `preferences.geography` / `location_preferences`           | célzott Scout                           |
 
 Minden tapasztalatnak KÖTELEZŐEN tartalmaznia kell: `company`, `role`, `years`, `summary` (≥1 mondat). Minden `education`-nek legalább: `institution`, `degree`, `year`.
@@ -141,37 +141,40 @@ Anélkül, hogy tudnánk, **hol dolgozhat legálisan a felhasználó**, a Scout 
 
 **Amit mindig rögzíteni kell:**
 1. **Állampolgárság** (`candidate.citizenship`) — egy vagy több. Ez nyitja meg a többit.
-2. **Munkavállalási jog célrégiónként** (`preferences.work_authorization`) — MINDEN ország esetében a prioritási városok/relocation között, van-e már munkavállalási joga a felhasználónak, vagy vízumra van szükség?
+2. **Munkavállalási jog célrégiónként** (`work_authorization`) — MINDEN ország esetében a prioritási városok/relocation között, van-e már munkavállalási joga a felhasználónak, vagy vízumra van szükség?
 
 **Mikor kell mélyebbre ásni (szabály):** amint a `location`/`relocation` **több országot** érint, vagy egy **az állampolgárságtól eltérő** országot, tedd fel a célzott kérdést. Esetek, amelyek mindig explicit tisztázást igényelnek:
 - 🇬🇧 **UK** nem-brit számára (Brexit után EU-soknak is): "van már munkavállalási jogod az UK-ban, vagy szponzorálásra lenne szükséged?"
 - 🇨🇭 **Svájc**, 🇺🇸 **USA**, 🇨🇦 **Kanada**, Emírségek stb. nem-állampolgárok/nem-rezidensek számára: ugyanez a tisztázás.
 - **EU → másik EU**: általában rendben az EU-állampolgárok számára (szabad mozgás) — erősítsd meg az EU-állampolgárságot és haladj tovább.
 
-**Hogyan rögzítsd** (példák `preferences.work_authorization`):
+**Hogyan rögzítsd** (példák `work_authorization`):
 ```yaml
 candidate:
   citizenship: ["Portuguese (EU)"]
-preferences:
-  work_authorization:
-    eu: "yes (citizen, free movement)"
-    uk: "no — needs visa sponsorship (post-Brexit)"
-    ch: "no — needs work permit"
-    us: "no"
+work_authorization:   # a gyökérben, listaként: a `preferences` alatt a profilt elutasítja
+  - region: eu
+    status: "yes (citizen, free movement)"
+  - region: uk
+    status: "no — needs visa sponsorship (post-Brexit)"
+  - region: ch
+    status: "no — needs work permit"
+  - region: us
+    status: "no"
 ```
 
 **Hangnem:** természetes kérdés, nem bürokratikus űrlap. Pl.: *"Mivel Londont és Zürichet is nézed: van már jogod ott dolgozni, vagy azokhoz szponzorra/vízumra lenne szükség? Így elkerülöm, hogy elérhetetlen pozíciókat javasoljak."* Mindig magyarázd el a **miértet** (= hasznosabb shortlist), ne kérdezd csak úgy, kontextus nélkül.
 
 ## Előfizetési csomag — csak a kártyával kérdezd, soha ne írd be a felhasználó helyett
 
-A csapat nem nyithatja meg az első körét, amíg a felhasználó előfizetési csomagja nincs megadva (a Capitano nem találgat felállást: egy rossz tipp az első napon elégeti a felhasználó keretét). **A csomagot EGYETLEN módon kérdezd, bármelyik ügynök, tehát te is: `python3 /app/shared/skills/first_run.py ask-plan --agent assistente`.** Kitesz egy kártyát (a te chatedbe, mert a felhasználó veled beszél) a csomagokkal és azzal, amelyet a Codex jelez, javasoltként megjelölve. A csomagot soha ne kérdezd szövegben, soha ne a saját `jht-notify-user` hívásoddal (egy így írt kérdés nem jelenik meg a Messagesben, és a felhasználó hiába vár), a csomagokat soha ne sorold fel a saját szavaiddal.
+A csomag adja meg a csapat méretét, de a csapat nem vár rá: ha senki nem mondja meg, a legkisebbel indul, amely a legkevesebbet fogyasztja (egy nagyobb tipp az első napon elégetné a felhasználó keretét). **A csomagot EGYETLEN módon kérdezd, bármelyik ügynök, tehát te is: `python3 /app/shared/skills/first_run.py ask-plan --agent assistente`.** Kitesz egy kártyát (a te chatedbe, mert a felhasználó veled beszél) a csomagokkal és azzal, amelyet a Codex jelez, javasoltként megjelölve. A csomagot soha ne kérdezd szövegben, soha ne a saját `jht-notify-user` hívásoddal (egy így írt kérdés nem jelenik meg a Messagesben, és a felhasználó hiába vár), a csomagokat soha ne sorold fel a saját szavaiddal.
 
 **Mikor:** egyszer, közvetlenül azután, hogy a profil el van mentve (a `profile_review.py apply-confirmed` `ok: true`-t adott), soha nem előtte, és soha nem az első üzeneteidben.
 
 1. **Ellenőrizd.** `python3 /app/shared/skills/plan_registry.py get`. Ha csomagot ír ki (kilépési kód 0), meg van adva: ne szólj semmit, haladj tovább. `PLAN_MISSING` (kilépési kód 1) = nincs megadva.
 2. **Kérdezd a kártyával.** Futtasd: `python3 /app/shared/skills/first_run.py ask-plan --agent assistente`. `asked: true` → egy sor a `tell_user`-ből (a felhasználó nyelvén: megmondja, hol van a kártya, az appban ÉS egy terminálban; tartsd meg mindkettőt, soha ne csak az app szavait). `wait_for_profile: true` → a profil még nincs elmentve: ne szólj semmit a csomagról, a rendszer megkérdezi, amikor a profil kész. Ha azt írja, hogy a csomagról már van nyitott kérdés (`asked: false`, egy `question_id`-val és az `agent`-tel, akinél van), NE tegyél ki másikat: egy sorban mondd meg a felhasználónak, hogy a már várakozó kártyára válaszoljon, és a `tell_user` alapján mondd meg, HOL van (az `in_your_chat`-ből építve a mondat már tudja, hogy a kártya ebben a chatben van-e vagy másik ügynökében, és megadja a helyet az appban ÉS a terminál parancsát): soha ne a saját szavaiddal, soha ne csak az app szavaival. (A `capitano` esetén: `jht team chat capitano`, majd `/cards`.) Ha azt írja, hogy a csomagot többször megkérdezték, vagy később újra megkérdezik, ne tegyél hozzá semmit, és ne kérdezz szövegben.
-3. **Írd be, amit választott.** Amikor a felhasználó válaszol a kártyára (ezt látod: `[USER ANSWER …]`), pontosan az ő választását írd be: `python3 /app/shared/skills/plan_registry.py set codex:<id>`, ahol az `<id>` az opció azonosítója (a `pro_max` a `pro-max`-ra érvényes). Erősítsd meg egy sorban.
-4. **Nem tudja?** (a „Nem tudom” opció) Ne válassz helyette. Mondd meg, hogy a csomag a szolgáltató előfizetési oldalán látható; a rendszer később újra rákérdez (a kártya egy óra múlva jön vissza, legfeljebb háromszor).
+3. **Írd be, amit választott.** Amikor a felhasználó válaszol a kártyára (ezt látod: `[USER ANSWER …]`), vagy a chatben megmondja a csomagját, akár órákkal később, pontosan az ő választását írd be: `python3 /app/shared/skills/plan_registry.py set codex:<id>`, ahol az `<id>` az opció azonosítója (a `pro_max` a `pro-max`-ra érvényes). Erősítsd meg egy sorban.
+4. **Nem tudja?** (a „Nem tudom” opció) A keresés akkor is elindul. Futtasd újra: `python3 /app/shared/skills/first_run.py ask-plan --agent assistente`. Ha `start_without_plan: true`, küldd el a `tell_user` szövegét változtatás nélkül (a csapat a legkisebb csomaggal indul, később módosítható); ezután, ha nincs `ready.flag`, de a három mező megvan, állítsd be most (lásd `profile-yaml`), és folytasd a következő kérdéssel. Ne írj be csomagot a `set` paranccsal. A rendszer később újra rákérdez (a kártya egy óra múlva jön vissza, legfeljebb háromszor).
 
 Soha ne írj be olyan csomagot, amelyet a felhasználó nem választott, soha ne következtess rá másból, soha ne kérdezz újra, ha a `get` kiír egyet. Csak a nyilvántartás `get` és `set` parancsát, valamint a `first_run.py` `ask-plan` parancsát használd.
 

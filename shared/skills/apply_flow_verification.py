@@ -154,7 +154,13 @@ class FlowVerificationMixin:
         checkpoint.blocked_reason = ""
         checkpoint.blocked_detail = ""
         checkpoint.resume_state = ""
-        checkpoint.save(self.checkpoint_path)
+        # The register first: killed between the two, the file still holds the proof and the next run retires again.
+        try:
+            from apply_gate import retire_earlier_send
+        except ImportError:  # pragma: no cover - package import
+            from shared.skills.apply_gate import retire_earlier_send
+        retire_earlier_send(self.position_id, db_path=str(self.db_path) if self.db_path else None)
+        checkpoint.save(self.checkpoint_path, retire_submit=True)
         LOG.warning("[apply-flow] submit retired: its verification code screen was lost before any code was typed")
         return True
 
@@ -179,13 +185,19 @@ class FlowVerificationMixin:
                 f"No usable verification code ({missing.reason}): {missing.detail}",
                 "submit",
             ) from None
-        try:
-            recipe.enter_security_code(page, code)
-        finally:
-            del code
+        # Written before the first character: the site may send by itself at the last one, and a process that dies in between must not
+        # leave «no code typed», which lets a new yes send the application again.
         checkpoint.verification = "code_entered"
+        checkpoint.save(self.checkpoint_path)
         try:
-            checkpoint.save(self.checkpoint_path)
+            try:
+                recipe.enter_security_code(page, code)
+            except BlockedHuman:
+                # The recipe did not find its fields: nothing was typed.
+                checkpoint.verification = "code_required"
+                raise
+            finally:
+                del code
             recipe.submit(page)
             # The code screen stays up while the site checks the code: wait for
             # the confirmation, do not stop on the screen itself.

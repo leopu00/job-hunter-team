@@ -83,6 +83,12 @@ def steady(box) -> None:
     (state / "first-run.json").write_text(json.dumps({"phase": "steady"}), encoding="utf-8")
 
 
+def run_is_open(box) -> None:
+    """The first run has opened without waiting for the plan (JHT-T393): what is left of the net is the card that comes back."""
+    path = box.home / "state" / "first-run.json"
+    path.write_text(json.dumps({**json.loads(path.read_text(encoding="utf-8")), "phase": "burst"}), encoding="utf-8")
+
+
 def answer(box, question_id: str, *choices: str, when=None) -> None:
     with sqlite3.connect(box.db, timeout=10) as conn:
         aq.record_answer(conn, question_id, list(choices), canale="desktop", now=when)
@@ -308,6 +314,7 @@ def test_after_an_i_do_not_know_the_net_asks_again_after_an_hour_and_not_after_f
     import_profile(box, minutes_ago=600)
     first = run(box, "ask-plan")
     answer(box, first["question_id"], "unknown", when=ago(10))
+    run_is_open(box)
 
     soon = run(box, "plan-question-check")  # the first card from the import is at 5 minutes; this one is not
     assert soon["action"] == "waiting" and 2800 < soon["seconds_left"] <= 3000
@@ -319,6 +326,7 @@ def test_an_hour_after_an_i_do_not_know_the_net_asks_again(box):
     import_profile(box, minutes_ago=600)
     first = run(box, "ask-plan")
     answer(box, first["question_id"], "unknown", when=ago(61))
+    run_is_open(box)
 
     later = run(box, "plan-question-check")
 
@@ -329,6 +337,7 @@ def test_after_three_cards_the_net_stops_and_nobody_asks_again(box):
     configure(box)
     import_profile(box, minutes_ago=600)
     card = run(box, "ask-plan")
+    run_is_open(box)
     for expected in (2, 3):
         answer(box, card["question_id"], "unknown", when=ago(61))
         card = run(box, "plan-question-check")

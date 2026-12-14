@@ -679,7 +679,8 @@ def _capitano_start(tmp_path: Path, introduced: bool) -> tuple[str, str, str]:
         f'jht_daemon_log() {{ echo "{log}"; }}',
         f'_welcome_kickoff() {{ echo "$1 $2" >> "{sent}"; }}',
         "_welcome_body() { echo body; }",
-        f'timeout() {{ shift; [ "$2" = /app/shared/skills/captain_boot.py ] && echo ran >> "{boot}"; echo "FACTS"; }}',
+        "CAPTAIN_BOOT_HELPER=/app/shared/skills/captain_boot.py",
+        f'jht_timeout() {{ shift; [ "$2" = "$CAPTAIN_BOOT_HELPER" ] && echo "ran silent=${{JHT_CAPTAIN_BOOT_SILENT:-}}" >> "{boot}"; echo "FACTS"; }}',
         "ROLE=capitano",
         block,
     ])
@@ -697,7 +698,7 @@ def test_a_start_of_the_captain_already_introduced_sends_it_nothing_and_still_ru
     sent, log, boot = _capitano_start(tmp_path, True)
     assert sent == ""
     assert "capitano-welcomed.flag present" in log
-    assert boot.strip() == "ran"
+    assert boot.strip() == "ran silent=1", "nobody reads this output: the boot must not take the facts as delivered"
 
 
 def test_the_first_start_of_the_captain_still_gets_its_welcome(tmp_path):

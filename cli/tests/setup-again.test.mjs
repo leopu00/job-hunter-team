@@ -44,6 +44,8 @@ registerHooks({ load(url, context, next) { return url.endsWith('/auth/chatgpt-lo
 `;
   box.driver = join(root, 'driver.mjs');
   writeFileSync(box.driver, `${hooks}
+// a person at a terminal: the setup asks whether to try the sign-in again
+if (process.env.AT_TERMINAL) { process.stdin.isTTY = true; process.stdout.isTTY = true; }
 globalThis.fetch = async () => ({ status: 200, ok: true, text: async () => '' });
 const { runSetupWizard } = await import(${JSON.stringify(join(cli, 'wizard/setup.js'))});
 const say = (kind, data) => console.log('EV ' + JSON.stringify({ kind, ...data }));
@@ -52,7 +54,7 @@ const prompter = {
   intro: async () => {}, outro: async (message) => say('outro', { message }), note: async (message, title) => say('note', { message, title }),
   select: async (p) => p.options.find((o) => prefer.includes(o.value))?.value ?? p.initialValue ?? p.options[0].value,
   multiselect: async () => [], text: async () => '', password: async () => process.env.TYPED_KEY ?? '',
-  confirm: async (p) => p.initialValue ?? true, progress: () => ({ update() {}, stop() {} }),
+  confirm: async (p) => { say('confirm', { message: p.message }); return process.env.AT_TERMINAL ? false : p.initialValue ?? true; }, progress: () => ({ update() {}, stop() {} }),
 };
 say('result', { ok: await runSetupWizard(prompter) });
 `);
@@ -87,7 +89,7 @@ function run(driver, box, env) {
   });
   const events = r.stdout.split('\n').filter((l) => l.startsWith('EV ')).map((l) => JSON.parse(l.slice(3)));
   const calls = readFileSync(box.calls, 'utf8').trim().split('\n').filter(Boolean);
-  return { r, calls, ok: events.find((e) => e.kind === 'result')?.ok, outro: events.filter((e) => e.kind === 'outro').map((e) => e.message).join('\n') };
+  return { r, calls, asked: events.filter((e) => e.kind === 'confirm').map((e) => e.message), ok: events.find((e) => e.kind === 'result')?.ok, outro: events.filter((e) => e.kind === 'outro').map((e) => e.message).join('\n') };
 }
 const setup = (box, prefer, env = {}) => run(box.driver, box, { PREFER: JSON.stringify(prefer), ...env });
 const teamCalls = (calls) => calls.filter((c) => c.startsWith('team '));
@@ -186,7 +188,7 @@ test('updating the values keeps what the setup does not ask about', () => {
   const extra = {
     channels: { telegram: { bots: { assistente: { chat_id: '1' } } } },
     applications: { auto_apply: { enabled: true, max_per_day: 3 } },
-    no_quota_cap: { usd: 7, tokens_per_hour: 400000 },
+    no_quota_cap: { usd: 7, pace: true, tokens_per_hour: 400000 },
     team: { role_models: { scout: { model: 'synthetic-light' } }, synthetic_setting: 'kept' },
   };
   const box = sandbox();
@@ -209,4 +211,33 @@ test('updating the values keeps what the setup does not ask about', () => {
   assert.equal(after.team.synthetic_setting, 'kept');
   assert.deepEqual(after.applications, extra.applications);
   assert.ok(existsSync(keyPath(box, 'claude')));
+});
+
+test('a sign-in left with «no» to trying again puts the configuration of before back', () => {
+  const box = sandbox();
+  savedTeam(box, 'claude', 'api_key');
+  const before = readFileSync(configPath(box), 'utf8');
+  const { r, calls, ok, asked, outro } = setup(box, ['modify', 'openai', 'subscription'], { AT_TERMINAL: '1' });
+  assert.equal(ok, false, r.stderr);
+  assert.ok(asked.some((message) => /ChatGPT sign-in did not finish\. Try again/.test(message)), asked.join('\n'));
+  assert.equal(calls.filter((c) => c === 'chatgpt-login').length, 1);
+  assert.equal(readFileSync(configPath(box), 'utf8'), before);
+  assert.match(outro, /Sign-in not completed: your previous configuration is back/);
+  assert.deepEqual(teamCalls(calls), []);
+});
+
+test('a limit a day that is paced keeps its pace beside the limit of tokens per hour', () => {
+  const box = sandbox();
+  const script = `const { assembleAndSaveConfig } = await import(${JSON.stringify(join(cli, 'wizard/setup-steps.js'))});
+const save = (extra) => assembleAndSaveConfig({}, { providerChoice: 'claude', authMethod: 'api_key', model: 'm', harness: 'pi', baseProviders: {}, ...extra });
+const previous = { active_provider: 'claude', no_quota_cap: { usd: 3, tokens_per_hour: 400000 } };
+const caps = [];
+for (const extra of [{ dailyUsd: 7, dailyPace: true, previous }, { dailyUsd: 7, dailyPace: true }, { previous }]) caps.push((await save(extra)).no_quota_cap);
+console.log('CAPS ' + JSON.stringify(caps));`;
+  const file = join(box.root, 'save.mjs');
+  writeFileSync(file, script);
+  const { r } = run(file, box, {});
+  assert.deepEqual(JSON.parse(r.stdout.split('CAPS ')[1]), [
+    { usd: 7, pace: true, tokens_per_hour: 400000 }, { usd: 7, pace: true }, { tokens_per_hour: 400000 },
+  ], r.stderr);
 });

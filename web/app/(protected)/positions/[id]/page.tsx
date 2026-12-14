@@ -32,7 +32,10 @@ import { locales, defaultLocale, type Locale } from "@/i18n/config";
 import { WriteRequestButton } from "./WriteRequestButton";
 import { ApplyRequestButton } from "./ApplyRequestButton";
 import { isCloudDeploy } from "@/lib/deploy-mode";
-import { applyRequestState } from "@/lib/apply-request-rule";
+import {
+  applyRequestState,
+  isLinkedInAddress,
+} from "@/lib/apply-request-rule";
 import {
   getApplyRequestSignals,
   getWebSendsRecent,
@@ -1457,6 +1460,7 @@ export default async function PositionDetailPage({ params }: PageProps) {
           <ApplyRequestButton
             legacyId={applyLegacyId}
             state={applyState}
+            linkedin={isLinkedInAddress(position.url)}
             twoStep={isCloudDeploy()}
             authorisedBy={data.position.apply_requested_by ?? null}
             webSentAt={webSentAt}

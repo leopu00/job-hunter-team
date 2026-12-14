@@ -68,6 +68,7 @@ from pathlib import Path
 from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from linkedin_address import is_linkedin_address  # noqa: E402
 from plain_file import JSON_MAX_BYTES as CONFIG_MAX_BYTES, NotPlain, read_plain  # noqa: E402
 
 __all__ = [
@@ -99,12 +100,12 @@ __all__ = [
 # ATS nuova senza spedire davvero: non è il percorso dell'utente.
 AUTO_APPLY_MODES = ("authorised", "dry_run")
 
-# Tetto giornaliero. Se configurato lo applicano la coda e la prenotazione
-# (`daily_cap_reached` quando il CLOSER ha già spedito `max_per_day` oggi).
-# Nessun tetto per default (ordine dell'operatore, 2026-09-14: «non ci deve
-# essere un massimo»). Un intero positivo in config resta un tetto, se l'utente
-# lo vuole; assente o null = nessun tetto.
-DEFAULT_MAX_PER_DAY = None
+# Tetto giornaliero. Lo applicano la coda e la prenotazione (`daily_cap_reached`
+# quando il CLOSER ha già spedito `max_per_day` oggi): le altre restano
+# autorizzate e partono domani. Assente = 10; un intero positivo in config = quel
+# tetto; un `null` scritto dall'utente = nessun tetto. Gemello in
+# agent-harness/runtime/src/parity/skills/closer.ts.
+DEFAULT_MAX_PER_DAY = 10
 
 # Tetto giornaliero delle candidature AUTORIZZATE DAL SITO (22/10/2026). Il sito
 # può autorizzare una candidatura con la sola sessione (decisione dell'operatore:
@@ -315,7 +316,7 @@ def consent_verdict(config: dict | None = None, path: Path | None = None) -> Ver
         )
 
     max_per_day = auto.get("max_per_day", DEFAULT_MAX_PER_DAY)
-    # Assente o null = nessun tetto. Tutto il resto deve essere un intero
+    # Assente = il default; null = nessun tetto. Tutto il resto deve essere un intero
     # positivo: `True` è un `int` in Python e passerebbe l'isinstance, e una
     # stringa, uno 0 o un negativo non dicono cosa voleva l'utente. Chiuso.
     if max_per_day is not None and (
@@ -324,7 +325,7 @@ def consent_verdict(config: dict | None = None, path: Path | None = None) -> Ver
         return Verdict(
             False,
             "consent_cap_invalid",
-            "`applications.auto_apply.max_per_day` is neither absent/null (no cap) nor a positive integer: "
+            "`applications.auto_apply.max_per_day` is neither absent (the default cap), null (no cap) nor a positive integer: "
             "refusing rather than guessing the cap",
             {"max_per_day": repr(max_per_day)},
         )
@@ -387,6 +388,7 @@ def position_verdict(
     position_id: int,
     conn: sqlite3.Connection | None = None,
     db_path: str | None = None,
+    jht_home: Path | None = None,
 ) -> Verdict:
     """L'utente ha autorizzato QUESTA posizione?
 
@@ -452,6 +454,7 @@ def position_verdict(
                 "SELECT applied, applied_via FROM applications WHERE position_id = ?",
                 (pid,),
             ).fetchone()
+            earlier = earlier_send(conn, pid, jht_home)
         except sqlite3.Error as err:
             # Colonna assente (immagine vecchia, `ensure_schema` mai girata) o
             # tabella mancante. Non è un caso da ricostruire: è un no.
@@ -529,10 +532,29 @@ def position_verdict(
             {"position_id": pid, "by": repr(by)},
         )
 
+    if status != AUTHORISABLE_STATUS:
+        return Verdict(
+            False,
+            "position_not_ready",
+            f"the position is '{status}', not '{AUTHORISABLE_STATUS}': the yes was given for a ready one",
+            {"position_id": pid, "status": status},
+        )
+    # Before the broker: after a click the authorisation is spent, and «unproven» would read as «nothing was sent».
+    if earlier:
+        return Verdict(False, EARLIER_SEND, _EARLIER_SEND_DETAIL, {"position_id": pid, "since": earlier})
+
     # The flag is written where the agents can write too: the authorisation is proven only by the
     # broker's register (`shared/broker/notary.py`), which records it from the person's own
     # channels. Read only here; `claim_verdict` spends it right before the send.
     proven, why, held = _notary().check(pid)
+    if why in WEBSITE_YES_WAITS:
+        return Verdict(
+            False,
+            why,
+            "the yes was given on the website and the website sync is paused, or has not answered since the resume: a "
+            "withdrawal made there could not be known, so nothing goes out",
+            {"position_id": pid},
+        )
     if not proven:
         return Verdict(
             False,
@@ -674,6 +696,7 @@ def toggle_verdict(position_id: int, requested: bool, conn: sqlite3.Connection) 
         sent = conn.execute(
             "SELECT applied FROM applications WHERE position_id = ?", (pid,)
         ).fetchone()
+        earlier = (earlier_send(conn, pid) or _earlier_email(conn, pid)) if requested else ""
     except sqlite3.Error as err:
         return Verdict(
             False,
@@ -700,6 +723,8 @@ def toggle_verdict(position_id: int, requested: bool, conn: sqlite3.Connection) 
             "exist and have passed the Critic first",
             {"position_id": pid, "status": status},
         )
+    if earlier:
+        return Verdict(False, EARLIER_SEND, _EARLIER_SEND_DETAIL, {"position_id": pid, "status": status, "since": earlier})
     return Verdict(
         True,
         "toggle_allowed",
@@ -1006,6 +1031,76 @@ CAP_RESERVATIONS_TABLE = "apply_cap_reservations"
 CAP_CHANNELS = ("email", "browser")
 
 
+# The broker holds a yes of the website that does not count now (shared/broker/webauth.py: web_yes_waits_for).
+WEBSITE_YES_WAITS = ("web_sync_paused", "web_sync_waiting")
+# A send may have started for this position and nobody knows how it ended: no channel sends it again.
+EARLIER_SEND = "earlier_send_unknown"
+_EARLIER_SEND_DETAIL = (
+    "an earlier run started to send this application and its outcome is unknown: it may already have gone out, so it is "
+    "never sent again"
+)
+
+
+def earlier_send(conn: sqlite3.Connection, position_id: int, jht_home: Path | None = None) -> str:
+    """The instant of an earlier send of this position whose outcome nobody knows, or "".
+
+    The record is the slot of the cap, taken in jobs.db in one transaction right before the click: it belongs to the position,
+    so a new address of the vacancy, a damaged or deleted checkpoint and a second run cannot lose it. The checkpoint adds what
+    an installation of before wrote, and the two outcomes that are known: a receipt (the send is recorded, not repeated) and
+    Greenhouse's code screen with no code typed (the site took nothing).
+    """
+    try:
+        data = json.loads(checkpoint_path(position_id, jht_home).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        data = None
+    data = data if isinstance(data, dict) and data.get("submit_started") is True else {}
+    if data and (data.get("receipt") or (data.get("verification") == "code_required" and data.get("verification_seen_at"))):
+        return ""
+    found = ""
+    if _table_exists(conn, CAP_RESERVATIONS_TABLE):
+        found = conn.execute(
+            f"SELECT MAX(reserved_at) FROM {CAP_RESERVATIONS_TABLE} WHERE position_id = ? AND channel = 'browser' AND state = 'reserved'",
+            (int(position_id),),
+        ).fetchone()[0] or ""
+    return str(found or data.get("submit_started_at") or data.get("updated_at") or ("unknown" if data else ""))
+
+
+def _earlier_email(conn: sqlite3.Connection, position_id: int) -> str:
+    """The same for an email that may have reached the recruiter: its register is the one of the email channel."""
+    if not _table_exists(conn, EMAIL_ATTEMPTS_TABLE):
+        return ""
+    marks = ",".join("?" for _ in EMAIL_UNRESOLVED_STATES)
+    row = conn.execute(
+        f"SELECT COALESCE(MAX(send_started_at), '') FROM {EMAIL_ATTEMPTS_TABLE} WHERE position_id = ? AND state IN ({marks})",
+        (int(position_id), *EMAIL_UNRESOLVED_STATES),
+    ).fetchone()
+    return str(row[0] or "")
+
+
+def retire_earlier_send(position_id: int, *, db_path: str | None = None) -> None:
+    """Forget the send of a position, only when it is proven that the site took nothing (the caller holds the proof)."""
+    conn = sqlite3.connect(db_path or _db_path(), timeout=30)
+    try:
+        if _table_exists(conn, CAP_RESERVATIONS_TABLE):
+            conn.execute(
+                f"UPDATE {CAP_RESERVATIONS_TABLE} SET state = 'released', released_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') "
+                f"WHERE position_id = ? AND channel = 'browser' AND state = 'reserved'",
+                (int(position_id),),
+            )
+            conn.commit()
+    finally:
+        conn.close()
+
+
+def _user_day() -> tuple[str, datetime.datetime, datetime.datetime]:
+    """Today for the person, as every daily limit counts it (format_time.user_day)."""
+    try:
+        from format_time import user_day
+    except ImportError:  # pragma: no cover - package import
+        from shared.skills.format_time import user_day
+    return user_day()
+
+
 def _sent_today(
     conn: sqlite3.Connection, *, except_position: int | None = None, web_only: bool = False
 ) -> int:
@@ -1026,38 +1121,37 @@ def _sent_today(
     if AUTOMATED_RULE_ERROR:
         raise sqlite3.DatabaseError(f"automated channels unreadable: {AUTOMATED_RULE_ERROR}")
     marks = ",".join("?" for _ in AUTOMATED_APPLIED_VIA)
+    # Each source gives (position, instant in UTC); the day is asked below, in one way for all three. `applied_at` is the
+    # only one written in the clock of the machine (db_update.py), so it is the only one converted.
     parts = [
-        f"SELECT position_id FROM applications WHERE applied = 1 "
-        f"AND applied_via IN ({marks}) "
-        f"AND date(applied_at) = date('now', 'localtime')"
+        f"SELECT position_id, strftime('%Y-%m-%dT%H:%M:%SZ', applied_at, 'utc') AS at FROM applications WHERE applied = 1 "
+        f"AND applied_via IN ({marks}) AND applied_at IS NOT NULL"
     ]
     params: list[Any] = list(AUTOMATED_APPLIED_VIA)
     if _table_exists(conn, EMAIL_ATTEMPTS_TABLE):
         states = ",".join("?" for _ in EMAIL_UNRESOLVED_STATES)
         parts.append(
-            f"SELECT e.position_id FROM {EMAIL_ATTEMPTS_TABLE} e "
+            f"SELECT e.position_id, strftime('%Y-%m-%dT%H:%M:%SZ', e.send_started_at) AS at FROM {EMAIL_ATTEMPTS_TABLE} e "
             f"LEFT JOIN applications a ON a.position_id = e.position_id "
-            f"WHERE e.state IN ({states}) "
-            f"AND date(e.send_started_at, 'localtime') = date('now', 'localtime') "
-            f"AND COALESCE(a.applied, 0) != 1"
+            f"WHERE e.state IN ({states}) AND COALESCE(a.applied, 0) != 1"
         )
         params.extend(EMAIL_UNRESOLVED_STATES)
     if _table_exists(conn, CAP_RESERVATIONS_TABLE):
         parts.append(
-            f"SELECT position_id FROM {CAP_RESERVATIONS_TABLE} "
-            f"WHERE state = 'reserved' "
-            f"AND date(reserved_at, 'localtime') = date('now', 'localtime')"
+            f"SELECT position_id, strftime('%Y-%m-%dT%H:%M:%SZ', reserved_at) AS at FROM {CAP_RESERVATIONS_TABLE} "
+            f"WHERE state = 'reserved'"
         )
-    query = f"SELECT COUNT(*) FROM ({' UNION '.join(parts)}) u"
-    where: list[str] = []
+    query = f"SELECT COUNT(DISTINCT u.position_id) FROM ({' UNION '.join(parts)}) u"
+    _, start, end = _user_day()
+    where: list[str] = ["u.at >= ?", "u.at < ?"]
+    params += [f"{edge:%Y-%m-%dT%H:%M:%SZ}" for edge in (start, end)]
     if web_only:
         where.append("u.position_id IN (SELECT id FROM positions WHERE apply_requested_by = ?)")
         params.append(WEB_ORIGIN)
     if except_position is not None:
         where.append("u.position_id != ?")
         params.append(int(except_position))
-    if where:
-        query += " WHERE " + " AND ".join(where)
+    query += " WHERE " + " AND ".join(where)
     return int(conn.execute(query, params).fetchone()[0])
 
 
@@ -1109,6 +1203,11 @@ def reserve_daily_slot(
         conn.execute("BEGIN IMMEDIATE")
         try:
             _migrate_apply_cap_reservations(conn)
+            # In the same transaction as the slot: of two runs of one position, the second finds the slot of the first.
+            earlier = earlier_send(conn, pid) or (_earlier_email(conn, pid) if channel == "browser" else "")
+            if earlier:
+                conn.execute("ROLLBACK")
+                return Verdict(False, EARLIER_SEND, _EARLIER_SEND_DETAIL, {"position_id": pid, "since": earlier})
             sent_today = _sent_today(conn, except_position=pid)
             context = {
                 "max_per_day": max_per_day,
@@ -1350,7 +1449,7 @@ def application_queue(
         essentials_hold = _essentials_hold(conn, jht_home)
         web_taken = 0
         for pid, url, asked_at, cv_pdf, origin in rows:
-            verdict = position_verdict(pid, conn=conn)
+            verdict = position_verdict(pid, conn=conn, jht_home=jht_home)
             if not verdict.allowed:
                 held.append({"position_id": pid, "reason": verdict.reason})
                 continue
@@ -1386,7 +1485,9 @@ def application_queue(
             # The applications authorised from the website have a cap of their own:
             # the ones that fit today are taken in the order they were asked, the
             # others wait for tomorrow and keep their authorisation.
-            if origin == WEB_ORIGIN and max_web is not None:
+            # A LinkedIn one is prepared and never sent: it uses no cap, neither this nor the general one.
+            by_hand = is_linkedin_address(url)
+            if origin == WEB_ORIGIN and max_web is not None and not by_hand:
                 if web_sent_today + web_taken >= max_web:
                     held.append({"position_id": pid, "reason": "daily_web_cap_reached"})
                     continue
@@ -1397,9 +1498,16 @@ def application_queue(
             conn.close()
 
     remaining = _remaining_today(out["max_per_day"], sent_today)
+    if remaining is not None and remaining <= 0:
+        # The cap stops the sends, not the material of the LinkedIn positions.
+        by_hand_now = [item for item in positions if is_linkedin_address(item["url"])]
+        if by_hand_now:
+            held += [{"position_id": item["position_id"], "reason": "daily_cap_reached"}
+                     for item in positions if item not in by_hand_now]
+            positions, remaining = by_hand_now, None
     out.update(
         sent_today=sent_today,
-        remaining_today=remaining,
+        remaining_today=_remaining_today(out["max_per_day"], sent_today),
         web_sent_today=web_sent_today,
         remaining_web_today=_remaining_today(max_web, web_sent_today),
         positions=positions,
@@ -1443,7 +1551,7 @@ def web_cap_notice(queue: dict[str, Any], jht_home: Path | None = None, today: s
     waiting = sum(1 for h in queue.get("held", []) if h.get("reason") == "daily_web_cap_reached")
     if not waiting:
         return None
-    day = today or datetime.date.today().isoformat()
+    day = today or _user_day()[0]
     marker = (jht_home or _jht_home()) / "state" / WEB_CAP_NOTICE_MARKER
     try:
         if marker.read_text(encoding="utf-8").strip() == day:
@@ -1531,6 +1639,22 @@ def _emit(verdict: Verdict, as_json: bool) -> int:
     return 0 if verdict.allowed else 1
 
 
+def _tell_the_person(queue: dict[str, Any]) -> None:
+    """The plain `queue` is what the CAPITANO reads at every tick, with or without a CLOSER: what a yes given from any channel
+    cannot do (wait for tomorrow, send again, hold for a vacancy that changed) is told from here, once each, and never a
+    reason to fail the read."""
+    try:
+        import closer_notices
+    except ImportError:  # pragma: no cover - package import
+        from shared.skills import closer_notices
+    for tell in (closer_notices.notify_daily_cap, closer_notices.notify_earlier_sends, closer_notices.notify_withdrawn_yeses,
+                 closer_notices.notify_paused_website_yes):
+        try:
+            tell(queue=queue)
+        except Exception as err:  # noqa: BLE001
+            print(f"[apply-gate] {tell.__name__} failed: {type(err).__name__}", file=sys.stderr)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="apply_gate",
@@ -1566,6 +1690,8 @@ def main(argv: list[str] | None = None) -> int:
         unproven = authorisation_unproven_notices(q, db_path=args.db)
         if unproven:
             q["authorisation_unproven_notices"] = unproven
+        if not args.json:
+            _tell_the_person(q)
         if args.json:
             print(json.dumps(q, ensure_ascii=False))
         elif q["ready"]:

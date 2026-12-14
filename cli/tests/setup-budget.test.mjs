@@ -63,33 +63,40 @@ test('the budget is saved with the moment of the confirmation, not the one of th
   assert.equal(stampedAt(null, confirmed), null);
 });
 
-test('with the pace asked for a budget of more than an hour says it is spaced out; off it says it works until the budget is spent', () => {
+test('with the pace a budget says it is spaced out, a trial of 30 minutes too; off, over an hour, it says it works until the budget is spent', () => {
   const t = (key) => ({ 'wizard.budget.pace_note': 'PACE', 'wizard.budget.pace_off_note': 'UNTIL SPENT' }[key] ?? key);
-  assert.equal(budgetPaceNote(t, { budget: { usd: 5, duration_minutes: 30, pace: true } }), null);
+  assert.equal(budgetPaceNote(t, { budget: { usd: 5, duration_minutes: 30, pace: true } }), 'PACE', 'the team can pause in a trial too');
   assert.equal(budgetPaceNote(t, { budget: { usd: 5, duration_minutes: 60 } }), null);
   assert.equal(budgetPaceNote(t, { budget: { usd: 3, duration_minutes: 24 * 60, pace: true } }), 'PACE');
-  assert.equal(budgetPaceNote(t, { budget: { usd: 3, duration_minutes: 24 * 60 } }), 'UNTIL SPENT', 'the default is off');
+  assert.equal(budgetPaceNote(t, { budget: { usd: 3, duration_minutes: 24 * 60 } }), 'UNTIL SPENT');
+  assert.equal(budgetPaceNote(t, { budget: { usd: 3, no_period: true } }), null);
   assert.equal(budgetPaceNote(t, { budget: null }), null, 'no limit, no pace');
 });
 
-test('the pace is asked only for a period over an hour, and only a yes turns it on', async () => {
-  const { askPace } = await import('../wizard/setup-budget.js');
+test('the pace is on for every budget of a period, with no question (JHT-T345b); a budget with no end has none', async () => {
+  const { askPace, BUDGET_SETUP } = await import('../wizard/setup-budget.js');
   const t = (key) => key;
   const ask = (answer) => { const seen = []; return { seen, confirm: async (o) => { seen.push(o); return answer; } }; };
   const day = { usd: 3, duration_minutes: 24 * 60 };
   const no = ask(false);
-  assert.deepEqual(await askPace(no, { t, budget: day }), day);
-  assert.equal(no.seen[0].initialValue, false, 'the default is no');
-  assert.deepEqual(await askPace(ask(true), { t, budget: day }), { ...day, pace: true });
-  const trial = ask(true);
-  assert.deepEqual(await askPace(trial, { t, budget: { usd: 5, duration_minutes: 30 } }), { usd: 5, duration_minutes: 30 });
-  assert.equal(trial.seen.length, 0, 'a trial of 30 minutes is not asked');
+  assert.deepEqual(await askPace(no, { t, budget: day }), { ...day, pace: true });
+  assert.equal(no.seen.length, 0, 'not asked');
+  const trial = ask(false);
+  assert.deepEqual(await askPace(trial, { t, budget: { usd: 5, duration_minutes: 30 } }), { usd: 5, duration_minutes: 30, pace: true });
+  assert.equal(trial.seen.length, 0, 'a trial of 30 minutes is spread too');
+  const open = { usd: 5, no_period: true };
+  assert.deepEqual(await askPace(trial, { t, budget: open }), open);
   assert.equal(await askPace(trial, { t, budget: null }), null);
+  // the choice of before stays one switch away
+  const asked = ask(true);
+  assert.deepEqual(await askPace(asked, { t, budget: day, setup: { ...BUDGET_SETUP, periodPace: false } }), { ...day, pace: true });
+  assert.equal(asked.seen[0].initialValue, false);
 });
 
-test('--budget-pace turns the pace on in the budget of the options, and without it the budget has no pace', async () => {
+test('the budget of the options has the pace, as the one of the questions (JHT-T345b)', async () => {
   const { budgetFromOptions } = await import('../wizard/setup-budget.js');
-  assert.equal(budgetFromOptions({ budgetUsd: '3', budgetDays: '1' }, { now: NOW, timeZone: 'UTC' }).budget.pace, undefined);
+  assert.equal(budgetFromOptions({ budgetUsd: '3', budgetDays: '1' }, { now: NOW, timeZone: 'UTC' }).budget.pace, true);
+  assert.equal('pace' in budgetFromOptions({ budgetUsd: '3', budgetDays: '1', budgetPace: false }, { now: NOW, timeZone: 'UTC' }).budget, false);
   assert.equal(budgetFromOptions({ budgetUsd: '3', budgetDays: '1', budgetPace: true }, { now: NOW, timeZone: 'UTC' }).budget.pace, true);
   assert.equal(budgetFromOptions({ budgetUsd: '5', budgetUntil: '8', budgetPace: true }, { now: NOW, timeZone: 'UTC' }).budget.pace, true);
 });
@@ -174,10 +181,10 @@ test('the recommended amount and the sentence come from one table: changing it c
 test('another amount a day: proposed already written, Enter keeps it, a wrong one is asked again', async () => {
   const keep = await promptBudget(prompter({ [PROMPT]: 'daily_other' }), { t, tf, now: NOW, timeZone: 'UTC', provider: 'openai' });
   assert.equal(keep.dailyUsd, 10);
-  const p = prompter({ [PROMPT]: 'daily_other', [en['wizard.budget.daily_amount_prompt']]: ['lots', '4,5'] });
+  const p = prompter({ [PROMPT]: 'daily_other', [en['wizard.budget.daily_amount_prompt']]: ['lots', '2.9', '4,5'] });
   const r = await promptBudget(p, { t, tf, now: NOW, timeZone: 'UTC', provider: 'openai' });
   assert.deepEqual([r.kind, r.dailyUsd, r.budget], ['daily', 4.5, null]);
-  assert.equal(p.asked.filter((a) => a[1] === en['wizard.budget.daily_amount_prompt']).length, 2);
+  assert.equal(p.asked.filter((a) => a[1] === en['wizard.budget.daily_amount_prompt']).length, 3, 'not a number, then less than what wakes the team up');
 });
 
 test('an amount in all for a period: $20 in 7 days proposed, and $2 for 10 minutes possible', async () => {
@@ -209,16 +216,16 @@ test('I set it myself: one question at a time, each with its default; Enter ever
 
 test('I set it myself, all of it: a ceiling a day, an amount in all with its period, days and hours of my own', async () => {
   const p = prompter({
-    [PROMPT]: 'custom', [en['wizard.budget.daily_prompt']]: ['1.5'], confirm: true, 'How many dollars in total?': ['3'],
+    [PROMPT]: 'custom', [en['wizard.budget.daily_prompt']]: ['4'], confirm: true, 'How many dollars in total?': ['3'],
     [en['wizard.budget.period_prompt']]: ['15 min'], [HOURS]: 'custom',
     [en['wizard.budget.hours_from_prompt']]: ['21:00'], [en['wizard.budget.hours_to_prompt']]: ['06:00'],
   });
   p.multiselect = async (q) => { p.asked.push(['multiselect', q.message, q.options.map((o) => o.label)]); return ['sat', 'mon']; };
   const r = await promptBudget(p, { t, tf, now: NOW, timeZone: 'Europe/Rome', lang: 'it' });
-  assert.deepEqual([r.kind, r.budget.usd, r.budget.duration_minutes, r.dailyUsd], ['trial', 3, 15, 1.5]);
+  assert.deepEqual([r.kind, r.budget.usd, r.budget.duration_minutes, r.dailyUsd], ['trial', 3, 15, 4]);
   assert.deepEqual(r.workingHours, { timezone: 'Europe/Rome', windows: [{ days: ['mon', 'sat'], start: '21:00', end: '06:00' }] });
   assert.equal(p.asked.find((a) => a[0] === 'multiselect')[2][0], 'lunedì', 'the days are named in the language of the setup');
-  assert.equal(budgetSummary(t, tf, r), 'The team can spend $3 in all; the 15 minutes start when the team starts working, then it stops by itself. At most $1.5 a day.');
+  assert.equal(budgetSummary(t, tf, r), 'The team can spend $3 in all; the 15 minutes start when the team starts working, then it stops by itself. At most $4 a day.');
   // a ceiling a day only, weekdays 9-18: the line says the days in the language of the setup
   const office = await promptBudget(prompter({ [PROMPT]: 'custom', [HOURS]: 'office' }), { t, tf, now: NOW, timeZone: 'Europe/Rome' });
   assert.equal(budgetSummary(t, tf, { ...office, lang: 'en' }), 'The team can spend at most $10 a day, Mon, Tue, Wed, Thu, Fri from 9:00 to 18:00 (Europe/Rome); every day it starts again.');

@@ -41,11 +41,11 @@ fs.rmSync=function(path,...args) {
  if (kind==='invalid-owner' && !held && String(path)===join(home,'state/chatgpt-login.lock','owner.json')) barrier();
  return rm.call(this,path,...args);
 };
-const result=await loginChatGpt({method:'device_code',output(){},load:async()=>({
+const result=await loginChatGpt({method:'browser',input:{isTTY:false},check:async()=>({result:'ok'}),output(){},load:async()=>({
   oauth:{async login({signal}){
     fs.writeFileSync(join(home,'entered-'+id),'');
     while(!fs.existsSync(join(home,'finish-'+id))) { signal.throwIfAborted(); await sleep(10); }
-    return {type:'oauth'};
+    return { type: 'oauth', clientId: 'issued', scopes: ['chatgpt.tokens.use.direct'] };
   }},store:{async modify(){}}
 })});
 process.exitCode=result.status;

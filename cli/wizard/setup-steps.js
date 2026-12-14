@@ -107,7 +107,7 @@ function keptFromBefore(previous, providerChoice) {
 
 export async function assembleAndSaveConfig(prompter, params) {
   const { providerChoice, authMethod, apiKey, subscriptionConfig, model,
-          baseProviders, workingHours, budget, dailyUsd, harness, previous } = params;
+          baseProviders, workingHours, budget, dailyUsd, dailyPace = false, harness, previous } = params;
   const kept = keptFromBefore(previous, providerChoice);
 
   const providerConfig = { name: providerChoice, auth_method: authMethod };
@@ -152,7 +152,8 @@ export async function assembleAndSaveConfig(prompter, params) {
   }
 
   // The ceiling per day of the «custom» budget (JHT-T345): no_quota_cap.usd, the daily ceiling the brake of pi already applies.
-  if (dailyUsd) config.no_quota_cap = { usd: dailyUsd };
+  // pace: the ceiling spread over the working time of the day (JHT-T345b), read by the brake only when there is no budget of a period
+  if (dailyUsd) config.no_quota_cap = dailyPace ? { usd: dailyUsd, pace: true } : { usd: dailyUsd };
   // the limit of tokens per hour is written by hand and never asked here: it stays
   if (kept.tokensPerHour) config.no_quota_cap = { ...config.no_quota_cap, tokens_per_hour: kept.tokensPerHour };
 

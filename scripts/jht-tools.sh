@@ -7,7 +7,8 @@
 # RUNTIME_TIER_INTEGRITY, DEFAULT_RUNTIME_IMAGE (the full image), CORE_IMAGE_DIGEST, WRAPPER_PATH, err.
 #
 #   jht tools status --json   one line: {"ok":true,"state":"none|pending|pulling|ready|failed","tier":"core|full","reason":"<code>"}
-#   jht tools pull            starts the pull of the full image, detached; already pulling or pulled: exit 0 and nothing else
+#   jht tools pull            starts the same job as tools_kick below (pull, wait for the profile, switch), detached; the job already
+#                             there: exit 0 and nothing else
 #   jht tools switch          the full image takes the place of the core one, with an `up`; exit 0 and nothing printed until
 #                             the profile is ready (profile/ready.flag) and the full image is here
 #
@@ -38,11 +39,16 @@ tools_engine_up() { docker info >/dev/null 2>&1; }
 
 tools_full_here() { docker image inspect "$DEFAULT_RUNTIME_IMAGE" --format '{{.Id}}' >/dev/null 2>&1; }
 
+# The boot of this computer (Linux), or nothing where there is none to read (macOS).
+tools_boot_id() { cat "${JHT_TOOLS_BOOT_ID_FILE:-/proc/sys/kernel/random/boot_id}" 2>/dev/null; }
+
 # A pull is under way when the lock has a live process behind it (a lock with no pid yet is young: the parent writes it right
-# after the fork; two minutes without one and the parent is gone).
+# after the fork; two minutes without one and the parent is gone). The lock of another boot has none: its pid is someone else's now.
 tools_pulling() {
-  local pid
+  local pid boot
   [ -d "$TOOLS_LOCK" ] || return 1
+  boot="$(cat "$TOOLS_LOCK/boot" 2>/dev/null)"
+  [ -z "$boot" ] || [ "$boot" = "$(tools_boot_id)" ] || return 1
   pid="$(cat "$TOOLS_LOCK/pid" 2>/dev/null)"
   if [ -n "$pid" ]; then kill -0 "$pid" 2>/dev/null; return; fi
   [ -z "$(find "$TOOLS_LOCK" -maxdepth 0 -mmin +2 2>/dev/null)" ]
@@ -100,9 +106,8 @@ EOF
   printf '{"ok":true,"state":"%s","tier":"%s","reason":"%s"}\n' "$state" "$tier" "$reason"
 }
 
-# The pull itself, in the background: its end is on disk (the image, or the failed marker), and in the notice. With `auto` (the
-# job tools_kick starts) it goes on: it waits for the profile and makes the switch, holding the lock, so a second `jht up` finds
-# the job there and starts no other.
+# The pull itself, in the background: its end is on disk (the image, or the failed marker), and in the notice. Then it goes on: it
+# waits for the profile and makes the switch, holding the lock, so a second `jht up` finds the job there and starts no other.
 # A pull that fails (the network went away for a while: JHT-T367) is tried again by itself, after JHT_TOOLS_RETRY_WAITS seconds
 # (60 120 300 600, then every 900), for JHT_TOOLS_RETRY_FOR seconds in all (a day), as long as the core tier is there. The engine
 # keeps the layers it already has, so every try goes on from where the last one stopped. Between two tries the notice says
@@ -129,11 +134,11 @@ tools_pull_with_retries() {
 }
 
 tools_pull_job() {
-  local since="$1" auto="${2:-}"
+  local since="$1"
   trap '' HUP
   if tools_pull_with_retries "$since"; then
     rm -f "$TOOLS_FAILED_FILE"; tools_notice ready core "" "$since"
-    [ "$auto" = auto ] && tools_wait_and_switch
+    tools_wait_and_switch
   else
     printf 'pull_failed\n' > "$TOOLS_FAILED_FILE"; tools_notice failed core pull_failed "$since"
   fi
@@ -200,30 +205,33 @@ tools_disk_room() {
   disk_room_after_download "$(tools_pull_need_kib)"
 }
 
-# One job at a time, detached. $1 = `auto` for the job of tools_kick (it pulls if needed, then switches by itself).
+# One job at a time, detached: it pulls if needed, then switches by itself. $1 = `phase` to print the line the desktop app reads.
 tools_start_job() {
-  local auto="${1:-}" since
+  local phase="${1:-}" since
   since="$(tools_now)"
   rm -rf "$TOOLS_LOCK"
   mkdir "$TOOLS_LOCK" 2>/dev/null || return 0  # another call won the race: it is the one pulling
+  tools_boot_id > "$TOOLS_LOCK/boot" || true
   rm -f "$TOOLS_FAILED_FILE"
   if ! tools_full_here && ! tools_disk_room; then
     printf 'disk_low\n' > "$TOOLS_FAILED_FILE"; tools_notice failed core disk_low "$since"
     rm -rf "$TOOLS_LOCK"
     return 0
   fi
-  tools_full_here || { [ -n "$auto" ] || printf 'JHT_PHASE tools_pull\n'; tools_notice pulling core "" "$since"; }
-  tools_pull_job "$since" "$auto" </dev/null >/dev/null 2>&1 &
+  tools_full_here || { [ "$phase" != phase ] || printf 'JHT_PHASE tools_pull\n'; tools_notice pulling core "" "$since"; }
+  # `|| true`: under the wrapper's `set -e` (`jht tools pull`) one command that fails would end the job, its lock left behind
+  { tools_pull_job "$since" || true; } </dev/null >/dev/null 2>&1 &
   printf '%s\n' "$!" > "$TOOLS_LOCK/pid"
   disown "$!" 2>/dev/null || true
 }
 
+# The command the product tells the person to run when the pull failed or never started, so it does all of it: it used to pull and
+# leave the switch to nobody, and the team stayed on the core image without a Scout, the image there (JHT-T383).
 tools_pull() {
   [ -f "$RUNTIME_TIER_FILE" ] || return 0
   tools_engine_up || { err "tools: il motore dei container non risponde"; return 1; }
-  if tools_full_here; then rm -f "$TOOLS_FAILED_FILE"; tools_notice ready core "" "$(tools_now)"; return 0; fi
   tools_pulling && return 0
-  tools_start_job
+  tools_start_job phase
 }
 
 # `jht up` / `jht setup` of a core install: the job that pulls and switches, unless one is already there. Prints nothing (the
@@ -231,10 +239,18 @@ tools_pull() {
 tools_kick() {
   # on the full image (the tier file gone) an `up` that got here went well: a switch that had failed is over
   [ -f "$RUNTIME_TIER_FILE" ] || { rm -f "$TOOLS_SWITCH_FAILED_FILE"; return 0; }
-  tools_engine_up || return 0
   tools_pulling && return 0
-  tools_start_job auto
+  tools_engine_up || return 0
+  tools_start_job
   return 0
+}
+
+# Every other command that needs the team (ensure_up in the wrapper) puts back a job that is gone: it dies with the computer, or
+# after a day without the profile, and only another `jht up` started it again (JHT-T383). A pull refused for lack of room stays for
+# `jht up` to try: the look at the disk removes the old images, too much for a command that only reads or talks.
+tools_resume() {
+  [ "$(head -c 40 "$TOOLS_FAILED_FILE" 2>/dev/null | tr -cd 'a-z_')" != disk_low ] || return 0
+  tools_kick
 }
 
 # The job waits for profile/ready.flag (the team starts), then a few seconds, and makes the switch (JHT-T362). It no longer waits

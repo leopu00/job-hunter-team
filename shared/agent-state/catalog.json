@@ -204,6 +204,18 @@
       },
       "tone": "red"
     },
+    "permesso_mancante": {
+      "text": {
+        "it": "il fornitore non dà il permesso: jht login chatgpt",
+        "en": "the provider refuses permission: jht login chatgpt",
+        "de": "Anbieter verweigert die Berechtigung: jht login chatgpt",
+        "es": "el proveedor no da el permiso: jht login chatgpt",
+        "fr": "le fournisseur refuse l'autorisation : jht login chatgpt",
+        "hu": "a szolgáltató nem ad engedélyt: jht login chatgpt",
+        "pt": "o fornecedor não dá permissão: jht login chatgpt"
+      },
+      "tone": "red"
+    },
     "turno_silenzioso": {
       "text": {
         "it": "turno aperto, nessun segnale da {d}",

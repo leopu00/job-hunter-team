@@ -133,7 +133,7 @@ class ApplicationFlow(FlowBrowserMixin, FlowRequestMixin, FlowAnswerMixin, FlowS
         self.authorisation_claimer = authorisation_claimer or _default_authorisation_claimer
         self.cv_checker = cv_checker or _default_cv_checker
         self.cv_previewer = cv_previewer or _default_cv_previewer
-        # LinkedIn's login code request; None = the module's own jht-notify-user call.
+        # A portal's verification code request; None = the module's own jht-notify-user call.
         self.code_notifier = code_notifier
         self.login_code_timeout_s = float(login_code_timeout_s)
         self.jht_home = jht_home
@@ -146,5 +146,5 @@ class ApplicationFlow(FlowBrowserMixin, FlowRequestMixin, FlowAnswerMixin, FlowS
         self._page_managed = False
         # What _navigate saw; read (and cleared) by _check_page_access.
         self._page_access: page_failure.Access | None = None
-        # The LinkedIn profile the user signed in to by hand, when this run uses it.
-        self._linkedin_profile: Path | None = None
+        # The file with the material to apply by hand, when this run wrote it (linkedin_manual.py).
+        self._manual_sheet = ""

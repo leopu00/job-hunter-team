@@ -131,7 +131,7 @@ def groups_of(profile) -> dict:
             "geography": _sorted(prefs.get("geography")),
             "relocation": _canon(_first(prefs.get("relocation"), profile.get("relocation"))),
             "citizenship": _sorted(_first(cand.get("citizenship"), profile.get("citizenship"))),
-            "work_authorization": _canon(prefs.get("work_authorization")),
+            "work_authorization": _canon(_first(profile.get("work_authorization"), prefs.get("work_authorization"))),
         },
         "languages": _languages(_first(cand.get("languages"), profile.get("languages"))),
         "mode": _canon(_first(prefs.get("work_mode"), profile.get("work_mode"))),
