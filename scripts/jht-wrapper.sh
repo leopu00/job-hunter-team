@@ -5809,7 +5809,9 @@ container_postcheck_running() {
 # amministra con exec di `jht-broker-admin`, e il segreto passa solo su stdin.
 BROKER_SERVICE="jht-broker"
 LEGACY_SECRET_NAMES="email_monitor email_transport"
-BROKER_VOLUME_NAMES="jht-secrets jht-broker-state jht-broker-sock"
+# What `jht reset` removes after the files, whatever the scope: the mail, the portals, the Telegram tokens, and the files in transit
+# from Telegram, voice notes and photos. The same list in jht-wrapper.ps1 and in cli/src/commands/reset.js, which shows it.
+BROKER_VOLUME_NAMES="jht-secrets jht-broker-state jht-broker-sock jht-telegram-secrets jht-telegram-state jht-telegram-inbox jht-media-in jht-media-out"
 HOST_RESET_CONFIRMED_EXIT=20
 
 # Il compose installato segue le release, non il repo: finche' `jht upgrade`

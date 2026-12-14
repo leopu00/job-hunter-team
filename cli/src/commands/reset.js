@@ -52,7 +52,11 @@ const KEY_STORE_TARGET = { path: keyStoreDir(), label: (lang) => say('reset.item
 // so the wrapper may now stop Compose and remove the broker data.
 const HOST_RESET_PROTOCOL = process.env.JHT_HOST_RESET_PROTOCOL === '1'
 const HOST_RESET_CONFIRMED_EXIT = 20
-const BROKER_VOLUMES = ['jht-secrets', 'jht-broker-state', 'jht-broker-sock']
+// the same list as the two wrappers, which remove them (tests/test_broker_reset_wrapper.py)
+const BROKER_VOLUMES = [
+  'jht-secrets', 'jht-broker-state', 'jht-broker-sock',
+  'jht-telegram-secrets', 'jht-telegram-state', 'jht-telegram-inbox', 'jht-media-in', 'jht-media-out',
+]
 
 // ── Scope definitions ─────────────────────────────────────────────────────
 
