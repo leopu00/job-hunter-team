@@ -96,7 +96,7 @@ What leaves the machine, and only that:
 | Your AI provider | Always — it is how the agents think | Prompts, and the profile or job-description context a role needs |
 | Job boards and career pages | Always — it is how positions are found | Ordinary web requests |
 | The cloud dashboard | **Only if you enable it** | Mirrored positions, scores and applications, plus the candidate profile file (capped at 64 KB) |
-| Telegram | **Only if you configure a bot** | Notifications, and the messages you write to the team. Telegram does not prove who wrote: a message from there reaches the agent marked as unverified, and the agent asks you to confirm it from your computer before it acts on it |
+| Telegram | **Only if you configure a bot** | Notifications, and the messages you write to the team. Telegram does not prove who wrote: a message from there reaches the agent marked as unverified, and the agent asks you to confirm it from your computer before it acts on it. The one exception is the button of an application request: pressing it there is your yes, with no second question, so protect your Telegram account. |
 | GitHub | When you install: the files of the runtime, and once, after a new installation on Linux, a small file that counts it (`JHT_NO_INSTALL_COUNT=1` turns that off) | Ordinary downloads: GitHub sees your IP address, the time and the user agent; no identifier and nothing about you or the computer |
 
 Cloud sync is off until you turn it on, and there are three ways to do that
