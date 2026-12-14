@@ -58,8 +58,6 @@ export default async function EmailForwardingGuidePage() {
 
       <Callout>{t.calloutOptional}</Callout>
 
-      <Callout>{t.calloutScreens}</Callout>
-
       {/* Why */}
       <h2 className={TITLE_CLS}>{t.whyTitle}</h2>
       <p className={P_CLS}>{t.whyIntro}</p>
@@ -89,47 +87,8 @@ export default async function EmailForwardingGuidePage() {
       {/* Step 2 */}
       <h2 className={TITLE_CLS}>{t.step2Title}</h2>
       <p className={P_CLS}>{t.step2Body}</p>
-      <div className="my-3 overflow-x-auto">
-        <table className="w-full border-collapse text-[12px]">
-          <thead>
-            <tr className="border-b border-[var(--color-border)]">
-              <th className="text-left py-2 pr-4 text-[var(--color-white)] font-bold">
-                {t.tblField}
-              </th>
-              <th className="text-left py-2 text-[var(--color-white)] font-bold">
-                {t.tblWhatToPut}
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr className="border-b border-[var(--color-border)]">
-              <td className="py-2 pr-4 text-[var(--color-muted)]">
-                {t.rowEmailLabel}
-              </td>
-              <td className="py-2 text-[var(--color-muted)]">
-                {t.rowEmailValue}
-              </td>
-            </tr>
-            <tr className="border-b border-[var(--color-border)]">
-              <td className="py-2 pr-4 text-[var(--color-muted)]">
-                {t.rowDedicatedLabel}
-              </td>
-              <td className="py-2 text-[var(--color-muted)]">
-                {t.rowDedicatedValue}
-              </td>
-            </tr>
-            <tr className="border-b border-[var(--color-border)]">
-              <td className="py-2 pr-4 text-[var(--color-muted)]">
-                {t.rowPwLabel}
-              </td>
-              <td className="py-2 text-[var(--color-muted)]">{t.rowPwValue}</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
       <p className={P_CLS}>{t.step2Local}</p>
       <Callout>{t.step2Callout}</Callout>
-      <p className={P_CLS}>{t.step2Save}</p>
 
       {/* Step 3 */}
       <h2 className={TITLE_CLS}>{t.step3Title}</h2>
@@ -216,74 +175,6 @@ export default async function EmailForwardingGuidePage() {
         <li className={LI_CLS}>{t.privacy2}</li>
         <li className={LI_CLS}>{t.privacy3}</li>
       </ul>
-
-      {/* Graphic materials */}
-      <h2 className={TITLE_CLS}>{t.graphicsTitle}</h2>
-      <p className={P_CLS}>{t.graphicsBody}</p>
-      <div className="my-3 overflow-x-auto">
-        <table className="w-full border-collapse text-[12px]">
-          <thead>
-            <tr className="border-b border-[var(--color-border)]">
-              <th className="text-left py-2 pr-4 text-[var(--color-white)] font-bold">
-                {t.tblHash}
-              </th>
-              <th className="text-left py-2 pr-4 text-[var(--color-white)] font-bold">
-                {t.tblExpected}
-              </th>
-              <th className="text-left py-2 text-[var(--color-white)] font-bold">
-                {t.tblPath}
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr className="border-b border-[var(--color-border)] align-top">
-              <td className="py-2 pr-4 text-[var(--color-muted)]">1</td>
-              <td className="py-2 pr-4 text-[var(--color-muted)]">{t.g1}</td>
-              <td className="py-2 text-[var(--color-muted)]">
-                <code className={CODE_CLS}>
-                  docs/guides/assets/email-01-desktop-form.png
-                </code>
-              </td>
-            </tr>
-            <tr className="border-b border-[var(--color-border)] align-top">
-              <td className="py-2 pr-4 text-[var(--color-muted)]">2</td>
-              <td className="py-2 pr-4 text-[var(--color-muted)]">{t.g2}</td>
-              <td className="py-2 text-[var(--color-muted)]">
-                <code className={CODE_CLS}>
-                  docs/guides/assets/email-02-app-password.png
-                </code>
-              </td>
-            </tr>
-            <tr className="border-b border-[var(--color-border)] align-top">
-              <td className="py-2 pr-4 text-[var(--color-muted)]">3</td>
-              <td className="py-2 pr-4 text-[var(--color-muted)]">{t.g3}</td>
-              <td className="py-2 text-[var(--color-muted)]">
-                <code className={CODE_CLS}>
-                  docs/guides/assets/email-03-linkedin-alert.png
-                </code>
-              </td>
-            </tr>
-            <tr className="border-b border-[var(--color-border)] align-top">
-              <td className="py-2 pr-4 text-[var(--color-muted)]">4</td>
-              <td className="py-2 pr-4 text-[var(--color-muted)]">{t.g4}</td>
-              <td className="py-2 text-[var(--color-muted)]">
-                <code className={CODE_CLS}>
-                  docs/guides/assets/email-04-gmail-filter.png
-                </code>
-              </td>
-            </tr>
-            <tr className="border-b border-[var(--color-border)] align-top">
-              <td className="py-2 pr-4 text-[var(--color-muted)]">5</td>
-              <td className="py-2 pr-4 text-[var(--color-muted)]">{t.g5}</td>
-              <td className="py-2 text-[var(--color-muted)]">
-                <code className={CODE_CLS}>
-                  docs/guides/assets/email-05-dashboard-source.png
-                </code>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
 
       <div className="mt-12 pt-6 border-t border-[var(--color-border)] flex items-center justify-between">
         <Link

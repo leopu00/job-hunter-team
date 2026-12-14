@@ -95,9 +95,9 @@ jht setup
 
 ## 3. Complete browser flows from your computer
 
-`jht setup` offers optional cloud pairing and asks for the provider. Skipping or
-failing cloud pairing does not block the team runtime. An API key is typed in the
-setup, hidden. With a ChatGPT subscription the setup opens the sign-in itself; to
+`jht setup` offers optional cloud pairing and asks for the provider.
+Skipping or failing cloud pairing does not block the team runtime. An API key is
+typed in the setup, hidden. With a ChatGPT subscription the setup opens the sign-in itself; to
 do it again:
 
 ```bash

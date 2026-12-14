@@ -1,6 +1,8 @@
 # 📧 Email Forwarding — feed the team your job alerts
 
-> 0.4.0 is installed from the command line; the desktop app is not in 0.4.0: see the [CLI quickstart](QUICKSTART.md).
+> In 0.4.0 the team is driven from the terminal, and the mailbox is saved with
+> `jht mail setup`. In 0.3.x you do it from the desktop app. See the
+> [CLI quickstart](QUICKSTART.md).
 
 Give the team a **dedicated email address** and auto-forward your job-alert
 notifications to it. The Captain and the Scouts read that inbox at the start of
@@ -11,10 +13,6 @@ lost on the open web.
 > (the Scouts search the web on their own), but it is **noticeably less
 > efficient**. If you set up forwarding, you decide what reaches the team; if you
 > don't, the team has to figure it out alone.
-
-> 📸 **Missing screenshots**: this guide doesn't have screenshots of the steps
-> yet. See [§Graphic materials](#-graphic-materials) at the bottom for the
-> placeholders to fill in.
 
 ---
 
@@ -50,7 +48,7 @@ email-sourced ones compare.
 
 ```
 1. Create a dedicated inbox for the team   →  e.g. yourname.jht@gmail.com
-2. Share it with the team (desktop app)    →  Mail page: address + app password
+2. Share it with the team (jht mail setup) →  address + app password
 3. Auto-forward your job alerts into it    →  from LinkedIn + any platform
 ```
 
@@ -69,32 +67,32 @@ there is treated as a potential lead.
 
 ---
 
-## 2️⃣ Share the inbox with the team (desktop app)
+## 2️⃣ Share the inbox with the team
 
-In the **JHT desktop app**, open **Mail** in the Account menu (top right) and fill in the
-**Save a new app password** form:
+On the computer that runs the team:
 
-| Field | What to put |
-|---|---|
-| **Mailbox address** | the dedicated inbox, e.g. `yourname.jht@gmail.com` |
-| **Is it a mailbox dedicated to forwarded job alerts?** | choose **Yes: the team reads the whole mailbox**. With *No* the team reads only the allowed senders. |
-| **App password (created by your mail provider)** | an **app-specific password**, not your login password |
+```bash
+jht mail setup
+```
 
-The app passes the password to the team's protected service, on the machine that
-runs the team: the agents cannot read it.
+It asks three things:
 
-If the app shows the team read only, the Mail entry is not in the menu: link the
-team with write access first (**Connect with write access**).
+1. the **address** of the dedicated inbox, e.g. `yourname.jht@gmail.com`;
+2. whether it is a mailbox **dedicated** to the job alerts. Answer `y`: the team
+   reads the whole mailbox. Otherwise it reads only the senders you allow;
+3. the **app password** created by your mail provider, not your login password.
+   It does not show while you type it.
+
+JHT passes the password to the team's protected service, on the machine that runs
+the team: the agents cannot read it.
+
+In 0.3.x you do this from the desktop app: **Settings → Team email**.
 
 > 🔑 **App password (Gmail):** enable 2-Step Verification, then create an
 > *App password* (Google Account → Security → App passwords) and paste that. It's
 > a 16-character token you can revoke independently, so the team never holds your
 > real password. Other providers (Outlook, Fastmail, …) have the same concept —
 > look for "app password" or "IMAP access token".
-
-Then press **Save the password**. The app answers *Password saved. The team uses
-the new one right away.* and the **Mail** page shows the status **configured**.
-The **Mail servers** section is only for a provider the app does not recognise.
 
 ---
 
@@ -168,7 +166,7 @@ If nothing shows up:
 
 | Symptom | Likely cause | Fix |
 |---|---|---|
-| No `*-email` positions appear | credentials not saved / wrong | save the address and the **app password** again in the **Mail** page of the desktop app |
+| No `*-email` positions appear | credentials not saved / wrong | save the address and the **app password** again with `jht mail setup` |
 | "Login failed" in the team logs | using login password, not app password | create an **app-specific password** and use that |
 | Alerts arrive but aren't forwarded | mailbox rule not matching | check the sender address in your forwarding filter |
 | Inbox empty | alerts not enabled at the source | turn on **email notifications** for your LinkedIn/board alerts |
@@ -181,30 +179,8 @@ If nothing shows up:
   runs the team: the agents cannot read it.
 - Use a **dedicated inbox** and an **app-specific password** so the team never
   holds your personal mail or your real login.
-- Revoke any time: delete the app password (the team simply stops reading) or
-  change it in the desktop app.
-
----
-
-## 🖼️ Graphic materials
-
-This guide is user-facing and **has no screenshots yet**. The list was cut from
-five to two on 2026-07-25: fewer promises, and the two that survive are the
-steps where a picture genuinely saves the reader a wrong turn.
-
-| # | Expected screenshot | Target path |
-|---|---|---|
-| 1 | The **Mail** page of the desktop app (mailbox address, dedicated-mailbox question, app password, **Save the password** button) | `docs/guides/assets/email-01-app-form.png` |
-| 2 | Gmail **forwarding filter** sending job alerts to the team inbox | `docs/guides/assets/email-02-gmail-filter.png` |
-
-The other three (Gmail app-password screen, LinkedIn job-alert toggle, dashboard
-with `*-email` sources) were dropped: the first two are Google/LinkedIn UI that
-changes under us and is already documented on their side, the third is visible in
-any dashboard screenshot.
-
-When you add the images, replace the `> 📸 Missing screenshots` callout at the
-top with markdown embeds: `![Mail page](assets/email-01-app-form.png)`.
-Note the first shot is the **Mail** page of the desktop app, not the retired Electron wizard.
+- Revoke any time: delete the app password at your mail provider (the team simply
+  stops reading) or save another one with `jht mail setup`.
 
 ---
 

@@ -41,13 +41,13 @@ export const GMX = "https://signup.gmx.com";
 // L'app desktop non è nella 0.4.0: i passaggi della guida che la citano valgono per
 // le versioni che ce l'hanno. Windows è un'anteprima della CLI, come dice il README.
 export const DESKTOP_NOTE: Record<string, string> = {
-  it: "Nota: l'app desktop citata in questa guida non è nella 0.4.0, dove il team si guida dalla CLI jht. Per ora la 0.4.0 si installa da zero solo su Linux.",
-  en: "Note: the desktop app mentioned in this guide is not in 0.4.0, where the team is driven from the jht CLI. For now 0.4.0 installs from scratch on Linux only.",
-  es: "Nota: la app de escritorio mencionada en esta guía no está en la 0.4.0, donde el equipo se maneja desde la CLI jht. Por ahora la 0.4.0 se instala desde cero solo en Linux.",
-  fr: "Remarque : l'application de bureau mentionnée dans ce guide n'est pas dans la 0.4.0, où l'équipe se pilote depuis la CLI jht. Pour l'instant, la 0.4.0 s'installe à partir de zéro uniquement sur Linux.",
-  de: "Hinweis: Die in dieser Anleitung erwähnte Desktop-App ist nicht in 0.4.0, wo das Team über die jht-CLI gesteuert wird. 0.4.0 lässt sich vorerst nur unter Linux neu installieren.",
-  hu: "Megjegyzés: az útmutatóban említett asztali alkalmazás nincs a 0.4.0-ban, ahol a csapatot a jht CLI-ből irányítod. A 0.4.0 egyelőre csak Linuxra telepíthető újonnan.",
-  pt: "Nota: a app de ambiente de trabalho mencionada neste guia não está na 0.4.0, onde a equipa é conduzida pela CLI jht. Por agora, a 0.4.0 instala-se de raiz só no Linux.",
+  it: "Nota: nella 0.4.0 il team si guida dal terminale e la casella si salva con jht mail setup. Nella 0.3.x lo fai dall'app desktop. Per ora la 0.4.0 si installa da zero solo su Linux.",
+  en: "Note: in 0.4.0 the team is driven from the terminal, and the mailbox is saved with jht mail setup. In 0.3.x you do it from the desktop app. For now 0.4.0 installs from scratch on Linux only.",
+  es: "Nota: en la 0.4.0 el equipo se maneja desde el terminal y el buzón se guarda con jht mail setup. En la 0.3.x lo haces desde la app de escritorio. Por ahora la 0.4.0 se instala desde cero solo en Linux.",
+  fr: "Remarque : dans la 0.4.0, l'équipe se pilote depuis le terminal et la boîte s'enregistre avec jht mail setup. Dans la 0.3.x, vous le faites depuis l'app de bureau. Pour l'instant, la 0.4.0 s'installe à partir de zéro uniquement sur Linux.",
+  de: "Hinweis: In 0.4.0 wird das Team über das Terminal gesteuert, und das Postfach speicherst du mit jht mail setup. In 0.3.x machst du das in der Desktop-App. 0.4.0 lässt sich vorerst nur unter Linux neu installieren.",
+  hu: "Megjegyzés: a 0.4.0-ban a csapatot a terminálból irányítod, és a postafiókot a jht mail setup paranccsal mented el. A 0.3.x-ben ezt az asztali alkalmazásban teszed. A 0.4.0 egyelőre csak Linuxra telepíthető újonnan.",
+  pt: "Nota: na 0.4.0 a equipa conduz-se pelo terminal e a caixa de correio guarda-se com jht mail setup. Na 0.3.x faz-se na app de ambiente de trabalho. Por agora, a 0.4.0 instala-se de raiz só no Linux.",
 };
 
 export type Strings = {
@@ -104,8 +104,7 @@ const EN: Strings = {
   ),
   calloutOptional: (
     <>
-      <strong>Optional.</strong> You can skip this during setup and add it later
-      from the desktop app. Without it, the team still finds jobs on the web —
+      <strong>Optional.</strong> You can skip this during setup and add it later from the terminal. Without it, the team still finds jobs on the web —
       it just gets fewer, lower-signal leads. In a hurry or no phone to hand?
       Jump to <em>“No phone? Use GMX instead”</em> below.
     </>
@@ -154,10 +153,7 @@ const EN: Strings = {
       Google shows a <strong>16-character code</strong> (four groups of four).
       Copy it.
     </>,
-    <>
-      Paste that code into the app’s <strong>App password</strong> field — not
-      your normal Gmail login password. Spaces don’t matter.
-    </>,
+    <>Paste that code when JHT asks for the <strong>app password</strong> (step 5) — not your normal Gmail login password.</>,
   ],
 
   s4Title: "4. Enable IMAP in Gmail",
@@ -172,26 +168,16 @@ const EN: Strings = {
     </>
   ),
 
-  s5Title: "5. Connect it in the app",
+  s5Title: "5. Save it with jht mail setup",
   s5Body: (
-    <>
-      In the desktop app’s onboarding email step, enter the{" "}
-      <strong>Gmail address</strong> and the <strong>app password</strong>, tick
-      “this is a dedicated inbox”, and press <strong>Verify connection</strong>{" "}
-      — the app does a quick round-trip (sign in, send a test code, read it
-      back) to confirm it works. You can also add or change it later from the{" "}
-      <strong>Home → Email</strong> panel, where you simply enter the address
-      and app password and press <strong>Save</strong>. Either way, the
-      credentials are saved locally on your computer.
-    </>
+    <>On the computer that runs the team, type <code>jht mail setup</code> in the terminal. It asks for the <strong>Gmail address</strong>, whether the inbox is dedicated to the job alerts (answer <strong>y</strong>) and the <strong>app password</strong>, which does not show while you type it. The password stays in the team’s protected service, on that computer: the agents cannot read it. In 0.3.x you do this from the desktop app.</>
   ),
 
   gmxTitle: "No phone? Use GMX instead",
   gmxBody: (
     <>
       Don’t want to give Google a phone number? <strong>GMX</strong> is a free
-      provider that accepts your normal password (no 2-Step Verification, no app
-      password):
+      provider that may accept your normal password, without an app password:
     </>
   ),
   gmxSteps: [
@@ -206,10 +192,7 @@ const EN: Strings = {
       </strong>{" "}
       (it’s off by default).
     </>,
-    <>
-      In the app, use your <code>name@gmx.com</code> address and your{" "}
-      <strong>normal password</strong> (the “App password” field accepts it).
-    </>,
+    <>Run <code>jht mail setup</code> with your <code>name@gmx.com</code> address. When it asks for the app password, try your <strong>normal password</strong>.</>,
   ],
 
   forwardNote: (
@@ -246,8 +229,7 @@ const IT: Strings = {
   ),
   calloutOptional: (
     <>
-      <strong>Opzionale.</strong> Puoi saltarla durante il setup e aggiungerla
-      dopo dall’app desktop. Senza, il team trova comunque lavoro sul web — solo
+      <strong>Opzionale.</strong> Puoi saltarla durante il setup e aggiungerla dopo dal terminale. Senza, il team trova comunque lavoro sul web — solo
       con lead meno mirati. Di fretta o senza telefono a portata? Vai a{" "}
       <em>“Niente telefono? Usa GMX”</em> più sotto.
     </>
@@ -296,10 +278,7 @@ const IT: Strings = {
       Google mostra un <strong>codice di 16 caratteri</strong> (quattro gruppi
       da quattro). Copialo.
     </>,
-    <>
-      Incolla quel codice nel campo <strong>App password</strong> dell’app — non
-      la password normale di Gmail. Gli spazi non contano.
-    </>,
+    <>Incolla quel codice quando JHT chiede la <strong>password per app</strong> (passo 5) — non la password normale di Gmail.</>,
   ],
 
   s4Title: "4. Abilita IMAP in Gmail",
@@ -314,26 +293,16 @@ const IT: Strings = {
     </>
   ),
 
-  s5Title: "5. Collegala nell’app",
+  s5Title: "5. Salvala con jht mail setup",
   s5Body: (
-    <>
-      Nello step email di onboarding dell’app desktop, inserisci l’
-      <strong>indirizzo Gmail</strong> e l’<strong>app-password</strong>, spunta
-      “è una casella dedicata” e premi <strong>Verifica connessione</strong>:
-      l’app fa un giro veloce (accesso, invio di un codice di prova, rilettura)
-      per confermare che funzioni. Puoi anche aggiungerla o modificarla più
-      tardi dal pannello <strong>Home → Email</strong>, dove basta inserire
-      indirizzo e app-password e premere <strong>Salva</strong>. In entrambi i
-      casi le credenziali restano in locale sul tuo computer.
-    </>
+    <>Sul computer che esegue il team, scrivi <code>jht mail setup</code> nel terminale. Chiede l’<strong>indirizzo Gmail</strong>, se la casella è dedicata agli avvisi di lavoro (rispondi <strong>s</strong>) e l’<strong>app-password</strong>, che non si vede mentre la scrivi. La password resta nel servizio protetto del team, su quel computer: gli agenti non possono leggerla. Nella 0.3.x lo fai dall’app desktop.</>
   ),
 
   gmxTitle: "Niente telefono? Usa GMX",
   gmxBody: (
     <>
       Non vuoi dare un numero di telefono a Google? <strong>GMX</strong> è un
-      provider gratuito che accetta la password normale (niente verifica in 2
-      passaggi, niente app-password):
+      provider gratuito che può accettare la password normale, senza app-password:
     </>
   ),
   gmxSteps: [
@@ -348,10 +317,7 @@ const IT: Strings = {
       </strong>{" "}
       (è spento di default).
     </>,
-    <>
-      Nell’app usa l’indirizzo <code>nome@gmx.com</code> e la tua{" "}
-      <strong>password normale</strong> (il campo “App password” la accetta).
-    </>,
+    <>Lancia <code>jht mail setup</code> con l’indirizzo <code>nome@gmx.com</code>. Quando chiede la password per app, prova la tua <strong>password normale</strong>.</>,
   ],
 
   forwardNote: (
@@ -390,7 +356,7 @@ const ES: Strings = {
   calloutOptional: (
     <>
       <strong>Opcional.</strong> Puedes omitirlo durante la configuración y
-      añadirlo más tarde desde la app de escritorio. Sin él, el equipo encuentra
+      añadirlo más tarde desde el terminal. Sin él, el equipo encuentra
       igualmente empleo en la web — solo que con menos leads y menos relevantes.
       ¿Con prisa o sin teléfono a mano? Ve a <em>“¿Sin teléfono? Usa GMX”</em>{" "}
       más abajo.
@@ -442,10 +408,7 @@ const ES: Strings = {
       Google muestra un <strong>código de 16 caracteres</strong> (cuatro grupos
       de cuatro). Cópialo.
     </>,
-    <>
-      Pega ese código en el campo <strong>App password</strong> de la app — no
-      la contraseña normal de acceso a Gmail. Los espacios no importan.
-    </>,
+    <>Pega ese código cuando JHT pida la <strong>contraseña de aplicación</strong> (paso 5) — no la contraseña normal de acceso a Gmail.</>,
   ],
 
   s4Title: "4. Habilita IMAP en Gmail",
@@ -460,27 +423,16 @@ const ES: Strings = {
     </>
   ),
 
-  s5Title: "5. Conéctalo en la app",
+  s5Title: "5. Guárdala con jht mail setup",
   s5Body: (
-    <>
-      En el paso de correo del onboarding de la app de escritorio, introduce la{" "}
-      <strong>dirección de Gmail</strong> y la{" "}
-      <strong>contraseña de aplicación</strong>, marca “es un buzón dedicado” y
-      pulsa <strong>Verificar conexión</strong>: la app hace un recorrido rápido
-      (inicia sesión, envía un código de prueba, lo vuelve a leer) para
-      confirmar que funciona. También puedes añadirla o cambiarla más tarde
-      desde el panel <strong>Home → Email</strong>, donde solo introduces la
-      dirección y la contraseña de aplicación y pulsas <strong>Guardar</strong>.
-      En ambos casos las credenciales se guardan en local en tu ordenador.
-    </>
+    <>En el ordenador que ejecuta el equipo, escribe <code>jht mail setup</code> en el terminal. Pide la <strong>dirección de Gmail</strong>, si el buzón está dedicado a las alertas de empleo (responde <strong>s</strong>) y la <strong>contraseña de aplicación</strong>, que no se ve mientras la escribes. La contraseña se queda en el servicio protegido del equipo, en ese ordenador: los agentes no pueden leerla. En la 0.3.x lo haces desde la app de escritorio.</>
   ),
 
   gmxTitle: "¿Sin teléfono? Usa GMX",
   gmxBody: (
     <>
       ¿No quieres darle un número de teléfono a Google? <strong>GMX</strong> es
-      un proveedor gratuito que acepta tu contraseña normal (sin verificación en
-      dos pasos, sin contraseña de aplicación):
+      un proveedor gratuito que puede aceptar tu contraseña normal, sin contraseña de aplicación:
     </>
   ),
   gmxSteps: [
@@ -495,10 +447,7 @@ const ES: Strings = {
       </strong>{" "}
       (está desactivado de forma predeterminada).
     </>,
-    <>
-      En la app usa tu dirección <code>nombre@gmx.com</code> y tu{" "}
-      <strong>contraseña normal</strong> (el campo “App password” la acepta).
-    </>,
+    <>Ejecuta <code>jht mail setup</code> con tu dirección <code>nombre@gmx.com</code>. Cuando pida la contraseña de aplicación, prueba tu <strong>contraseña normal</strong>.</>,
   ],
 
   forwardNote: (
@@ -537,7 +486,7 @@ const FR: Strings = {
   calloutOptional: (
     <>
       <strong>Facultatif.</strong> Vous pouvez sauter cette étape lors de la
-      configuration et l’ajouter plus tard depuis l’application de bureau. Sans
+      configuration et l’ajouter plus tard depuis le terminal. Sans
       elle, l’équipe trouve quand même des offres sur le web — simplement avec
       des pistes moins nombreuses et moins ciblées. Pressé ou sans téléphone
       sous la main ? Passez à <em>“Pas de téléphone ? Utilisez GMX”</em> plus
@@ -592,11 +541,7 @@ const FR: Strings = {
       Google affiche un <strong>code de 16 caractères</strong> (quatre groupes
       de quatre). Copiez-le.
     </>,
-    <>
-      Collez ce code dans le champ <strong>Mot de passe d’application</strong>{" "}
-      de l’application — pas votre mot de passe habituel de connexion Gmail. Les
-      espaces n’ont pas d’importance.
-    </>,
+    <>Collez ce code quand JHT demande le <strong>mot de passe d’application</strong> (étape 5) — pas votre mot de passe habituel de connexion Gmail.</>,
   ],
 
   s4Title: "4. Activer IMAP dans Gmail",
@@ -611,29 +556,16 @@ const FR: Strings = {
     </>
   ),
 
-  s5Title: "5. La connecter dans l’application",
+  s5Title: "5. L’enregistrer avec jht mail setup",
   s5Body: (
-    <>
-      Dans l’étape email de l’onboarding de l’application de bureau, saisissez
-      l’<strong>adresse Gmail</strong> et le{" "}
-      <strong>mot de passe d’application</strong>, cochez « c’est une boîte
-      dédiée » et appuyez sur <strong>Vérifier la connexion</strong> :
-      l’application effectue un aller-retour rapide (connexion, envoi d’un code
-      de test, relecture) pour confirmer que tout fonctionne. Vous pouvez aussi
-      l’ajouter ou la modifier plus tard depuis le panneau{" "}
-      <strong>Home → Email</strong>, où il suffit de saisir l’adresse et le mot
-      de passe d’application et d’appuyer sur <strong>Enregistrer</strong>. Dans
-      les deux cas, les identifiants restent en local sur votre ordinateur.
-    </>
+    <>Sur l’ordinateur qui exécute l’équipe, tapez <code>jht mail setup</code> dans le terminal. Il demande l’<strong>adresse Gmail</strong>, si la boîte est dédiée aux alertes d’emploi (répondez <strong>y</strong>) et le <strong>mot de passe d’application</strong>, qui ne s’affiche pas pendant la saisie. Le mot de passe reste dans le service protégé de l’équipe, sur cet ordinateur : les agents ne peuvent pas le lire. Dans la 0.3.x, vous le faites depuis l’app de bureau.</>
   ),
 
   gmxTitle: "Pas de téléphone ? Utilisez GMX",
   gmxBody: (
     <>
       Vous ne voulez pas donner de numéro de téléphone à Google ?{" "}
-      <strong>GMX</strong> est un fournisseur gratuit qui accepte votre mot de
-      passe habituel (pas de validation en deux étapes, pas de mot de passe
-      d’application) :
+      <strong>GMX</strong> est un fournisseur gratuit qui peut accepter votre mot de passe habituel, sans mot de passe d’application :
     </>
   ),
   gmxSteps: [
@@ -648,11 +580,7 @@ const FR: Strings = {
       </strong>{" "}
       (c’est désactivé par défaut).
     </>,
-    <>
-      Dans l’application, utilisez votre adresse <code>nom@gmx.com</code> et
-      votre <strong>mot de passe habituel</strong> (le champ « Mot de passe
-      d’application » l’accepte).
-    </>,
+    <>Lancez <code>jht mail setup</code> avec votre adresse <code>nom@gmx.com</code>. Quand il demande le mot de passe d’application, essayez votre <strong>mot de passe habituel</strong>.</>,
   ],
 
   forwardNote: (
@@ -691,7 +619,7 @@ const DE: Strings = {
   calloutOptional: (
     <>
       <strong>Optional.</strong> Du kannst das beim Setup überspringen und
-      später aus der Desktop-App hinzufügen. Ohne findet das Team trotzdem Jobs
+      später im Terminal hinzufügen. Ohne findet das Team trotzdem Jobs
       im Web — es bekommt nur weniger und schwächere Leads. In Eile oder kein
       Handy zur Hand? Springe unten zu{" "}
       <em>“Kein Handy? Nimm stattdessen GMX”</em>.
@@ -745,10 +673,7 @@ const DE: Strings = {
       Google zeigt einen <strong>16-stelligen Code</strong> (vier
       Vierergruppen). Kopiere ihn.
     </>,
-    <>
-      Füge diesen Code in das Feld <strong>App-Passwort</strong> der App ein —
-      nicht dein normales Gmail-Login-Passwort. Leerzeichen spielen keine Rolle.
-    </>,
+    <>Füge diesen Code ein, wenn JHT nach dem <strong>App-Passwort</strong> fragt (Schritt 5) — nicht dein normales Gmail-Login-Passwort.</>,
   ],
 
   s4Title: "4. IMAP in Gmail aktivieren",
@@ -763,28 +688,16 @@ const DE: Strings = {
     </>
   ),
 
-  s5Title: "5. In der App verbinden",
+  s5Title: "5. Mit jht mail setup speichern",
   s5Body: (
-    <>
-      Gib im Onboarding-E-Mail-Schritt der Desktop-App die{" "}
-      <strong>Gmail-Adresse</strong> und das <strong>App-Passwort</strong> ein,
-      hake „das ist ein dediziertes Postfach“ an und drücke auf{" "}
-      <strong>Verbindung prüfen</strong> — die App macht einen schnellen
-      Durchlauf (Anmelden, einen Testcode senden, ihn zurücklesen), um zu
-      bestätigen, dass alles funktioniert. Du kannst es auch später über das
-      Panel <strong>Home → E-Mail</strong> hinzufügen oder ändern, wo du einfach
-      Adresse und App-Passwort eingibst und auf <strong>Speichern</strong>{" "}
-      drückst. In beiden Fällen bleiben die Zugangsdaten lokal auf deinem
-      Computer.
-    </>
+    <>Gib auf dem Computer, auf dem das Team läuft, <code>jht mail setup</code> im Terminal ein. Es fragt nach der <strong>Gmail-Adresse</strong>, ob das Postfach nur für die Job-Benachrichtigungen ist (antworte mit <strong>y</strong>) und nach dem <strong>App-Passwort</strong>, das beim Eingeben nicht angezeigt wird. Das Passwort bleibt im geschützten Dienst des Teams auf diesem Computer: Die Agenten können es nicht lesen. In 0.3.x machst du das in der Desktop-App.</>
   ),
 
   gmxTitle: "Kein Handy? Nimm stattdessen GMX",
   gmxBody: (
     <>
       Du willst Google keine Telefonnummer geben? <strong>GMX</strong> ist ein
-      kostenloser Anbieter, der dein normales Passwort akzeptiert (keine
-      Bestätigung in zwei Schritten, kein App-Passwort):
+      kostenloser Anbieter, der möglicherweise dein normales Passwort akzeptiert, ohne App-Passwort:
     </>
   ),
   gmxSteps: [
@@ -799,11 +712,7 @@ const DE: Strings = {
       </strong>{" "}
       (standardmäßig ausgeschaltet).
     </>,
-    <>
-      Nutze in der App deine <code>name@gmx.com</code>-Adresse und dein{" "}
-      <strong>normales Passwort</strong> (das Feld „App-Passwort“ akzeptiert
-      es).
-    </>,
+    <>Starte <code>jht mail setup</code> mit deiner <code>name@gmx.com</code>-Adresse. Wenn es nach dem App-Passwort fragt, versuche dein <strong>normales Passwort</strong>.</>,
   ],
 
   forwardNote: (
@@ -842,7 +751,7 @@ const HU: Strings = {
   calloutOptional: (
     <>
       <strong>Opcionális.</strong> A beállítás során átugorhatod, és később
-      hozzáadhatod az asztali alkalmazásból. Enélkül is talál a csapat állásokat
+      hozzáadhatod a terminálból. Enélkül is talál a csapat állásokat
       a weben — csak kevesebb és gyengébb jelértékű lehetőséget kap. Sietsz,
       vagy nincs kéznél telefon? Ugorj a lenti{" "}
       <em>“Nincs telefon? Használj inkább GMX-et”</em> részhez.
@@ -895,11 +804,7 @@ const HU: Strings = {
       A Google megjelenít egy <strong>16 karakteres kódot</strong> (négy darab
       négyes csoport). Másold ki.
     </>,
-    <>
-      Illeszd be ezt a kódot az alkalmazás <strong>Alkalmazásjelszó</strong>{" "}
-      mezőjébe — ne a szokásos Gmail bejelentkezési jelszavadat. A szóközök nem
-      számítanak.
-    </>,
+    <>Illeszd be ezt a kódot, amikor a JHT az <strong>alkalmazásjelszót</strong> kéri (5. lépés) — ne a szokásos Gmail bejelentkezési jelszavadat.</>,
   ],
 
   s4Title: "4. IMAP engedélyezése a Gmailben",
@@ -914,27 +819,16 @@ const HU: Strings = {
     </>
   ),
 
-  s5Title: "5. Összekapcsolás az alkalmazásban",
+  s5Title: "5. Mentsd el a jht mail setup paranccsal",
   s5Body: (
-    <>
-      Az asztali alkalmazás onboarding e-mail lépésénél add meg a{" "}
-      <strong>Gmail-címet</strong> és az <strong>alkalmazásjelszót</strong>,
-      pipáld be, hogy „ez egy dedikált postafiók“, majd nyomd meg a{" "}
-      <strong>Kapcsolat ellenőrzése</strong> gombot — az alkalmazás egy gyors
-      kört tesz (bejelentkezés, tesztkód küldése, visszaolvasása), hogy
-      megerősítse, minden működik. Később a <strong>Home → E-mail</strong>
-      panelből is hozzáadhatod vagy módosíthatod, ahol csak megadod a címet és
-      az alkalmazásjelszót, és megnyomod a <strong>Mentés</strong> gombot.
-      Mindkét esetben a hitelesítő adatok helyben, a számítógépeden maradnak.
-    </>
+    <>Azon a számítógépen, amelyen a csapat fut, írd be a terminálba: <code>jht mail setup</code>. Megkérdezi a <strong>Gmail-címet</strong>, hogy a postafiók csak az állásértesítőké-e (válaszolj így: <strong>y</strong>), és az <strong>alkalmazásjelszót</strong>, amely beírás közben nem látszik. A jelszó a csapat védett szolgáltatásában marad, azon a gépen: az ügynökök nem tudják elolvasni. A 0.3.x-ben ezt az asztali alkalmazásban teszed.</>
   ),
 
   gmxTitle: "Nincs telefon? Használj inkább GMX-et",
   gmxBody: (
     <>
       Nem akarsz telefonszámot megadni a Google-nak? A <strong>GMX</strong> egy
-      ingyenes szolgáltató, amely elfogadja a szokásos jelszavadat (nincs
-      kétlépcsős azonosítás, nincs alkalmazásjelszó):
+      ingyenes szolgáltató, amely elfogadhatja a szokásos jelszavadat, alkalmazásjelszó nélkül:
     </>
   ),
   gmxSteps: [
@@ -949,11 +843,7 @@ const HU: Strings = {
       </strong>{" "}
       (alapból ki van kapcsolva).
     </>,
-    <>
-      Az alkalmazásban használd a <code>nev@gmx.com</code> címedet és a{" "}
-      <strong>szokásos jelszavadat</strong> (az „Alkalmazásjelszó” mező
-      elfogadja).
-    </>,
+    <>Futtasd a <code>jht mail setup</code> parancsot a <code>nev@gmx.com</code> címeddel. Amikor az alkalmazásjelszót kéri, próbáld a <strong>szokásos jelszavadat</strong>.</>,
   ],
 
   forwardNote: (
@@ -992,7 +882,7 @@ const PT: Strings = {
   calloutOptional: (
     <>
       <strong>Opcional.</strong> Podes saltar isto durante a configuração e
-      adicioná-lo depois a partir da app de computador. Sem isto, a equipa
+      adicioná-lo depois a partir do terminal. Sem isto, a equipa
       continua a encontrar empregos na web — apenas recebe menos leads e com
       menos sinal. Com pressa ou sem telemóvel à mão? Salta para{" "}
       <em>“Sem telemóvel? Usa o GMX”</em> mais abaixo.
@@ -1043,10 +933,7 @@ const PT: Strings = {
       O Google mostra um <strong>código de 16 caracteres</strong> (quatro grupos
       de quatro). Copia-o.
     </>,
-    <>
-      Cola esse código no campo <strong>App password</strong> da app — não a
-      palavra-passe normal de acesso à Gmail. Os espaços não contam.
-    </>,
+    <>Cola esse código quando o JHT pedir a <strong>palavra-passe de app</strong> (passo 5) — não a palavra-passe normal de acesso à Gmail.</>,
   ],
 
   s4Title: "4. Ativar o IMAP na Gmail",
@@ -1061,27 +948,16 @@ const PT: Strings = {
     </>
   ),
 
-  s5Title: "5. Ligá-la na app",
+  s5Title: "5. Guarda-a com jht mail setup",
   s5Body: (
-    <>
-      No passo do email do onboarding da app de computador, introduz o{" "}
-      <strong>endereço Gmail</strong> e a <strong>palavra-passe de app</strong>,
-      assinala “é uma caixa de correio dedicada” e carrega em{" "}
-      <strong>Verificar ligação</strong>: a app faz uma volta rápida (iniciar
-      sessão, enviar um código de teste, voltar a lê-lo) para confirmar que está
-      tudo a funcionar. Também podes adicioná-la ou alterá-la mais tarde no
-      painel <strong>Home → Email</strong>, onde basta introduzir o endereço e a
-      palavra-passe de app e carregar em <strong>Guardar</strong>. Em qualquer
-      dos casos, as credenciais ficam guardadas localmente no teu computador.
-    </>
+    <>No computador que executa a equipa, escreve <code>jht mail setup</code> no terminal. Pede o <strong>endereço Gmail</strong>, se a caixa é dedicada aos alertas de emprego (responde <strong>s</strong>) e a <strong>palavra-passe de app</strong>, que não se vê enquanto a escreves. A palavra-passe fica no serviço protegido da equipa, nesse computador: os agentes não conseguem lê-la. Na 0.3.x faz-se na app de ambiente de trabalho.</>
   ),
 
   gmxTitle: "Sem telemóvel? Usa o GMX",
   gmxBody: (
     <>
       Não queres dar um número de telemóvel ao Google? O <strong>GMX</strong> é
-      um fornecedor gratuito que aceita a palavra-passe normal (sem verificação
-      em 2 passos, sem palavra-passe de app):
+      um fornecedor gratuito que pode aceitar a palavra-passe normal, sem palavra-passe de app:
     </>
   ),
   gmxSteps: [
@@ -1096,10 +972,7 @@ const PT: Strings = {
       </strong>{" "}
       (está desativado por predefinição).
     </>,
-    <>
-      Na app, usa o endereço <code>nome@gmx.com</code> e a tua{" "}
-      <strong>palavra-passe normal</strong> (o campo “App password” aceita-a).
-    </>,
+    <>Executa <code>jht mail setup</code> com o endereço <code>nome@gmx.com</code>. Quando pedir a palavra-passe de app, experimenta a tua <strong>palavra-passe normal</strong>.</>,
   ],
 
   forwardNote: (

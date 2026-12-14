@@ -49,7 +49,7 @@ const it: Copy = {
     {
       h: "Cosa fa",
       p: [
-        "Job Hunter Team è una squadra di agenti AI autonomi che cerca lavoro per te. Autonomi significa che lavorano da soli: una volta che indichi la rotta, continuano a cercare, analizzare e preparare senza sosta — non devi guidare ogni passaggio. Anziché inviare candidature a tappeto, individua le offerte più affini al tuo profilo, le valuta una per una e ti indica dove conviene concentrarti e quali aspetti rafforzare.",
+        "Job Hunter Team è una squadra di agenti AI autonomi che cerca lavoro per te. Autonomi significa che lavorano da soli: una volta che indichi la rotta, continuano a cercare, analizzare e valutare senza sosta — non devi guidare ogni passaggio. Anziché inviare candidature a tappeto, individua le offerte più affini al tuo profilo, le valuta una per una e ti indica dove conviene concentrarti e quali aspetti rafforzare.",
         "Poche candidature, ma mirate. La decisione finale — quando e a chi inviare — resta sempre tua.",
       ],
     },
@@ -71,7 +71,7 @@ const it: Copy = {
       h: "Il nodo del costo",
       p: [
         "L'ostacolo principale è il costo dell'AI. Con la tariffazione a consumo, una squadra di agenti che lavora in parallelo può arrivare a spendere centinaia di euro al giorno: una soglia inaccessibile per la maggior parte delle persone.",
-        "La sfida tecnica più impegnativa è stata far funzionare il team su un abbonamento mensile a costo fisso, dove a parità di spesa si dispone di circa dieci volte i token della tariffazione a consumo. Il sistema monitora autonomamente il proprio budget e distribuisce il lavoro nell'arco della giornata, mantenendo un ritmo sostenibile anziché esaurire la quota in poche ore.",
+        "Prima della 0.4 la sfida tecnica più impegnativa è stata far funzionare il team su un abbonamento mensile a costo fisso, dove a parità di spesa si dispone di circa dieci volte i token della tariffazione a consumo. Il sistema monitora autonomamente il proprio budget e distribuisce il lavoro nell'arco della giornata, mantenendo un ritmo sostenibile anziché esaurire la quota in poche ore. Dalla 0.4 si può usare anche una chiave API a consumo, con un limite di spesa al giorno.",
       ],
       note: "Gli abbonamenti AI sono pensati per lo sviluppo e l'uso diretto delle persone, non per un'attività autonoma su larga scala: è l'equilibrio delicato che tiene il progetto a un costo sostenibile. Per questo è importante un uso misurato e responsabile, che resta a discrezione dell'utente.",
     },
@@ -108,7 +108,7 @@ const en: Copy = {
     {
       h: "What it does",
       p: [
-        "Job Hunter Team is a team of autonomous AI agents that searches for work on your behalf. Autonomous means they work on their own: once you set the direction, they keep searching, analyzing and preparing around the clock — you don't have to drive each step. Rather than submitting applications indiscriminately, it identifies the openings best suited to your profile, evaluates each one, and shows you where to focus and what to strengthen.",
+        "Job Hunter Team is a team of autonomous AI agents that searches for work on your behalf. Autonomous means they work on their own: once you set the direction, they keep searching, analyzing and scoring around the clock — you don't have to drive each step. Rather than submitting applications indiscriminately, it identifies the openings best suited to your profile, evaluates each one, and shows you where to focus and what to strengthen.",
         "Fewer applications, but targeted ones. The final decision — when and where to apply — always remains yours.",
       ],
     },
@@ -130,7 +130,7 @@ const en: Copy = {
       h: "The cost question",
       p: [
         "The principal obstacle is the cost of AI. Under pay-per-use pricing, a team of agents working in parallel can spend hundreds of euros a day — a threshold beyond the reach of most people.",
-        "The most demanding technical challenge was running the team on a fixed-price monthly subscription, where the same budget provides roughly ten times the tokens of pay-per-use. The system monitors its own budget and distributes its work across the day, keeping a sustainable pace rather than exhausting the quota within a few hours.",
+        "Before 0.4, the most demanding technical challenge was running the team on a fixed-price monthly subscription, where the same budget provides roughly ten times the tokens of pay-per-use. The system monitors its own budget and distributes its work across the day, keeping a sustainable pace rather than exhausting the quota within a few hours. From 0.4 you can also use an API key, paid per use, with a daily spending limit.",
       ],
       note: "AI subscriptions are designed for development and for people's direct use, not for autonomous, large-scale activity: it is the delicate balance that keeps the project affordable. This makes measured, responsible use important — and that remains up to the user.",
     },
@@ -167,7 +167,7 @@ const es: Copy = {
     {
       h: "Qué hace",
       p: [
-        "Job Hunter Team es un equipo de agentes de IA autónomos que busca trabajo por ti. Autónomos significa que trabajan solos: una vez que marcas el rumbo, siguen buscando, analizando y preparando sin descanso — no tienes que guiar cada paso. En lugar de enviar candidaturas a diestro y siniestro, identifica las ofertas más afines a tu perfil, las evalúa una por una y te indica dónde conviene concentrarte y qué aspectos reforzar.",
+        "Job Hunter Team es un equipo de agentes de IA autónomos que busca trabajo por ti. Autónomos significa que trabajan solos: una vez que marcas el rumbo, siguen buscando, analizando y puntuando sin descanso — no tienes que guiar cada paso. En lugar de enviar candidaturas a diestro y siniestro, identifica las ofertas más afines a tu perfil, las evalúa una por una y te indica dónde conviene concentrarte y qué aspectos reforzar.",
         "Pocas candidaturas, pero certeras. La decisión final — cuándo y a quién enviar — sigue siendo siempre tuya.",
       ],
     },
@@ -189,7 +189,7 @@ const es: Copy = {
       h: "El nudo del coste",
       p: [
         "El obstáculo principal es el coste de la IA. Con la tarificación por consumo, un equipo de agentes que trabaja en paralelo puede llegar a gastar cientos de euros al día: un umbral inaccesible para la mayoría de las personas.",
-        "El reto técnico más exigente fue hacer funcionar el equipo con una suscripción mensual de coste fijo, donde a igual gasto se dispone de unas diez veces los tokens de la tarificación por consumo. El sistema supervisa de forma autónoma su propio presupuesto y distribuye el trabajo a lo largo del día, manteniendo un ritmo sostenible en lugar de agotar la cuota en pocas horas.",
+        "Antes de la 0.4, el reto técnico más exigente fue hacer funcionar el equipo con una suscripción mensual de coste fijo, donde a igual gasto se dispone de unas diez veces los tokens de la tarificación por consumo. El sistema supervisa de forma autónoma su propio presupuesto y distribuye el trabajo a lo largo del día, manteniendo un ritmo sostenible en lugar de agotar la cuota en pocas horas. Desde la 0.4 también se puede usar una clave de API de pago por uso, con un límite de gasto diario.",
       ],
       note: "Las suscripciones de IA están pensadas para el desarrollo y el uso directo de las personas, no para una actividad autónoma a gran escala: es el equilibrio delicado que mantiene el proyecto a un coste sostenible. Por eso es importante un uso mesurado y responsable, que queda a discreción del usuario.",
     },
@@ -226,7 +226,7 @@ const fr: Copy = {
     {
       h: "Ce qu'il fait",
       p: [
-        "Job Hunter Team est une équipe d'agents IA autonomes qui cherche du travail pour toi. Autonomes signifie qu'ils travaillent seuls : une fois que tu indiques le cap, ils continuent à chercher, analyser et préparer sans relâche — tu n'as pas à guider chaque étape. Plutôt que d'envoyer des candidatures à tout-va, il repère les offres les plus proches de ton profil, les évalue une par une et t'indique où il vaut la peine de te concentrer et quels aspects renforcer.",
+        "Job Hunter Team est une équipe d'agents IA autonomes qui cherche du travail pour toi. Autonomes signifie qu'ils travaillent seuls : une fois que tu indiques le cap, ils continuent à chercher, analyser et évaluer sans relâche — tu n'as pas à guider chaque étape. Plutôt que d'envoyer des candidatures à tout-va, il repère les offres les plus proches de ton profil, les évalue une par une et t'indique où il vaut la peine de te concentrer et quels aspects renforcer.",
         "Peu de candidatures, mais ciblées. La décision finale — quand et à qui envoyer — reste toujours la tienne.",
       ],
     },
@@ -248,7 +248,7 @@ const fr: Copy = {
       h: "Le nœud du coût",
       p: [
         "Le principal obstacle est le coût de l'IA. Avec la tarification à l'usage, une équipe d'agents travaillant en parallèle peut en arriver à dépenser des centaines d'euros par jour : un seuil inaccessible pour la plupart des gens.",
-        "Le défi technique le plus exigeant a été de faire fonctionner l'équipe sur un abonnement mensuel à coût fixe, où à dépense égale on dispose d'environ dix fois les tokens de la tarification à l'usage. Le système surveille lui-même son budget et répartit le travail sur la journée, en maintenant un rythme soutenable plutôt que d'épuiser le quota en quelques heures.",
+        "Avant la 0.4, le défi technique le plus exigeant a été de faire fonctionner l'équipe sur un abonnement mensuel à coût fixe, où à dépense égale on dispose d'environ dix fois les tokens de la tarification à l'usage. Le système surveille lui-même son budget et répartit le travail sur la journée, en maintenant un rythme soutenable plutôt que d'épuiser le quota en quelques heures. Depuis la 0.4, on peut aussi utiliser une clé API payée à l'usage, avec une limite de dépense par jour.",
       ],
       note: "Les abonnements IA sont pensés pour le développement et l'usage direct des personnes, non pour une activité autonome à grande échelle : c'est l'équilibre délicat qui maintient le projet à un coût soutenable. C'est pourquoi un usage mesuré et responsable est important — et cela reste à la discrétion de l'utilisateur.",
     },
@@ -285,7 +285,7 @@ const de: Copy = {
     {
       h: "Was es macht",
       p: [
-        "Job Hunter Team ist ein Team aus autonomen KI-Agenten, das für dich nach Arbeit sucht. Autonom bedeutet, dass sie eigenständig arbeiten: Sobald du die Richtung vorgibst, suchen, analysieren und bereiten sie unablässig weiter — du musst nicht jeden Schritt lenken. Statt wahllos Bewerbungen zu verschicken, findet es die Stellen, die am besten zu deinem Profil passen, bewertet jede einzeln und zeigt dir, worauf du dich konzentrieren und welche Aspekte du stärken solltest.",
+        "Job Hunter Team ist ein Team aus autonomen KI-Agenten, das für dich nach Arbeit sucht. Autonom bedeutet, dass sie eigenständig arbeiten: Sobald du die Richtung vorgibst, suchen, analysieren und bewerten sie unablässig weiter — du musst nicht jeden Schritt lenken. Statt wahllos Bewerbungen zu verschicken, findet es die Stellen, die am besten zu deinem Profil passen, bewertet jede einzeln und zeigt dir, worauf du dich konzentrieren und welche Aspekte du stärken solltest.",
         "Wenige Bewerbungen, dafür gezielte. Die endgültige Entscheidung — wann und an wen du sendest — bleibt immer deine.",
       ],
     },
@@ -307,7 +307,7 @@ const de: Copy = {
       h: "Der Knoten der Kosten",
       p: [
         "Das größte Hindernis sind die Kosten der KI. Bei nutzungsbasierter Abrechnung kann ein Team von Agenten, das parallel arbeitet, Hunderte Euro am Tag ausgeben: eine Schwelle, die für die meisten Menschen unerreichbar ist.",
-        "Die anspruchsvollste technische Herausforderung war es, das Team mit einem monatlichen Abonnement zu festem Preis zu betreiben, bei dem man für denselben Betrag etwa zehnmal so viele Tokens erhält wie bei nutzungsbasierter Abrechnung. Das System überwacht eigenständig sein Budget und verteilt die Arbeit über den Tag, hält ein nachhaltiges Tempo, statt das Kontingent in wenigen Stunden zu erschöpfen.",
+        "Vor 0.4 war es die anspruchsvollste technische Herausforderung, das Team mit einem monatlichen Abonnement zu festem Preis zu betreiben, bei dem man für denselben Betrag etwa zehnmal so viele Tokens erhält wie bei nutzungsbasierter Abrechnung. Das System überwacht eigenständig sein Budget und verteilt die Arbeit über den Tag, hält ein nachhaltiges Tempo, statt das Kontingent in wenigen Stunden zu erschöpfen. Seit 0.4 geht auch ein API-Key mit Abrechnung nach Nutzung und einem Ausgabenlimit pro Tag.",
       ],
       note: "KI-Abonnements sind für die Entwicklung und den direkten Gebrauch durch Menschen gedacht, nicht für eine autonome Aktivität im großen Maßstab: Es ist das heikle Gleichgewicht, das das Projekt bezahlbar hält. Deshalb ist ein maßvoller, verantwortungsvoller Gebrauch wichtig — und der bleibt dem Nutzer überlassen.",
     },
@@ -344,7 +344,7 @@ const pt: Copy = {
     {
       h: "O que faz",
       p: [
-        "Job Hunter Team é uma equipe de agentes de IA autónomos que procura trabalho por você. Autónomos significa que trabalham sozinhos: uma vez que você indica o rumo, continuam a procurar, analisar e preparar sem parar — você não precisa guiar cada passo. Em vez de enviar candidaturas em massa, identifica as ofertas mais afins ao seu perfil, avalia-as uma a uma e indica onde vale a pena se concentrar e quais aspectos reforçar.",
+        "Job Hunter Team é uma equipe de agentes de IA autónomos que procura trabalho por você. Autónomos significa que trabalham sozinhos: uma vez que você indica o rumo, continuam a procurar, analisar e avaliar sem parar — você não precisa guiar cada passo. Em vez de enviar candidaturas em massa, identifica as ofertas mais afins ao seu perfil, avalia-as uma a uma e indica onde vale a pena se concentrar e quais aspectos reforçar.",
         "Poucas candidaturas, mas certeiras. A decisão final — quando e para quem enviar — continua sendo sempre sua.",
       ],
     },
@@ -366,7 +366,7 @@ const pt: Copy = {
       h: "O nó do custo",
       p: [
         "O obstáculo principal é o custo da IA. Com a tarifação por consumo, uma equipe de agentes que trabalha em paralelo pode chegar a gastar centenas de euros por dia: um limite inacessível para a maioria das pessoas.",
-        "O desafio técnico mais exigente foi fazer a equipe funcionar com uma assinatura mensal de custo fixo, na qual, com o mesmo gasto, dispõe-se de cerca de dez vezes os tokens da tarifação por consumo. O sistema monitora de forma autônoma o seu próprio orçamento e distribui o trabalho ao longo do dia, mantendo um ritmo sustentável em vez de esgotar a cota em poucas horas.",
+        "Antes da 0.4, o desafio técnico mais exigente foi fazer a equipe funcionar com uma assinatura mensal de custo fixo, na qual, com o mesmo gasto, dispõe-se de cerca de dez vezes os tokens da tarifação por consumo. O sistema monitora de forma autônoma o seu próprio orçamento e distribui o trabalho ao longo do dia, mantendo um ritmo sustentável em vez de esgotar a cota em poucas horas. Desde a 0.4 também se pode usar uma chave de API paga por uso, com um limite de gasto por dia.",
       ],
       note: "As assinaturas de IA são pensadas para o desenvolvimento e o uso direto das pessoas, não para uma atividade autônoma em larga escala: é o equilíbrio delicado que mantém o projeto a um custo sustentável. Por isso é importante um uso comedido e responsável, que fica a critério do usuário.",
     },
@@ -403,7 +403,7 @@ const hu: Copy = {
     {
       h: "Mit csinál",
       p: [
-        "A Job Hunter Team autonóm MI-ügynökök csapata, amely munkát keres helyetted. Az autonóm azt jelenti, hogy önállóan dolgoznak: amint megadod az irányt, szünet nélkül keresnek, elemeznek és készítenek elő — nem kell minden lépést irányítanod. Ahelyett, hogy válogatás nélkül küldözgetne jelentkezéseket, megtalálja a profilodhoz legjobban illő ajánlatokat, egyenként értékeli őket, és megmutatja, hol érdemes összpontosítanod, és mely szempontokat kell erősítened.",
+        "A Job Hunter Team autonóm MI-ügynökök csapata, amely munkát keres helyetted. Az autonóm azt jelenti, hogy önállóan dolgoznak: amint megadod az irányt, szünet nélkül keresnek, elemeznek és pontoznak — nem kell minden lépést irányítanod. Ahelyett, hogy válogatás nélkül küldözgetne jelentkezéseket, megtalálja a profilodhoz legjobban illő ajánlatokat, egyenként értékeli őket, és megmutatja, hol érdemes összpontosítanod, és mely szempontokat kell erősítened.",
         "Kevés jelentkezés, de célzott. A végső döntés — mikor és kinek küldj — mindig a tiéd marad.",
       ],
     },
@@ -425,7 +425,7 @@ const hu: Copy = {
       h: "A költség csomója",
       p: [
         "A fő akadály az MI költsége. A használat alapú díjszabás mellett egy párhuzamosan dolgozó ügynökcsapat naponta akár több száz eurót is elkölthet: a legtöbb ember számára elérhetetlen küszöb.",
-        "A legnagyobb műszaki kihívás az volt, hogy a csapatot fix árú havi előfizetéssel működtessük, ahol azonos költség mellett nagyjából tízszer annyi tokent kapunk, mint a használat alapú díjszabásnál. A rendszer önállóan figyeli a saját költségkeretét, és a nap folyamán osztja el a munkát, fenntartható tempót tartva ahelyett, hogy néhány óra alatt kimerítené a keretet.",
+        "A 0.4 előtt a legnagyobb műszaki kihívás az volt, hogy a csapatot fix árú havi előfizetéssel működtessük, ahol azonos költség mellett nagyjából tízszer annyi tokent kapunk, mint a használat alapú díjszabásnál. A rendszer önállóan figyeli a saját költségkeretét, és a nap folyamán osztja el a munkát, fenntartható tempót tartva ahelyett, hogy néhány óra alatt kimerítené a keretet. A 0.4 óta használat szerint fizetett API-kulcs is használható, napi költési korláttal.",
       ],
       note: "Az MI-előfizetéseket az emberek fejlesztésére és közvetlen használatára szánták, nem nagy léptékű, önálló tevékenységre: ez a kényes egyensúly tartja a projektet fenntartható költségen. Ezért fontos a mértékletes és felelős használat, amely a felhasználó belátására marad.",
     },
