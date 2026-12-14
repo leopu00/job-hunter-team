@@ -4,6 +4,7 @@ import { JHT_HOME } from '../jht-paths.js';
 import { RETIRED_SINCE, retiredStoreFile } from './_retired-stores.js';
 import { ensurePrivateDir, writePrivateJson } from '../lib/secure-config-io.js';
 import { redactSecrets, countPlainSecrets, mergeLiveSecrets } from '../lib/backup-secrets.js';
+import { say } from '../lib/texts.js';
 
 const JHT_DIR    = JHT_HOME;
 const BACKUP_DIR = join(JHT_DIR, 'backups');
@@ -19,22 +20,17 @@ const BACKUP_FILES = [
   'retry/circuit-breakers.json',
 ];
 
-// Tre voci della lista qui sopra non hanno più uno scrittore dal 2026-07-25.
-// Se mancano, il backup non è incompleto per colpa di qualcosa che si può
-// aggiustare: quel dato non viene più prodotto. Vale la pena scriverlo,
-// perché "File salvati: 0" da solo sembra un backup fallito.
+// Tre voci della lista qui sopra non hanno più uno scrittore dal 2026-07-25:
+// la loro assenza non è un dato perso, e non si elenca fra ciò che manca.
 const RETIRED_ENTRIES = {
   'sessions/sessions.json': 'sessions',
   'tasks/tasks.json':       'tasks',
   'analytics/analytics.json': 'analytics',
 };
 
-function reportRetired(mancanti) {
-  if (mancanti.length === 0) return;
-  const files = mancanti.map(rel => retiredStoreFile(RETIRED_ENTRIES[rel])).join(', ');
-  console.log(`  Missing: ${files}`);
-  console.log(`  ${mancanti.length > 1 ? 'These files are' : 'This file is'} no longer produced by any component.`);
-  console.log(`  ${mancanti.length > 1 ? 'They are' : 'It is'} no longer used by the product, so this backup is complete.`);
+/** The folder as the person finds it: in the container the home of the team is /jht_home, on their computer it is ~/.jht. */
+function shownPath(dir) {
+  return JHT_DIR === '/jht_home' ? dir.replace(JHT_DIR, '~/.jht') : dir;
 }
 
 async function fileExists(p) {
@@ -112,14 +108,10 @@ async function createBackup(options) {
 
   let count = 0;
   let secrets = 0;
-  const retiredMancanti = [];
   const unreadable = [];
   for (const rel of BACKUP_FILES) {
     const src = join(JHT_DIR, rel);
-    if (!(await fileExists(src))) {
-      if (RETIRED_ENTRIES[rel]) retiredMancanti.push(rel);
-      continue;
-    }
+    if (!(await fileExists(src))) continue;
     // Never a raw copy: a file that cannot be read as JSON cannot be cleaned,
     // so it is left out and said.
     const value = await readJson(src);
@@ -133,15 +125,17 @@ async function createBackup(options) {
   const manifest = { name, createdAt: new Date().toISOString(), files: count, secrets: 'left-out' };
   writePrivateJson(join(dir, 'manifest.json'), manifest);
 
-  console.log(`\n  Backup created: ${name}`);
-  console.log(`  Files saved: ${count}`);
-  console.log(`  Path: ${dir}`);
-  console.log(`  Keys left out: ${secrets} (API keys, tokens and passwords are saved as null, never in clear)\n`);
+  console.log(`\n  ${say('backup.created', { name })}`);
+  console.log(`  ${say('backup.files', { n: count })}`);
+  console.log(`  ${say('backup.path', { path: shownPath(dir) })}`);
+  console.log(`  ${say('backup.keys_left_out', { n: secrets })}\n`);
   if (unreadable.length > 0) {
-    console.log(`  Not saved (not readable as JSON): ${unreadable.join(', ')}\n`);
+    console.log(`  ${say('backup.unreadable', { files: unreadable.join(', ') })}\n`);
   }
-  reportRetired(retiredMancanti);
-  if (retiredMancanti.length > 0) console.log('');
+  // Never «complete»: what a person would miss most after losing the computer is not in here, and it is said every time.
+  console.log(`  ${say('backup.only_settings')}`);
+  console.log(`  ${say('backup.save_data')}`);
+  console.log(`  ${say('backup.inside_home')}\n`);
   warnPlainSecrets(await backupsWithPlainSecrets());
 }
 
@@ -224,7 +218,7 @@ async function restoreBackup(options) {
 export function registerBackupCommand(program) {
   program
     .command('backup [action]')
-    .description('Manage backups (actions: create, list, restore, scrub)')
+    .description('Manage backups of the settings (actions: create, list, restore, scrub)')
     .option('-l, --label <label>', 'label for backup')
     .option('-n, --name <name>', 'backup name to restore')
     .action(handleBackup);
