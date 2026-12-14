@@ -371,8 +371,12 @@ export function ApplyRequestView({
     <section
       data-apply-state={state.kind}
       data-queued-tomorrow={
-        state.kind === "authorised" && queuedTomorrow && !linkedin
-          ? "true" : undefined
+        state.kind === "authorised" &&
+        queuedTomorrow &&
+        !linkedin &&
+        !(closed && onlyWebsiteYes)
+          ? "true"
+          : undefined
       }
       className="rounded-lg border p-3"
       style={{ borderColor: accent }}
@@ -532,7 +536,7 @@ export function ApplyRequestButton({
   // The cloud asks in two steps; so does the desktop on the team of this computer (its host answers the preview).
   const readOnlyActions = useReadOnlyActions();
   // Only on the website: the app on the person's computer writes to its own team, and its yes counts.
-  const box = useBoxClient();
+  const box = useBoxClient(twoStepProp);
   const websiteYes = twoStepProp ? websiteYesOf(box) : "open";
   const twoStep = twoStepProp || Boolean(readOnlyActions.applyTwoStep);
   const [confirming, setConfirming] = useState(false);

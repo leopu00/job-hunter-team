@@ -20,10 +20,12 @@ import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { pickActiveBox, type BoxClientRow } from "@/lib/box-client";
 
-export function useBoxClient(): BoxClientRow | null {
+/** `enabled: false` reads nothing: for a component that is also used where there is no account to ask. */
+export function useBoxClient(enabled = true): BoxClientRow | null {
   const [box, setBox] = useState<BoxClientRow | null>(null);
 
   useEffect(() => {
+    if (!enabled) return;
     const supabase = createClient();
     let cancelled = false;
 
@@ -53,7 +55,7 @@ export function useBoxClient(): BoxClientRow | null {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [enabled]);
 
   return box;
 }
