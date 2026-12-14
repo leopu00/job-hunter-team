@@ -6402,7 +6402,14 @@ telegram_lifecycle_plan() {
 
 telegram_lifecycle_verify() {
   local operation="$1" observed code=0
-  observed="$(docker inspect --type container "$TELEGRAM_SERVICE" --format '{{.State.Running}}' 2>&1)" || code=$?
+  # Only the answer: Podman may print warnings on stderr and still succeed (a server whose session has no systemd bus yet). When it
+  # fails, the error is the last line it writes, after those warnings.
+  observed="$(docker inspect --type container "$TELEGRAM_SERVICE" --format '{{.State.Running}}' 2>/dev/null)" || {
+    observed="$(docker inspect --type container "$TELEGRAM_SERVICE" --format '{{.State.Running}}' 2>&1)" || {
+      code=$?
+      observed="$(printf '%s\n' "$observed" | awk 'NF { last = $0 } END { print last }')"
+    }
+  }
   printf '%s\n%s' "$code" "$observed" | COMPOSE_PROFILES=telegram compose run --rm --no-deps -T \
     --entrypoint /usr/bin/python3 "$TELEGRAM_SERVICE" -I /app/shared/telegram_service/lifecycle.py verify "$operation"
 }
