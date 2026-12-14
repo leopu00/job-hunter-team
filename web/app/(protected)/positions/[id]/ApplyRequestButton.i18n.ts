@@ -295,6 +295,24 @@ export const T = {
     pt: "Iniciaste sessão com outra conta: esta autorização não recomeça. Para a autorizar, usa a conta com que começaste.",
   },
   // A position on LinkedIn: JHT never sends there, so the button asks for the material and says who applies.
+  website_yes_closed: {
+    it: "La tua squadra usa JHT 0.4.0 o successivo: un sì dato qui sul sito non conta e non invia niente. Dallo su Telegram, oppure nel terminale con:",
+    en: "Your team runs JHT 0.4.0 or later: a yes given here on the website does not count and sends nothing. Give it on Telegram, or in the terminal with:",
+    hu: "A csapatod a JHT 0.4.0-s vagy újabb verzióját használja: az itt, a weboldalon adott igen nem számít, és semmit sem küld el. Add meg Telegramon, vagy a terminálban ezzel:",
+    es: "Tu equipo usa JHT 0.4.0 o posterior: un sí dado aquí en el sitio no cuenta y no envía nada. Dalo en Telegram o en el terminal con:",
+    de: "Dein Team nutzt JHT 0.4.0 oder neuer: Ein Ja hier auf der Website zählt nicht und sendet nichts. Gib es auf Telegram oder im Terminal mit:",
+    fr: "Ton équipe utilise JHT 0.4.0 ou une version ultérieure : un oui donné ici, sur le site, ne compte pas et n'envoie rien. Donne-le sur Telegram, ou dans le terminal avec :",
+    pt: "A tua equipa usa o JHT 0.4.0 ou posterior: um sim dado aqui no site não conta e não envia nada. Dá-o no Telegram ou no terminal com:",
+  },
+  website_yes_unknown: {
+    it: "Con JHT 0.4.0 o successivo un sì dato qui sul sito non conta e non invia niente: dallo su Telegram, oppure nel terminale con il comando qui sotto. Con JHT 0.3 il sì dato dal sito funziona.",
+    en: "With JHT 0.4.0 or later a yes given here on the website does not count and sends nothing: give it on Telegram, or in the terminal with the command below. With JHT 0.3 a yes given on the website works.",
+    hu: "A JHT 0.4.0-s vagy újabb verziójánál az itt, a weboldalon adott igen nem számít, és semmit sem küld el: add meg Telegramon, vagy a terminálban az alábbi paranccsal. A JHT 0.3-nál a weboldalon adott igen működik.",
+    es: "Con JHT 0.4.0 o posterior, un sí dado aquí en el sitio no cuenta y no envía nada: dalo en Telegram o en el terminal con el comando de abajo. Con JHT 0.3 el sí dado en el sitio funciona.",
+    de: "Mit JHT 0.4.0 oder neuer zählt ein Ja hier auf der Website nicht und sendet nichts: Gib es auf Telegram oder im Terminal mit dem Befehl unten. Mit JHT 0.3 funktioniert das Ja auf der Website.",
+    fr: "Avec JHT 0.4.0 ou une version ultérieure, un oui donné ici, sur le site, ne compte pas et n'envoie rien : donne-le sur Telegram, ou dans le terminal avec la commande ci-dessous. Avec JHT 0.3, le oui donné sur le site fonctionne.",
+    pt: "Com o JHT 0.4.0 ou posterior, um sim dado aqui no site não conta e não envia nada: dá-o no Telegram ou no terminal com o comando abaixo. Com o JHT 0.3 o sim dado no site funciona.",
+  },
   linkedin_title: {
     it: "Candidatura su LinkedIn",
     en: "LinkedIn application",

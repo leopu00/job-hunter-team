@@ -81,3 +81,16 @@ export function boxSupports(
 export function chatComposerBlocked(box: BoxClientRow | null): boolean {
   return boxSupports(box, CHAT_CAPABILITY) === "no";
 }
+
+/**
+ * Does the team of this user still take the yes given on the website for an application?
+ *
+ * From 0.4.0 it does not (JHT-T385): the yes is given on Telegram or in the terminal, and the one of the website sends
+ * nothing. Up to 0.3 it does. A pre-release of 0.4.0 counts as 0.4.0. `unknown` when no computer has said its version:
+ * the page then says both cases and keeps the button.
+ */
+export function websiteYes(box: BoxClientRow | null): "open" | "closed" | "unknown" {
+  const version = /^v?(\d+)\.(\d+)(?:[.+-]|$)/.exec(box?.client_version ?? "");
+  if (!version) return "unknown";
+  return Number(version[1]) > 0 || Number(version[2]) >= 4 ? "closed" : "open";
+}

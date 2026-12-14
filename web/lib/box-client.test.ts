@@ -17,6 +17,7 @@ import {
   boxSupports,
   chatComposerBlocked,
   pickActiveBox,
+  websiteYes,
   type BoxClientRow,
 } from "./box-client";
 
@@ -97,5 +98,25 @@ describe("cosa il box dichiara di saper fare", () => {
     // `capabilities=` senza valori: il box ha parlato e non sa fare nulla di
     // quello che ci interessa. Diverso da non aver mai parlato.
     expect(boxSupports(row({ client_capabilities: [] }), "chat")).toBe("no");
+  });
+});
+
+describe("websiteYes", () => {
+  it.each([
+    ["0.4.0", "closed"],
+    ["v0.4.0-rc.2", "closed"],
+    ["0.10.0", "closed"],
+    ["1.0.0", "closed"],
+    ["0.3.9", "open"],
+    ["0.3", "open"],
+    ["dev", "unknown"],
+    ["0.40x", "unknown"],
+    [null, "unknown"],
+  ])("a team on %s: %s", (version, expected) => {
+    expect(websiteYes(row({ client_version: version }))).toBe(expected);
+  });
+
+  it("nobody has said a version: unknown", () => {
+    expect(websiteYes(null)).toBe("unknown");
   });
 });

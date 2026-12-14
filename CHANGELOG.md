@@ -111,6 +111,9 @@ The desktop app is not in 0.4.0. The release notes say which of this was tested 
   The ChatGPT subscription on Pi remains offered.
 - **Sending was not tried on real websites for this release.** No application form was sent on a real website while testing this release.
   Sending is off until you turn it on; when you do, check on the company's site that the first ones arrived.
+- **In 0.4.0 an authorisation given on the website sends nothing**, even with the sync on, and even if you gave it before updating.
+  To send an application, give your yes on Telegram, or in the terminal with `jht apply request <number>`. JHT tells you which
+  applications are waiting for it. A yes taken back on the website still counts.
 - **On Workday a dry run can still create the account.** JHT does not submit on Workday in this release, but opening the form, even
   for a dry run, can create a candidate account for you on that company's site.
 - **After the computer restarts, run `jht up`.** JHT does not start again by itself; the team comes back with the container.
