@@ -38,7 +38,7 @@ foreach ($name in @('Test-SubscriptionLoginUrl','Start-SubscriptionLoginBridge',
   Invoke-Expression $fn.Extent.Text
 }
 if (-not (Test-SubscriptionLoginUrl $env:AUTH_URL)) { throw 'valid URL refused' }
-foreach ($url in @('http://auth.openai.com/','https://auth.openai.com.evil.invalid/','https://auth.openai.com@evil.invalid/','file:///tmp/page','https://auth.openai.com:444/','https://auth.openai.com/codex/device?code=other',($env:AUTH_URL + '&extra=other'),($env:AUTH_URL -replace 'S256','plain'),($env:AUTH_URL -replace 'originator=pi','originator=other'),($env:AUTH_URL -replace 'client_id=app_','client_id=other_'),($env:AUTH_URL -replace 'localhost%3A1455','evil.invalid%3A1455'),($env:AUTH_URL + "`n"))) {
+foreach ($url in @('http://auth.openai.com/','https://auth.openai.com.evil.invalid/','https://auth.openai.com@evil.invalid/','file:///tmp/page','https://auth.openai.com:444/','https://auth.openai.com/codex/device',($env:AUTH_URL + '&extra=other'),($env:AUTH_URL -replace 'S256','plain'),($env:AUTH_URL -replace 'agent_name_hint=Pi','agent_name_hint=other'),($env:AUTH_URL -replace 'client_id=dynamic','client_id=other'),($env:AUTH_URL -replace '127\.0\.0\.1%3A1455','evil.invalid%3A1455'),($env:AUTH_URL + "`n"))) {
   if (Test-SubscriptionLoginUrl $url) { throw 'untrusted URL accepted' }
 }
 function Get-RunningComposeServiceId { param($Service) 'aaaaaaaaaaaa' }
@@ -64,11 +64,12 @@ if ($env:OS -eq 'Windows_NT') {
 }
 try {
   Trace 'bridge-start'
-  Start-SubscriptionLoginBridge
+  Start-SubscriptionLoginBridge -Language $env:LOGIN_LANGUAGE
   Trace 'bridge-started'
   if ($env:FAKE_OBSERVER_ERROR -eq '1') {
     if ($script:ChatGptEnv.Count) { throw 'observer failure did not fall back' }
   } elseif ($env:FAKE_PROBE -eq '1') {
+    if (($script:ChatGptEnv -contains 'JHT_COMMAND_LANG=hu') -ne ($env:LOGIN_LANGUAGE -eq 'hu')) { throw 'the language of who launches it is not handed over' }
     if (-not $script:ChatGptEnv.Count) { throw ('observer startup: ' + ($Error | Select-Object -First 3 | Out-String)) }
     $deadline = [DateTime]::UtcNow.AddSeconds(15)
     while (-not (Test-Path (Join-Path $env:FAKE_STATE 'mode')) -and [DateTime]::UtcNow -lt $deadline) { Start-Sleep -Milliseconds 100 }
@@ -77,11 +78,12 @@ try {
       throw ('no login negotiation: ' + $diagnostic)
     }
     $mode = [IO.File]::ReadAllText((Join-Path $env:FAKE_STATE 'mode'))
-    if (($env:FAKE_BUSY -eq '1' -or $env:FAKE_DEAD -eq '1') -and $mode -notmatch ' device_code$') { throw 'no device fallback' }
-    if ($env:FAKE_BUSY -ne '1' -and $env:FAKE_DEAD -ne '1' -and $mode -notmatch ' browser$') { throw 'no browser flow' }
+    if (($env:FAKE_BUSY -eq '1' -or $env:FAKE_DEAD -eq '1') -and $mode -notmatch ' paste$') { throw 'no pasted address' }
+    $expected = if ($env:SSH_CONNECTION) { ' tunnel$' } else { ' browser$' }
+    if ($env:FAKE_BUSY -ne '1' -and $env:FAKE_DEAD -ne '1' -and $mode -notmatch $expected) { throw ('not the expected way: ' + $mode) }
     # the observer opens the page on its next round: waited for, not given a fixed time a loaded machine may exceed
     $deadline = [DateTime]::UtcNow.AddSeconds(20)
-    while (-not (Test-Path $env:OPENED) -and [DateTime]::UtcNow -lt $deadline) { Start-Sleep -Milliseconds 100 }
+    while (-not $env:SSH_CONNECTION -and -not (Test-Path $env:OPENED) -and [DateTime]::UtcNow -lt $deadline) { Start-Sleep -Milliseconds 100 }
     Trace 'page-opened'
     Start-Sleep -Milliseconds 300
   } else { Start-Sleep -Milliseconds 1800 }
@@ -102,13 +104,13 @@ def read_trace(state):
 
 
 @pytest.mark.parametrize("shell", ["powershell", "pwsh"] if WINDOWS else ["pwsh"])
-@pytest.mark.parametrize("busy,dead,probe,observer_error,cleanup", [(False,False,True,False,"stopped"),(True,False,True,False,"stopped"),(False,True,True,False,"stopped"),(False,False,False,False,"stopped"),(False,False,False,True,"stopped"),(False,False,True,False,"running"),(False,False,True,False,"unknown"),(False,False,True,False,"gone"),(False,False,True,False,"listed")])
+@pytest.mark.parametrize("busy,dead,probe,observer_error,cleanup", [(False,False,True,False,"stopped"),(False,False,True,False,"ssh"),(True,False,True,False,"stopped"),(False,True,True,False,"stopped"),(False,False,False,False,"stopped"),(False,False,False,True,"stopped"),(False,False,True,False,"running"),(False,False,True,False,"unknown"),(False,False,True,False,"gone"),(False,False,True,False,"listed")])
 def test_chatgpt_host_allowlist_and_core_relay_cleanup(tmp_path, busy, dead, probe, observer_error, cleanup, shell, monkeypatch):
     monkeypatch.setenv("JHT_TEST_SHELL", shell)
-    auth_url = ('https://auth.openai.com/oauth/authorize?response_type=code&client_id=app_EMoamEEZ73f0CkXaXp7hrann'
-                '&redirect_uri=http%3A%2F%2Flocalhost%3A1455%2Fauth%2Fcallback&scope=openid+profile+email+offline_access'
-                '&code_challenge=' + 'a' * 43 + '&code_challenge_method=S256&state=' + 'b' * 32
-                + '&id_token_add_organizations=true&codex_cli_simplified_flow=true&originator=pi')
+    auth_url = ('https://auth.openai.com/api/accounts/authorize?client_id=dynamic_agent_client&agent_name_hint=Pi&ext_agent_host_id=urn%3Auuid%3A00000000-0000-4000-8000-000000000001'
+       '&response_type=code&redirect_uri=http%3A%2F%2F127.0.0.1%3A1455%2Fauth%2Fcallback&resource=https%3A%2F%2Fapi.openai.com%2Fv1'
+       '&scope=openid+profile+email+offline_access+resource.invoke+chatgpt.tokens.use.direct&state=' + 'b' * 43
+       + '&code_challenge=' + 'a' * 43 + '&code_challenge_method=S256&nonce=' + 'n' * 43)
     state = tmp_path / "state"
     state.mkdir()
     bin_dir = tmp_path / "bin"
@@ -117,7 +119,11 @@ def test_chatgpt_host_allowlist_and_core_relay_cleanup(tmp_path, busy, dead, pro
     harness = tmp_path / "harness.ps1"
     harness.write_text(ENGINE_CHECK + say_functions("it") + HARNESS, encoding="utf-8")
     engine = tmp_path / "engine.txt"
-    env = {**(windows_env(tmp_path) if WINDOWS else os.environ),
+    # The machine that runs the tests may itself be reached over ssh: only the «ssh» case says so to the wrapper.
+    over_ssh = cleanup == "ssh"
+    cleanup = "stopped" if over_ssh else cleanup
+    env = {**{key: value for key, value in (windows_env(tmp_path) if WINDOWS else os.environ).items() if key != "SSH_CONNECTION"},
+           **({"SSH_CONNECTION": "192.0.2.1 50000 192.0.2.2 22"} if over_ssh else {}), "LOGIN_LANGUAGE": "hu" if over_ssh else "",
            "PATH": str(bin_dir) + os.pathsep + os.environ["PATH"], "FAKE_STATE": str(state),
            "FAKE_BUSY": str(int(busy)), "FAKE_DEAD": str(int(dead)), "FAKE_PROBE": str(int(probe)),
            "FAKE_CLEANUP": cleanup, "FAKE_OBSERVER_ERROR": str(int(observer_error)), "AUTH_URL": auth_url, "OPENED": str(tmp_path / "opened"), "JHT_ENGINE_FILE": str(engine),
@@ -153,7 +159,11 @@ def test_chatgpt_host_allowlist_and_core_relay_cleanup(tmp_path, busy, dead, pro
         assert "--publish 127.0.0.1:1455:1455" in launch
         assert "--entrypoint node sha256:synthetic-core-image" in launch
         assert "--volume" not in launch and "--mount" not in launch
-        assert (tmp_path / "opened").read_text().splitlines() == [auth_url]
+        assert ("JHT_LANG=hu " in launch) == over_ssh
+        if over_ssh:
+            assert not (tmp_path / "opened").exists(), "nothing is opened on a computer the person is not at"
+        else:
+            assert (tmp_path / "opened").read_text().splitlines() == [auth_url]
     assert all('untrusted-name-must-not-be-used' not in line for line in calls)
     assert any(line.startswith("stop --time 10 jht-chatgpt-") for line in calls)
     assert any(" --cancel " in line for line in calls)

@@ -25,7 +25,7 @@ import _db  # noqa: E402
 import ats_account  # noqa: E402
 import application_answers  # noqa: E402
 import verification_code  # noqa: E402
-from apply_flow import FlowCheckpoint, GreenhouseRecipe  # noqa: E402
+from apply_flow import BlockedHuman, FlowCheckpoint, GreenhouseRecipe  # noqa: E402
 from test_greenhouse_apply_flow import GREENHOUSE_URLS, build_flow, greenhouse_form, profile  # noqa: E402
 
 CODE = "Ab3dEf9h"
@@ -331,3 +331,24 @@ def test_the_typed_code_is_hidden_from_a_stop_screenshot(page):
         )
     assert typed == CODE  # typed, only not shown
     assert shown == ["hidden"] * 8
+
+
+@pytest.mark.parametrize("typed", ("some", "none"))
+def test_a_run_that_dies_with_the_code_on_the_page_is_not_a_code_never_typed(page, tmp_path, cv_path, db, monkeypatch, typed):
+    # The site may send by itself at the last character: from the first one on, this submit is never started again.
+    page.set_content(code_page())
+
+    def enter(_page, _code):
+        if typed == "none":
+            raise BlockedHuman("greenhouse_verification_failed", "not the boxes the recipe knows", "submit")
+        raise KeyboardInterrupt  # the process ends between the typing and what comes after it
+
+    monkeypatch.setattr(GreenhouseRecipe, "enter_security_code", staticmethod(enter))
+    flow = flow_for(tmp_path, cv_path, db, reader=mailbox(fresh_mail()))
+    if typed == "none":
+        assert flow.run(page=page, navigate=False).reason == "greenhouse_verification_failed"
+    else:
+        with pytest.raises(KeyboardInterrupt):
+            flow.run(page=page, navigate=False)
+
+    assert json.loads(saved_text(tmp_path))["verification"] == {"some": "code_entered", "none": "code_required"}[typed]

@@ -912,6 +912,7 @@ def _run_migrations(conn: sqlite3.Connection) -> None:
     _migrate_positions_user_excluded(conn)
     _migrate_positions_recheck_requested(conn)
     _migrate_positions_apply_requested(conn)
+    _migrate_yes_is_for_one_vacancy(conn)
     _migrate_positions_jd_summary(conn)
     _migrate_positions_scam_signals(conn)
     _migrate_positions_seniority_level(conn)
@@ -2420,6 +2421,49 @@ def _migrate_positions_apply_requested(conn: sqlite3.Connection) -> None:
         "CREATE INDEX IF NOT EXISTS idx_positions_apply_requested "
         "ON positions(apply_requested) WHERE apply_requested = 1"
     )
+
+
+def _migrate_yes_is_for_one_vacancy(conn: sqlite3.Connection) -> None:
+    """A yes holds for the vacancy the person saw: another address or another company, or an exclusion, takes it back.
+
+    A trigger, because every writer passes from here (db_update.py, the cloud pull, the exclusion): the flag goes off with a
+    newer instant, as a withdrawal of the person does, and the row in `apply_yes_withdrawn` is what the CLOSER's notices and
+    the broker's register read. Dropped and made again at every migration, like the one of the cover letter: its body is
+    persisted schema.
+    """
+    if not _table_exists(conn, 'positions'):
+        return
+    conn.execute(
+        "CREATE TABLE IF NOT EXISTS apply_yes_withdrawn ("
+        "position_id INTEGER PRIMARY KEY, reason TEXT NOT NULL CHECK (reason IN ('changed', 'excluded')), at TEXT NOT NULL)"
+    )
+    conn.execute("DROP TRIGGER IF EXISTS apply_yes_is_for_one_vacancy")
+    conn.execute("""
+        CREATE TRIGGER IF NOT EXISTS apply_yes_is_for_one_vacancy
+        AFTER UPDATE OF url, company, status ON positions
+        WHEN OLD.apply_requested = 1 AND NEW.apply_requested = 1
+         AND COALESCE(NEW.status, '') NOT IN ('applied', 'response')
+         AND (NEW.status = 'excluded'
+              OR trim(COALESCE(NEW.url, '')) <> trim(COALESCE(OLD.url, ''))
+              OR lower(trim(COALESCE(NEW.company, ''))) <> lower(trim(COALESCE(OLD.company, ''))))
+        BEGIN
+            UPDATE positions
+               SET apply_requested = 0,
+                   apply_requested_by = NULL,
+                   apply_requested_at = CASE
+                     WHEN strftime('%Y-%m-%dT%H:%M:%fZ', 'now') > COALESCE(apply_requested_at, '')
+                     THEN strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+                     ELSE strftime('%Y-%m-%dT%H:%M:%fZ', apply_requested_at, '+0.001 seconds') END,
+                   updated_at = CASE
+                     WHEN strftime('%Y-%m-%d %H:%M:%f', 'now', 'localtime') > COALESCE(updated_at, '')
+                     THEN strftime('%Y-%m-%d %H:%M:%f', 'now', 'localtime')
+                     ELSE strftime('%Y-%m-%d %H:%M:%f', updated_at, '+0.001 seconds') END
+             WHERE id = NEW.id;
+            INSERT OR REPLACE INTO apply_yes_withdrawn (position_id, reason, at)
+            SELECT id, CASE WHEN NEW.status = 'excluded' THEN 'excluded' ELSE 'changed' END, apply_requested_at
+              FROM positions WHERE id = NEW.id;
+        END
+    """)
 
 
 def _migrate_positions_expiry(conn: sqlite3.Connection) -> None:

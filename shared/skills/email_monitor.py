@@ -419,16 +419,22 @@ def send_message(creds: dict, to: list[str], subject: str, body: str) -> dict:
 
     host, port = _smtp_endpoint(creds)
     context = ssl.create_default_context()
+    phase = "before"  # → "sending" when the letter starts → "sent" when the server has taken it
+    refused: dict = {}
     try:
         if port == 587:
             with mail_egress.smtp(host, port, timeout=30) as smtp:
                 smtp.starttls(context=context)
                 smtp.login(creds["user"], creds["password"])
-                smtp.send_message(msg)
+                phase = "sending"
+                refused = smtp.send_message(msg) or {}
+                phase = "sent"
         else:
             with mail_egress.smtp_ssl(host, port, context=context, timeout=30) as smtp:
                 smtp.login(creds["user"], creds["password"])
-                smtp.send_message(msg)
+                phase = "sending"
+                refused = smtp.send_message(msg) or {}
+                phase = "sent"
     except UnicodeError:
         # A non-ASCII password (or address) the server cannot take. The
         # exception names the character and its position: never shown.
@@ -437,9 +443,20 @@ def send_message(creds: dict, to: list[str], subject: str, body: str) -> dict:
         return {"ok": False, "reason": "auth_failed"}
     except smtplib.SMTPRecipientsRefused:
         return {"ok": False, "reason": "recipient_refused"}
-    except (smtplib.SMTPException, OSError):
+    except (smtplib.SMTPSenderRefused, smtplib.SMTPDataError, smtplib.SMTPNotSupportedError):
+        # The server answered no, or cannot take such a letter: it did not leave.
         return {"ok": False, "reason": "smtp_unavailable"}
-    return {"ok": True, "to": to, "subject": subject, "message_id": msg["Message-ID"]}
+    except (smtplib.SMTPException, OSError):
+        if phase == "sending":
+            # The line fell while the letter was going: the server may have taken it.
+            return {"ok": False, "reason": "send_outcome_unknown"}
+        if phase == "before":
+            return {"ok": False, "reason": "smtp_unavailable"}
+        # "sent": only the goodbye failed.
+    result = {"ok": True, "to": to, "subject": subject, "message_id": msg["Message-ID"]}
+    if refused:
+        result["refused"] = sorted(str(address) for address in refused)
+    return result
 
 
 def _is_secret_path(path: str) -> bool:

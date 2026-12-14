@@ -8,12 +8,12 @@ if __package__ == "shared.skills":
 try:
     from apply_flow_constants import EMAIL_CHANNEL_STATE, page_failure
     from apply_flow_errors import BlockedHuman, FlowError
-    from apply_flow_models import FlowCheckpoint, FlowResult, Receipt, _DeniedVerdict
+    from apply_flow_models import FlowCheckpoint, FlowResult, Receipt, _DeniedVerdict, submit_started_on
     from apply_flow_page import is_linkedin_address
 except ImportError:
     from shared.skills.apply_flow_constants import EMAIL_CHANNEL_STATE, page_failure
     from shared.skills.apply_flow_errors import BlockedHuman, FlowError
-    from shared.skills.apply_flow_models import FlowCheckpoint, FlowResult, Receipt, _DeniedVerdict
+    from shared.skills.apply_flow_models import FlowCheckpoint, FlowResult, Receipt, _DeniedVerdict, submit_started_on
     from shared.skills.apply_flow_page import is_linkedin_address
 
 
@@ -28,6 +28,13 @@ class FlowPreflightMixin:
             self.url = queue_url
         except FlowError as exc:
             checkpoint = FlowCheckpoint.new(self.position_id, queue_url)
+            if submit_started_on(self.checkpoint_path, self.position_id):
+                # The vacancy has another address now, and a run of before had clicked: the file stays as it is.
+                return self._block(checkpoint, BlockedHuman(
+                    "submit_outcome_unknown",
+                    "An earlier run started a submit for another address of this position; it is never sent again",
+                    "submit",
+                ))
             return self._block(
                 checkpoint,
                 BlockedHuman("checkpoint_invalid", str(exc), "detect"),

@@ -8,6 +8,7 @@ if __package__ == "shared.skills":
 
 import contextlib
 import json
+import logging
 import os
 import re
 import tempfile
@@ -137,6 +138,15 @@ def _check_checkpoint_state(raw: dict[str, Any]) -> None:
         raise FlowError("checkpoint has an unknown state")
 
 
+def submit_started_on(path: Path, position_id: int) -> bool:
+    """Does the saved checkpoint of this position say that a submit started, whatever address it was for?"""
+    try:
+        raw = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return False
+    return isinstance(raw, dict) and raw.get("position_id") == int(position_id) and raw.get("submit_started") is True
+
+
 @dataclass
 class FlowCheckpoint:
     position_id: int
@@ -174,7 +184,7 @@ class FlowCheckpoint:
     # sha256 of the CV file as the flow handed it to the form (see Receipt).
     cv_sha256: str = ""
     # A site's one-time code after Submit: "" · code_required (the code screen
-    # is open, no code typed) · code_entered (typed and confirmed once).  The
+    # is open, no code typed) · code_entered (from right before it is typed).  The
     # code itself is never saved.
     verification: str = ""
     # When and on what the flow saw that code screen: the proof, written as it
@@ -282,7 +292,11 @@ class FlowCheckpoint:
         self.blocked_detail = ""
         self.resume_state = ""
 
-    def save(self, path: Path) -> None:
+    def save(self, path: Path, *, retire_submit: bool = False) -> None:
+        if not self.submit_started and not retire_submit and submit_started_on(path, self.position_id):
+            # Another run clicked after this one had read the file, or the vacancy has a new address: its mark stays.
+            logging.getLogger("jht.apply_flow").warning("[apply-flow] a started submit stays on file; this state is not saved")
+            return
         path.parent.mkdir(parents=True, exist_ok=True)
         try:
             path.parent.chmod(0o700)

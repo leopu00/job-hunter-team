@@ -63,9 +63,9 @@ except ImportError:  # pragma: no cover - package import
     )
 
 try:
-    from apply_generic import GenericRecipe
+    from apply_generic import GenericRecipe, assert_not_the_application
 except ImportError:  # pragma: no cover - package import
-    from shared.skills.apply_generic import GenericRecipe  # type: ignore[no-redef]
+    from shared.skills.apply_generic import GenericRecipe, assert_not_the_application  # type: ignore[no-redef]
 
 try:
     from profile_facts import profile_value
@@ -372,6 +372,7 @@ class ICIMSRecipe(GenericRecipe):
                 "icims_step_unrecognised", f"{step_name} has no control to go on with", "detect"
             )
         self._assert_honeypot_empty(page)
+        assert_not_the_application(page, PLATFORM, step_name)
         control.click(timeout=10_000)
 
     def open_form(self, page) -> None:
@@ -381,6 +382,13 @@ class ICIMSRecipe(GenericRecipe):
         cookie_consent.dismiss(page)
         for _ in range(MAX_STEPS):
             self._assert_no_challenge(page, "detect")
+            upload = page.locator("input[type=file]").count() > 0
+            if upload and self.form_present(page):
+                # An email field and a privacy box are on the application form too: with an upload it is the form.
+                self.account_accepted(page)
+                self._assert_honeypot_empty(page)
+                self._form(page, "detect")
+                return
             if self.email_screen(page):
                 self._email_step(page)
             elif self.account_screen(page):

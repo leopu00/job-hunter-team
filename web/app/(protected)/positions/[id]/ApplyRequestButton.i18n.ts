@@ -258,6 +258,15 @@ export const T = {
     fr: "Le poste a changé après que tu l'as vu : recommence depuis le bouton pour voir ce que tu autorises.",
     pt: "A posição mudou depois de a veres: recomeça a partir do botão para veres o que autorizas.",
   },
+  refused_earlier_send: {
+    it: "Potrebbe essere già partita: l'invio era iniziato e non è arrivata una conferma. JHT non la invia di nuovo. Controlla la tua email e il sito; se non è arrivata, candidati tu.",
+    en: "It may already have gone out: a send started and no confirmation came. JHT does not send it again. Check your email and the site; if it did not arrive, apply yourself.",
+    hu: "Lehet, hogy már elment: a küldés elkezdődött, de nem jött visszaigazolás. A JHT nem küldi el újra. Nézd meg az e-mailjeidet és az oldalt; ha nem érkezett meg, jelentkezz te.",
+    es: "Puede haber salido ya: el envío empezó y no llegó ninguna confirmación. JHT no la envía de nuevo. Revisa tu correo y el sitio; si no llegó, candidátate tú.",
+    de: "Sie ist vielleicht schon rausgegangen: Das Senden hatte begonnen, und es kam keine Bestätigung. JHT sendet sie nicht noch einmal. Prüfe deine E-Mails und die Website; wenn sie nicht angekommen ist, bewirb dich selbst.",
+    fr: "Elle est peut-être déjà partie : l'envoi avait commencé et aucune confirmation n'est arrivée. JHT ne l'envoie pas de nouveau. Vérifie ta boîte mail et le site ; si elle n'est pas arrivée, postule toi-même.",
+    pt: "Pode já ter saído: o envio começou e não chegou nenhuma confirmação. O JHT não a envia de novo. Verifica o teu email e o site; se não chegou, candidata-te tu.",
+  },
   refused_confirm_stale: {
     it: "La conferma è scaduta o non è più valida: ricomincia dal pulsante.",
     en: "The confirmation expired or is no longer valid: start again from the button.",

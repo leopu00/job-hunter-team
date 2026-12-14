@@ -90,6 +90,9 @@ def set_sync(mode: object) -> dict:
         raise WebAuthRefusal("sync_mode_invalid")
     with store.locked(STATE):
         state = _read()
+        if mode == "on" and state.get("sync") != "on":
+            # What the person withdrew on the website during the pause is not known yet (`web_yes_waits_for`).
+            state["confirmed"] = False
         state["sync"] = mode
         state["last_result"] = "sync_" + mode
         _write(state)
@@ -103,6 +106,31 @@ def pause_sync(_args: object = None, _role: object = None) -> dict:
 
 def sync_enabled() -> bool:
     return _read().get("sync") == "on"
+
+
+def web_yes_waits_for() -> str:
+    """Why a yes given on the website does not count now, or "". Not while the sync is paused, also when it was fetched before:
+    a withdrawal on the website could not arrive. After a resume, only once the website has answered again. A state that does
+    not say «on» is a pause; one that cannot be read is refused by the store."""
+    state = _read()
+    if state.get("sync") != "on":
+        return "web_sync_paused"
+    return "" if state.get("confirmed", True) is True else "web_sync_waiting"
+
+
+def check(position_id: object) -> dict:
+    """`notary.check`, where a yes of the website counts only while the sync is on; the reason says what it waits for."""
+    found = notary.check(position_id)
+    if found.get("proven") is True and found.get("origin") == "user_web" and (waits := web_yes_waits_for()):
+        return {"ok": False, "reason": waits}
+    return found
+
+
+def claim(position_id: object, to: object) -> dict:
+    """`notary.claim`, with the same condition: the authorisation is not spent, it waits for the sync."""
+    if notary.check(position_id).get("origin") == "user_web" and (waits := web_yes_waits_for()):
+        return {"ok": False, "reason": waits}
+    return notary.claim(position_id, to)
 
 
 def show() -> dict:
@@ -210,6 +238,9 @@ def sync(_pages: int = 0) -> dict:
     skipped: dict[str, int] = {}
     with store.locked(STATE):
         state = _read()
+        if state.get("sync") != "on":
+            # Paused while the website was answering: nothing of that answer is recorded.
+            raise WebAuthRefusal("web_sync_paused")
         used = [item for item in state.get("used_ids", []) if isinstance(item, str) and UUID.fullmatch(item)]
         known = set(used)
         for row in rows:
@@ -247,6 +278,8 @@ def sync(_pages: int = 0) -> dict:
         if cursor_valid:
             state["cursor"] = cursor
         state["last_result"] = "synced"
+        if body.get("has_more") is not True:
+            state["confirmed"] = True
         _write(state)
     result = {"ok": True, "processed": processed, "skipped": skipped, "status": "synced"}
     # A full page is followed immediately with the cursor just persisted above;

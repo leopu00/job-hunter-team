@@ -528,16 +528,33 @@ interface PositionRow {
  * comes first, and the order is the point: the flag stays on after a send, so
  * a flag is not evidence that another letter was asked for.
  */
-function positionVerdict(db: Database, rule: Rule, rulePath: string, pid: number, notary: NotaryCall): Verdict {
+/** `earlier_send`: the instant of an earlier send of this position whose outcome nobody knows, or "". */
+function earlierSend(db: Database, pid: number, jhtHome: string): string {
+  const { data: raw } = readJsonDict(checkpointPath(jhtHome, pid));
+  const data = raw !== null && get(raw, "submit_started") === true ? raw : null;
+  if (data !== null && (truthy(get(data, "receipt")) || (get(data, "verification") === "code_required" && truthy(get(data, "verification_seen_at"))))) return "";
+  let found: unknown = "";
+  if (tableExists(db, "apply_cap_reservations")) {
+    found = (
+      db.prepare("SELECT MAX(reserved_at) AS at FROM apply_cap_reservations WHERE position_id = ? AND channel = 'browser' AND state = 'reserved'").get(pid) as { at: unknown }
+    ).at;
+  }
+  for (const at of [found, data === null ? "" : get(data, "submit_started_at"), data === null ? "" : get(data, "updated_at")]) if (truthy(at)) return pyStrValue(at);
+  return data === null ? "" : "unknown";
+}
+
+function positionVerdict(db: Database, rule: Rule, rulePath: string, pid: number, notary: NotaryCall, jhtHome: string): Verdict {
   if (pid <= 0) return verdict(false, "position_id_invalid", "position id is not a positive integer", { position_id: pid });
   if (rule.error) {
     return verdict(false, "rule_unavailable", `the authorisation rule cannot be read: ${rule.error}`, { position_id: pid, path: rulePath });
   }
   let row: PositionRow | undefined;
   let already: { applied: unknown; applied_via: unknown } | undefined;
+  let earlier = "";
   try {
     row = db.prepare("SELECT status, apply_requested, apply_requested_at, apply_requested_by FROM positions WHERE id = ?").get(pid) as PositionRow | undefined;
     already = db.prepare("SELECT applied, applied_via FROM applications WHERE position_id = ?").get(pid) as typeof already;
+    earlier = earlierSend(db, pid, jhtHome);
   } catch (error) {
     return verdict(false, "authorisation_unreadable", `cannot read the authorisation columns: ${(error as Error).message}`, { position_id: pid });
   }
@@ -580,7 +597,26 @@ function positionVerdict(db: Database, rule: Rule, rulePath: string, pid: number
       { position_id: pid, by: pyReprValue(by) },
     );
   }
+  if (status !== rule.authorisable) {
+    return verdict(false, "position_not_ready", `the position is '${pyStrValue(status)}', not '${rule.authorisable}': the yes was given for a ready one`, { position_id: pid, status });
+  }
+  if (earlier) {
+    return verdict(
+      false,
+      "earlier_send_unknown",
+      "an earlier run started to send this application and its outcome is unknown: it may already have gone out, so it is never sent again",
+      { position_id: pid, since: earlier },
+    );
+  }
   const held = notaryCheck(notary, pid);
+  if (held.why === "web_sync_paused" || held.why === "web_sync_waiting") {
+    return verdict(
+      false,
+      held.why,
+      "the yes was given on the website and the website sync is paused, or has not answered since the resume: a withdrawal made there could not be known, so nothing goes out",
+      { position_id: pid },
+    );
+  }
   if (!held.proven) {
     return verdict(
       false,
@@ -597,7 +633,7 @@ export function applyVerdict(options: CloserOptions, pid: number): Verdict {
   const consent = consentVerdict(options);
   if (!consent.allowed) return verdict(false, consent.reason, consent.detail, { ...consent.context, position_id: pid });
   const rulePath = options.rulePath ?? RULE_COPY;
-  const p = positionVerdict(options.db(), loadRule(rulePath), rulePath, pid, options.notary ?? NO_BROKER);
+  const p = positionVerdict(options.db(), loadRule(rulePath), rulePath, pid, options.notary ?? NO_BROKER, options.jhtHome);
   if (!p.allowed) return p;
   return verdict(true, "apply_allowed", "consent granted and position authorised by the user", {
     ...p.context,
@@ -878,7 +914,7 @@ export function applicationQueue(options: CloserOptions): { queue: Queue; stderr
   const webCap = out.max_web_per_day as number | null;
   let webTaken = 0;
   for (const { id: pid, url, apply_requested_at: askedAt, cv_pdf_path: cvPdf, apply_requested_by: origin } of rows) {
-    const v = positionVerdict(db, rule, rulePath, pid, options.notary ?? NO_BROKER);
+    const v = positionVerdict(db, rule, rulePath, pid, options.notary ?? NO_BROKER, options.jhtHome);
     if (!v.allowed) {
       held.push({ position_id: pid, reason: v.reason });
       continue;
