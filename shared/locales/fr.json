@@ -1431,7 +1431,7 @@
   "quota_wall.user_notice_unknown": "⏸️ Le quota de ton abonnement est épuisé : l'équipe est en pause. On ne sait pas quand il revient : elle vérifie toute seule toutes les %s minutes et reprend dès qu'il y a de nouveau du quota. Les postes déjà enregistrés restent.",
   "pi_cap.resume": "▶️ La limite de dépense permet de retravailler : l'équipe peut reprendre.",
   "pi_cap.no_ceiling": "ℹ️ Aucune limite de dépense n'est fixée pour l'équipe, et ce fournisseur n'en a pas : la dépense ne s'arrête pas d'elle-même. Veux-tu fixer un budget ? jht budget set --daily-usd 10",
-  "pi_cap.halt_stop_at": "⛔ L'équipe est en pause : elle a dépensé %s, la limite que le Capitaine s'était engagé à respecter (%s). Rien n'est perdu. Pour continuer, dis-le au Capitaine.",
+  "pi_cap.halt_stop_at": "⛔ L'équipe est en pause : elle a dépensé %s, la limite que le Capitaine s'était engagé à respecter (%s). Rien n'est perdu. Pour continuer, fixe à nouveau le budget avec jht budget set, ou demande-le à l'Assistant dans le chat.",
   "pi_cap.halt_budget": "⛔ L'équipe est en pause : elle a dépensé %s sur ton budget de %s. Rien n'est perdu. Pour continuer, choisis un nouveau budget avec jht budget set.",
   "pi_cap.halt_period": "⛔ L'équipe est en pause : la période que tu as choisie s'est terminée à %s (%s dépensés sur %s). Rien n'est perdu. Pour continuer, choisis une nouvelle période avec jht budget set.",
   "pi_cap.halt_pace": "⏸️ L'équipe fait une pause : elle a dépensé %s sur ton budget de %s, plus vite que tes horaires ne le permettent. Rien n'est perdu. Elle reprend toute seule à %s.",

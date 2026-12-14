@@ -10,7 +10,10 @@ import { join } from 'node:path';
 import { JHT_HOME } from '../jht-paths.js';
 import { later } from './texts.js';
 
-const WHYS = new Set(['budget', 'period', 'pace', 'stop_at', 'brake_error']);
+// every reason the brake pauses the team for (pi_spend_cap.py): one that is not here is a paused team the status calls at work
+const WHYS = new Set(['budget', 'period', 'pace', 'stop_at', 'brake_error', 'eur', 'tokens', 'credit']);
+// the ceilings of no_quota_cap and the credit of the account: not a budget, so nothing about a budget makes them old
+const NOT_A_BUDGET = { eur: (cap) => cap?.usd > 0 || cap?.eur > 0, tokens: (cap) => cap?.tokens_per_hour > 0, credit: () => true };
 const money = (value) => (Number.isFinite(Number(value)) ? Number(value).toFixed(2) : '?');
 
 /** The zone the person chose for the budget (the one every time the CLI says is written in). */
@@ -51,6 +54,7 @@ function staleForTheSavedBudget(home, flagPath, cap) {
     // a pause of a budget when the config has no budget any more (a setup that chose a ceiling per day, `jht budget clear`):
     // the brake lifts it at its next tick, and it is not the person's budget to talk about (JHT-T345b)
     const dailyPace = config?.no_quota_cap?.pace === true && cap?.why === 'pace';
+    if (NOT_A_BUDGET[cap?.why]) return !NOT_A_BUDGET[cap.why](config?.no_quota_cap);   // a ceiling taken away: lifted at the next tick
     if (cap?.why === 'brake_error') return false;   // the brake could not read its limits: said whatever the config holds
     if (cap?.why !== 'stop_at' && !dailyPace && config && typeof config === 'object' && !config.team?.budget) return true;
     const saved = Date.parse(config?.team?.budget?.saved_at);
@@ -60,7 +64,7 @@ function staleForTheSavedBudget(home, flagPath, cap) {
   } catch { return false; }
 }
 
-/** @returns {{ why: 'budget'|'period'|'pace'|'stop_at', spent: number, ceiling: number, budgetUsd: number, endsAt: string|null, resumesAt: string|null } | null} */
+/** @returns {{ why: 'budget'|'period'|'pace'|'stop_at'|'brake_error'|'eur'|'tokens'|'credit', spent: number, ceiling: number, budgetUsd: number, endsAt: string|null, resumesAt: string|null } | null} */
 export function budgetPause({ home = JHT_HOME } = {}) {
   try {
     const flagPath = join(home, 'logs', 'daily-halt.flag');
@@ -86,6 +90,9 @@ export function budgetPauseText(options = {}) {
   if (pause.why === 'stop_at') return later('budget.paused_stop_at', vars);
   if (pause.why === 'period') return later('budget.paused_period', vars);
   if (pause.why === 'brake_error') return later('budget.paused_brake_error', vars);
+  if (pause.why === 'eur') return later('budget.paused_day', vars);
+  if (pause.why === 'tokens') return later('budget.paused_hour', { spent: String(pause.spent), ceiling: String(pause.ceiling) });
+  if (pause.why === 'credit') return later('budget.paused_credit', vars);
   const at = whenOf(pause.resumesAt, now, zone);
   return at ? later('budget.paused_pace', { ...vars, at }) : later('budget.paused_pace_late', vars);
 }
