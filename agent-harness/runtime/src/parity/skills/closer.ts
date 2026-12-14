@@ -422,6 +422,7 @@ const RETRY_LATER_STATE = "retry_later";
 const EMAIL_UNRESOLVED_STATES = ["send_started", "send_outcome_unknown", "receipt_incomplete"];
 const EMAIL_HELD_STATES = ["blocked_human", "denied"];
 const CV_LAYOUT_REASONS = ["cv_pdf_layout_bad", "cv_pdf_check_unavailable"];
+const TEAM_BRAKES = ["team_stopped", "team_paused", "agent_paused"];
 
 /** `Verdict`: the outcome of a gate, with the WHY attached. `reason` is the stable token. */
 export interface Verdict {
@@ -777,7 +778,7 @@ function emailHold(options: CloserOptions, db: Database, pid: number, authorised
   const state = get(data, "state");
   if (typeof state !== "string" || !EMAIL_HELD_STATES.includes(state)) return "";
   const reason = get(data, "reason");
-  if (typeof reason === "string" && CV_LAYOUT_REASONS.includes(reason)) return "";
+  if (typeof reason === "string" && [...CV_LAYOUT_REASONS, ...TEAM_BRAKES].includes(reason)) return "";
   const heldAt = parseInstant(get(data, "updated_at"));
   const askedAt = parseInstant(authorisedAt);
   if (heldAt !== null && askedAt !== null && askedAt > heldAt) return "";
