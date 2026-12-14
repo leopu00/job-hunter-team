@@ -2,9 +2,9 @@
 
 > 0.4.0 is installed from the command line; the desktop app is not in 0.4.0: see the [CLI quickstart](QUICKSTART.md).
 
-This is the current terminal-first path for an existing Linux VPS. For the
-guided path, use the desktop app and
-[`VPS-SETUP-WIZARD.md`](VPS-SETUP-WIZARD.md).
+This is the path for an existing Linux VPS, from the terminal. The guided path of
+the desktop app ([`VPS-SETUP-WIZARD.md`](VPS-SETUP-WIZARD.md)) is for the
+releases that have the app.
 
 JHT does not create, bill or delete a VPS in this flow. Choose and provision
 the machine with your infrastructure provider before continuing.
@@ -12,7 +12,8 @@ the machine with your infrastructure provider before continuing.
 ## Requirements
 
 - an x64 Linux VPS with at least 4 GB of RAM;
-- root access, or an account allowed to install and run Docker;
+- root access once, to create an ordinary user with `sudo`: the installer refuses
+  root, and the team runs as that user, in rootless Podman (no Docker);
 - SSH key authentication from your computer;
 - outbound HTTPS access;
 - a dedicated supported provider subscription.
@@ -28,6 +29,23 @@ provider before accepting it, then connect with a terminal allocated:
 
 ```bash
 ssh -t -i ~/.ssh/jht_vps root@192.0.2.10
+```
+
+Still as root, create the user the team runs as, give it your SSH key and leave:
+
+```bash
+adduser --gecos "" jht      # choose its password
+usermod -aG sudo jht
+install -d -m 700 -o jht -g jht /home/jht/.ssh
+install -m 600 -o jht -g jht /root/.ssh/authorized_keys /home/jht/.ssh/authorized_keys
+exit
+```
+
+Then sign in as that user, over SSH (not with `su`, which opens no user session
+for Podman). Everything below is run as `jht`:
+
+```bash
+ssh -t -i ~/.ssh/jht_vps jht@192.0.2.10
 ```
 
 Confirm the architecture and available memory:
@@ -54,11 +72,12 @@ bash install.sh --dry-run
 bash install.sh
 ```
 
-The Docker path:
+The installer:
 
-1. detects the Linux distribution and container runtime;
-2. installs or reuses Docker and Docker Compose;
-3. verifies the daemon;
+1. detects the Linux distribution;
+2. sets up rootless Podman and its Compose provider for your user, using `sudo`
+   for the packages that are missing; it never installs Docker;
+3. verifies that Podman answers;
 4. downloads the Compose file, host wrapper and host preflight helper;
 5. writes `~/.jht/host.env`, prepares the bind-mounted directories and may
    register the wrapper directory on `PATH`.
@@ -76,22 +95,18 @@ jht setup
 
 ## 3. Complete browser flows from your computer
 
-The VPS setup wizard first offers optional cloud pairing, then provider choice
-and subscription login. Skipping or failing cloud pairing does not block the
-team runtime. Follow only the URLs and instructions printed by the current
-CLI; do not copy codes or credentials into chat or public logs.
-
-When setup reaches provider login, leave it open and connect with a second
-terminal from your computer:
+`jht setup` offers optional cloud pairing and asks for the provider. Skipping or
+failing cloud pairing does not block the team runtime. An API key is typed in the
+setup, hidden. The ChatGPT subscription is signed in with one command, which on a
+server without a screen gives a code to type in the browser of any other device:
 
 ```bash
-ssh -t -i ~/.ssh/jht_vps root@192.0.2.10
-jht oauth-login
+jht login chatgpt
 ```
 
-Complete the provider's browser authorization, then exit its terminal
-interface. The first wizard detects the credentials and starts the team.
-Telegram is optional and can be configured later.
+Follow only the URLs and instructions printed by the current CLI; do not copy
+codes or credentials into chat or public logs. Telegram is optional and can be
+configured later.
 
 ## 4. Verify before disconnecting
 
@@ -112,7 +127,7 @@ jht cloud status      # optional: verify cloud sync only if you enabled it
 After the server restarts, sign in and run `jht team start`: JHT does not start
 again by itself, and this starts the container and the agents. If you had stopped
 the team with `jht down`, run `jht up` first. Generated files remain under `~/Documents/Job Hunter Team/`; runtime,
-configuration and credentials remain under `~/.jht/`.
+configuration and database remain under `~/.jht/`.
 
 ## Lifecycle and updates
 
@@ -137,17 +152,21 @@ action.
 ### `jht` is not found
 
 Open a new login shell. If it is still missing, use the full wrapper path
-printed by the installer and apply its `PATH` fallback; the location depends
-on whether installation ran as root.
+printed by the installer (`~/.local/bin/jht`) and apply its `PATH` line.
 
-### Docker does not respond
+### The installer says that root is refused
+
+You are signed in as `root`. Sign in over SSH as the user created in step 1 and
+run the installer again.
+
+### Podman does not respond
 
 ```bash
-docker info
+podman info
 ```
 
-Start the host's Docker service using the operating-system instructions, then
-retry `jht up`. JHT does not expose the Docker socket inside its container.
+Run it as the user of the team, in a session opened over SSH, then retry
+`jht up`. JHT does not expose the engine's socket inside its container.
 
 ### The host was detected as local
 
@@ -155,14 +174,14 @@ Run the installed preflight with an explicit documentation-safe mode, then
 recreate the container so Compose receives it:
 
 ```bash
-~/.jht/runtime/host-setup.sh --host-type=vps
+~/.local/share/job-hunter-team/host-runtime/host-setup.sh --host-type=vps
 jht recreate
 ```
 
 ### Provider login is not detected
 
-Keep `jht setup` open. In a second SSH terminal, rerun `jht oauth-login`,
-finish the browser flow and exit the provider interface normally.
+For the ChatGPT subscription run `jht login chatgpt` again and finish the flow in
+the browser. For an API key run `jht setup` again.
 
 ### The team does not start
 
@@ -177,15 +196,13 @@ hostnames, account identifiers and credentials before sharing any excerpt.
 
 ## Moving a team
 
-The desktop app does not move a team between hosts. It can connect to a team
-already running on a VPS without reinstalling it, and it does not switch a
-VPS that runs the team with Docker to Podman. See
-[`VPS-SETUP-WIZARD.md`](VPS-SETUP-WIZARD.md). Whatever the path, do not run
-both copies of a team after moving it.
+JHT does not move a team between hosts by itself. Whatever the path, do not run
+both copies of a team after moving it. A server that runs JHT 0.3.x on Docker is
+not upgraded in place: the installer stops and prints the commands for the move.
 
 ## Related
 
-- [`QUICKSTART.md`](QUICKSTART.md) — choose the desktop app or the CLI
+- [`QUICKSTART.md`](QUICKSTART.md) — install from the command line
 - [`AI-AGENT-INTEGRATION.md`](AI-AGENT-INTEGRATION.md) — safe automation
 - [`CLI-INSTALL.md`](CLI-INSTALL.md) — exact installer behavior
 - [`CLI-REFERENCE.md`](CLI-REFERENCE.md) — lifecycle and operational commands

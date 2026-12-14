@@ -249,7 +249,11 @@ describe("route pubbliche — il locale non e' una demo e il cloud non e' un hos
     expect(vpsRoute).not.toMatch(/coming soon|in arrivo|próximamente|bientôt|demnächst|hamarosan|em breve/i);
     expect(vpsRoute).not.toMatch(/VPS[^"\n]{0,80}(?:essential|essenziale|esencial|essentiel|essenziell|elengedhetetlen)/i);
     expect(vpsRoute).toContain("optionally pairs the server");
-    expect(vpsRoute).toContain("controllare il runtime VPS via SSH");
+    // l'app desktop non è nella 0.4.0: la VPS si guida dal terminale, e l'installer rifiuta root
+    expect(vpsRoute).toContain("il team lo guidi dal terminale, via SSH");
+    expect(vpsRoute).not.toMatch(/desktop app|app desktop|app de escritorio|application de bureau|Desktop-App|asztali alkalmazás/i);
+    expect(vpsRoute).toContain("usermod -aG sudo jht");
+    expect(vpsRoute).toContain("ssh -i ~/.ssh/jht_hetzner jht@<VPS_IP>");
     expect(vpsRoute).toContain("Local PC");
   });
 
