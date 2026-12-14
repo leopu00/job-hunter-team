@@ -598,7 +598,8 @@ TEAM_BRAKES = ("team_stopped", "team_paused", "agent_paused")
 
 def team_brake(jht_home: Path | None = None) -> str:
     """Which of TEAM_BRAKES holds the sends now, or "". The marks are the ones the watchdogs read: files of the team's home.
-    They are brakes and not a wall: an agent can write there. What an agent cannot make is the yes, which stays the broker's."""
+    They are brakes and not a wall: an agent can write there. What an agent cannot make is the yes, which stays the broker's.
+    A mark of a pause that is there and cannot be read holds too: the watchdogs take it for no pause, a send does not."""
     home = jht_home or _jht_home()
     if os.path.lexists(home / ".team-halted.flag"):
         return "team_stopped"
@@ -607,9 +608,13 @@ def team_brake(jht_home: Path | None = None) -> str:
         import standby
     except ImportError:  # pragma: no cover - package import
         from shared.skills import agent_pause, standby
-    if standby.is_active(home=home):
-        return "team_paused"
-    return "agent_paused" if agent_pause.is_paused("CLOSER-1", home=home) else ""
+    for brake, state in (("team_paused", lambda: standby.status(home=home)), ("agent_paused", lambda: agent_pause.status("CLOSER-1", home=home))):
+        try:
+            if state()["state"] not in ("off", "expired"):
+                return brake
+        except Exception:  # noqa: BLE001 — a mark nobody can read is not a go
+            return brake
+    return ""
 
 
 def claim_verdict(position_id: int, *, url: str | None = None, address: str | None = None) -> Verdict:

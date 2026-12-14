@@ -172,3 +172,17 @@ def test_a_team_stopped_or_paused_sends_nothing_and_the_yes_stays(box, register,
 def test_a_pause_that_ran_out_holds_nothing(box):
     (box / ".team-standby.flag").write_text(json.dumps({"mode": "pause", "until": "2001-01-01T00:00:00Z"}))
     assert apply_gate.team_brake() == ""
+
+
+@pytest.mark.parametrize("damage", ("", "{ half", "{}", "[]", "a folder"))
+@pytest.mark.parametrize("reason", ("team_paused", "agent_paused"))
+def test_a_pause_that_cannot_be_read_holds_the_send(box, register, reason, damage):
+    register.host("record", "1", FLAG_AT, "web:example.com")
+    mark = _brake(box, reason)
+    if damage == "a folder":
+        mark.unlink()
+        mark.mkdir()
+    else:
+        mark.write_text(damage)
+    assert apply_flow._default_authorisation_claimer(position_id=1, url="https://jobs.example.com/apply").reason == reason
+    assert register.socket("apply.check", {"position_id": 1})["proven"] is True
