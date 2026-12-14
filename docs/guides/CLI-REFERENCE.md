@@ -412,13 +412,13 @@ concentrates the same budget into fewer hours rather than saving it.
 
 | Command                              | Layer | What it does                                                  |
 |--------------------------------------|-------|---------------------------------------------------------------|
-| `jht backup create`                  | Node  | Copy a short list of settings files to `~/.jht/backups/`, with every key, token and password saved as null. Not a copy of your data. |
+| `jht backup create`                  | Node  | Copy a short list of settings files to `~/.jht/backups/`, with every key, token and password saved as null. Not a copy of your data: for the database, the profile and the CVs use `jht run snapshot <name>`. |
 | `jht backup list`                    | Node  | List available backups; warns about older ones that still hold keys in clear. |
-| `jht backup restore <name>`          | Node  | Restore a backup; the keys now in use are kept.               |
+| `jht backup restore --name <name>`   | Node  | Restore a backup; the keys now in use are kept.               |
 | `jht backup scrub`                   | Node  | Remove the keys from backups made before they were left out.  |
-| `jht reset creds`                    | Node  | Wipe provider credentials only.                               |
-| `jht reset config`                   | Node  | Wipe `jht.config.json` only.                                  |
-| `jht reset full`                     | Node  | Wipe both + jobs.db. Asks for confirmation.                   |
+| `jht reset --scope config`           | Host + Node | Delete the settings (`jht.config.json`), then the saved mail password, the Telegram tokens and the logins of the portals. |
+| `jht reset --scope creds`            | Host + Node | The same, plus the saved API keys, the sign-in of the AI provider, the sessions and the saved LinkedIn session. Database, profile and documents stay. |
+| `jht reset --scope full`             | Host + Node | The same, plus everything else in `~/.jht` (database, profile, backups). `~/Documents/Job Hunter Team` stays. Asks for confirmation, like the other two, stops the whole team before it deletes, and exits with an error when something could not be deleted. |
 | `jht export <source>`                | Node  | Export one table of `jobs.db` (read only) or the config. `<source>` is `positions` \| `scores` \| `applications` \| `companies` \| `feedback` \| `notes` \| `config`. See below. |
 | `jht import <file> -t <target>`      | Node  | Import a previously-exported file. `-t/--target` is **required**: `sessions` \| `tasks` \| `config`. |
 | `jht migrate`                        | Node  | Apply pending config migrations.                              |
@@ -582,7 +582,7 @@ jht burn on --hours 5 --reason "interview on Friday"
 jht cloud push
 
 # Full reset (asks confirmation)
-jht reset full
+jht reset --scope full
 ```
 
 ## Where to find more
