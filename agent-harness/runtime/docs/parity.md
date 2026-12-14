@@ -400,7 +400,7 @@ this image has none of what they need:
 |---|---|
 | opens the vacancy in a real browser, fills the form, uploads the CV, clicks Submit (`apply_flow.py`, Playwright/Chromium) | **no** — no browser; the refusal says so and repeats the rule that follows |
 | sends the application by SMTP with the person's mail account (`email_application.py`) | **no** — no mail server, no credentials |
-| logs into LinkedIn, waits for a code on Telegram (`linkedin_apply.py`) | **no** — and by its own rules that is `blocked_human` |
+| prepares the material of a LinkedIn position for the person to apply by hand (`linkedin_manual.py`, inside `apply_flow.py`) | **no** — it is a step of the flow above |
 | creates a candidate account on an employer's portal (`ats_account.py`) | **no** — no browser, no credential store |
 | reads the person's inbox for a one-time code (`verification_code.py`) | **no** — no mailbox |
 | reads its queue and the rows behind it (`db_query position/application`) | **yes** |

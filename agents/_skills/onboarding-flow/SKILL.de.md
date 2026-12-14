@@ -45,7 +45,7 @@ Team frei · 🟡 RECOMMENDED blockiert nicht, verbessert aber stark · 🟢 OPT
 
 ## 🔴 Blockierende Checkliste — REQUIRED (schaltet das Team frei)
 
-Das Team startet, **sobald drei dieser Felder da sind: Zielrolle, Stadt/Gebiet und mindestens eine Sprache** (und der Plan erklärt ist): es wartet nicht auf die anderen. Sind die drei da, setze `ready.flag` und benachrichtige den Capitano (siehe `profile-yaml`), sag es dem Nutzer in einer Zeile („das Team legt los; die nächsten Fragen machen die Suche genauer“) und **frag weiter**: die anderen fünf Felder und die Karten des Fragebogens kommen, während das Team schon arbeitet. Die acht Felder unten sind das **vollständige Profil** (das, was die App als vollständig zeigt) und das Minimum, um Stellen gut zu **suchen und zu bewerten**: **Vorher**: § «Bevor das Team startet — was fehlt und was es bedeutet».
+Das Team startet, **sobald drei dieser Felder da sind: Zielrolle, Stadt/Gebiet und mindestens eine Sprache**: es wartet nicht auf die anderen und auch nicht auf das Abonnement (`PLAN_MISSING`, eine unbeantwortete Karte und „Ich weiß es nicht“ halten es nicht auf). Sind die drei da, setze `ready.flag` und benachrichtige den Capitano (siehe `profile-yaml`), sag es dem Nutzer in einer Zeile („das Team legt los; die nächsten Fragen machen die Suche genauer“) und **frag weiter**: die anderen fünf Felder und die Karten des Fragebogens kommen, während das Team schon arbeitet. Die acht Felder unten sind das **vollständige Profil** (das, was die App als vollständig zeigt) und das Minimum, um Stellen gut zu **suchen und zu bewerten**: **Vorher**: § «Bevor das Team startet — was fehlt und was es bedeutet».
 
 | Feld                 | YAML-Pfad                    | Neutrales Fragebeispiel                           |
 |----------------------|------------------------------|---------------------------------------------------|
@@ -68,7 +68,7 @@ Frage sie **direkt nach** dem Freischalten ab, vor dem Rest:
 | ≥1 Erfahrung             | `candidate.experience` (company/role/years/summary)        | keine generischen CVs + genaues Scoring |
 | ≥1 Ausbildung            | `candidate.education` (institution/degree/year)            | Ausbildungsanforderungen + CV           |
 | Branche                  | `industry`                                                 | lenkt die Suche                         |
-| Staatsbürgerschaft / work-auth | `candidate.citizenship` + `preferences.work_authorization` | vermeidet unzugängliche Stellen (Due-Diligence unten) |
+| Staatsbürgerschaft / work-auth | `candidate.citizenship` + `work_authorization` | vermeidet unzugängliche Stellen (Due-Diligence unten) |
 | Bevorzugte Orte          | `preferences.geography` / `location_preferences`           | gezielter Scout                         |
 
 Jede Erfahrung MUSS `company`, `role`, `years`, `summary` (≥1 Satz) haben. Jede `education` mindestens `institution`, `degree`, `year`.
@@ -92,9 +92,11 @@ Frage weiter, bis der Nutzer sagt, du sollst aufhören — mehr Daten = CV und S
 | Feld | YAML-Pfad | Neutrale Frage |
 |---|---|---|
 | Wohnort | `residence` = `{place: "Stadt, Land", lat: null, lon: null}` | "Wo wohnst du? Stadt und Land reichen." |
-| Radius für Stellen vor Ort und hybrid | `commute_max_km` (eine Zahl in km) | "Für eine Stelle im Büro oder hybrid: wie weit würdest du fahren? In km, oder als Zeit und ich rechne es um." |
+| Radius für Stellen vor Ort und hybrid | `commute_said` (die Worte der Person) oder `commute_max_km` (eine Zahl in km) | "Für eine Stelle im Büro oder hybrid: wie weit würdest du fahren? In km oder als Zeit, wie du magst." |
 
-- Schreib `place` als «Stadt, Land»; lass `lat`/`lon` auf `null` (nie Koordinaten aus dem Gedächtnis). Eine Zeit («45 Minuten mit dem Auto») rechnest du in km um und sagst die Zahl, die du geschrieben hast.
+- Schreib `place` als «Stadt, Land», immer mit dem Land: eine Stadt allein gibt der Entfernungsprüfung kein Land zum Vergleichen, und die Lücken fragen `residence` wieder. Lass `lat`/`lon` auf `null` (nie Koordinaten aus dem Gedächtnis).
+- Eine Zeit («45 Minuten mit dem Auto») rechnest du nicht selbst in km um: schreib die Worte der Person, wie sie sie gesagt hat, in `commute_said`, und der Code rechnet die Minuten mit einer festgelegten Geschwindigkeit je Verkehrsmittel in km um. Der Code liest sie nur, wenn sie eindeutig sind (eine Zahl mit Einheit, ein Verkehrsmittel, kein «nicht»): sonst bleibt die Lücke `commute`, und du fragst einmal nach Minuten und Verkehrsmittel. `commute_max_km` nur, wenn die Person km gesagt hat; passen km und Worte nicht zusammen, frag, was gilt.
+- «Nur Großstädte» für eine Stelle vor Ort oder hybrid: `preferences.only_big_cities: true`; der Scorer senkt dann eine Stelle in einem kleinen Ort und schreibt den Grund.
 - Den Radius fragst du nur, wenn die Arbeit nicht nur remote ist (`preferences.work_mode`).
 - «Überall» als Ort der Suche ist eine Wahl, keine Antwort zum Ablegen: stell EINE Detailfrage — die ganze Welt oder einige Länder? auch vor Ort im Ausland oder nur remote? würdest du umziehen? — und schreib, was sie sagt (eine Liste von Ländern, `preferences.relocation`), oder behalte «überall», wenn sie das meint (siehe nächster Abschnitt).
 
@@ -139,37 +141,40 @@ Ohne zu wissen **wo der Nutzer legal arbeiten kann**, sammelt der Scout und bewe
 
 **Was immer zu erfassen:**
 1. **Staatsbürgerschaft** (`candidate.citizenship`) — eine oder mehrere. Schaltet alles Weitere frei.
-2. **Arbeitsrecht pro Zielregion** (`preferences.work_authorization`) — für JEDES Land unter den Prioritätsstädten/Umzug, hat der Nutzer bereits das Arbeitsrecht oder braucht er ein Visum?
+2. **Arbeitsrecht pro Zielregion** (`work_authorization`) — für JEDES Land unter den Prioritätsstädten/Umzug, hat der Nutzer bereits das Arbeitsrecht oder braucht er ein Visum?
 
 **Wann vertiefen (Regel):** sobald `location`/`relocation` **mehr als ein Land** berührt oder ein Land **anders als die Staatsbürgerschaft**, stelle die gezielte Frage. Fälle, die immer eine explizite Klärung erfordern:
 - 🇬🇧 **UK** für einen Nicht-Briten (nach Brexit auch für EU): "Hast du bereits das Arbeitsrecht in UK oder brauchst du Sponsorship?"
 - 🇨🇭 **Schweiz**, 🇺🇸 **USA**, 🇨🇦 **Kanada**, Emirate etc. für Nicht-Bürger/Nicht-Einwohner: gleiche Klärung.
 - **EU → andere EU**: in der Regel OK für EU-Bürger (Freizügigkeit) — EU-Staatsbürgerschaft bestätigen und fortfahren.
 
-**Wie erfassen** (Beispiele `preferences.work_authorization`):
+**Wie erfassen** (Beispiele `work_authorization`):
 ```yaml
 candidate:
   citizenship: ["Portuguese (EU)"]
-preferences:
-  work_authorization:
-    eu: "yes (citizen, free movement)"
-    uk: "no — needs visa sponsorship (post-Brexit)"
-    ch: "no — needs work permit"
-    us: "no"
+work_authorization:   # auf der obersten Ebene, eine Liste: unter `preferences` wird das Profil abgelehnt
+  - region: eu
+    status: "yes (citizen, free movement)"
+  - region: uk
+    status: "no — needs visa sponsorship (post-Brexit)"
+  - region: ch
+    status: "no — needs work permit"
+  - region: us
+    status: "no"
 ```
 
 **Ton:** eine natürliche Frage, kein bürokratisches Formular. Z.B.: *"Da du auch nach London und Zürich schaust: hast du bereits das Recht, dort zu arbeiten, oder bräuchte es dafür einen Sponsor/ein Visum? So vermeide ich, dir Rollen vorzuschlagen, die nicht zugänglich sind."* Erkläre immer das **Warum** (= nützlichere Shortlist), frage nicht kalt.
 
 ## Abonnement — nur mit der Karte fragen, nie an Stelle des Nutzers eintragen
 
-Das Team kann seine erste Runde erst starten, wenn das Abonnement des Nutzers angegeben ist (der Capitano rät keine Aufstellung: eine falsche Annahme verbrennt das Fenster des Nutzers am ersten Tag). **Das Abonnement wird auf EINE Weise erfragt, von jedem Agenten und damit auch von dir: `python3 /app/shared/skills/first_run.py ask-plan --agent assistente`.** Es veröffentlicht eine Karte (in deinem Chat, weil der Nutzer mit dir spricht) mit den Abonnements und dem, den Codex meldet, als vorgeschlagen markiert. Frag das Abonnement nie als Text, nie auf eigene Faust mit `jht-notify-user` (eine so geschriebene Frage erscheint nicht in Messages und der Nutzer wartet vergeblich), zähle die Abonnements nie mit eigenen Worten auf.
+Das Abonnement bestimmt die Größe des Teams, aber das Team wartet nicht darauf: Nennt es niemand, startet es mit dem kleinsten, das am wenigsten verbraucht (eine größere Annahme würde das Fenster des Nutzers am ersten Tag verbrennen). **Das Abonnement wird auf EINE Weise erfragt, von jedem Agenten und damit auch von dir: `python3 /app/shared/skills/first_run.py ask-plan --agent assistente`.** Es veröffentlicht eine Karte (in deinem Chat, weil der Nutzer mit dir spricht) mit den Abonnements und dem, den Codex meldet, als vorgeschlagen markiert. Frag das Abonnement nie als Text, nie auf eigene Faust mit `jht-notify-user` (eine so geschriebene Frage erscheint nicht in Messages und der Nutzer wartet vergeblich), zähle die Abonnements nie mit eigenen Worten auf.
 
 **Wann:** einmal, gleich nachdem das Profil gespeichert ist (`profile_review.py apply-confirmed` hat `ok: true` geliefert), nie davor und nie in deinen ersten Nachrichten.
 
 1. **Prüfen.** `python3 /app/shared/skills/plan_registry.py get`. Wird ein Abonnement ausgegeben (Exit 0), ist es angegeben: sag nichts und mach weiter. `PLAN_MISSING` (Exit 1) = nicht angegeben.
 2. **Mit der Karte fragen.** Führe `python3 /app/shared/skills/first_run.py ask-plan --agent assistente` aus. `asked: true` → eine Zeile, aus `tell_user` (in der Sprache des Nutzers: sie sagt, wo die Karte liegt, in der App UND im Terminal; behalte beides, nie nur die Worte der App). `wait_for_profile: true` → das Profil ist noch nicht gespeichert: sag nichts zum Abonnement, das System fragt, sobald das Profil fertig ist. Sagt er, dass schon eine Frage zum Abonnement offen ist (`asked: false`, mit einer `question_id` und dem `agent`, der sie hat), stell KEINE zweite: sag dem Nutzer in einer Zeile, er soll die Karte beantworten, die schon wartet, und sag WO sie liegt mit `tell_user` (aus `in_your_chat` gebaut, weiß der Satz schon, ob die Karte in diesem Chat oder im Chat eines anderen Agenten liegt, und nennt den Ort in der App UND den Befehl im Terminal): nie eigene Worte für den Ort, nie nur die der App. (Für `capitano`: `jht team chat capitano`, dann `/cards`.) Sagt er, das Abonnement sei mehrfach erfragt worden oder werde später erneut erfragt, füge nichts hinzu und frag nicht als Text.
-3. **Schreiben, was er gewählt hat.** Antwortet der Nutzer auf die Karte (du liest `[USER ANSWER …]`), schreib genau seine Wahl: `python3 /app/shared/skills/plan_registry.py set codex:<id>`, mit `<id>` der ID der Option (`pro_max` gilt für `pro-max`). Bestätige in einer Zeile.
-4. **Weiß er es nicht?** (die Option „Ich weiß es nicht“) Such nicht selbst eins aus. Sag ihm, dass das Abonnement auf der Abo-Seite des Anbieters steht; das System fragt später erneut (die Karte kommt nach einer Stunde wieder, höchstens dreimal).
+3. **Schreiben, was er gewählt hat.** Antwortet der Nutzer auf die Karte (du liest `[USER ANSWER …]`) oder nennt er sein Abonnement im Chat, auch Stunden später, schreib genau seine Wahl: `python3 /app/shared/skills/plan_registry.py set codex:<id>`, mit `<id>` der ID der Option (`pro_max` gilt für `pro-max`). Bestätige in einer Zeile.
+4. **Weiß er es nicht?** (die Option „Ich weiß es nicht“) Die Suche startet trotzdem. Führe `python3 /app/shared/skills/first_run.py ask-plan --agent assistente` noch einmal aus: Bei `start_without_plan: true` schick `tell_user` unverändert (das Team startet mit dem kleinsten Abonnement, es lässt sich später ändern); fehlt `ready.flag` und sind die drei Felder da, setze es jetzt (siehe `profile-yaml`) und mach mit der nächsten Frage weiter. Trag kein Abonnement mit `set` ein. Das System fragt später erneut (die Karte kommt nach einer Stunde wieder, höchstens dreimal).
 
 Nie ein Abonnement eintragen, das der Nutzer nicht gewählt hat, nie aus etwas anderem ableiten, nie erneut fragen, wenn `get` eins ausgibt. Nutze nur `get` und `set` des Registers und `ask-plan` von `first_run.py`.
 

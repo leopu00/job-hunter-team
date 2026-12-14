@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """burst_roster.py — starts the roster of the first run (the burst) in one go, as the system, in the order of the skill
-first-run-burst: two Scouts, one Analista, one Scorer, the other Scouts, the other Analisti, the last Scorer.
+first-run-burst: one Scout, one Analista, one Scorer, the other Scouts, the other Analisti, the last Scorer.
 
 Before, the Capitano started the roster itself, one model turn and one `sleep 12` per worker: the formation took about four
 minutes and the fifth Scout got its brief 2.8 minutes after the profile was ready (measured 11/11, run 6: a Scout needs
@@ -38,7 +38,7 @@ from pathlib import Path
 SKILLS = Path(__file__).resolve().parent
 RECENT_S = 180  # a run this young is still starting the roster
 SPAWN_TIMEOUT_S = 150  # one start-agent.sh (it waits for the spawn lock, up to ~75 s, and starts the REPL)
-ORDER = ("scout", "scout", "analista", "scorer", "scout", "scout", "scout", "analista", "analista", "scorer")
+ORDER = ("scout", "analista", "scorer", "scout", "scout", "scout", "scout", "analista", "analista", "scorer")
 ROLES = ("scout", "analista", "scorer")
 
 
@@ -226,6 +226,14 @@ def _stopped_by_the_person() -> bool:
         return True
 
 
+def _session_exists(session: str) -> bool:
+    try:
+        return subprocess.run(["tmux", "has-session", "-t", "=" + session], capture_output=True, text=True, timeout=15,
+                              check=False, stdin=subprocess.DEVNULL).returncode == 0
+    except (OSError, subprocess.SubprocessError):
+        return False
+
+
 def _close_started(session: str) -> bool:
     """A worker started across the stop: closed, and the roster says `stopped` by the user, as `jht team stop` would have written."""
     try:
@@ -251,6 +259,19 @@ def _spawn(roles: list[str], state: dict) -> list[dict]:
         if held:   # a stop, a standby or a halt came while the workers before were starting: nobody else starts
             done.append({"role": role, "ok": False, "why": f"brake: {held}"})
             break
+        if role == "scout":
+            while not _stop_brake():
+                try:
+                    check = subprocess.run(["node", str(SKILLS.parent / "runtime/pi-harness/burst-budget.js"), "stage"],
+                                           capture_output=True, text=True, timeout=3, check=False)
+                    stage = json.loads(check.stdout)
+                except (OSError, subprocess.SubprocessError, ValueError):
+                    break  # stage I/O is fail-open; financial guard still holds
+                if stage.get("allowed"):
+                    break
+                time.sleep(min(1, max(0.05, stage.get("retry_after_s", 1))))
+            if _stop_brake():
+                break
         number = _number(role)
         if number is None:
             done.append({"role": role, "ok": False, "why": "no free number"})
@@ -264,8 +285,10 @@ def _spawn(roles: list[str], state: dict) -> list[dict]:
                 row["tail"] = (result.stderr or result.stdout)[-200:]
         except (OSError, subprocess.SubprocessError) as exc:
             row = {"role": role, "number": number, "ok": False, "why": type(exc).__name__}
-        if row["ok"] and _stopped_by_the_person():
-            row["closed_by_stop"] = _close_started(f"{role.upper()}-{number}")
+        # a start the launcher could not confirm (75) can have left its session all the same: the stop of the person closes it too
+        session = f"{role.upper()}-{number}"
+        if (row["ok"] or (row.get("rc") == 75 and _session_exists(session))) and _stopped_by_the_person():
+            row["closed_by_stop"] = _close_started(session)
         done.append(row)
         _log(row)
     return done

@@ -9,19 +9,17 @@ import contextlib
 from typing import Any
 
 try:
-    from apply_flow_constants import STEP_ORDER, _linkedin_module
+    from apply_flow_constants import STEP_ORDER
     from apply_flow_errors import FlowError, _HeadedRetry, BlockedHuman, FlowDeferred, PlatformHandoff
     from apply_flow_models import FlowResult, _DeniedVerdict
-    from apply_flow_page import is_linkedin_job
     from apply_flow_preflight import FlowPreflightMixin
     from apply_flow_recovery import FlowRecoveryMixin
     from apply_flow_form import FlowFormMixin
     from apply_flow_submit import FlowSubmitMixin
 except ImportError:
-    from shared.skills.apply_flow_constants import STEP_ORDER, _linkedin_module
+    from shared.skills.apply_flow_constants import STEP_ORDER
     from shared.skills.apply_flow_errors import FlowError, _HeadedRetry, BlockedHuman, FlowDeferred, PlatformHandoff
     from shared.skills.apply_flow_models import FlowResult, _DeniedVerdict
-    from shared.skills.apply_flow_page import is_linkedin_job
     from shared.skills.apply_flow_preflight import FlowPreflightMixin
     from shared.skills.apply_flow_recovery import FlowRecoveryMixin
     from shared.skills.apply_flow_form import FlowFormMixin
@@ -31,8 +29,7 @@ except ImportError:
 class FlowExecutionMixin(FlowPreflightMixin, FlowRecoveryMixin, FlowFormMixin, FlowSubmitMixin):
     def run(self, *, page: Any | None = None, navigate: bool = True) -> FlowResult:
         # The queue's address names the checkpoint. self.url is where the
-        # browser goes (www for a LinkedIn country page, the company site after
-        # a handoff): a second run of this same flow must not compare that.
+        # browser goes (the company site after a handoff): a second run of this same flow must not compare that.
         queue_url = getattr(self, "_queue_url", "") or self.url
         self._queue_url = queue_url
         checkpoint = self._run_checkpoint(queue_url)
@@ -42,6 +39,9 @@ class FlowExecutionMixin(FlowPreflightMixin, FlowRecoveryMixin, FlowFormMixin, F
         if isinstance(gate, FlowResult):
             return gate
         first_gate, mode = gate
+        by_hand = self._linkedin_stop(checkpoint, mode)
+        if by_hand is not None:
+            return by_hand
         fresh = self._run_retry_state(checkpoint, first_gate, page, navigate)
         if isinstance(fresh, FlowResult):
             return fresh
@@ -94,13 +94,6 @@ class FlowExecutionMixin(FlowPreflightMixin, FlowRecoveryMixin, FlowFormMixin, F
         return self._run_headed_retry(queue_url, navigate)
 
     def _run_restore_and_navigate(self, active_page, navigate):
-        if is_linkedin_job(self.url) and self._linkedin_profile is None:
-            # The saved session goes in before the first request, so the
-            # vacancy page already shows the signed-in apply controls.
-            # A hand-made profile already holds its own, newer cookies.
-            module = _linkedin_module()
-            if module is not None:
-                module.restore_session(active_page.context, self._jht_home())
         if navigate:
             self._navigate(active_page)
 

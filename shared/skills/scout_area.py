@@ -7,8 +7,11 @@ remote or hybrid and did not say she would relocate. Each of them cost a Scout s
 
 A position is OUTSIDE when ALL of these hold; any doubt is «ok», because a city name proves nothing about distance:
   * its work is onsite or hybrid (`remote_type`), and its location does not say «remote»;
-  * the location NAMES a country (a country name, in English or the country's own language, or a country code such as `CH`);
-  * that country is not one of the profile's home countries: the country WRITTEN in the profile's own places («Bologna, Italy»).
+  * the location NAMES a country (a country name, in its own language or in the seven of the product, or a country code such as `CH`);
+  * that country is not one of the profile's home countries: the country of the residence and the ones WRITTEN in the profile's
+    own places («Bologna, Italy»; a lowercase code such as «it» only when another field confirms it);
+  * the profile has no commute radius, or the country does not border a home country (BORDERS): with a radius, an office across
+    a border may be minutes away and the Scorer marks it, so it is not refused here. Stockholm from Lisbon is (JHT-T351 F-02).
     The language never says where a person lives (Italian is spoken in Ticino, German in Austria and Switzerland): a profile
     whose places name no country has no border at all, in the plan or at the INSERT;
   * the profile does not say it is willing to relocate (`preferences.relocation`: true or a text that is not a no).
@@ -35,6 +38,20 @@ if str(HERE) not in sys.path:
 
 OUTSIDE_EXIT = 4
 NOT_MOBILE = {"", "no", "none", "never", "false", "0", "n/a", "na", "non", "nessuno", "no relocation", "not willing", "unknown"}
+
+
+# The countries of the table a person may cross into on the way to work: a land border, or the bridge between Denmark and Sweden.
+BORDERS = {
+    "it": "fr ch at si", "se": "no fi dk", "dk": "de se", "no": "se fi", "fi": "se no", "nl": "be de", "be": "nl de lu fr",
+    "de": "dk nl be lu fr ch at cz pl", "at": "de cz sk hu si it ch", "ch": "de fr it at", "fr": "be lu de ch it es", "es": "pt fr",
+    "pt": "es", "ie": "gb", "gb": "ie", "mt": "", "pl": "de cz sk ua lt", "cz": "de pl sk at", "hu": "at sk ua ro hr si",
+    "ro": "hu bg ua", "gr": "bg tr", "lu": "be de fr", "us": "ca mx", "ca": "us", "mx": "us", "au": "", "in": "cn", "cn": "in",
+    "sg": "", "ae": "", "br": "", "jp": "", "il": "", "tr": "gr bg", "ua": "pl sk hu ro", "bg": "ro gr tr", "hr": "si hu",
+    "sk": "cz pl hu at ua", "si": "it at hu hr", "ee": "lv", "lv": "ee lt", "lt": "lv pl", "is": "",
+}
+# Names that are a country only with their accent: without it «Zona Franca» (Barcelona) would be in France and «Dania Beach»
+# (Florida) in Denmark, and the names of the table are compared without accents.
+ACCENTED_NAMES = {"frança": "fr", "dánia": "dk"}
 
 
 def _table() -> dict:
@@ -88,6 +105,8 @@ def country_of(location, table: dict | None = None):
             names[_plain(name)] = code
     codes = set(table["country_names"])
     found = []
+    # «Royaume-Uni», «Pays-Bas»: one name, where a hyphen otherwise parts two
+    location = re.sub(r"\w+(?:-\w+)+", lambda m: m.group(0).replace("-", " ") if _plain(m.group(0)) in names else m.group(0), location)
     parts = re.split(r"[,;/|()\-–]+", location)
     italian = _says_italy(parts, names)
     bracketed = {code.upper() for code in re.findall(r"\(\s*([A-Za-z]{2})\s*\)", location)} & ITALIAN_PROVINCES
@@ -98,7 +117,10 @@ def country_of(location, table: dict | None = None):
         if len(raw) == 2 and raw.isupper() and raw in ITALIAN_PROVINCES and (italian or raw in bracketed):
             continue
         plain = _plain(raw)
-        if plain in names and (plain not in codes or raw.isupper() or len(plain) > 2):
+        accented = ACCENTED_NAMES.get(unicodedata.normalize("NFC", raw).casefold())
+        if accented:
+            found.append(accented)
+        elif plain in names and (plain not in codes or raw.isupper() or len(plain) > 2):
             found.append(names[plain])
         elif len(raw) == 2 and raw.isupper() and raw.lower() in codes:
             found.append(raw.lower())
@@ -107,6 +129,40 @@ def country_of(location, table: dict | None = None):
                 if word in names and len(word) > 3:
                     found.append(names[word])
     return found[-1] if found else None
+
+
+def country_of_entry(entry, table: dict | None = None, confirmed=frozenset()):
+    """The country an ENTRY of a list of places names (`location_preferences`, the card of the area): like `country_of`, and
+    an entry that is only a code in lowercase («pt») names that country only when another field CONFIRMS it (`confirmed`: the
+    countries the residence or another place names in full or in capitals). Two lowercase letters can be a region («ca» is
+    California too): alone they prove nothing (JHT-T351 F-02)."""
+    if isinstance(entry, str):
+        raw = entry.strip()
+        if len(raw) == 2 and raw.isalpha() and raw.islower():
+            return raw if raw in set(confirmed or ()) else None
+    return country_of(entry, table)
+
+
+def confirmed_countries(places, residence_place=None, table: dict | None = None) -> frozenset:
+    """The countries the profile names for sure: the residence's, and the ones its places name in full or in capitals."""
+    table = table or _table()
+    named = [country_of(place, table) for place in list(places or ()) + [residence_place]]
+    return frozenset(c for c in named if c)
+
+
+def _residence(path) -> tuple:
+    """(place, has a commute radius) from the profile file; (None, False) when it cannot be read."""
+    try:
+        import yaml
+        import score_place_pay
+        raw = yaml.safe_load(Path(path).read_text(encoding="utf-8")) if Path(path).stat().st_size <= 64 * 1024 else None
+        if not isinstance(raw, dict):
+            return None, False
+        residence = raw.get("residence")
+        place = residence.get("place") if isinstance(residence, dict) and isinstance(residence.get("place"), str) else None
+        return place, score_place_pay.residence_of(raw)[3] is not None
+    except Exception:  # noqa: BLE001
+        return None, False
 
 
 def _names_table(table: dict | None = None):
@@ -203,10 +259,14 @@ def read_area(profile=None, table: dict | None = None) -> dict | None:
         scope = scope_mod.read_scope(path)
     except Exception:  # noqa: BLE001 — no profile, no yaml, a broken file: no answer, never a guess
         return None
-    home = sorted({c for c in (country_of(place, table) for place in scope.places) if c})
+    # the residence is home too; an entry that is only a lowercase code counts when another field confirms it (JHT-T351 F-02)
+    residence, radius = _residence(path)
+    confirmed = confirmed_countries(scope.places, residence, table)
+    home = sorted({c for c in (country_of_entry(place, table, confirmed) for place in scope.places) if c}
+                  | ({country_of(residence, table)} - {None}))
     if not home:
         return None
-    return {"home": home, "relocation": relocation_allowed(scope.relocation), "work_mode": scope.work_mode}
+    return {"home": home, "relocation": relocation_allowed(scope.relocation), "work_mode": scope.work_mode, "radius": radius}
 
 
 # Cities that are NOT Italian, for the country codes that are also an Italian province: «Zürich, CH» is Switzerland, «Bra, CN» is
@@ -249,6 +309,11 @@ def _only_a_province_code(location, country, table) -> bool:
     return not any(city and f" {city} " in f" {foreign} " for city in plain_rest)
 
 
+def _may_border(country, homes) -> bool:
+    """True when the country borders one of the home countries; a home country BORDERS does not have is a doubt, so True."""
+    return any(home not in BORDERS or country in BORDERS[home].split() for home in homes)
+
+
 def verdict(location, remote_type, area: dict | None, table: dict | None = None) -> dict:
     if not area:
         return {"verdict": "ok", "reason": "no profile area to compare with"}
@@ -263,6 +328,11 @@ def verdict(location, remote_type, area: dict | None, table: dict | None = None)
         return {"verdict": "ok", "reason": "the location names no country"}
     if country in area["home"]:
         return {"verdict": "ok", "reason": "the country is the profile's"}
+    if area.get("radius") and _may_border(country, area["home"]):
+        # A neighbour is not «beyond the radius»: a town across the border can be minutes away, and the location has no
+        # coordinates here. The Scorer marks the office abroad; the position is not refused for this (JHT-T351 F-02).
+        return {"verdict": "ok", "reason": "%s in %s: the profile has a commute radius and the distance is not known here" % (
+            remote_type, country.upper())}
     if "it" in area["home"] and _only_a_province_code(location, country, table):
         # «Bra, CN» for a profile in Italy: two letters that are an Italian province, after a place that is not a known city of the
         # other country. «Zürich, CH» stays Switzerland. A doubt is «ok».

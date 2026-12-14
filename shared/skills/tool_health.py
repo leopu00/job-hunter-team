@@ -188,7 +188,7 @@ def check_cv_pdf_render():
 
 # Registro dei tool critici. Estendibile (domanda aperta del doc: quali altri).
 def check_manual_login_browser():
-    """The browser the user signs in to LinkedIn with, by hand (linkedin_apply.py login --interactive).
+    """The browser the user signs in to LinkedIn with, by hand, in the window the app shows (scripts/jht-integration.sh linkedin).
 
     A system Chromium that is not Chrome for Testing (whose build left Google's
     sign-in popup blank, 14/09), that really starts and renders a page, and a

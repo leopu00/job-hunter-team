@@ -30,6 +30,7 @@
  */
 const fs = require("node:fs");
 const path = require("node:path");
+const reserve = require("./burst-budget.js");
 
 const REASON = "pi_spend_cap";
 const FLAG_MAX_BYTES = 64 * 1024;
@@ -196,9 +197,48 @@ module.exports = function spendGate(pi) {
     }
   });
 
-  pi.on("before_provider_request", (_event, ctx) => {
+  let calls = 0,
+    ended = 0,
+    shutdown = false;
+  pi.on("turn_end", () => {
+    ended = Date.now() / 1000;
+  });
+  pi.on("agent_end", () => {
+    ended = Date.now() / 1000;
+  });
+  pi.on("session_shutdown", () => {
+    shutdown = true;
+  });
+  pi.on("before_provider_request", async (_event, ctx) => {
     try {
-      if ((paused() || standby() || queued()) && ctx && typeof ctx.abort === "function") {
+      const role = agentName().split("-")[0];
+      let stop = false,
+        previousReason = "";
+      while (!shutdown) {
+        if (paused() || standby() || queued()) {
+          stop = true;
+          break;
+        }
+        const d = reserve.check(role, calls + 1, ended);
+        const wait = d.retry || !d.allowed || (d.near && d.at <= ended);
+        if (!wait) {
+          if (d.allowed) {
+            if (paused() || standby() || queued()) {
+              stop = true;
+              break;
+            }
+            if (d.at) calls = d.calls;
+            break;
+          }
+          stop = true;
+        }
+        if (d.reason !== previousReason)
+          logLine({ event: "burst_wait", reason: d.reason });
+        previousReason = d.reason;
+        if (stop) break;
+        await new Promise((resolve) => setTimeout(resolve, 500));
+      }
+      if ((stop || shutdown) && typeof ctx?.abort === "function") {
         logLine({ event: "request_stopped" });
         ctx.abort();
       }
