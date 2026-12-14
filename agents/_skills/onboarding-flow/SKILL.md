@@ -68,7 +68,7 @@ The team starts without them too, but with them the search is targeted and the C
 | ≥1 experience            | `candidate.experience` (company/role/years/summary)        | non-generic CVs + accurate scoring      |
 | ≥1 degree or diploma     | `candidate.education` (institution/degree/year)            | education requirements + CV             |
 | Sector                   | `industry`                                                 | steers the search                       |
-| Citizenship / work-auth  | `candidate.citizenship` + `preferences.work_authorization` | avoids positions they cannot take (due diligence below) |
+| Citizenship / work-auth  | `candidate.citizenship` + `work_authorization` | avoids positions they cannot take (due diligence below) |
 | Preferred places         | `preferences.geography` / `location_preferences`           | targeted Scout                          |
 
 Ogni esperienza DEVE avere `company`, `role`, `years`, `summary` (≥1 frase). Ogni `education` almeno `institution`, `degree`, `year`.
@@ -143,23 +143,26 @@ Without knowing **where the user can legally work**, the Scout collects and the 
 
 **What to always capture:**
 1. **Citizenship** (`candidate.citizenship`) — one or more. It unlocks everything else.
-2. **Right to work per target region** (`preferences.work_authorization`) — for EVERY country among the priority/relocation cities, does the user already have the right to work there or is a visa needed?
+2. **Right to work per target region** (`work_authorization`) — for EVERY country among the priority/relocation cities, does the user already have the right to work there or is a visa needed?
 
 **When to dig deeper (rule):** as soon as `location`/`relocation` touches **more than one country** or a country **other than the citizenship**, ask the targeted question. Cases that always need an explicit answer:
 - 🇬🇧 **UK** for a non-British person (after Brexit, EU citizens too): "do you already have the right to work in the UK, or do you need sponsorship?"
 - 🇨🇭 **Switzerland**, 🇺🇸 **USA**, 🇨🇦 **Canada**, the Emirates etc. for a non-citizen/non-resident: same question.
 - **EU → another EU country**: normally fine for EU citizens (free movement) — confirm the EU citizenship and go on.
 
-**Come registrarlo** (esempi `preferences.work_authorization`):
+**How to record it** (examples of `work_authorization`):
 ```yaml
 candidate:
   citizenship: ["Portuguese (EU)"]
-preferences:
-  work_authorization:
-    eu: "yes (citizen, free movement)"
-    uk: "no — needs visa sponsorship (post-Brexit)"
-    ch: "no — needs work permit"
-    us: "no"
+work_authorization:   # at the root, a list: under `preferences` the profile is refused
+  - region: eu
+    status: "yes (citizen, free movement)"
+  - region: uk
+    status: "no — needs visa sponsorship (post-Brexit)"
+  - region: ch
+    status: "no — needs work permit"
+  - region: us
+    status: "no"
 ```
 
 **Tone:** one natural question, not a bureaucratic form. E.g.: *"Since you are also looking at London and Zurich: do you already have the right to work there, or would those need a sponsor/visa? That way I don't suggest roles you can't take."* Always explain **why** (= a more useful shortlist), never ask it cold.

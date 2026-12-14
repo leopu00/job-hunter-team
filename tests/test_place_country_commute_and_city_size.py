@@ -91,6 +91,57 @@ def test_an_office_across_a_border_is_not_refused_when_the_profile_has_a_radius(
     assert scout_area.check_position("Badajoz, Spain", "onsite", path)["verdict"] == "outside"
 
 
+@pytest.mark.parametrize("radius", ["", "commute_max_km: 30\n", "commute_said: 30 minutos de carro\n"])
+@pytest.mark.parametrize("place", ["Stockholm, Sweden", "Zürich, CH", "Dublin, Ireland"])
+def test_saying_the_radius_does_not_open_the_countries_far_from_home(tmp_path, monkeypatch, place, radius):
+    """With a radius every country was let in, for the towns across a border: an office in Stockholm, refused to a person in Lisbon who
+    said nothing, came in (and was analysed and scored) as soon as they said «30 minutes by car» (JHT-T351)."""
+    text = f"location: Lisboa, Portugal\nresidence:\n  place: Lisboa, Portugal\n{radius}preferences:\n  work_mode: onsite\n  relocation: false\n"
+    _, path = _plan(tmp_path, monkeypatch, text)
+    assert scout_area.check_position(place, "onsite", path)["verdict"] == "outside"
+    assert scout_area.check_position(place, "remote", path)["verdict"] == "ok"
+
+
+def test_the_table_of_the_borders_says_the_same_from_both_sides():
+    codes = set(scout_area._table()["country_names"])
+    assert set(scout_area.BORDERS) == codes
+    for code, near in scout_area.BORDERS.items():
+        for other in near.split():
+            assert other in codes and code in scout_area.BORDERS[other].split(), (code, other)
+
+
+# ── the country in the language of the person ─────────────────────────────────────────────────────────────────────────
+COUNTRIES_AS_PEOPLE_WRITE_THEM = {
+    "de": {"it": "Italien", "es": "Spanien", "fr": "Frankreich", "ch": "Schweiz", "at": "Österreich", "hu": "Ungarn", "pl": "Polen",
+           "gb": "Großbritannien", "nl": "Niederlande", "se": "Schweden", "gr": "Griechenland", "cz": "Tschechien"},
+    "fr": {"it": "Italie", "es": "Espagne", "de": "Allemagne", "ch": "Suisse", "be": "Belgique", "nl": "Pays-Bas", "pt": "Portugal",
+           "gb": "Royaume-Uni", "us": "États-Unis", "hu": "Hongrie", "ie": "Irlande", "ro": "Roumanie"},
+    "es": {"it": "Italia", "de": "Alemania", "fr": "Francia", "gb": "Reino Unido", "nl": "Países Bajos", "ch": "Suiza", "se": "Suecia",
+           "us": "Estados Unidos", "be": "Bélgica", "ie": "Irlanda", "hu": "Hungría", "dk": "Dinamarca"},
+    "pt": {"it": "Itália", "es": "Espanha", "de": "Alemanha", "fr": "França", "gb": "Reino Unido", "nl": "Países Baixos", "ch": "Suíça",
+           "se": "Suécia", "be": "Bélgica", "pl": "Polónia", "lu": "Luxemburgo", "ro": "Roménia"},
+    "hu": {"it": "Olaszország", "es": "Spanyolország", "de": "Németország", "fr": "Franciaország", "at": "Ausztria", "gb": "Egyesült Királyság",
+           "nl": "Hollandia", "ch": "Svájc", "dk": "Dánia", "sk": "Szlovákia", "ro": "Románia", "hr": "Horvátország"},
+    "it": {"cz": "Repubblica Ceca", "nl": "Paesi Bassi", "gb": "Regno Unito", "ch": "Svizzera"},
+}
+
+
+@pytest.mark.parametrize("code, name", sorted({(c, n) for names in COUNTRIES_AS_PEOPLE_WRITE_THEM.values() for c, n in names.items()}))
+def test_the_country_is_read_in_the_language_of_the_person(tmp_path, code, name):
+    """«Rom, Italien» named no country: the residence was asked again, and with no country named the plan opened the portals of the
+    languages the person speaks (JHT-T351 F-02)."""
+    assert scout_area.country_of(f"Example Town, {name}") == code
+    assert "residence" not in profile_gaps.gaps_of({"residence": {"place": f"Example Town, {name}"}}, tmp_path)
+
+
+@pytest.mark.parametrize("place, country", [
+    ("Zona Franca, Barcelona", None), ("Dania Beach, FL", None), ("Providence, Rhode Island", None), ("Franca, SP, Brasil", "br"),
+    ("Cluj-Napoca, Romania", "ro"), ("Saint-Denis, Île-de-France", "fr"),
+])
+def test_a_place_that_looks_like_a_country_in_another_language_is_not_one(place, country):
+    assert scout_area.country_of(place) == country
+
+
 # ── the residence says its country; the searched country is not the residence ─────────────────────────────────────────
 @pytest.mark.parametrize("residence, gap", [
     ({"place": "Lisboa"}, True), ({"place": "Lisboa, Portugal"}, False),
@@ -106,15 +157,40 @@ def test_the_country_searched_in_is_not_the_country_of_the_residence():
     assert spp.home_country(person, "Lisboa") is None
     points, lines = spp.assess({"work_mode": "onsite", "work_country_code": "pt", "loc_city": "Porto"}, person)
     assert points == spp.UNVERIFIED_POINTS
-    assert lines[0].startswith("DISTANCE not verified -10: the country of the residence is not known")
+    assert lines[0].startswith("PLACE not verified -10: the country of the residence is not known")
 
 
-def test_an_office_across_a_border_without_coordinates_is_not_verified_not_beyond():
+def test_an_office_in_another_country_loses_more_than_one_in_the_same_country_and_no_distance_is_said():
+    """Nobody writes the coordinates of the residence, so no distance is ever measured: an office at home and one abroad lost the
+    same 10 points, and the line said «DISTANCE» of a distance nobody knew (JHT-T351)."""
+    person = dict(PERSON, residence={"place": "Lisboa, Portugal", "lat": None, "lon": None})
+    home, home_lines = spp.assess({"work_mode": "onsite", "work_country_code": "pt", "loc_city": "Porto"}, person)
+    abroad, abroad_lines = spp.assess({"work_mode": "onsite", "work_country_code": "es", "loc_city": "Badajoz"}, person)
+    assert home == spp.UNVERIFIED_POINTS < abroad == spp.FOREIGN_POINTS < spp.DISTANCE_POINTS
+    assert home_lines[0].startswith("PLACE not verified -10: ")
+    assert abroad_lines[0] == ("COUNTRY -20: onsite job in ES, and the person lives in PT (how far it is was not measured)")
+    # the coordinates of the office alone measure nothing
+    with_office = {"work_mode": "onsite", "work_country_code": "es", "loc_city": "Badajoz", "office_lat": 38.88, "office_lon": -6.97}
+    assert spp.assess(with_office, person) == (abroad, abroad_lines)
+    assert not any("DISTANCE" in line for line in home_lines + abroad_lines)
+
+
+@pytest.mark.parametrize("preferences, places, points", [
+    ({"relocation": True}, ["Madrid, España"], "UNVERIFIED_POINTS"),      # would move, and named that country
+    ({"relocation": True}, ["anywhere"], "FOREIGN_POINTS"),                # would move, and named no country
+    ({"relocation": False}, ["Madrid, España"], "FOREIGN_POINTS"),
+    (None, ["Madrid, España"], "FOREIGN_POINTS"),
+])
+def test_a_country_the_person_named_and_would_move_to_is_not_abroad(preferences, places, points):
+    person = dict(PERSON, residence={"place": "Lisboa, Portugal"}, location_preferences=places, preferences=preferences)
+    taken, _lines = spp.assess({"work_mode": "onsite", "work_country_code": "es", "salary_declared_min": 1}, person)
+    assert taken == getattr(spp, points)
+
+
+def test_a_code_that_is_no_country_is_not_abroad():
     person = dict(PERSON, residence={"place": "Lisboa, Portugal"})
-    points, lines = spp.assess({"work_mode": "onsite", "work_country_code": "es", "loc_city": "Badajoz"}, person)
-    assert points == spp.UNVERIFIED_POINTS
-    assert lines[0].startswith("DISTANCE not verified -10: an office in ES with no coordinates")
-    assert not any(line.startswith("DISTANCE -25") for line in lines)
+    for code in ("eu", "ww", "remote"):
+        assert spp.assess({"work_mode": "hybrid", "loc_country_code": code}, person)[0] == spp.UNVERIFIED_POINTS, code
 
 
 # ── the radius: the person's words, only when read for sure ─────────────────────────────────────────────────────────────
@@ -223,12 +299,12 @@ def test_a_list_that_cannot_be_read_takes_nothing_off_and_is_read_again(tmp_path
 def test_an_unverified_distance_says_so_and_loses_less_than_a_measured_one():
     points, lines = spp.assess({"work_mode": "hybrid", "loc_city": "Porto", "work_country_code": "pt"}, PERSON)
     assert points == spp.UNVERIFIED_POINTS < spp.DISTANCE_POINTS
-    assert lines[0].startswith("DISTANCE not verified -10: an office in the country of the residence with no coordinates")
+    assert lines[0].startswith("PLACE not verified -10: an office in the country of the residence")
 
 
 def test_without_a_residence_nothing_is_lowered_for_the_distance():
     points, lines = spp.assess({"work_mode": "hybrid", "loc_city": "Porto"}, {"commute_max_km": 30})
-    assert points == 0 and lines[0].startswith("DISTANCE not checked")
+    assert points == 0 and lines[0].startswith("PLACE not checked")
 
 
 # ── the profile is valid with the two new fields ────────────────────────────────────────────────────────────────────────
