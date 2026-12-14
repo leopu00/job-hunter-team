@@ -189,6 +189,17 @@ def test_a_user_without_sudo_installs_when_the_administrator_already_put_podman_
     assert "linger enabled for app" in out
 
 
+@pytest.mark.parametrize("dry", [False, True], ids=["install", "dry-run"])
+def test_the_range_for_the_administrator_is_a_free_one(home, dry):
+    # 100000-165535 is already of the other user of this computer: with the same one, the two would share the uids of their containers.
+    home.has("podman", "newuidmap", "newgidmap", *NETWORK, "netavark", "aardvark-dns")
+    (home.etc / "subuid").write_text("other:100000:65536\n")
+    (home.etc / "subgid").write_text("other:100000:65536\nthird:165536:65536\n")
+    code, out = home.install(*(["--dry-run"] if dry else []))
+    assert code == 89, out
+    assert "usermod --add-subuids 231072-296607 --add-subgids 231072-296607 app" in out and "100000-165535" not in out
+
+
 def test_linger_the_system_does_not_leave_to_the_user_is_asked_of_the_administrator_alone(home):
     home.has("podman", "newuidmap", "newgidmap", *NETWORK, "netavark", "aardvark-dns")
     (home.etc / "subuid").write_text("app:100000:65536\n")

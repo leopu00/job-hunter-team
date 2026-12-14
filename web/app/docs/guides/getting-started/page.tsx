@@ -39,12 +39,6 @@ export default async function GettingStartedPage() {
       </P>
       <UL>
         <LI>
-          🟢 <strong>GLM</strong> {t.apiKey}
-        </LI>
-        <LI>
-          🟢 <strong>Kimi</strong> {t.apiKeyKimi}
-        </LI>
-        <LI>
           🟢 <strong>OpenAI</strong> {t.apiKeyOpenai}
         </LI>
         <LI>
@@ -74,7 +68,7 @@ export default async function GettingStartedPage() {
       <Pre>
         {`"Set up Job Hunter Team from
 github.com/leopu00/job-hunter-team for my profile.
-I have an API key for [GLM, Kimi, OpenAI or Claude].
+I have an API key for [OpenAI or Claude].
 Walk me through what you need."`}
       </Pre>
       <P>
@@ -107,7 +101,7 @@ jht team status   # confirm it's running`}
       </Pre>
       <P>
         {t.requirementA}
-        <strong>Homebrew</strong>
+        <strong>Linux</strong>
         {t.requirementB}
       </P>
 

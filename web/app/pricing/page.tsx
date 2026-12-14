@@ -50,41 +50,16 @@ const TIER_LABEL: Record<Lang, Record<Tier, string>> = {
 
 const PROVIDERS: Provider[] = [
   {
-    name: "GLM",
-    vendor: "Z.ai",
-    tier: "high",
-    url: "https://z.ai",
-    it: "Uno dei quattro provider della 0.4.0: gli agenti girano sull'harness Pi con la tua chiave API, a consumo. jht setup chiede la chiave, la controlla e la tiene nel container; imposta un tetto di spesa giornaliero e il team si ferma lì; senza, niente ferma la spesa. Quel tetto lo conta JHT e non è un limite sicuro: quello vero si imposta presso il provider. Misurato: circa 0,10 USD per posizione valutata.",
-    en: "One of the four providers of 0.4.0: the agents run on the Pi harness with your API key, paid per call. jht setup asks for the key, checks it and keeps it in the container; set a daily spending ceiling and the team pauses there; without one nothing stops the spending. JHT counts that ceiling itself, so it is not a hard limit: the real one is set with the provider. Measured: about 0.10 USD per scored position.",
-    es: "Uno de los cuatro proveedores de la 0.4.0: los agentes funcionan sobre el harness Pi con tu clave de API, de pago por uso. jht setup pide la clave, la comprueba y la guarda en el contenedor; fija un tope de gasto diario y el equipo se pausa ahí; sin él, nada detiene el gasto. Ese tope lo cuenta JHT y no es un límite seguro: el límite real se fija en el proveedor. Medido: unos 0,10 USD por posición evaluada.",
-    fr: "L'un des quatre fournisseurs de la 0.4.0 : les agents tournent sur le harness Pi avec votre clé d'API, payée à l'usage. jht setup demande la clé, la vérifie et la garde dans le conteneur ; fixez un plafond de dépense quotidien et l'équipe se met en pause à ce niveau ; sans lui, rien n'arrête la dépense. Ce plafond, c'est JHT qui le compte : ce n'est pas une limite sûre, la vraie se fixe chez le fournisseur. Mesuré : environ 0,10 USD par poste évalué.",
-    de: "Einer der vier Anbieter von 0.4.0: Die Agenten laufen auf dem Pi-Harness mit deinem API-Key, pro Aufruf bezahlt. jht setup fragt nach dem Key, prüft ihn und bewahrt ihn im Container auf; setze ein tägliches Ausgabenlimit, und das Team pausiert dort; ohne Limit stoppt nichts die Ausgaben. Dieses Limit zählt JHT selbst, es ist keine sichere Grenze: Die echte Grenze legst du beim Anbieter fest. Gemessen: etwa 0,10 USD pro bewerteter Stelle.",
-    pt: "Um dos quatro fornecedores da 0.4.0: os agentes correm no harness Pi com a sua chave de API, paga por uso. O jht setup pede a chave, verifica-a e guarda-a no contentor; define um teto de gastos diário e a equipa pausa aí; sem ele, nada trava o gasto. Esse teto é contado pelo JHT e não é um limite seguro: o limite real define-se no fornecedor. Medido: cerca de 0,10 USD por posição avaliada.",
-    hu: "A 0.4.0 négy szolgáltatójának egyike: az ügynökök a Pi harness-en futnak az API-kulcsoddal, hívásonként fizetve. A jht setup elkéri a kulcsot, ellenőrzi és a konténerben tartja; állíts be napi költési plafont, és a csapat ott szünetel; nélküle semmi nem állítja meg a költést. Ezt a plafont a JHT számolja, nem biztos határ: a valódi határt a szolgáltatónál állítod be. Mérve: kb. 0,10 USD értékelt pozíciónként.",
-  },
-  {
-    name: "Kimi",
-    vendor: "Moonshot",
-    url: "https://platform.kimi.ai/docs/pricing/chat",
-    it: "Gli agenti girano sull'harness Pi con la tua chiave API, a consumo. jht setup chiede la chiave, la controlla e la tiene nel container; imposta un tetto di spesa giornaliero e il team si ferma lì; senza, niente ferma la spesa. Quel tetto lo conta JHT e non è un limite sicuro: quello vero si imposta presso il provider.",
-    en: "The agents run on the Pi harness with your API key, paid per call. jht setup asks for the key, checks it and keeps it in the container; set a daily spending ceiling and the team pauses there; without one nothing stops the spending. JHT counts that ceiling itself, so it is not a hard limit: the real one is set with the provider.",
-    es: "Los agentes funcionan sobre el harness Pi con tu clave de API, de pago por uso. jht setup pide la clave, la comprueba y la guarda en el contenedor; fija un tope de gasto diario y el equipo se pausa ahí; sin él, nada detiene el gasto. Ese tope lo cuenta JHT y no es un límite seguro: el límite real se fija en el proveedor.",
-    fr: "Les agents tournent sur le harness Pi avec votre clé d'API, payée à l'usage. jht setup demande la clé, la vérifie et la garde dans le conteneur ; fixez un plafond de dépense quotidien et l'équipe se met en pause à ce niveau ; sans lui, rien n'arrête la dépense. Ce plafond, c'est JHT qui le compte : ce n'est pas une limite sûre, la vraie se fixe chez le fournisseur.",
-    de: "Die Agenten laufen auf dem Pi-Harness mit deinem API-Key, pro Aufruf bezahlt. jht setup fragt nach dem Key, prüft ihn und bewahrt ihn im Container auf; setze ein tägliches Ausgabenlimit, und das Team pausiert dort; ohne Limit stoppt nichts die Ausgaben. Dieses Limit zählt JHT selbst, es ist keine sichere Grenze: Die echte Grenze legst du beim Anbieter fest.",
-    pt: "Os agentes correm no harness Pi com a sua chave de API, paga por uso. O jht setup pede a chave, verifica-a e guarda-a no contentor; define um teto de gastos diário e a equipa pausa aí; sem ele, nada trava o gasto. Esse teto é contado pelo JHT e não é um limite seguro: o limite real define-se no fornecedor.",
-    hu: "Az ügynökök a Pi harness-en futnak az API-kulcsoddal, hívásonként fizetve. A jht setup elkéri a kulcsot, ellenőrzi és a konténerben tartja; állíts be napi költési plafont, és a csapat ott szünetel; nélküle semmi nem állítja meg a költést. Ezt a plafont a JHT számolja, nem biztos határ: a valódi határt a szolgáltatónál állítod be.",
-  },
-  {
     name: "OpenAI",
     vendor: "OpenAI",
     url: "https://developers.openai.com/api/docs/pricing",
-    it: "Gli agenti girano sull'harness Pi con la tua chiave API, a consumo. jht setup chiede la chiave, la controlla e la tiene nel container; imposta un tetto di spesa giornaliero e il team si ferma lì; senza, niente ferma la spesa. Quel tetto lo conta JHT e non è un limite sicuro: quello vero si imposta presso il provider.",
-    en: "The agents run on the Pi harness with your API key, paid per call. jht setup asks for the key, checks it and keeps it in the container; set a daily spending ceiling and the team pauses there; without one nothing stops the spending. JHT counts that ceiling itself, so it is not a hard limit: the real one is set with the provider.",
-    es: "Los agentes funcionan sobre el harness Pi con tu clave de API, de pago por uso. jht setup pide la clave, la comprueba y la guarda en el contenedor; fija un tope de gasto diario y el equipo se pausa ahí; sin él, nada detiene el gasto. Ese tope lo cuenta JHT y no es un límite seguro: el límite real se fija en el proveedor.",
-    fr: "Les agents tournent sur le harness Pi avec votre clé d'API, payée à l'usage. jht setup demande la clé, la vérifie et la garde dans le conteneur ; fixez un plafond de dépense quotidien et l'équipe se met en pause à ce niveau ; sans lui, rien n'arrête la dépense. Ce plafond, c'est JHT qui le compte : ce n'est pas une limite sûre, la vraie se fixe chez le fournisseur.",
-    de: "Die Agenten laufen auf dem Pi-Harness mit deinem API-Key, pro Aufruf bezahlt. jht setup fragt nach dem Key, prüft ihn und bewahrt ihn im Container auf; setze ein tägliches Ausgabenlimit, und das Team pausiert dort; ohne Limit stoppt nichts die Ausgaben. Dieses Limit zählt JHT selbst, es ist keine sichere Grenze: Die echte Grenze legst du beim Anbieter fest.",
-    pt: "Os agentes correm no harness Pi com a sua chave de API, paga por uso. O jht setup pede a chave, verifica-a e guarda-a no contentor; define um teto de gastos diário e a equipa pausa aí; sem ele, nada trava o gasto. Esse teto é contado pelo JHT e não é um limite seguro: o limite real define-se no fornecedor.",
-    hu: "Az ügynökök a Pi harness-en futnak az API-kulcsoddal, hívásonként fizetve. A jht setup elkéri a kulcsot, ellenőrzi és a konténerben tartja; állíts be napi költési plafont, és a csapat ott szünetel; nélküle semmi nem állítja meg a költést. Ezt a plafont a JHT számolja, nem biztos határ: a valódi határt a szolgáltatónál állítod be.",
+    it: "Gli agenti girano sull'harness Pi con la tua chiave API, a consumo, o con il tuo abbonamento ChatGPT. Con la chiave, jht setup la chiede, la controlla e la tiene nel container; imposta un tetto di spesa giornaliero e il team si ferma lì; senza, niente ferma la spesa. Quel tetto lo conta JHT e non è un limite sicuro: quello vero si imposta presso il provider.",
+    en: "The agents run on the Pi harness with your API key, paid per call, or with your ChatGPT subscription. With a key, jht setup asks for it, checks it and keeps it in the container; set a daily spending ceiling and the team pauses there; without one nothing stops the spending. JHT counts that ceiling itself, so it is not a hard limit: the real one is set with the provider.",
+    es: "Los agentes funcionan sobre el harness Pi con tu clave de API, de pago por uso, o con tu suscripción a ChatGPT. Con una clave, jht setup la pide, la comprueba y la guarda en el contenedor; fija un tope de gasto diario y el equipo se pausa ahí; sin él, nada detiene el gasto. Ese tope lo cuenta JHT y no es un límite seguro: el límite real se fija en el proveedor.",
+    fr: "Les agents tournent sur le harness Pi avec votre clé d'API, payée à l'usage, ou avec votre abonnement ChatGPT. Avec une clé, jht setup la demande, la vérifie et la garde dans le conteneur ; fixez un plafond de dépense quotidien et l'équipe se met en pause à ce niveau ; sans lui, rien n'arrête la dépense. Ce plafond, c'est JHT qui le compte : ce n'est pas une limite sûre, la vraie se fixe chez le fournisseur.",
+    de: "Die Agenten laufen auf dem Pi-Harness mit deinem API-Key, pro Aufruf bezahlt, oder mit deinem ChatGPT-Abo. Mit einem Key fragt jht setup danach, prüft ihn und bewahrt ihn im Container auf; setze ein tägliches Ausgabenlimit, und das Team pausiert dort; ohne Limit stoppt nichts die Ausgaben. Dieses Limit zählt JHT selbst, es ist keine sichere Grenze: Die echte Grenze legst du beim Anbieter fest.",
+    pt: "Os agentes correm no harness Pi com a sua chave de API, paga por uso, ou com a sua subscrição ChatGPT. Com uma chave, o jht setup pede-a, verifica-a e guarda-a no contentor; define um teto de gastos diário e a equipa pausa aí; sem ele, nada trava o gasto. Esse teto é contado pelo JHT e não é um limite seguro: o limite real define-se no fornecedor.",
+    hu: "Az ügynökök a Pi harness-en futnak az API-kulcsoddal, hívásonként fizetve, vagy a ChatGPT-előfizetéseddel. Kulccsal a jht setup elkéri azt, ellenőrzi és a konténerben tartja; állíts be napi költési plafont, és a csapat ott szünetel; nélküle semmi nem állítja meg a költést. Ezt a plafont a JHT számolja, nem biztos határ: a valódi határt a szolgáltatónál állítod be.",
   },
   {
     name: "Claude",
@@ -109,7 +84,7 @@ const PAGE = {
       "Software open source con licenza MIT: nessun abbonamento alla piattaforma, nessun costo nascosto, nessun ricavo per noi. Lo scarichi e fai girare il team a casa tua; l'unica spesa è il consumo del modello AI, pagato al provider con la tua chiave API.",
     providersTitle: "I provider AI",
     providersIntro:
-      "Nella 0.4.0 il team gira con una chiave API di GLM (Z.ai), Kimi (Moonshot), OpenAI o Claude (Anthropic), pagata a consumo; Codex non è in questa versione. I prezzi cambiano e non li ripetiamo qui: il riferimento sono le pagine ufficiali.",
+      "Nella 0.4.0 il team gira con una chiave API di OpenAI o Claude (Anthropic), pagata a consumo, o con un abbonamento ChatGPT; GLM e Kimi sono in pausa, e la CLI Codex non è in questa versione. I prezzi cambiano e non li ripetiamo qui: il riferimento sono le pagine ufficiali.",
     providerLink: "Prezzi ufficiali →",
     dedicatedTitle: "Dedica la chiave al team",
     dedicatedNote:
@@ -126,7 +101,7 @@ const PAGE = {
       "Open source under the MIT license: no platform subscription, no hidden fees, no revenue for us. You download and run the team on your own machine; the only cost is the AI model's usage, paid to the provider with your API key.",
     providersTitle: "The AI providers",
     providersIntro:
-      "In 0.4.0 the team runs on an API key from GLM (Z.ai), Kimi (Moonshot), OpenAI or Claude (Anthropic), paid per call; Codex is not in this version. Prices change and we don't quote them here: the official pages are the reference.",
+      "In 0.4.0 the team runs on an API key from OpenAI or Claude (Anthropic), paid per call, or on a ChatGPT subscription; GLM and Kimi are paused, and the Codex CLI is not in this version. Prices change and we don't quote them here: the official pages are the reference.",
     providerLink: "Official pricing →",
     dedicatedTitle: "Dedicate the key to the team",
     dedicatedNote:
@@ -142,7 +117,7 @@ const PAGE = {
       "Software open source con licencia MIT: ninguna suscripción a la plataforma, ningún coste oculto, ningún ingreso para nosotros. Lo descargas y haces funcionar el equipo en tu propia máquina; el único gasto es el uso del modelo de IA, pagado al proveedor con tu clave de API.",
     providersTitle: "Los proveedores de IA",
     providersIntro:
-      "En la 0.4.0 el equipo funciona con una clave de API de GLM (Z.ai), Kimi (Moonshot), OpenAI o Claude (Anthropic), de pago por uso; Codex no está en esta versión. Los precios cambian y no los reproducimos aquí: la referencia son las páginas oficiales.",
+      "En la 0.4.0 el equipo funciona con una clave de API de OpenAI o Claude (Anthropic), de pago por uso, o con una suscripción a ChatGPT; GLM y Kimi están en pausa, y la CLI de Codex no está en esta versión. Los precios cambian y no los reproducimos aquí: la referencia son las páginas oficiales.",
     providerLink: "Precios oficiales →",
     dedicatedTitle: "Dedica la clave al equipo",
     dedicatedNote:
@@ -159,7 +134,7 @@ const PAGE = {
       "Logiciel open source sous licence MIT : aucun abonnement à la plateforme, aucun coût caché, aucun revenu pour nous. Vous le téléchargez et faites tourner l'équipe sur votre propre machine ; la seule dépense est l'usage du modèle d'IA, payé au fournisseur avec votre clé d'API.",
     providersTitle: "Les fournisseurs d'IA",
     providersIntro:
-      "Dans la 0.4.0, l'équipe fonctionne avec une clé d'API de GLM (Z.ai), Kimi (Moonshot), OpenAI ou Claude (Anthropic), payée à l'usage ; Codex n'est pas dans cette version. Les prix changent et nous ne les reprenons pas ici : les pages officielles font foi.",
+      "Dans la 0.4.0, l'équipe fonctionne avec une clé d'API d'OpenAI ou de Claude (Anthropic), payée à l'usage, ou avec un abonnement ChatGPT ; GLM et Kimi sont en pause, et la CLI Codex n'est pas dans cette version. Les prix changent et nous ne les reprenons pas ici : les pages officielles font foi.",
     providerLink: "Tarifs officiels →",
     dedicatedTitle: "Dédiez la clé à l'équipe",
     dedicatedNote:
@@ -176,7 +151,7 @@ const PAGE = {
       "Open-Source-Software unter MIT-Lizenz: kein Plattform-Abonnement, keine versteckten Kosten, keine Einnahmen für uns. Du lädst sie herunter und lässt das Team auf deinem eigenen Rechner laufen; die einzige Ausgabe ist die Nutzung des KI-Modells, mit deinem API-Key beim Anbieter bezahlt.",
     providersTitle: "Die KI-Anbieter",
     providersIntro:
-      "In 0.4.0 läuft das Team mit einem API-Key von GLM (Z.ai), Kimi (Moonshot), OpenAI oder Claude (Anthropic), pro Aufruf bezahlt; Codex ist nicht in dieser Version. Preise ändern sich und wir geben sie hier nicht wieder: Maßgeblich sind die offiziellen Seiten.",
+      "In 0.4.0 läuft das Team mit einem API-Key von OpenAI oder Claude (Anthropic), pro Aufruf bezahlt, oder mit einem ChatGPT-Abo; GLM und Kimi sind pausiert, und die Codex-CLI ist nicht in dieser Version. Preise ändern sich und wir geben sie hier nicht wieder: Maßgeblich sind die offiziellen Seiten.",
     providerLink: "Offizielle Preise →",
     dedicatedTitle: "Widme den Key dem Team",
     dedicatedNote:
@@ -193,7 +168,7 @@ const PAGE = {
       "Nyílt forráskódú szoftver MIT licenc alatt: nincs platform-előfizetés, nincsenek rejtett költségek, nincs bevételünk belőle. Letöltöd és a saját gépeden futtatod a csapatot; az egyetlen kiadás az AI-modell használata, amelyet az API-kulcsoddal fizetsz a szolgáltatónak.",
     providersTitle: "Az AI-szolgáltatók",
     providersIntro:
-      "A 0.4.0-ban a csapat API-kulccsal fut, hívásonként fizetve: GLM (Z.ai), Kimi (Moonshot), OpenAI vagy Claude (Anthropic); a Codex nincs benne ebben a verzióban. Az árak változnak, és itt nem ismételjük őket: a hivatalos oldalak az irányadók.",
+      "A 0.4.0-ban a csapat OpenAI vagy Claude (Anthropic) API-kulccsal fut, hívásonként fizetve, vagy ChatGPT-előfizetéssel; a GLM és a Kimi szünetel, a Codex CLI pedig nincs benne ebben a verzióban. Az árak változnak, és itt nem ismételjük őket: a hivatalos oldalak az irányadók.",
     providerLink: "Hivatalos árak →",
     dedicatedTitle: "Szentelj egy kulcsot a csapatnak",
     dedicatedNote:
@@ -210,7 +185,7 @@ const PAGE = {
       "Software open source com licença MIT: nenhuma subscrição da plataforma, nenhum custo oculto, nenhuma receita para nós. Transfere-o e põe o equipa a funcionar na sua própria máquina; a única despesa é o uso do modelo de IA, pago ao fornecedor com a sua chave de API.",
     providersTitle: "Os fornecedores de IA",
     providersIntro:
-      "Na 0.4.0 a equipa funciona com uma chave de API de GLM (Z.ai), Kimi (Moonshot), OpenAI ou Claude (Anthropic), paga por uso; Codex não está nesta versão. Os preços mudam e não os repetimos aqui: a referência são as páginas oficiais.",
+      "Na 0.4.0 a equipa funciona com uma chave de API da OpenAI ou do Claude (Anthropic), paga por uso, ou com uma subscrição ChatGPT; o GLM e o Kimi estão em pausa, e a CLI Codex não está nesta versão. Os preços mudam e não os repetimos aqui: a referência são as páginas oficiais.",
     providerLink: "Preços oficiais →",
     dedicatedTitle: "Dedique a chave à equipa",
     dedicatedNote:

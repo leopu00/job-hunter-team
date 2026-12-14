@@ -585,3 +585,62 @@ describe("a position on LinkedIn: JHT prepares, the person applies", () => {
     expect(ready).not.toContain('data-action="reauthorise"');
   });
 });
+
+// JHT-T385: from 0.4.0 the team no longer takes the yes of the website. A button that still said «Apply» would let the
+// person believe they authorised, so the page says where the yes counts; a team on 0.3 sees what it saw before.
+describe("the yes of the website with a team on 0.4.0", () => {
+  const LANGS = ["it", "en", "hu", "es", "de", "fr", "pt"] as const;
+  const command = "jht apply request 7";
+  const view = (props: Record<string, unknown>, lang: (typeof LANGS)[number] = "en") =>
+    renderToStaticMarkup(
+      React.createElement(button.ApplyRequestView, { t: makeT(T, lang), command, ...props }),
+    )
+      .replaceAll("&#x27;", "'")
+      .replaceAll("&quot;", '"');
+  const available = { kind: "available" };
+  const authorised = { kind: "authorised", at: null };
+  const stopped = { kind: "stopped", reason: "synthetic", messageId: null };
+
+  it.each(LANGS)("%s: takes the button away and gives the command", (lang) => {
+    for (const state of [available, stopped]) {
+      const html = view({ state, websiteYes: "closed", confirming: true }, lang);
+      expect(html).toContain(T.website_yes_closed[lang]);
+      expect(html).toContain(command);
+      expect(html).not.toMatch(/data-action="(authorise|reauthorise|confirm)"/);
+      expect(html).not.toContain(T.available_desc[lang]);
+    }
+  });
+
+  it("a yes already given on the website is not said to go out, and can be taken back", () => {
+    const html = view({ state: authorised, websiteYes: "closed", onlyWebsiteYes: true, queuedTomorrow: true });
+    expect(html).toContain(T.website_yes_closed.en);
+    expect(html).not.toContain(T.authorised_desc.en);
+    expect(html).not.toContain("data-queued-tomorrow=\"true\"");
+    expect(html).toContain('data-action="withdraw"');
+  });
+
+  it("a yes given on Telegram or in the terminal is shown as before", () => {
+    const html = view({ state: authorised, websiteYes: "closed", onlyWebsiteYes: false });
+    expect(html).toContain(T.authorised_desc.en);
+    expect(html).not.toContain("data-website-yes");
+  });
+
+  it.each(LANGS)("%s: with a version nobody knows it says both cases and keeps the button", (lang) => {
+    const html = view({ state: available, websiteYes: "unknown" }, lang);
+    expect(html).toContain(T.website_yes_unknown[lang]);
+    expect(html).toContain("0.3");
+    expect(html).toContain('data-action="authorise"');
+  });
+
+  it("with a team on 0.3 nothing changes", () => {
+    for (const state of [available, authorised, stopped])
+      expect(view({ state, websiteYes: "open", onlyWebsiteYes: true })).toBe(
+        view({ state, websiteYes: undefined, command: null }),
+      );
+  });
+
+  it("says nothing of it while sending or once sent", () => {
+    for (const state of [{ kind: "sending", step: "form" }, { kind: "sent", withReceipt: true }])
+      expect(view({ state, websiteYes: "closed" })).not.toContain("data-website-yes");
+  });
+});

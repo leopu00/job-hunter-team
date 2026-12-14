@@ -36,37 +36,37 @@ const MODES: Mode[] = [
     it: {
       title: "Sul tuo PC",
       body: "Il modo più immediato per provarlo. Avvii e fermi la squadra con un clic dall'app desktop, e i tuoi dati restano sul tuo computer, senza il cloud di JHT se non lo vuoi; i testi che gli agenti elaborano vanno al fornitore del modello (Z.ai per GLM, Moonshot per Kimi, OpenAI per OpenAI, Anthropic per Claude).",
-      req: "Un Mac con Apple silicon e Homebrew: l’app installa Podman e prepara da sola il runtime dei container.",
+      req: "Un computer con Linux: per ora la 0.4.0 si installa da zero solo lì, e l’installer prepara Podman, il runtime dei container. Un Job Hunter Team già su Mac o Windows resta com’è.",
     },
     en: {
       title: "On your PC",
       body: "The most immediate way to try it. Start and stop the team with one click from the desktop app, and your data stays on your computer, without JHT's cloud unless you want it; the texts the agents work on go to the model's provider (Z.ai for GLM, Moonshot for Kimi, OpenAI for OpenAI, Anthropic for Claude).",
-      req: "A Mac with Apple silicon and Homebrew: the app installs Podman and sets up the container runtime by itself.",
+      req: "A Linux computer: for now 0.4.0 installs from scratch only there, and the installer sets up Podman, the container runtime. A Job Hunter Team already on a Mac or on Windows stays as it is.",
     },
     es: {
       title: "En tu PC",
       body: "La forma más inmediata de probarlo. Inicias y detienes el equipo con un clic desde la app de escritorio, y tus datos se quedan en tu ordenador, sin la nube de JHT si no la quieres; los textos que procesan los agentes van al proveedor del modelo (Z.ai para GLM, Moonshot para Kimi, OpenAI para OpenAI, Anthropic para Claude).",
-      req: "Un Mac con Apple silicon y Homebrew: la aplicación instala Podman y prepara sola el entorno de contenedores.",
+      req: "Un ordenador con Linux: por ahora la 0.4.0 se instala desde cero solo ahí, y el instalador prepara Podman, el entorno de contenedores. Un Job Hunter Team que ya esté en Mac o Windows sigue como está.",
     },
     fr: {
       title: "Sur votre PC",
       body: "La façon la plus immédiate de l'essayer. Vous démarrez et arrêtez l'équipe d'un clic depuis l'app de bureau, et vos données restent sur votre ordinateur, sans le cloud de JHT sauf si vous le voulez ; les textes que traitent les agents vont au fournisseur du modèle (Z.ai pour GLM, Moonshot pour Kimi, OpenAI pour OpenAI, Anthropic pour Claude).",
-      req: "Un Mac Apple silicon avec Homebrew : l’application installe Podman et prépare elle-même l’environnement de conteneurs.",
+      req: "Un ordinateur sous Linux : pour l’instant, la 0.4.0 s’installe à partir de zéro uniquement là, et l’installateur prépare Podman, l’environnement de conteneurs. Un Job Hunter Team déjà présent sur Mac ou Windows reste tel quel.",
     },
     de: {
       title: "Auf deinem PC",
       body: "Der unmittelbarste Weg, es auszuprobieren. Du startest und stoppst das Team mit einem Klick aus der Desktop-App, und deine Daten bleiben auf deinem Computer, ohne die Cloud von JHT, sofern du sie nicht willst; die Texte, die die Agenten verarbeiten, gehen an den Anbieter des Modells (Z.ai für GLM, Moonshot für Kimi, OpenAI für OpenAI, Anthropic für Claude).",
-      req: "Ein Mac mit Apple Silicon und Homebrew: Die App installiert Podman und richtet die Container-Laufzeit selbst ein.",
+      req: "Ein Computer mit Linux: Vorerst lässt sich 0.4.0 nur dort neu installieren, und der Installer richtet Podman ein, die Container-Laufzeit. Ein Job Hunter Team, das schon auf Mac oder Windows ist, bleibt, wie es ist.",
     },
     pt: {
       title: "No teu PC",
       body: "A forma mais imediata de o experimentar. Inicias e paras a equipa com um clique a partir da app de ambiente de trabalho, e os teus dados ficam no teu computador, sem a nuvem do JHT se não a quiseres; os textos que os agentes processam vão para o fornecedor do modelo (Z.ai para GLM, Moonshot para Kimi, OpenAI para OpenAI, Anthropic para Claude).",
-      req: "Um Mac com Apple silicon e Homebrew: a aplicação instala o Podman e prepara sozinha o ambiente de contentores.",
+      req: "Um computador com Linux: por agora a 0.4.0 instala-se do zero só aí, e o instalador prepara o Podman, o ambiente de contentores. Um Job Hunter Team que já esteja no Mac ou no Windows fica como está.",
     },
     hu: {
       title: "A saját géped",
       body: "A legközvetlenebb módja a kipróbálásnak. Egy kattintással indítod és állítod le a csapatot az asztali appból, és az adataid a számítógépeden maradnak, a JHT felhője nélkül, ha nem akarod; az ügynökök által feldolgozott szövegek a modell szolgáltatójához kerülnek (GLM esetén a Z.ai-hoz, Kimi esetén a Moonshothoz, OpenAI esetén az OpenAI-hoz, Claude esetén az Anthropichoz).",
-      req: "Apple silicon Mac Homebrew-val: az alkalmazás telepíti a Podmant, és magától előkészíti a konténer-futtatókörnyezetet.",
+      req: "Linuxos számítógép: a 0.4.0 egyelőre csak oda telepíthető újonnan, és a telepítő beállítja a Podmant, a konténer-futtatókörnyezetet. A Macen vagy Windowson már meglévő Job Hunter Team úgy marad, ahogy van.",
     },
   },
   {
@@ -84,37 +84,37 @@ const MODES: Mode[] = [
     it: {
       title: "Su un PC dedicato",
       body: "Un computer sempre acceso — anche un piccolo mini-PC — dedicato solo alla squadra. Il tuo portatile resta libero e il team lavora giorno e notte senza interruzioni.",
-      req: "Un Mac con Apple silicon (per Linux non c'è l'app desktop) e una rete stabile.",
+      req: "Un computer con Linux e una rete stabile.",
     },
     en: {
       title: "On a dedicated PC",
       body: "An always-on computer — even a small mini-PC — devoted to the team alone. Your laptop stays free and the team works day and night without interruption.",
-      req: "A Mac with Apple silicon (no desktop app for Linux), and a stable network.",
+      req: "A Linux computer and a stable network.",
     },
     es: {
       title: "En un PC dedicado",
       body: "Un ordenador siempre encendido — incluso un pequeño mini-PC — dedicado solo al equipo. Tu portátil queda libre y el equipo trabaja día y noche sin interrupciones.",
-      req: "Un Mac con Apple silicon (para Linux no hay app de escritorio) y una red estable.",
+      req: "Un ordenador con Linux y una red estable.",
     },
     fr: {
       title: "Sur un PC dédié",
       body: "Un ordinateur toujours allumé — même un petit mini-PC — consacré uniquement à l'équipe. Votre portable reste libre et l'équipe travaille jour et nuit sans interruption.",
-      req: "Un Mac Apple silicon (pas d'application de bureau pour Linux) et un réseau stable.",
+      req: "Un ordinateur sous Linux et un réseau stable.",
     },
     de: {
       title: "Auf einem dedizierten PC",
       body: "Ein stets eingeschalteter Computer — auch ein kleiner Mini-PC — der allein dem Team gewidmet ist. Dein Laptop bleibt frei und das Team arbeitet Tag und Nacht ohne Unterbrechung.",
-      req: "Ein Mac mit Apple Silicon (für Linux gibt es keine Desktop-App) und ein stabiles Netzwerk.",
+      req: "Ein Computer mit Linux und ein stabiles Netzwerk.",
     },
     pt: {
       title: "Num PC dedicado",
       body: "Um computador sempre ligado — mesmo um pequeno mini-PC — dedicado apenas à equipa. O teu portátil fica livre e a equipa trabalha dia e noite sem interrupções.",
-      req: "Um Mac com Apple silicon (para Linux não há app de ambiente de trabalho) e uma rede estável.",
+      req: "Um computador com Linux e uma rede estável.",
     },
     hu: {
       title: "Egy dedikált gépen",
       body: "Egy mindig bekapcsolt számítógép — akár egy kis mini-PC — kizárólag a csapatnak szentelve. A laptopod szabad marad, a csapat pedig éjjel-nappal megszakítás nélkül dolgozik.",
-      req: "Apple silicon Mac (Linuxra nincs asztali app) és stabil hálózat.",
+      req: "Linuxos számítógép és stabil hálózat.",
     },
   },
   {

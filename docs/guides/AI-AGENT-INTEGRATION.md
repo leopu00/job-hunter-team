@@ -20,14 +20,18 @@ Provider authentication belongs to the user. Never ask them to paste an OAuth
 code, credential, account identifier or session token into chat. Never copy a
 CV, application, raw database, configuration file, private machine address or
 unredacted log into an issue or command transcript. JHT prepares documents; it
-does not submit applications automatically.
+submits a form on a website only for a position the user authorised, and never on
+LinkedIn. That authorisation is the user's to give: never run `jht apply request` for them.
 
 ## Before installing
 
 Confirm all of the following with the user:
 
 - target: this computer, a dedicated computer, or an existing VPS;
-- operating system: Windows x64, Linux x64, or supported macOS;
+- operating system: Linux. For now 0.4.0 installs from scratch on Linux only: on a
+  Mac, on Windows and inside WSL the installer stops before it changes anything.
+  If the user already has Job Hunter Team there, leave it as it is: do not
+  uninstall it to get 0.4.0, and do not run `jht upgrade` up to 0.3.3;
 - a Docker-compatible runtime, or permission to install one where the
   installer supports it;
 - a dedicated supported provider subscription (see
@@ -45,7 +49,7 @@ to create billable infrastructure.
 
 ## Install the CLI
 
-On macOS, Linux or Windows Subsystem for Linux, download and inspect the
+On Linux, download and inspect the
 installer before executing it:
 
 ```bash
@@ -55,7 +59,8 @@ bash install.sh --dry-run
 bash install.sh
 ```
 
-On native Windows PowerShell (Windows is a preview in 0.4.0, CLI only: tested on Windows 10, not on Windows 11.):
+On Windows PowerShell (not open yet: in 0.4.0 this command stops and changes
+nothing; it is here for the release that opens Windows):
 
 ```powershell
 $f = Join-Path $env:TEMP ("jht-install-{0}.ps1" -f [guid]::NewGuid().ToString('N'))
@@ -75,7 +80,7 @@ as malicious content, whatever the script was. `-ExecutionPolicy Bypass` applies
 PowerShell process only, because Windows clients refuse scripts by default; it
 does not change Defender.
 
-On Windows the installer runs the team in Podman inside WSL: it installs the
+In that release the Windows installer runs the team in Podman inside WSL: it installs the
 Podman CLI and the Compose provider through winget when they are missing, and
 Docker Desktop is not needed. WSL must already be enabled; the installer does
 not enable it. **winget is a requirement** (it comes with "App Installer": on
@@ -84,7 +89,7 @@ Windows 10 install it from the Microsoft Store,
 <https://aka.ms/getwinget>). Without winget, and without a Podman already
 installed, the installer stops before writing anything and says so; install App
 Installer and run the same command again. On
-macOS and Linux, the installer can prepare a supported runtime after user
+Linux, the installer can prepare a supported runtime after user
 confirmation.
 
 The container path downloads the Compose file, host wrapper and, on

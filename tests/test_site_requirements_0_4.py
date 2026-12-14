@@ -35,10 +35,13 @@ RUN = text("web/app/run/page.tsx")
 def test_the_run_page_asks_for_no_docker_and_says_who_prepares_the_runtime():
     assert "Docker" not in RUN
     assert RUN.count("Podman") >= 7 * 2, "the local mode and the desktop app's description, in seven languages"
+    # a new installation is on Linux only for now: the local mode says so, and what happens on a Mac and on Windows
+    local = [req for req in re.findall(r'req: "([^"\n]*)"', RUN) if "0.4.0" in req]
+    assert len(local) == 7 and all("Linux" in req and "Mac" in req and "Windows" in req and "Podman" in req for req in local)
     assert "Only requirement: Docker" not in RUN
     for lang_text in re.findall(r'req: "([^"\n]*)"', RUN):
         assert "Docker" not in lang_text
-    assert RUN.lower().count("apple silicon") >= 7 * 2
+    assert "apple silicon" not in RUN.lower() and "Homebrew" not in RUN
 
 
 def installer_constant(name: str) -> int:
@@ -55,7 +58,6 @@ def test_the_homebrew_requirement_is_the_one_the_app_enforces_and_the_app_runs_p
     assert "brew install podman" in INSTALL
     # the installer's free-space check is not run on a Mac (the disk is inside the machine): no free-space claim on the pages
     assert "case \"$OS\" in linux|wsl) ;; *) return 0 ;; esac" in INSTALL
-    assert RUN.count("Homebrew") >= 7, "the local mode says Homebrew in every language"
 
 
 # ---- the rest of the guide, the download page and the getting-started guide
@@ -82,24 +84,32 @@ def test_no_page_asks_for_docker_or_gives_the_old_unmeasured_figures():
         assert stale not in DOWNLOAD, stale
     tables = re.findall(r"reqRows: \[(.*?)\n    \],\n  \}", DOWNLOAD, re.S)
     assert len(tables) == 7
+    # a new installation is on Linux only for now: no figure of the Mac's machine, and what the Linux installer does
     for lang_rows in tables:
-        assert "Homebrew" in lang_rows and re.search(r"\b16 G[Bo]\b", lang_rows)
-        # the machine's memory and disk are written in the installer's own unit
-        assert f"{installer_constant('PODMAN_MACHINE_MEMORY_MIB') // 1024} GiB" in lang_rows
-        assert f"{installer_constant('PODMAN_MACHINE_DISK_GIB')} GiB" in lang_rows
-    assert DOWNLOAD.count("Homebrew") >= 14, "the requirements table and the assistant prompt, in seven languages"
-    # the figures of the table are the installer's
-    cpus = installer_constant("PODMAN_MACHINE_CPUS")
-    assert re.search(rf'\["CPU", "{cpus} ', DOWNLOAD)
+        assert "apt, dnf" in lang_rows and "root" in lang_rows and '"Podman"' in lang_rows
+        assert "Homebrew" not in lang_rows and "GiB" not in lang_rows
+    assert "Homebrew" not in DOWNLOAD and "macOS" not in DOWNLOAD
+    assert "detect_pkg_mgr" in INSTALL and "check_free_disk" in INSTALL and "podman_rootful_refused" in INSTALL
     assert not (ROOT / "web/public/setup-guide/S02-docker-missing-linux.png").exists()
 
 
-def test_the_getting_started_guide_names_homebrew_and_the_0_4_systems_in_every_language():
-    assert "<strong>Homebrew</strong>" in STARTED_PAGE
+def test_the_site_says_where_the_installers_stop_in_every_language():
+    # install.sh and install.ps1 stop on a Mac and on Windows (tests/test_installer_linux_only.py): the pages say it before the command is run
+    assert "refuse_unsupported_platform" in INSTALL
+    landing = LANDING + "".join(text(f"web/app/components/landing/i18n/{lang}.ts") for lang in ["pt", "fr", "es", "de"])
+    notes = re.findall(r'"([^"\n]*Job Hunter Team[^"\n]*)"', landing)
+    notes = [note for note in notes if "0.4.0" in note and "Linux" in note and "Windows" in note and "Mac" in note]
+    assert len(notes) == 7, notes
+    for note in notes:
+        assert note in STARTED_I18N, note
+
+
+def test_the_getting_started_guide_names_the_0_4_systems_in_every_language():
+    assert "<strong>Linux</strong>" in STARTED_PAGE and "Homebrew" not in STARTED_PAGE + STARTED_I18N
     blocks = re.findall(r"requirementB:\s*\n?\s*\"((?:[^\"\\\n]|\\.)*)\"", STARTED_I18N)
     assert len(blocks) == 7
     for body in blocks:
-        assert "Windows" in body and "Linux" in body and "0.4" in body
+        assert "Windows" in body and "Mac" in body and "Job Hunter Team" in body
         assert "WSL" not in body and "Docker" not in body
 
 
@@ -169,7 +179,7 @@ def test_the_getting_started_desktop_path_says_the_app_is_not_in_0_4_0_with_a_li
     # the desktop app is not in 0.4.0: the path says so and sends to the CLI
     assert "0.4.0" in title and "Apple silicon" not in title
     body = re.search(r'path2A:\s*"([^"]*)"', block).group(1) + re.search(r'path2B:\s*"([^"]*)"', block).group(1)
-    assert "Homebrew" in body and "Podman" in body and "Windows" in body and "Linux" in body
+    assert "Podman" in body and "Windows" in body and "Mac" in body and "Linux" in body
     assert "path2Soon" not in block and "path3WinIntro" not in block
     assert 'href="/download"' in STARTED_PAGE
 

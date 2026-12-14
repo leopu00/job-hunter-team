@@ -69,7 +69,7 @@ const T: Record<
    ↓  every scored position lands in your list, sorted by score
    ↓  the team stops here — no CV is written on its own
 
-👤  You      open a position and press "Write CV"  (or /cv on Telegram)
+👤  You      open a position and press "Write CV"
 ✍️  Writer   drafts a tailored CV + letter
 ⚖️  Critic   blind-reviews it · 3 rounds  → ready
 👤  You      review it and send it yourself`,
@@ -101,7 +101,7 @@ jht stats                 # found / scored / applied counts`,
     withoutStrong: "Without",
     withoutRest1: " — your data stays on your computer, in the desktop app ",
     withoutRest2:
-      "; the texts the agents work on go to the model's provider (Z.ai for GLM, Moonshot for Kimi, OpenAI for OpenAI, Anthropic for Claude).",
+      "; the texts the agents work on go to the model's provider (OpenAI, or Anthropic for Claude).",
     readOnlyStrong: "read-only",
     readOnlyRest1: "🌐 On the public site the dashboard is ",
     readOnlyRest2:
@@ -129,7 +129,7 @@ jht stats                 # found / scored / applied counts`,
    ↓  ogni posizione valutata entra nella tua lista, ordinata per punteggio
    ↓  il team si ferma qui: nessun CV viene scritto da solo
 
-👤  Tu         apri una posizione e premi "Scrivi CV"  (o /cv su Telegram)
+👤  Tu         apri una posizione e premi "Scrivi CV"
 ✍️  Scrittore  prepara un CV + lettera su misura
 ⚖️  Critico    lo rivede alla cieca · 3 round  → ready
 👤  Tu         rivedi e lo invii tu`,
@@ -162,7 +162,7 @@ jht stats                 # conteggi trovate / valutate / candidate`,
     withoutStrong: "Senza",
     withoutRest1: " — i tuoi dati restano sul tuo computer, nell’app desktop ",
     withoutRest2:
-      "; i testi che gli agenti elaborano vanno al fornitore del modello (Z.ai per GLM, Moonshot per Kimi, OpenAI per OpenAI, Anthropic per Claude).",
+      "; i testi che gli agenti elaborano vanno al fornitore del modello (OpenAI, o Anthropic per Claude).",
     readOnlyStrong: "in sola lettura",
     readOnlyRest1: "🌐 Sul sito pubblico la dashboard è ",
     readOnlyRest2:
@@ -190,7 +190,7 @@ jht stats                 # conteggi trovate / valutate / candidate`,
    ↓  cada posición puntuada entra en tu lista, ordenada por puntuación
    ↓  el equipo se detiene aquí: no se escribe ningún CV por su cuenta
 
-👤  Tú        abre una posición y pulsa "Escribir CV"  (o /cv en Telegram)
+👤  Tú        abre una posición y pulsa "Escribir CV"
 ✍️  Redactor  redacta un CV + carta a medida
 ⚖️  Crítico   lo revisa a ciegas · 3 rondas  → ready
 👤  Tú        lo revisas y lo envías tú`,
@@ -224,7 +224,7 @@ jht stats                 # recuentos de encontradas / puntuadas / aplicadas`,
     withoutRest1:
       " — tus datos se quedan en tu ordenador, en la app de escritorio ",
     withoutRest2:
-      "; los textos que procesan los agentes van al proveedor del modelo (Z.ai para GLM, Moonshot para Kimi, OpenAI para OpenAI, Anthropic para Claude).",
+      "; los textos que procesan los agentes van al proveedor del modelo (OpenAI, o Anthropic para Claude).",
     readOnlyStrong: "de solo lectura",
     readOnlyRest1: "🌐 En el sitio público el panel es ",
     readOnlyRest2:
@@ -252,7 +252,7 @@ jht stats                 # recuentos de encontradas / puntuadas / aplicadas`,
    ↓  chaque poste noté arrive dans votre liste, trié par score
    ↓  l'équipe s'arrête ici : aucun CV n'est écrit tout seul
 
-👤  Vous       ouvrez un poste et appuyez sur "Rédiger le CV"  (ou /cv sur Telegram)
+👤  Vous       ouvrez un poste et appuyez sur "Rédiger le CV"
 ✍️  Rédacteur  rédige un CV + lettre sur mesure
 ⚖️  Critique   le relit à l'aveugle · 3 tours  → ready
 👤  Vous       vous le relisez et l'envoyez`,
@@ -287,7 +287,7 @@ jht stats                 # nombres trouvés / notés / postulés`,
     withoutRest1:
       " — vos données restent sur votre ordinateur, dans l’app de bureau ",
     withoutRest2:
-      " ; les textes que traitent les agents vont au fournisseur du modèle (Z.ai pour GLM, Moonshot pour Kimi, OpenAI pour OpenAI, Anthropic pour Claude).",
+      " ; les textes que traitent les agents vont au fournisseur du modèle (OpenAI, ou Anthropic pour Claude).",
     readOnlyStrong: "en lecture seule",
     readOnlyRest1: "🌐 Sur le site public, le tableau de bord est ",
     readOnlyRest2:
@@ -315,7 +315,7 @@ jht stats                 # nombres trouvés / notés / postulés`,
    ↓  jede bewertete Stelle landet in deiner Liste, nach Score sortiert
    ↓  das Team stoppt hier — kein CV wird von selbst geschrieben
 
-👤  Du         öffne eine Stelle und drücke "CV schreiben"  (oder /cv auf Telegram)
+👤  Du         öffne eine Stelle und drücke "CV schreiben"
 ✍️  Schreiber  entwirft einen passenden CV + Brief
 ⚖️  Kritiker   prüft ihn blind · 3 Runden   → ready
 👤  Du         prüfst ihn und sendest ihn selbst`,
@@ -349,7 +349,7 @@ jht stats                 # Zähler gefunden / bewertet / beworben`,
     withoutRest1:
       " — deine Daten bleiben auf deinem Computer, in der Desktop-App ",
     withoutRest2:
-      "; die Texte, die die Agenten verarbeiten, gehen an den Anbieter des Modells (Z.ai für GLM, Moonshot für Kimi, OpenAI für OpenAI, Anthropic für Claude).",
+      "; die Texte, die die Agenten verarbeiten, gehen an den Anbieter des Modells (OpenAI oder, bei Claude, Anthropic).",
     readOnlyStrong: "schreibgeschützt",
     readOnlyRest1:
       "🌐 Auf der öffentlichen Seite ist das Dashboard zur Sicherheit ",
@@ -378,7 +378,7 @@ jht stats                 # Zähler gefunden / bewertet / beworben`,
    ↓  minden pontozott pozíció a listádba kerül, pontszám szerint rendezve
    ↓  a csapat itt megáll — magától egyetlen CV sem készül
 
-👤  Te         nyiss meg egy pozíciót és nyomd meg: "CV írása"  (vagy /cv Telegramon)
+👤  Te         nyiss meg egy pozíciót és nyomd meg: "CV írása"
 ✍️  Író        személyre szabott CV-t + levelet ír
 ⚖️  Kritikus   vakon átnézi · 3 kör          → ready
 👤  Te         átnézed és te küldöd el`,
@@ -411,7 +411,7 @@ jht stats                 # talált / pontozott / jelentkezett darabszámok`,
     withoutRest1:
       " — az adataid a gépeden maradnak, az asztali alkalmazásban: ",
     withoutRest2:
-      "; az ügynökök által feldolgozott szövegek a modell szolgáltatójához kerülnek (GLM esetén a Z.ai-hoz, Kimi esetén a Moonshothoz, OpenAI esetén az OpenAI-hoz, Claude esetén az Anthropichoz).",
+      "; az ügynökök által feldolgozott szövegek a modell szolgáltatójához kerülnek (az OpenAI-hoz vagy, Claude esetén, az Anthropichoz).",
     readOnlyStrong: "csak olvasható",
     readOnlyRest1: "🌐 A nyilvános oldalon az irányítópult biztonsági okból ",
     readOnlyRest2:
@@ -439,7 +439,7 @@ jht stats                 # talált / pontozott / jelentkezett darabszámok`,
    ↓  cada posição pontuada entra na tua lista, ordenada por pontuação
    ↓  a equipa para aqui: nenhum CV é escrito sozinho
 
-👤  Tu        abre uma posição e carrega em "Escrever CV"  (ou /cv no Telegram)
+👤  Tu        abre uma posição e carrega em "Escrever CV"
 ✍️  Redator   redige um CV + carta à medida
 ⚖️  Crítico   revê-o às cegas · 3 rondas  → ready
 👤  Tu        revês e envias tu`,
@@ -473,7 +473,7 @@ jht stats                 # contagens encontradas / pontuadas / candidatadas`,
     withoutRest1:
       " — os teus dados ficam no teu computador, na app de desktop ",
     withoutRest2:
-      "; os textos que os agentes processam vão para o fornecedor do modelo (Z.ai para GLM, Moonshot para Kimi, OpenAI para OpenAI, Anthropic para Claude).",
+      "; os textos que os agentes processam vão para o fornecedor do modelo (OpenAI, ou Anthropic para o Claude).",
     readOnlyStrong: "apenas de leitura",
     readOnlyRest1: "🌐 No site público o painel é ",
     readOnlyRest2:
