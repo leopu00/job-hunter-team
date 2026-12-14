@@ -1477,7 +1477,7 @@
   "quota_wall.user_notice_unknown": "⏸️ La quota del tuo abbonamento è finita: la squadra è in pausa. Non so a che ora torna: controlla da sola ogni %s minuti e riprende appena c'è di nuovo quota. Le posizioni già salvate restano.",
   "pi_cap.resume": "▶️ Il limite di spesa permette di nuovo di lavorare: il team può ripartire.",
   "pi_cap.no_ceiling": "ℹ️ Non c'è un limite di spesa per il team e questo fornitore non ne ha uno suo: la spesa non si ferma da sola. Vuoi mettere un budget? jht budget set --daily-usd 10",
-  "pi_cap.halt_stop_at": "⛔ Il team è in pausa: ha speso %s, il limite che il Capitano si era impegnato a rispettare (%s). Non si perde niente. Per continuare, dillo al Capitano.",
+  "pi_cap.halt_stop_at": "⛔ Il team è in pausa: ha speso %s, il limite che il Capitano si era impegnato a rispettare (%s). Non si perde niente. Per continuare imposta di nuovo il budget con jht budget set, o chiedilo all'Assistente in chat.",
   "pi_cap.halt_budget": "⛔ Il team è in pausa: ha speso %s del budget di %s che hai scelto. Non si perde niente. Per continuare, scegli un nuovo budget con jht budget set.",
   "pi_cap.halt_period": "⛔ Il team è in pausa: il periodo che hai scelto è finito alle %s (spesi %s di %s). Non si perde niente. Per continuare, scegli un nuovo periodo con jht budget set.",
   "pi_cap.halt_pace": "⏸️ Il team si ferma per un po': ha speso %s del budget di %s, più in fretta di quanto permettono i tuoi orari. Non si perde niente. Riprende da solo alle %s.",

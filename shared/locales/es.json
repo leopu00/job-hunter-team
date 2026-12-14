@@ -1457,7 +1457,7 @@
   "quota_wall.user_notice_unknown": "⏸️ La cuota de tu suscripción se ha agotado: el equipo está en pausa. No se sabe cuándo vuelve: comprueba solo cada %s minutos y se reanuda en cuanto haya cuota otra vez. Las posiciones ya guardadas se conservan.",
   "pi_cap.resume": "▶️ El límite de gasto permite trabajar de nuevo: el equipo puede reanudarse.",
   "pi_cap.no_ceiling": "ℹ️ No hay un límite de gasto para el equipo y este proveedor no tiene uno propio: el gasto no se detiene solo. ¿Quieres fijar un presupuesto? jht budget set --daily-usd 10",
-  "pi_cap.halt_stop_at": "⛔ El equipo está en pausa: ha gastado %s, el límite que el Capitán se había comprometido a respetar (%s). No se pierde nada. Para seguir, díselo al Capitán.",
+  "pi_cap.halt_stop_at": "⛔ El equipo está en pausa: ha gastado %s, el límite que el Capitán se había comprometido a respetar (%s). No se pierde nada. Para seguir, fija de nuevo el presupuesto con jht budget set, o pídeselo al Asistente en el chat.",
   "pi_cap.halt_budget": "⛔ El equipo está en pausa: ha gastado %s de tu presupuesto de %s. No se pierde nada. Para seguir, elige un nuevo presupuesto con jht budget set.",
   "pi_cap.halt_period": "⛔ El equipo está en pausa: el periodo que elegiste terminó a las %s (gastados %s de %s). No se pierde nada. Para seguir, elige un nuevo periodo con jht budget set.",
   "pi_cap.halt_pace": "⏸️ El equipo se detiene un rato: ha gastado %s de tu presupuesto de %s, más rápido de lo que permiten tus horarios. No se pierde nada. Se reanuda solo a las %s.",
