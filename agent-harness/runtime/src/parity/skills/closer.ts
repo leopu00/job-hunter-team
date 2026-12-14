@@ -609,6 +609,14 @@ function positionVerdict(db: Database, rule: Rule, rulePath: string, pid: number
     );
   }
   const held = notaryCheck(notary, pid);
+  if (held.why === "web_yes_closed" || (held.why === "not_authorised" && by === "user_web")) {
+    return verdict(
+      false,
+      "web_yes_closed",
+      "the yes was given on the website, and in this version a yes given there sends nothing: the person gives it on Telegram or in the terminal",
+      { position_id: pid },
+    );
+  }
   if (held.why === "web_sync_paused" || held.why === "web_sync_waiting") {
     return verdict(
       false,
