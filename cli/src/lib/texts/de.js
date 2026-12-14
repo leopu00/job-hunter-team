@@ -64,7 +64,7 @@ export default {
   "reset.needs_scope": "--non-interactive braucht --scope config, creds oder full.",
   "reset.bad_scope": "Unbekannter Bereich: {scope}. Verwende config, creds oder full.",
   "reset.needs_confirm": "--non-interactive braucht --confirm-reset.",
-  "reset.team_stopped": "Das Team ist angehalten, auch der Assistente.",
+  "reset.team_stopped": "Das Team ist angehalten, auch der {role:assistente}.",
   "reset.cannot_stop": "Das Team konnte nicht angehalten werden, deshalb wurde nichts gelöscht. Führe jht down und dann jht up aus und versuche es erneut.",
   "reset.came_back": "NICHT gelöscht: {what} (etwas hat es neu geschrieben)",
   "reset.team_stays": "Das Team bleibt angehalten.",

@@ -64,7 +64,7 @@ export default {
   "reset.needs_scope": "--non-interactive demande --scope config, creds ou full.",
   "reset.bad_scope": "Portée inconnue : {scope}. Utilise config, creds ou full.",
   "reset.needs_confirm": "--non-interactive demande --confirm-reset.",
-  "reset.team_stopped": "L'équipe est arrêtée, l'Assistente aussi.",
+  "reset.team_stopped": "L'équipe est arrêtée, l'{role:assistente} aussi.",
   "reset.cannot_stop": "L'équipe n'a pas pu être arrêtée, donc rien n'a été effacé. Lance jht down, puis jht up, et réessaie.",
   "reset.came_back": "NON effacé : {what} (quelque chose l'a réécrit)",
   "reset.team_stays": "L'équipe reste arrêtée.",

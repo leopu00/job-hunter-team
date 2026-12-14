@@ -284,7 +284,7 @@ export default {
   "reset.needs_scope": "--non-interactive needs --scope config, creds or full.",
   "reset.bad_scope": "Unknown scope: {scope}. Use config, creds or full.",
   "reset.needs_confirm": "--non-interactive needs --confirm-reset.",
-  "reset.team_stopped": "The team is stopped, the Assistente too.",
+  "reset.team_stopped": "The team is stopped, the {role:assistente} too.",
   "reset.cannot_stop": "The team could not be stopped, so nothing was deleted. Run jht down, then jht up, and try again.",
   "reset.came_back": "NOT deleted: {what} (something wrote it again)",
   "reset.team_stays": "The team stays stopped.",

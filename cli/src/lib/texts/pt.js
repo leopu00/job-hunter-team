@@ -64,7 +64,7 @@ export default {
   "reset.needs_scope": "--non-interactive precisa de --scope config, creds ou full.",
   "reset.bad_scope": "Âmbito desconhecido: {scope}. Usa config, creds ou full.",
   "reset.needs_confirm": "--non-interactive precisa de --confirm-reset.",
-  "reset.team_stopped": "A equipa está parada, o Assistente também.",
+  "reset.team_stopped": "A equipa está parada, o {role:assistente} também.",
   "reset.cannot_stop": "Não foi possível parar a equipa, por isso nada foi apagado. Executa jht down, depois jht up, e tenta de novo.",
   "reset.came_back": "NÃO apagado: {what} (algo voltou a escrevê-lo)",
   "reset.team_stays": "A equipa continua parada.",

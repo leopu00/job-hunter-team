@@ -244,7 +244,7 @@ describe("an agent at work while the reset deletes", () => {
   for (const scope of ["creds", "full"]) {
     onLinux(`${scope}: it is held still first, and nothing comes back`, async () => {
       await withWriter("() => holdHomeWriters({ among })", scope, async (run, home) => {
-        expect(run.stdout).toContain("The team is stopped, the Assistente too");
+        expect(run.stdout).toContain("The team is stopped, the Assistant too");
         expect(run.stdout).not.toContain("NOT deleted");
         expect(run.status).toBe(20);
         await new Promise((resolve) => setTimeout(resolve, 200));

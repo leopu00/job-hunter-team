@@ -64,7 +64,7 @@ export default {
   "reset.needs_scope": "A --non-interactive mellé kell: --scope config, creds vagy full.",
   "reset.bad_scope": "Ismeretlen hatókör: {scope}. Használható: config, creds vagy full.",
   "reset.needs_confirm": "A --non-interactive mellé kell: --confirm-reset.",
-  "reset.team_stopped": "A csapat leállt, az Assistente is.",
+  "reset.team_stopped": "A csapat leállt, az {role:assistente} is.",
   "reset.cannot_stop": "A csapatot nem sikerült leállítani, ezért semmi sem lett törölve. Futtasd a jht down, majd a jht up parancsot, és próbáld újra.",
   "reset.came_back": "NINCS törölve: {what} (valami újra megírta)",
   "reset.team_stays": "A csapat leállítva marad.",
