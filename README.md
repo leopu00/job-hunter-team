@@ -18,6 +18,8 @@
 </p>
 
 <p align="center">
+  <a href="#the-rules">The rules</a> ·
+  <a href="#hard-questions">Hard questions</a> ·
   <a href="#demo">Demo</a> ·
   <a href="#the-team">The Team</a> ·
   <a href="#install">Install</a> ·
@@ -32,9 +34,23 @@
 
 Job hunting is a second job on top of your job: scanning boards daily, qualifying listings, tailoring every application. JHT hands that grind to a team of AI agents running around the clock — Scout finds positions, Analyst verifies them, Scorer ranks them against your profile, Writer prepares tailored documents, Critic blind-reviews everything — orchestrated by a **Captain**. You only review applications that clear the quality bar.
 
-Everything runs **in your container** — on your Linux computer or on your VPS, with your profile, your data and your provider account. JHT itself is **free (MIT)**; the agents run on a provider you pay for: in 0.4.0, **GLM (Z.ai), Kimi (Moonshot), OpenAI or Claude (Anthropic) with an API key** on the Pi harness (the ChatGPT subscription is not in this version) — see [Install](#install). A local model can currently shadow or replace the Scorer only.
+Everything runs **in your container** — on your Linux computer or on your VPS, with your profile, your data and your provider account. JHT itself is **free (MIT)**; the agents run on a provider you pay for: in 0.4.0, **OpenAI or Claude (Anthropic) with an API key, or OpenAI with a ChatGPT subscription**, on the Pi harness (GLM and Kimi are paused) — see [Install](#install). A local model can currently shadow or replace the Scorer only.
 
 I built JHT for my own job hunt — ~200 offers analyzed, ~20 tailored applications, **5 interview invites in a few weeks** ([story](docs/about/STORY.md)). Then I rebuilt it as open source. On the public stack, a Codex team ran **one month unattended**: 658 positions found, 520 scored, 307 strong matches, weekly budget self-managed at 99–100% ([results](docs/about/RESULTS.md)).
+
+## The rules
+
+- **Your yes before an application form is sent.** Sending is off until you turn it on (`applications.auto_apply.enabled` in `~/.jht/jht.config.json`), and then JHT submits a form on a website only for a position you authorised yourself, one position at a time (`jht apply request <id>`). The agents cannot give that yes: it is recorded by a separate broker service that they cannot write to, and the apply flow checks it in code. After your yes the flow fills in the form and sends it without asking a second time; when it cannot answer a question from what you gave it, it asks you.
+- **Your data stays on your machine** — the computer or VPS you run JHT on: profile, documents and database are local files. What leaves it: what the agents send to the AI provider you chose (your profile and CV included), what goes into an application you authorised, the ordinary web requests of the installer and of the agents, and — only if you connect them — the cloud dashboard (positions, applications, profile), Telegram and email.
+- **No invented experience.** The agents are instructed to write and declare only what your profile, your documents and your answers state, and to ask you when something is missing. For cover letters a script also flags numbers and technologies that are not in your profile. These are safeguards, not a guarantee — a language model can get things wrong: read every document before you authorise it.
+
+## Hard questions
+
+**Is it spam?** It is not built to send in bulk: JHT submits a form only for a position you authorised, one at a time, and only positions whose CV is ready can be authorised. How many you authorise is your decision — a recruiter can tell a considered application from a flood, and JHT cannot make that choice for you.
+
+**Does it break LinkedIn's terms?** Assume it can: LinkedIn's User Agreement forbids bots and automated access, and JHT does automate part of LinkedIn. The Scouts search and read job postings there automatically without logging in, and if you sign JHT in to your LinkedIn account, it also opens postings with your session to see whether they are still open. LinkedIn can restrict an account for that, and we do not claim any of it complies with their terms. JHT never sends an application on LinkedIn, not even with your yes: it gives you the CV for that position, the cover letter if one has already been written, and a short sheet with the few facts application forms ask for most often. The questions of that posting are yours to answer, and you open it and submit it yourself.
+
+**Which applications can it send, then?** On the web, only for the positions you authorised: company forms and application systems such as Greenhouse, Ashby and Lever. There is also an Oracle path, of which only the first step has been seen on a live site. On Workday it does not submit today. It can also apply by email when the ad asks for that. When a captcha, a verification code it cannot read or an unknown field gets in the way, it stops and tells you.
 
 ## Demo
 
@@ -76,7 +92,7 @@ Live dashboards with real, anonymized field data: [jobhunterteam.ai/case-studies
                                                                      👨‍⚖️ Critic (3 blind rounds)
 ```
 
-Each agent is an autonomous AI session on the Pi harness, with the API key of the provider you chose; a shared SQLite database keeps state in sync. Monitoring details: [`docs/about/MONITORING.md`](docs/about/MONITORING.md).
+Each agent is an autonomous AI session on the Pi harness, with the API key or the ChatGPT sign-in you gave it; a shared SQLite database keeps state in sync. Monitoring details: [`docs/about/MONITORING.md`](docs/about/MONITORING.md).
 
 ## Install
 
@@ -89,29 +105,29 @@ team.
 - **For now 0.4.0 installs from scratch on Linux only**, with the `jht` CLI (the desktop app is not in 0.4.0). On a Mac and on
   Windows the installer says so and stops before it downloads or changes anything.
   **If you already have Job Hunter Team on a Mac or on Windows**, it stays as it is and you can keep using it: do not uninstall it to get 0.4.0. From 0.3.4 to 0.3.9, `jht upgrade` stops by itself before it changes anything; up to 0.3.3, do not run it ([why](CHANGELOG.md)).
-- **A provider for the agents**: in 0.4.0, **GLM (Z.ai)**, **Kimi (Moonshot)**, **OpenAI** or **Claude (Anthropic)** on the Pi harness, with an **API key**
+- **A provider for the agents**: in 0.4.0, **OpenAI** or **Claude (Anthropic)** on the Pi harness, with an **API key**
   that `jht setup` asks for (typed hidden) or takes from a file or standard input
-  (`jht setup --non-interactive --provider glm --api-key-stdin`), never on the command line.
-  The ChatGPT subscription (Codex) is no longer offered to new users from 0.4.0: a team set up on it with 0.3.9 keeps working, with a warning that says how to move to an API key (`jht setup`).
+  (`jht setup --non-interactive --provider claude --api-key-stdin`), never on the command line;
+  or **OpenAI** with a **ChatGPT subscription**, signed in to Pi during `jht setup`. GLM (Z.ai) and Kimi (Moonshot) are paused: `jht setup` does not offer them.
+  The Codex CLI with a ChatGPT subscription is no longer offered to new users from 0.4.0: a team set up on it with 0.3.9 keeps working, with a warning that says how to move to an API key (`jht setup`).
 - **A container engine**: Podman, the only one since 0.4: the installer sets it up, and there is no Docker Desktop to install.
   On Linux: rootless Podman 5.0 or later.
 
 Not sure where the team should live? Compare a
 [local PC, dedicated Linux PC on the LAN and VPS](docs/guides/CHOOSE-WHERE-TO-RUN.md).
 
-**What it costs** — with an API key (GLM, Kimi, OpenAI or Claude) you pay per call: measured on GLM only, about 0.10 USD per
-scored position. Set a daily ceiling and the team pauses there; without one nothing stops the spending. JHT counts that ceiling itself, so it is not a hard limit: the safe one is the limit you set with the provider. (The month-long run we measured used a
+**What it costs** — with an API key (OpenAI or Claude) you pay per call. The only cost published so far, about 0.10 USD per
+scored position, was measured on GLM, which is paused: it is not the cost of OpenAI or Claude. Set a daily ceiling and the team pauses there; without one nothing stops the spending. JHT counts that ceiling itself, so it is not a hard limit: the safe one is the limit you set with the provider. (The month-long run we measured used a
 Codex Pro subscription, about €100/month — [results](docs/about/RESULTS.md); Codex is not in this
 version.) Details:
 [`docs/about/PROVIDERS.md`](docs/about/PROVIDERS.md).
 
 | Provider | Plan | Cost | Status in 0.4.0 |
 |---|---|---|---|
-| **GLM** (Z.ai, on Pi) | API key | per call | Offered — measured in short runs |
-| **Kimi** (Moonshot, on Pi) | API key | per call | Offered |
 | **OpenAI** (on Pi) | API key | per call | Offered |
 | **OpenAI** (on Pi) | ChatGPT subscription, Pi's own login | by your plan | Offered, new: not yet measured; JHT promises nothing about OpenAI's terms for this use or about what a given plan covers |
 | **Claude** (Anthropic, on Pi) | API key | per call | Offered |
+| GLM (Z.ai) and Kimi (Moonshot) | — | — | Paused: not offered by `jht setup` |
 | Claude subscription; Codex with the ChatGPT subscription | — | — | Not in this version |
 
 **The desktop app is not in 0.4.0.** Install the CLI.
