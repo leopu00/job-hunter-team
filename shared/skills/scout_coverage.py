@@ -118,6 +118,24 @@ WORK_RIGHT_WORDS = {"gb": re.compile(r"\b(gb|uk|u\.k\.|united kingdom|great brit
 # work yet too, so that nobody proposes a job there. A «no» in front, in the seven languages («non-EU…» is not one), or a need.
 NO_RIGHT = re.compile(r"^\s*(?:no|not|non|nein|nem|nincs|n[aã]o|kein\w*|senza|without|ohne|sans|sin|sem)\b(?!-)"
                       r"|\b(?:needs?|requires?|sponsorship)\b", re.I)
+# «no visa needed» starts with a «no» too, and says the contrary (JHT-T351). These phrases go before NO_RIGHT reads what is left. Only
+# spaces between their words: «no, visa needed» is a need.
+_PERMIT = (r"(?:visas?|vist[oi]|visum|visado|vízum\w*|(?:work(?:ing)?\s+)?permits?|sponsor(?:ship|ing)?|permesso(?:\s+di\s+lavoro)?"
+           r"|arbeitserlaubnis|permiso(?:\s+de\s+trabajo)?|permis(?:\s+de\s+travail)?|patroc[ií]nio|(?:munkavállalási\s+)?engedély\w*)")
+_PERMITS = rf"{_PERMIT}(?:\s+(?:or|o|oder|ou|vagy)\s+{_PERMIT})?"
+_NEEDED = (r"(?:needed|required|necessary|nötig|erforderlich|notwendig|necessari[oa]|richiest[oa]|requise?|nécessaire|necesari[oa]"
+           r"|requerid[oa]|necessári[oa]|kell|szükséges)")
+_ANY = r"(?:(?:a|an|any|the|for|of|un|uno|il|alcun|nessun|di|de|ningún|algún|el|um|qualquer|uk|british)\s+|d['’]un\s+|d['’])*"
+_IS = r"(?:(?:is|are|è|ist|es|est|é)\s+)?"
+NO_NEED = re.compile("|".join((
+    rf"\b(?:no|keine?n?|nessun|aucune?|ningún|nenhum)\s+(?:(?:uk|british)\s+)?{_PERMITS}\s+{_IS}{_NEEDED}\b",
+    rf"\b{_PERMITS}\s+{_IS}(?:not|non|nicht|no|nem|não)\s+{_NEEDED}\b",
+    rf"\b(?:(?:no|not|don['’]t|doesn['’]t)\s+(?:need|require)"
+    r"|non\s+(?:mi\s+)?(?:serve|servono|occorre|necessito|necessita|richiede|ho\s+bisogno|ha\s+bisogno|è\s+necessario|è\s+richiesto)"
+    r"|no\s+(?:se\s+)?(?:necesito|necesita|requiere|hace\s+falta|es\s+necesario)|não\s+(?:preciso|precisa|requer|é\s+necessário|é\s+preciso)"
+    r"|pas\s+besoin|nem\s+(?:kell|szükséges)|nincs\s+szükség\w*"
+    rf"|(?:without|senza|sin|sem|sans)\s+(?:need|bisogno|necesidad|necessidade|besoin))\s+{_ANY}{_PERMITS}\b",
+)), re.I)
 
 
 def work_rights(profile_path=None) -> frozenset:
@@ -140,7 +158,8 @@ def work_rights(profile_path=None) -> frozenset:
     found = set()
     for item in items:
         text = " ".join(str(v) for v in item.values()) if isinstance(item, dict) else str(item)
-        if NO_RIGHT.search(str(item.get("status") or "") if isinstance(item, dict) else text):
+        status = str(item.get("status") or "") if isinstance(item, dict) else text
+        if NO_RIGHT.search(NO_NEED.sub(" ", status)):
             continue
         for country, pattern in WORK_RIGHT_WORDS.items():
             if pattern.search(text):
