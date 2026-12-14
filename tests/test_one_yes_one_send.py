@@ -167,13 +167,106 @@ def test_a_new_yes_is_refused_by_the_channels_of_this_computer(home):
 def test_a_new_yes_from_elsewhere_is_told_once_that_it_may_have_gone_out(home, monkeypatch, lang):
     monkeypatch.setenv("JHT_LANG", lang)
     clicked(home)
+    closer_notices.defer(41, "receipt_missing", URL)
     sent = []
     tell = lambda **kwargs: sent.append(kwargs["message"])  # noqa: E731
     queue = lambda: apply_gate.application_queue(db_path=str(home / "jobs.db"))  # noqa: E731
-    assert closer_notices.notify_earlier_sends(tell, queue=queue()) == 0, "the yes of the click was already told"
+    assert closer_notices.notify_earlier_sends(tell, queue=queue()) == 0, "the step told the yes of the click by itself"
     rows(home, "UPDATE positions SET apply_requested_at = ? WHERE id = 41", later())
     assert [closer_notices.notify_earlier_sends(tell, queue=queue()) for _ in range(2)] == [1, 0]
     assert "#41" in sent[0] and "{" not in sent[0]
+
+
+@pytest.fixture
+def killed(home, monkeypatch):
+    """A send whose step was killed after the click. `tell()` is one look at the queue: how many messages left."""
+    rows(home, "UPDATE positions SET apply_requested_at = ?", later(-10))
+    sent = []
+
+    def tell(alive=False, notifier=lambda **kwargs: sent.append(kwargs["message"])):
+        monkeypatch.setattr(closer_notices, "_step_alive", lambda: alive)
+        return closer_notices.notify_earlier_sends(notifier, queue=apply_gate.application_queue(db_path=str(home / "jobs.db")))
+
+    tell.sent = sent
+    return tell
+
+
+def ago(home, minutes):
+    rows(home, "UPDATE apply_cap_reservations SET reserved_at = ?", later(-minutes))
+
+
+def test_a_step_killed_after_the_click_is_told_once_without_a_new_yes(home, killed):
+    assert killed() == 0, "nothing was started"
+    clicked(home)
+    assert [killed(), killed(), killed()] == [1, 0, 0]
+    assert "#41" in killed.sent[0] and "may already have gone out" in killed.sent[0]
+
+
+@pytest.mark.parametrize("alive", (True, None))  # running, or a computer where nobody can tell
+def test_a_send_still_going_is_not_told(home, killed, alive):
+    rows(home, "UPDATE positions SET apply_requested_at = ?", later(-120))
+    clicked(home)
+    assert killed(alive) == 0
+    ago(home, 61)
+    assert [killed(alive), killed(alive)] == [1, 0], "longer than any step lives"
+
+
+def test_a_message_that_did_not_leave_is_tried_again(home, killed):
+    clicked(home)
+
+    def broken(**_kwargs):
+        raise RuntimeError("no database")
+
+    with pytest.raises(RuntimeError):
+        killed(notifier=broken)
+    assert [killed(), killed()] == [1, 0]
+
+
+def test_what_the_step_said_by_itself_is_not_said_again(home, killed):
+    clicked(home)
+    closer_notices.defer(41, "browser_uncertainty", URL)
+    assert killed() == 0, "the summary of the round is still to leave"
+    assert closer_notices.flush(lambda **_k: None)["status"] == "sent"
+    assert killed() == 0
+
+
+def test_a_summary_that_never_left_does_not_hide_the_send(home, killed, monkeypatch):
+    clicked(home)
+    closer_notices.defer(41, "receipt_missing", URL)
+    closer_notices.defer(42, "captcha", URL)
+    now = closer_notices._now()
+    monkeypatch.setattr(closer_notices, "_now", lambda: now + timedelta(minutes=61))
+    assert [killed(), killed()] == [1, 0]
+    pending = closer_notices._read_state(closer_notices._state_path())["pending"]
+    assert [entry["position_id"] for entry in pending] == [42], "and the summary does not say it a second time"
+
+
+def test_a_stop_for_the_cv_before_the_click_does_not_hide_it(home, killed):
+    closer_notices.defer(41, "cv_pdf_layout_bad", URL)
+    clicked(home)
+    assert killed() == 1
+
+
+@pytest.mark.parametrize("state", apply_gate.EMAIL_UNRESOLVED_STATES)
+def test_an_email_interrupted_in_the_send_is_told_too(home, killed, monkeypatch, state):
+    held = {"held": [{"position_id": 41, "reason": f"email_{state}"}]}
+    monkeypatch.setattr(apply_gate, "_earlier_email", lambda _conn, _pid: later(-5))
+    monkeypatch.setattr(apply_gate, "application_queue", lambda **_k: held)
+    assert [killed(), killed()] == [1, 0]
+
+
+def test_a_step_is_seen_by_its_command(tmp_path):
+    import subprocess
+
+    script = tmp_path / "apply_flow.py"
+    script.write_text("import time\nprint('up', flush=True)\ntime.sleep(60)\n")
+    if not Path("/proc/self/cmdline").exists():
+        assert closer_notices._step_alive() is None
+        return
+    with subprocess.Popen([sys.executable, str(script)], stdout=subprocess.PIPE) as step:
+        step.stdout.readline()
+        assert closer_notices._step_alive() is True
+        step.kill()
 
 
 def test_no_text_about_an_unknown_outcome_says_that_it_was_or_was_not_sent():

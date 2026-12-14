@@ -468,25 +468,65 @@ def _gate():
     return apply_gate
 
 
+# Longer than any step lives after its click: the site's answer, the code by email and the answer to the code take minutes.
+STEP_MAX = timedelta(hours=1)
+
+
+def _step_alive() -> bool | None:
+    """Is a step that sends (a site or an email) running in this container? None where processes cannot be listed."""
+    found = list(Path("/proc").glob("[0-9]*/cmdline"))
+    for entry in found:
+        with contextlib.suppress(OSError):  # gone meanwhile
+            if any(name in entry.read_bytes() for name in (b"apply_flow.py", b"email_application.py")):
+                return True
+    return False if found else None
+
+
+def _told_by_the_step(position_id: int, asked_at: str) -> bool:
+    """Did the step stop by itself after the click and say so? Sent, or in a summary that may still leave: not for ever, the
+    CLOSER that sends it may be gone. A stop for the CV's layout is of before the click: the same yes goes on after it."""
+    state = _read_state(_state_path())
+    recent = (_now() - STEP_MAX).isoformat()
+    keys = [*state["sent"], *(entry.get("key") for entry in state["pending"] if str(entry.get("at")) > recent)]
+    said = {str(key).split(":", 2)[1] for key in keys if str(key).startswith(f"{position_id}:") and str(key).endswith(f":{asked_at}")}
+    return bool(said - set(_gate().CV_LAYOUT_REASONS))
+
+
+def _drop_pending(position_id: int) -> None:
+    """The line of a summary that never left, for a position whose person has just been told."""
+    state = _read_state(_state_path())
+    kept = [entry for entry in state["pending"] if _entry_position(entry) != position_id]
+    if len(kept) != len(state["pending"]):
+        _write_state(_state_path(), {**state, "pending": kept})
+
+
 def notify_earlier_sends(notifier: Callable[..., Any] | None = None, *, queue: Mapping[str, Any]) -> int:
     """A new yes for an application that may already have gone out: say so, once per yes. The number of messages sent.
 
-    The stop itself was told when it happened, for the yes of then; this is for the yes that came after it, from the website,
-    Telegram or the app, which the gate refuses (`earlier_send_unknown`).
+    Also for the yes of that send, when the step was killed in the middle (the team stopped, the computer off) and told nobody:
+    not while a step is alive, and not when the step said it by itself.
     """
     gate, told = _gate(), 0
+    unresolved = {gate.EARLIER_SEND, *(f"email_{state}" for state in gate.EMAIL_UNRESOLVED_STATES)}
+    alive = _step_alive()  # before the records are read: a step that ends meanwhile has written its own by then
     for item in queue.get("held", []):
-        if item.get("reason") != gate.EARLIER_SEND:
+        if item.get("reason") not in unresolved:
             continue
         pid = int(item["position_id"])
         facts = _position(pid)
         with contextlib.closing(sqlite3.connect(f"{_db_path().resolve().as_uri()}?mode=ro", uri=True, timeout=5)) as conn:
-            since = gate._parse_instant(gate.earlier_send(conn, pid))
+            since = gate._parse_instant(gate.earlier_send(conn, pid) or gate._earlier_email(conn, pid))
         asked = gate._parse_instant(facts["apply_requested_at"])
-        if since is None or asked is None or asked <= since:
+        if since is None or asked is None:
+            continue
+        if asked <= since and (
+            (alive is not False and _now() - since < STEP_MAX) or _told_by_the_step(pid, facts["apply_requested_at"])
+        ):
             continue
         message = text("closer.earlier_send.message", position=_position_label(pid, facts), day=since.date().isoformat())
-        told += _tell_once(f"earlier:{pid}:{facts['apply_requested_at']}", message, pid, notifier)
+        if _tell_once(f"earlier:{pid}:{facts['apply_requested_at']}", message, pid, notifier):
+            _drop_pending(pid)
+            told += 1
     return told
 
 
