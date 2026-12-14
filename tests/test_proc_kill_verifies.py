@@ -213,8 +213,9 @@ def test_the_start_of_the_team_gives_the_old_token_meter_eight_seconds_before_an
     assert 'if jht_kill_by_marker "$METER_SCRIPT" 0 0.5 8; then' in launcher
     assert 'jht_kill_by_marker "$METER_SCRIPT" 0 1 8 || exit 1' in launcher
     # grace 0: no kill at a fixed time after the signal, which could fall in the middle of a write
-    assert len(re.findall(r'jht_kill_by_marker "\$METER_SCRIPT" 0 [0-9.]+ 8\b', launcher)) == 2
-    assert len(re.findall(r'jht_kill_by_marker "\$METER_SCRIPT"', launcher)) == 2
+    call = 'jht_kill_by_marker "$METER_SCRIPT"'
+    assert len(re.findall(re.escape(call) + r" 0 [0-9.]+ 8\b", launcher)) == 2
+    assert launcher.count(call) == 2
 
 
 @pytest.mark.skipif(not Path("/proc/self/cmdline").exists(), reason="proc-kill.py legge /proc (Linux)")
