@@ -30,7 +30,7 @@ Exit `0` só quando algo pode sair agora; exit `1` caso contrário. O JSON:
 | `ready` | `true` = pelo menos uma posição pode ser tomada agora |
 | `reason` | token estável, ver abaixo |
 | `mode` | `authorised` (envia) ou `dry_run` (diagnóstico, preenche e para antes do botão) |
-| `max_per_day` / `sent_today` / `remaining_today` | as enviadas hoje pelo CLOSER e o limite diário se o utilizador definiu um (null = sem limite, nada é recusado pelo número) |
+| `max_per_day` / `sent_today` / `remaining_today` | as enviadas hoje pelo CLOSER e o limite diário: 10 se o utilizador não o mudou (null = sem limite, nada é recusado pelo número) |
 | `positions` | o que podes tomar, por ordem de autorização: `position_id`, `url`, `cv_pdf_path` |
 | `held` | posições autorizadas que NÃO devem ser tomadas agora, cada uma com o seu `reason` |
 
@@ -46,7 +46,7 @@ quando o comando sai com `0`.
 | `consent_mode_unknown` / `consent_cap_invalid` | o bloco existe mas um valor não é reconhecido | nada: a porta recusa em vez de adivinhar |
 | `db_unavailable` / `queue_unreadable` | a base de dados local não se lê | `[BLOCKED]` ao Capitano |
 | `queue_empty` | nenhuma posição autorizada pode ser tomada | sai |
-| `daily_cap_reached` | o utilizador definiu `max_per_day` e o CLOSER já enviou esse número hoje (nunca sem limite) | sai; a queue reabre amanhã |
+| `daily_cap_reached` | o CLOSER já enviou hoje tantas quantas diz `max_per_day` (nunca sem limite); as outras continuam autorizadas | sai; a queue reabre amanhã |
 
 ## Porque é que uma posição está retida (`held[].reason`)
 
@@ -56,6 +56,9 @@ quando o comando sai com `0`.
 | `position_not_authorised` | o flag está desligado (o utilizador revogou-o) |
 | `authorisation_undated` | o flag não tem timestamp |
 | `authorisation_not_from_user` | o flag não foi definido por um canal do utilizador. Um flag ligado por um processo não é uma autorização |
+| `position_not_ready` | a posição já não está `ready` |
+| `earlier_send_unknown` | uma volta anterior começou a enviar esta candidatura e o resultado é desconhecido: pode já ter saído, por isso o JHT nunca mais a envia, nem com um novo sim. Quem o diz ao utilizador é o código: nunca digas que nada foi enviado |
+| `web_sync_paused` / `web_sync_waiting` | o sim foi dado no site e a sincronização está em pausa, ou o site ainda não respondeu depois da retoma. É o código que diz ao utilizador onde voltar a dá-lo: tu não fazes nada |
 | `url_missing` / `cv_pdf_missing` | não há com que preencher o formulário |
 | `checkpoint_blocked_human` | o fluxo já parou nesta posição e perguntou ao utilizador. Só volta quando o utilizador a autorizar outra vez |
 | `checkpoint_dry_run` | já preenchida em modo diagnóstico |

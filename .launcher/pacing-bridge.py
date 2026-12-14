@@ -1377,6 +1377,15 @@ def _resolve_tmux_send() -> str | None:
     return None
 
 
+def worth_a_turn(d: dict) -> bool:
+    """False for a tick with no readings of the usage: it tells the target nothing, and costs it a turn of the model.
+
+    An access that reports no limits (an API key, every agent on pi) never has any: the Sentinella got «tick skipped» every
+    15 minutes, up to 96 turns a day for nothing (JHT-T383). Where the readings exist and are missing, the sentinel-bridge tells
+    the outage; a dead Sentinella is the agent-watchdog's to see."""
+    return bool(d.get("ok")) or d.get("error") != "insufficient_samples"
+
+
 def send_to_capitano(msg: str) -> int:
     """Invia il verdetto alla sessione target (TARGET_SESSION = Sentinella).
 
@@ -1821,7 +1830,7 @@ def loop():
             d = compute_tick(ast, tba, rb, now, wht=wht, pcap=pcap)
             msg = format_message(d)
             print(msg, flush=True)
-            rc = send_to_capitano(msg)
+            rc = send_to_capitano(msg) if worth_a_turn(d) else None
             delivered = (rc == 0)
             # Mailbox SEMPRE: anche quando tmux send fallisce (rc=3 perche'
             # capitano in turno lungo) il verdetto resta consultabile dal

@@ -518,6 +518,11 @@ This help starts nothing and downloads nothing.' ;;
     line.annullato_niente_autorizzato) printf '%s' 'Cancelled: nothing authorized.' ;;
     line.anteprima_non_valida_niente_autorizzato) printf '%s' 'Invalid preview: nothing authorized.' ;;
     line.apply.authorize) printf '%s' 'Do you authorize this application?' ;;
+    line.apply.earlier_send) printf '%s' 'It may already have gone out: a send started and no confirmation came. JHT does not send it again. Check your email and the site; if it did not arrive, apply yourself.' ;;
+    line.apply.linkedin_1) printf '%s' '  On LinkedIn JHT never sends: the team prepares the CV, the answers you already saved and the steps,' ;;
+    line.apply.linkedin_2) printf '%s' '  and you send the application yourself.' ;;
+    line.apply.linkedin_ask) printf '%s' 'Prepare the material for this position?' ;;
+    line.apply.linkedin_done) printf '%s' 'Requested #%s: the CLOSER prepares the material on its next round, you send the application on LinkedIn.' ;;
     line.apply_relink_account_cloud_account) printf '%s' 'apply relink-account: cloud account not available. Run jht cloud pair first.' ;;
     line.attenzione_le_cli_interne_verranno) printf '%s' 'WARNING: the internal CLIs will be reinstalled and the secrets will not be kept. The configuration and the mail state stay, but you will have to enter the mail password again and log in to LinkedIn again.' ;;
     line.autorizzata_s_verso_s_il) printf '%s' 'Authorized #%s, to %s: the CLOSER will pick it up on its next round.' ;;
@@ -618,6 +623,11 @@ This help starts nothing and downloads nothing.' ;;
     line.mail.address_prompt) printf '%s' 'Mailbox address:' ;;
     line.mail.app_password_prompt) printf '%s' 'App password (it is not shown):' ;;
     line.mail.dedicated_prompt) printf '%s' 'Is it a mailbox DEDICATED to forwarded job alerts?' ;;
+    line.mail.draft_ask) printf '%s' 'Send it to all of them?' ;;
+    line.mail.draft_missing) printf '%s' 'There is no draft with this number: jht mail drafts shows the ones waiting.' ;;
+    line.mail.draft_note) printf '%s' 'It is an email written by an agent, not an application: it does not count in the limit of applications a day.' ;;
+    line.mail.draft_to) printf '%s' 'This email goes to %s address(es):' ;;
+    line.mail.draft_unknown) printf '%s' 'This email may already have left on %s: the sending started and no answer came. JHT does not send it again. Look in the sent mail of your mailbox; then take the draft away with: jht mail discard %s' ;;
     line.mail_setup_opzione_sconosciuta_s) printf '%s' 'mail setup: unknown option %s' ;;
     line.mail_setup_password_vuota) printf '%s' 'mail setup: empty password' ;;
     line.migrazione_docker_podman_gia_verificata) printf '%s' 'Docker -> Podman migration already verified; the Docker volumes stay intact and still hold the mail passwords, the portal logins and the Telegram tokens.' ;;
@@ -771,6 +781,8 @@ This help starts nothing and downloads nothing.' ;;
     migrate.left) printf '%s' 'Not copied or not verified: the volume %s.' ;;
     monitor.window_failed) printf '%s' 'monitor_window_unavailable: cannot open a terminal window here. Run '\''jht monitor'\'' in the current terminal (or inside your tmux session).' ;;
     monitor.window_invalid) printf '%s' 'monitor_window_invalid: use '\''jht monitor --window'\'' without other options.' ;;
+    ps.apply_auto_send_warning_1) printf '%s' '  With automatic sending on, the team fills in and SENDS the application,' ;;
+    ps.apply_auto_send_warning_2) printf '%s' '  without another confirmation. Once it has gone out it cannot be recalled.' ;;
     removed.office) printf '%s' ''\''jht %s'\'' was removed in 0.4.0 with the Godot office: use the jht commands (jht help).' ;;
     status.container) printf '%s' 'Container' ;;
     status.image) printf '%s' 'Image' ;;
@@ -784,8 +796,9 @@ This help starts nothing and downloads nothing.' ;;
     status.title) printf '%s' 'Status' ;;
     team.stopped) printf '%s' 'Job Hunter Team is stopped: '\''jht up'\'' starts it again.' ;;
     tools.arriving) printf '%s' 'The Scouts'\'' tools are on their way: the full image is downloading in the background (about 3 GB). The search for positions starts by itself once they are here; there is nothing to do.' ;;
-    tools.chat_reconnecting) printf '%s' 'The team is moving onto the Scouts'\'' full tools, so the chat stops for a moment: it comes back by itself once the team is running again (a couple of minutes).' ;;
+    tools.chat_reconnecting) printf '%s' 'The team is moving onto the Scouts'\'' full tools, so the chat stops for a moment: it comes back by itself once the team is running again. It usually takes a couple of minutes, on a slow disk ten or more: leave it open.' ;;
     tools.chat_resumed) printf '%s' 'The team has moved onto the full tools: let'\''s pick up again.' ;;
+    tools.chat_still_switching) printf '%s' 'The team is still moving onto the full tools: on a slow disk it takes ten minutes or more. Leave the chat open, it comes back by itself.' ;;
     tools.chat_switched) printf '%s' 'The team is moving onto the Scouts'\'' full tools, so this chat has closed. Open it again in a couple of minutes with jht team chat.' ;;
     tools.chat_update_closed) printf '%s' 'JHT is updating, so this chat has closed. Open it again in a couple of minutes with jht team chat.' ;;
     tools.chat_update_resumed) printf '%s' 'JHT is up to date: let'\''s pick up again.' ;;
@@ -796,7 +809,7 @@ This help starts nothing and downloads nothing.' ;;
     tools.not_started) printf '%s' 'The download of the Scouts'\'' tools has not started, so the team cannot search for positions yet. Run jht tools pull to start it (jht up starts it too).' ;;
     tools.ready) printf '%s' 'The Scouts'\'' tools are here: the team searches with the full image.' ;;
     tools.switch_failed) printf '%s' 'The Scouts'\'' tools are here, but the team could not be restarted on them: run jht down, then jht up.' ;;
-    tools.switch_wait) printf '%s' 'The team is moving onto the Scouts'\'' full tools: waiting for it to start again (a couple of minutes at most).' ;;
+    tools.switch_wait) printf '%s' 'The team is moving onto the Scouts'\'' full tools: waiting for it to start again (usually a couple of minutes, more on a slow disk).' ;;
     tools.waiting) printf '%s' 'The Scouts'\'' tools are here: the team moves onto them by itself once the onboarding is closed.' ;;
     uninstall.bad_home) printf '%s' 'HOME is not valid: removal refused.' ;;
     uninstall.colima_busy) printf '%s' 'Colima is still running: the JHT installer started it, but other containers are running in it, so it is left on. To stop it: colima stop.' ;;
@@ -996,6 +1009,11 @@ Questo aiuto non avvia niente e non scarica niente.' ;;
     line.annullato_niente_autorizzato) printf '%s' 'Annullato: niente autorizzato.' ;;
     line.anteprima_non_valida_niente_autorizzato) printf '%s' 'Anteprima non valida: niente autorizzato.' ;;
     line.apply.authorize) printf '%s' 'Autorizzi questa candidatura?' ;;
+    line.apply.earlier_send) printf '%s' 'Potrebbe essere già partita: l'\''invio era iniziato e non è arrivata una conferma. JHT non la invia di nuovo. Controlla la tua email e il sito; se non è arrivata, candidati tu.' ;;
+    line.apply.linkedin_1) printf '%s' '  Su LinkedIn JHT non invia mai: il team prepara il CV, le risposte che hai già salvato e i passi,' ;;
+    line.apply.linkedin_2) printf '%s' '  e la candidatura la invii tu.' ;;
+    line.apply.linkedin_ask) printf '%s' 'Preparo il materiale per questa posizione?' ;;
+    line.apply.linkedin_done) printf '%s' 'Richiesta #%s: il CLOSER prepara il materiale al prossimo giro, la candidatura su LinkedIn la invii tu.' ;;
     line.apply_relink_account_cloud_account) printf '%s' 'apply relink-account: cloud account non disponibile. Esegui prima jht cloud pair.' ;;
     line.attenzione_le_cli_interne_verranno) printf '%s' 'ATTENZIONE: le CLI interne verranno reinstallate e i segreti non saranno conservati. La configurazione e lo stato della posta restano, ma dovrai reinserire la password della posta e rifare il login LinkedIn.' ;;
     line.autorizzata_s_verso_s_il) printf '%s' 'Autorizzata #%s, verso %s: il CLOSER la prendera'\'' al prossimo giro.' ;;
@@ -1096,6 +1114,11 @@ Questo aiuto non avvia niente e non scarica niente.' ;;
     line.mail.address_prompt) printf '%s' 'Indirizzo della casella:' ;;
     line.mail.app_password_prompt) printf '%s' 'Password per app (non viene mostrata):' ;;
     line.mail.dedicated_prompt) printf '%s' 'È una casella DEDICATA agli avvisi di lavoro inoltrati?' ;;
+    line.mail.draft_ask) printf '%s' 'La mando a tutti?' ;;
+    line.mail.draft_missing) printf '%s' 'Non c'\''è una bozza con questo numero: jht mail drafts mostra quelle in attesa.' ;;
+    line.mail.draft_note) printf '%s' 'È un'\''email scritta da un agente, non una candidatura: non conta nel limite di candidature al giorno.' ;;
+    line.mail.draft_to) printf '%s' 'Questa email va a %s indirizzi:' ;;
+    line.mail.draft_unknown) printf '%s' 'Questa email potrebbe essere già partita il %s: l'\''invio era iniziato e non è arrivata risposta. JHT non la manda di nuovo. Guarda nella posta inviata della tua casella; poi togli la bozza con: jht mail discard %s' ;;
     line.mail_setup_opzione_sconosciuta_s) printf '%s' 'mail setup: opzione sconosciuta %s' ;;
     line.mail_setup_password_vuota) printf '%s' 'mail setup: password vuota' ;;
     line.migrazione_docker_podman_gia_verificata) printf '%s' 'Migrazione Docker -> Podman gia'\'' verificata; i volumi Docker restano intatti e contengono ancora le password della posta, gli accessi ai portali e i token di Telegram.' ;;
@@ -1249,6 +1272,8 @@ Questo aiuto non avvia niente e non scarica niente.' ;;
     migrate.left) printf '%s' 'Non copiato o non verificato: il volume %s.' ;;
     monitor.window_failed) printf '%s' 'monitor_window_unavailable: impossibile aprire una finestra qui. Esegui '\''jht monitor'\'' nel terminale corrente (o dentro la tua sessione tmux).' ;;
     monitor.window_invalid) printf '%s' 'monitor_window_invalid: usa '\''jht monitor --window'\'' senza altre opzioni.' ;;
+    ps.apply_auto_send_warning_1) printf '%s' '  Con l'\''invio automatico acceso il team compila e INVIA la candidatura,' ;;
+    ps.apply_auto_send_warning_2) printf '%s' '  senza un'\''altra conferma. Una volta partita non si richiama.' ;;
     removed.office) printf '%s' ''\''jht %s'\'' e'\'' stato tolto nella 0.4.0 insieme all'\''ufficio Godot: usa i comandi jht (jht help).' ;;
     status.container) printf '%s' 'Container' ;;
     status.image) printf '%s' 'Immagine' ;;
@@ -1262,8 +1287,9 @@ Questo aiuto non avvia niente e non scarica niente.' ;;
     status.title) printf '%s' 'Stato' ;;
     team.stopped) printf '%s' 'Job Hunter Team e'\'' fermato: jht up per riaccenderlo.' ;;
     tools.arriving) printf '%s' 'Gli strumenti degli Scout stanno arrivando: l'\''immagine piena si scarica in background (circa 3 GB). La ricerca delle posizioni parte da sola quando sono arrivati; non devi fare niente.' ;;
-    tools.chat_reconnecting) printf '%s' 'La squadra passa agli strumenti completi degli Scout, quindi la chat si ferma un momento: riprende da sola appena la squadra e'\'' ripartita (un paio di minuti).' ;;
+    tools.chat_reconnecting) printf '%s' 'La squadra passa agli strumenti completi degli Scout, quindi la chat si ferma un momento: riprende da sola appena la squadra è ripartita. Di solito ci vogliono un paio di minuti, su un disco lento dieci o più: lasciala aperta.' ;;
     tools.chat_resumed) printf '%s' 'La squadra e'\'' passata agli strumenti completi: riprendiamo.' ;;
+    tools.chat_still_switching) printf '%s' 'La squadra sta ancora passando agli strumenti completi: su un disco lento ci vogliono dieci minuti o più. Lascia aperta la chat, riprende da sola.' ;;
     tools.chat_switched) printf '%s' 'La squadra passa agli strumenti completi degli Scout, quindi questa chat si e'\'' chiusa. Riaprila fra un paio di minuti con jht team chat.' ;;
     tools.chat_update_closed) printf '%s' 'JHT si sta aggiornando, quindi questa chat si è chiusa. Riaprila fra un paio di minuti con jht team chat.' ;;
     tools.chat_update_resumed) printf '%s' 'JHT è aggiornato: riprendiamo.' ;;
@@ -1274,7 +1300,7 @@ Questo aiuto non avvia niente e non scarica niente.' ;;
     tools.not_started) printf '%s' 'Il download degli strumenti degli Scout non è partito, quindi la squadra non può ancora cercare posizioni. Lancia jht tools pull per avviarlo (lo avvia anche jht up).' ;;
     tools.ready) printf '%s' 'Gli strumenti degli Scout sono arrivati: la squadra cerca con l'\''immagine piena.' ;;
     tools.switch_failed) printf '%s' 'Gli strumenti degli Scout sono arrivati, ma la squadra non si e'\'' potuta riavviare con loro: esegui jht down, poi jht up.' ;;
-    tools.switch_wait) printf '%s' 'La squadra sta passando agli strumenti completi degli Scout: aspetto che riparta (al massimo un paio di minuti).' ;;
+    tools.switch_wait) printf '%s' 'La squadra sta passando agli strumenti completi degli Scout: aspetto che riparta (di solito un paio di minuti, di più su un disco lento).' ;;
     tools.waiting) printf '%s' 'Gli strumenti degli Scout sono arrivati: la squadra ci passa da sola quando l'\''onboarding e'\'' chiuso.' ;;
     uninstall.bad_home) printf '%s' 'HOME non valida: rimozione negata.' ;;
     uninstall.colima_busy) printf '%s' 'Colima resta accesa: l'\''ha accesa l'\''installer di JHT, ma dentro girano altri container, quindi la lascio. Per fermarla: colima stop.' ;;
@@ -1475,6 +1501,11 @@ Ez a súgó semmit nem indít el és semmit nem tölt le.' ;;
     line.annullato_niente_autorizzato) printf '%s' 'Megszakítva: semmi sincs engedélyezve.' ;;
     line.anteprima_non_valida_niente_autorizzato) printf '%s' 'Érvénytelen előnézet: semmi sincs engedélyezve.' ;;
     line.apply.authorize) printf '%s' 'Engedélyezed ezt a jelentkezést?' ;;
+    line.apply.earlier_send) printf '%s' 'Lehet, hogy már elment: a küldés elkezdődött, de nem jött visszaigazolás. A JHT nem küldi el újra. Nézd meg az e-mailjeidet és az oldalt; ha nem érkezett meg, jelentkezz te.' ;;
+    line.apply.linkedin_1) printf '%s' '  A LinkedInen a JHT soha nem küld: a csapat előkészíti az önéletrajzot, a már elmentett válaszaidat és a lépéseket,' ;;
+    line.apply.linkedin_2) printf '%s' '  a jelentkezést te küldöd el.' ;;
+    line.apply.linkedin_ask) printf '%s' 'Előkészítsem az anyagot ehhez az álláshoz?' ;;
+    line.apply.linkedin_done) printf '%s' 'Kérve #%s: a CLOSER a következő körben előkészíti az anyagot, a LinkedIn-jelentkezést te küldöd el.' ;;
     line.apply_relink_account_cloud_account) printf '%s' 'apply relink-account: a felhőfiók nem érhető el. Előbb futtasd a jht cloud pair parancsot.' ;;
     line.attenzione_le_cli_interne_verranno) printf '%s' 'FIGYELEM: a belső CLI-k újratelepülnek, és a titkok nem maradnak meg. A levelezés beállításai és állapota megmarad, de újra meg kell adnod a levelezési jelszót, és újra be kell jelentkezned a LinkedInre.' ;;
     line.autorizzata_s_verso_s_il) printf '%s' '#%s engedélyezve, cím: %s: a CLOSER a következő körben veszi át.' ;;
@@ -1575,6 +1606,11 @@ Ez a súgó semmit nem indít el és semmit nem tölt le.' ;;
     line.mail.address_prompt) printf '%s' 'A postafiók címe:' ;;
     line.mail.app_password_prompt) printf '%s' 'Alkalmazásjelszó (nem jelenik meg):' ;;
     line.mail.dedicated_prompt) printf '%s' 'Ez a postafiók KIZÁRÓLAG a továbbított állásértesítőknek szól?' ;;
+    line.mail.draft_ask) printf '%s' 'Elküldjem mindenkinek?' ;;
+    line.mail.draft_missing) printf '%s' 'Nincs ilyen számú piszkozat: a jht mail drafts mutatja a várakozókat.' ;;
+    line.mail.draft_note) printf '%s' 'Ezt az e-mailt egy ügynök írta, nem jelentkezés: nem számít bele a napi jelentkezési limitbe.' ;;
+    line.mail.draft_to) printf '%s' 'Ez az e-mail %s címre megy:' ;;
+    line.mail.draft_unknown) printf '%s' 'Ez az e-mail lehet, hogy már elment ekkor: %s. A küldés elkezdődött, de nem jött válasz. A JHT nem küldi el újra. Nézd meg a postafiókod elküldött leveleit; utána töröld a piszkozatot: jht mail discard %s' ;;
     line.mail_setup_opzione_sconosciuta_s) printf '%s' 'mail setup: ismeretlen kapcsoló: %s' ;;
     line.mail_setup_password_vuota) printf '%s' 'mail setup: üres jelszó' ;;
     line.migrazione_docker_podman_gia_verificata) printf '%s' 'A Docker -> Podman migráció már ellenőrizve; a Docker-kötetek érintetlenek maradnak, és még tartalmazzák a levelezési jelszavakat, a portálok hozzáféréseit és a Telegram-tokeneket.' ;;
@@ -1728,6 +1764,8 @@ Ez a súgó semmit nem indít el és semmit nem tölt le.' ;;
     migrate.left) printf '%s' 'Nincs átmásolva vagy nincs ellenőrizve: a(z) %s kötet.' ;;
     monitor.window_failed) printf '%s' 'monitor_window_unavailable: itt nem tudok terminálablakot nyitni. Futtasd a '\''jht monitor'\'' parancsot a jelenlegi terminálban (vagy a tmux-munkameneteden belül).' ;;
     monitor.window_invalid) printf '%s' 'monitor_window_invalid: a '\''jht monitor --window'\'' parancsot más kapcsolók nélkül használd.' ;;
+    ps.apply_auto_send_warning_1) printf '%s' '  Bekapcsolt automatikus küldésnél a csapat kitölti ÉS ELKÜLDI a jelentkezést,' ;;
+    ps.apply_auto_send_warning_2) printf '%s' '  újabb megerősítés nélkül. Ha egyszer elment, nem hívható vissza.' ;;
     removed.office) printf '%s' 'A '\''jht %s'\'' a 0.4.0-ban a Godot-irodával együtt megszűnt: használd a jht parancsokat (jht help).' ;;
     status.container) printf '%s' 'Konténer' ;;
     status.image) printf '%s' 'Kép' ;;
@@ -1741,8 +1779,9 @@ Ez a súgó semmit nem indít el és semmit nem tölt le.' ;;
     status.title) printf '%s' 'Állapot' ;;
     team.stopped) printf '%s' 'A Job Hunter Team le van állítva: a '\''jht up'\'' újraindítja.' ;;
     tools.arriving) printf '%s' 'A felderítők (Scout) eszközei úton vannak: a teljes kép a háttérben töltődik le (kb. 3 GB). Az állások keresése magától elindul, amint megérkeztek; nincs teendőd.' ;;
-    tools.chat_reconnecting) printf '%s' 'A csapat átáll a felderítők (Scout) teljes eszközeire, ezért a csevegés egy pillanatra megáll: magától folytatódik, amint a csapat újra fut (pár perc).' ;;
+    tools.chat_reconnecting) printf '%s' 'A csapat átáll a felderítők (Scout) teljes eszközeire, ezért a csevegés egy pillanatra megáll: magától folytatódik, amint a csapat újra fut. Ez általában pár perc, lassú lemezen tíz vagy több: hagyd nyitva.' ;;
     tools.chat_resumed) printf '%s' 'A csapat átállt a teljes eszközökre: folytassuk.' ;;
+    tools.chat_still_switching) printf '%s' 'A csapat még mindig áll át a teljes eszközökre: lassú lemezen ez tíz percig vagy tovább tart. Hagyd nyitva a csevegést, magától folytatódik.' ;;
     tools.chat_switched) printf '%s' 'A csapat átáll a felderítők (Scout) teljes eszközeire, ezért ez a csevegés bezárult. Pár perc múlva nyisd meg újra a jht team chat paranccsal.' ;;
     tools.chat_update_closed) printf '%s' 'A JHT frissül, ezért ez a csevegés bezárult. Pár perc múlva nyisd meg újra a jht team chat paranccsal.' ;;
     tools.chat_update_resumed) printf '%s' 'A JHT frissült: folytassuk.' ;;
@@ -1753,7 +1792,7 @@ Ez a súgó semmit nem indít el és semmit nem tölt le.' ;;
     tools.not_started) printf '%s' 'A Scoutok eszközeinek letöltése nem indult el, ezért a csapat még nem tud állásokat keresni. Indítsd el a jht tools pull paranccsal (a jht up is elindítja).' ;;
     tools.ready) printf '%s' 'A felderítők (Scout) eszközei megérkeztek: a csapat a teljes képpel keres.' ;;
     tools.switch_failed) printf '%s' 'A felderítők (Scout) eszközei megérkeztek, de a csapatot nem sikerült velük újraindítani: futtasd a jht down, majd a jht up parancsot.' ;;
-    tools.switch_wait) printf '%s' 'A csapat átáll a felderítők (Scout) teljes eszközeire: megvárom, amíg újraindul (legfeljebb pár perc).' ;;
+    tools.switch_wait) printf '%s' 'A csapat átáll a felderítők (Scout) teljes eszközeire: megvárom, amíg újraindul (általában pár perc, lassú lemezen több).' ;;
     tools.waiting) printf '%s' 'A felderítők (Scout) eszközei megérkeztek: a csapat magától átvált rájuk, amint a bevezetés lezárult.' ;;
     uninstall.bad_home) printf '%s' 'A HOME érvénytelen: az eltávolítás megtagadva.' ;;
     uninstall.colima_busy) printf '%s' 'A Colima még fut: a JHT telepítője indította el, de más konténerek is futnak benne, ezért bekapcsolva hagyom. Leállítás: colima stop.' ;;
@@ -1957,6 +1996,11 @@ Esta ayuda no arranca nada ni descarga nada.' ;;
     line.annullato_niente_autorizzato) printf '%s' 'Cancelado: no se ha autorizado nada.' ;;
     line.anteprima_non_valida_niente_autorizzato) printf '%s' 'Vista previa no válida: no se ha autorizado nada.' ;;
     line.apply.authorize) printf '%s' '¿Autorizas esta candidatura?' ;;
+    line.apply.earlier_send) printf '%s' 'Puede haber salido ya: el envío empezó y no llegó ninguna confirmación. JHT no la envía de nuevo. Revisa tu correo y el sitio; si no llegó, candidátate tú.' ;;
+    line.apply.linkedin_1) printf '%s' '  En LinkedIn JHT nunca envía: el equipo prepara el CV, las respuestas que ya guardaste y los pasos,' ;;
+    line.apply.linkedin_2) printf '%s' '  y la candidatura la envías tú.' ;;
+    line.apply.linkedin_ask) printf '%s' '¿Preparo el material para esta posición?' ;;
+    line.apply.linkedin_done) printf '%s' 'Solicitada #%s: el CLOSER prepara el material en su próxima ronda, la candidatura en LinkedIn la envías tú.' ;;
     line.apply_relink_account_cloud_account) printf '%s' 'apply relink-account: la cuenta cloud no está disponible. Ejecuta antes jht cloud pair.' ;;
     line.attenzione_le_cli_interne_verranno) printf '%s' 'ATENCIÓN: las CLI internas se volverán a instalar y los secretos no se conservarán. La configuración y el estado del correo se quedan, pero tendrás que volver a introducir la contraseña del correo y volver a iniciar sesión en LinkedIn.' ;;
     line.autorizzata_s_verso_s_il) printf '%s' 'Autorizada la #%s, hacia %s: el CLOSER la recogerá en la próxima ronda.' ;;
@@ -2057,6 +2101,11 @@ Esta ayuda no arranca nada ni descarga nada.' ;;
     line.mail.address_prompt) printf '%s' 'Dirección del buzón:' ;;
     line.mail.app_password_prompt) printf '%s' 'Contraseña de aplicación (no se muestra):' ;;
     line.mail.dedicated_prompt) printf '%s' '¿Es un buzón DEDICADO a los avisos de empleo reenviados?' ;;
+    line.mail.draft_ask) printf '%s' '¿Lo envío a todas?' ;;
+    line.mail.draft_missing) printf '%s' 'No hay ningún borrador con este número: jht mail drafts muestra los que esperan.' ;;
+    line.mail.draft_note) printf '%s' 'Es un correo escrito por un agente, no una candidatura: no cuenta en el límite de candidaturas al día.' ;;
+    line.mail.draft_to) printf '%s' 'Este correo va a %s direcciones:' ;;
+    line.mail.draft_unknown) printf '%s' 'Este correo puede haber salido ya el %s: el envío empezó y no llegó respuesta. JHT no lo envía de nuevo. Mira en los enviados de tu buzón; luego quita el borrador con: jht mail discard %s' ;;
     line.mail_setup_opzione_sconosciuta_s) printf '%s' 'mail setup: opción desconocida %s' ;;
     line.mail_setup_password_vuota) printf '%s' 'mail setup: contraseña vacía' ;;
     line.migrazione_docker_podman_gia_verificata) printf '%s' 'Migración Docker -> Podman ya verificada; los volúmenes de Docker siguen intactos y aún contienen las contraseñas del correo, los accesos a los portales y los tokens de Telegram.' ;;
@@ -2210,6 +2259,8 @@ Esta ayuda no arranca nada ni descarga nada.' ;;
     migrate.left) printf '%s' 'No copiado o no verificado: el volumen %s.' ;;
     monitor.window_failed) printf '%s' 'monitor_window_unavailable: aquí no se puede abrir una ventana de terminal. Ejecuta '\''jht monitor'\'' en el terminal actual (o dentro de tu sesión de tmux).' ;;
     monitor.window_invalid) printf '%s' 'monitor_window_invalid: usa '\''jht monitor --window'\'' sin otras opciones.' ;;
+    ps.apply_auto_send_warning_1) printf '%s' '  Con el envío automático activado, el equipo rellena y ENVÍA la candidatura,' ;;
+    ps.apply_auto_send_warning_2) printf '%s' '  sin otra confirmación. Una vez enviada, no se puede retirar.' ;;
     removed.office) printf '%s' ''\''jht %s'\'' se eliminó en la 0.4.0 junto con la oficina de Godot: usa los comandos jht (jht help).' ;;
     status.container) printf '%s' 'Contenedor' ;;
     status.image) printf '%s' 'Imagen' ;;
@@ -2223,8 +2274,9 @@ Esta ayuda no arranca nada ni descarga nada.' ;;
     status.title) printf '%s' 'Estado' ;;
     team.stopped) printf '%s' 'Job Hunter Team está detenido: '\''jht up'\'' lo vuelve a arrancar.' ;;
     tools.arriving) printf '%s' 'Las herramientas de los Scout están en camino: la imagen completa se descarga en segundo plano (unos 3 GB). La búsqueda de puestos empieza sola cuando lleguen; no tienes que hacer nada.' ;;
-    tools.chat_reconnecting) printf '%s' 'El equipo pasa a las herramientas completas de los Scout, así que el chat se detiene un momento: vuelve solo en cuanto el equipo esté en marcha de nuevo (un par de minutos).' ;;
+    tools.chat_reconnecting) printf '%s' 'El equipo pasa a las herramientas completas de los Scout, así que el chat se detiene un momento: vuelve solo en cuanto el equipo esté en marcha de nuevo. Suele tardar un par de minutos, en un disco lento diez o más: déjalo abierto.' ;;
     tools.chat_resumed) printf '%s' 'El equipo ya usa las herramientas completas: sigamos.' ;;
+    tools.chat_still_switching) printf '%s' 'El equipo sigue pasando a las herramientas completas: en un disco lento tarda diez minutos o más. Deja el chat abierto, vuelve solo.' ;;
     tools.chat_switched) printf '%s' 'El equipo pasa a las herramientas completas de los Scout, así que este chat se ha cerrado. Vuelve a abrirlo en un par de minutos con jht team chat.' ;;
     tools.chat_update_closed) printf '%s' 'JHT se está actualizando, así que este chat se ha cerrado. Vuelve a abrirlo en un par de minutos con jht team chat.' ;;
     tools.chat_update_resumed) printf '%s' 'JHT ya está actualizado: sigamos.' ;;
@@ -2235,7 +2287,7 @@ Esta ayuda no arranca nada ni descarga nada.' ;;
     tools.not_started) printf '%s' 'La descarga de las herramientas de los Scouts no ha empezado, así que el equipo aún no puede buscar puestos. Lanza jht tools pull para iniciarla (jht up también la inicia).' ;;
     tools.ready) printf '%s' 'Las herramientas de los Scout ya están aquí: el equipo busca con la imagen completa.' ;;
     tools.switch_failed) printf '%s' 'Las herramientas de los Scout ya están aquí, pero el equipo no se ha podido reiniciar con ellas: ejecuta jht down y luego jht up.' ;;
-    tools.switch_wait) printf '%s' 'El equipo está pasando a las herramientas completas de los Scout: espero a que vuelva a arrancar (un par de minutos como mucho).' ;;
+    tools.switch_wait) printf '%s' 'El equipo está pasando a las herramientas completas de los Scout: espero a que vuelva a arrancar (suele tardar un par de minutos, más en un disco lento).' ;;
     tools.waiting) printf '%s' 'Las herramientas de los Scout ya están aquí: el equipo pasa a ellas solo cuando el onboarding esté cerrado.' ;;
     uninstall.bad_home) printf '%s' 'HOME no es válida: eliminación rechazada.' ;;
     uninstall.colima_busy) printf '%s' 'Colima sigue en marcha: la arrancó el instalador de JHT, pero dentro hay otros contenedores en marcha, así que la dejo encendida. Para detenerla: colima stop.' ;;
@@ -2435,6 +2487,11 @@ Diese Hilfe startet nichts und lädt nichts herunter.' ;;
     line.annullato_niente_autorizzato) printf '%s' 'Abgebrochen: nichts autorisiert.' ;;
     line.anteprima_non_valida_niente_autorizzato) printf '%s' 'Vorschau ungültig: nichts autorisiert.' ;;
     line.apply.authorize) printf '%s' 'Autorisierst du diese Bewerbung?' ;;
+    line.apply.earlier_send) printf '%s' 'Sie ist vielleicht schon rausgegangen: Das Senden hatte begonnen, und es kam keine Bestätigung. JHT sendet sie nicht noch einmal. Prüfe deine E-Mails und die Website; wenn sie nicht angekommen ist, bewirb dich selbst.' ;;
+    line.apply.linkedin_1) printf '%s' '  Auf LinkedIn sendet JHT nie: Das Team bereitet den Lebenslauf, deine gespeicherten Antworten und die Schritte vor,' ;;
+    line.apply.linkedin_2) printf '%s' '  und du sendest die Bewerbung selbst.' ;;
+    line.apply.linkedin_ask) printf '%s' 'Soll das Team das Material für diese Stelle vorbereiten?' ;;
+    line.apply.linkedin_done) printf '%s' 'Angefragt #%s: Der CLOSER bereitet das Material in seiner nächsten Runde vor, die Bewerbung auf LinkedIn sendest du.' ;;
     line.apply_relink_account_cloud_account) printf '%s' 'apply relink-account: Cloud-Konto nicht verfügbar. Führe zuerst jht cloud pair aus.' ;;
     line.attenzione_le_cli_interne_verranno) printf '%s' 'ACHTUNG: Die internen CLIs werden neu installiert und die Geheimnisse nicht aufbewahrt. Die Konfiguration und der Mail-Zustand bleiben, aber du musst das Mail-Passwort neu eingeben und dich erneut bei LinkedIn anmelden.' ;;
     line.autorizzata_s_verso_s_il) printf '%s' '#%s autorisiert, an %s: Der CLOSER nimmt sie in der nächsten Runde.' ;;
@@ -2535,6 +2592,11 @@ Diese Hilfe startet nichts und lädt nichts herunter.' ;;
     line.mail.address_prompt) printf '%s' 'Adresse des Postfachs:' ;;
     line.mail.app_password_prompt) printf '%s' 'App-Passwort (wird nicht angezeigt):' ;;
     line.mail.dedicated_prompt) printf '%s' 'Ist das ein EIGENES Postfach für weitergeleitete Jobbenachrichtigungen?' ;;
+    line.mail.draft_ask) printf '%s' 'An alle senden?' ;;
+    line.mail.draft_missing) printf '%s' 'Es gibt keinen Entwurf mit dieser Nummer: jht mail drafts zeigt die wartenden.' ;;
+    line.mail.draft_note) printf '%s' 'Es ist eine E-Mail eines Agenten, keine Bewerbung: Sie zählt nicht zum Tageslimit der Bewerbungen.' ;;
+    line.mail.draft_to) printf '%s' 'Diese E-Mail geht an %s Adressen:' ;;
+    line.mail.draft_unknown) printf '%s' 'Diese E-Mail ist vielleicht schon am %s rausgegangen: Das Senden hatte begonnen, und es kam keine Antwort. JHT sendet sie nicht noch einmal. Sieh in den gesendeten E-Mails deines Postfachs nach; entferne dann den Entwurf mit: jht mail discard %s' ;;
     line.mail_setup_opzione_sconosciuta_s) printf '%s' 'mail setup: unbekannte Option %s' ;;
     line.mail_setup_password_vuota) printf '%s' 'mail setup: leeres Passwort' ;;
     line.migrazione_docker_podman_gia_verificata) printf '%s' 'Migration Docker -> Podman schon geprüft; die Docker-Volumes bleiben unverändert und enthalten noch die Mail-Passwörter, die Portal-Zugänge und die Telegram-Tokens.' ;;
@@ -2688,6 +2750,8 @@ Diese Hilfe startet nichts und lädt nichts herunter.' ;;
     migrate.left) printf '%s' 'Nicht kopiert oder nicht geprüft: das Volume %s.' ;;
     monitor.window_failed) printf '%s' 'monitor_window_unavailable: Hier lässt sich kein Terminalfenster öffnen. Führe '\''jht monitor'\'' im aktuellen Terminal aus (oder in deiner tmux-Sitzung).' ;;
     monitor.window_invalid) printf '%s' 'monitor_window_invalid: Nutze '\''jht monitor --window'\'' ohne weitere Optionen.' ;;
+    ps.apply_auto_send_warning_1) printf '%s' '  Bei eingeschaltetem automatischem Versand füllt das Team die Bewerbung aus und SENDET sie,' ;;
+    ps.apply_auto_send_warning_2) printf '%s' '  ohne weitere Bestätigung. Einmal abgeschickt, lässt sie sich nicht zurückrufen.' ;;
     removed.office) printf '%s' ''\''jht %s'\'' wurde in 0.4.0 zusammen mit dem Godot-Büro entfernt: Nutze die jht-Befehle (jht help).' ;;
     status.container) printf '%s' 'Container' ;;
     status.image) printf '%s' 'Image' ;;
@@ -2701,8 +2765,9 @@ Diese Hilfe startet nichts und lädt nichts herunter.' ;;
     status.title) printf '%s' 'Status' ;;
     team.stopped) printf '%s' 'Job Hunter Team ist gestoppt: '\''jht up'\'' startet es wieder.' ;;
     tools.arriving) printf '%s' 'Die Werkzeuge der Scouts sind unterwegs: Das vollständige Image wird im Hintergrund heruntergeladen (etwa 3 GB). Die Stellensuche startet von selbst, sobald sie da sind; du musst nichts tun.' ;;
-    tools.chat_reconnecting) printf '%s' 'Das Team wechselt auf die vollständigen Werkzeuge der Scouts, deshalb hält der Chat kurz an: Er kommt von selbst zurück, sobald das Team wieder läuft (ein paar Minuten).' ;;
+    tools.chat_reconnecting) printf '%s' 'Das Team wechselt auf die vollständigen Werkzeuge der Scouts, deshalb hält der Chat kurz an: Er kommt von selbst zurück, sobald das Team wieder läuft. Meist dauert es ein paar Minuten, auf einer langsamen Festplatte zehn oder mehr: Lass ihn offen.' ;;
     tools.chat_resumed) printf '%s' 'Das Team nutzt jetzt die vollständigen Werkzeuge: Machen wir weiter.' ;;
+    tools.chat_still_switching) printf '%s' 'Das Team wechselt noch auf die vollständigen Werkzeuge: Auf einer langsamen Festplatte dauert es zehn Minuten oder länger. Lass den Chat offen, er kommt von selbst zurück.' ;;
     tools.chat_switched) printf '%s' 'Das Team wechselt auf die vollständigen Werkzeuge der Scouts, deshalb wurde dieser Chat geschlossen. Öffne ihn in ein paar Minuten wieder mit jht team chat.' ;;
     tools.chat_update_closed) printf '%s' 'JHT wird gerade aktualisiert, deshalb wurde dieser Chat geschlossen. Öffne ihn in ein paar Minuten wieder mit jht team chat.' ;;
     tools.chat_update_resumed) printf '%s' 'JHT ist aktualisiert: Machen wir weiter.' ;;
@@ -2713,7 +2778,7 @@ Diese Hilfe startet nichts und lädt nichts herunter.' ;;
     tools.not_started) printf '%s' 'Der Download der Scout-Werkzeuge hat nicht begonnen, das Team kann also noch nicht nach Stellen suchen. Starte ihn mit jht tools pull (auch jht up startet ihn).' ;;
     tools.ready) printf '%s' 'Die Werkzeuge der Scouts sind da: Das Team sucht mit dem vollständigen Image.' ;;
     tools.switch_failed) printf '%s' 'Die Werkzeuge der Scouts sind da, aber das Team konnte damit nicht neu gestartet werden: Führe jht down und dann jht up aus.' ;;
-    tools.switch_wait) printf '%s' 'Das Team wechselt gerade auf die vollständigen Werkzeuge der Scouts: Ich warte, bis es wieder läuft (höchstens ein paar Minuten).' ;;
+    tools.switch_wait) printf '%s' 'Das Team wechselt gerade auf die vollständigen Werkzeuge der Scouts: Ich warte, bis es wieder läuft (meist ein paar Minuten, auf einer langsamen Festplatte länger).' ;;
     tools.waiting) printf '%s' 'Die Werkzeuge der Scouts sind da: Das Team wechselt von selbst darauf, sobald das Onboarding abgeschlossen ist.' ;;
     uninstall.bad_home) printf '%s' 'HOME ist ungültig: Entfernen verweigert.' ;;
     uninstall.colima_busy) printf '%s' 'Colima läuft noch: Der JHT-Installer hat es gestartet, aber darin laufen andere Container, also bleibt es an. Zum Stoppen: colima stop.' ;;
@@ -2913,6 +2978,11 @@ Cette aide ne démarre rien et ne télécharge rien.' ;;
     line.annullato_niente_autorizzato) printf '%s' 'Annulé : rien d'\''autorisé.' ;;
     line.anteprima_non_valida_niente_autorizzato) printf '%s' 'Aperçu non valide : rien d'\''autorisé.' ;;
     line.apply.authorize) printf '%s' 'Tu autorises cette candidature ?' ;;
+    line.apply.earlier_send) printf '%s' 'Elle est peut-être déjà partie : l'\''envoi avait commencé et aucune confirmation n'\''est arrivée. JHT ne l'\''envoie pas de nouveau. Vérifie ta boîte mail et le site ; si elle n'\''est pas arrivée, postule toi-même.' ;;
+    line.apply.linkedin_1) printf '%s' '  Sur LinkedIn, JHT n'\''envoie jamais : l'\''équipe prépare le CV, les réponses que tu as déjà enregistrées et les étapes,' ;;
+    line.apply.linkedin_2) printf '%s' '  et c'\''est toi qui envoies la candidature.' ;;
+    line.apply.linkedin_ask) printf '%s' 'Préparer le dossier pour ce poste ?' ;;
+    line.apply.linkedin_done) printf '%s' 'Demandée #%s : le CLOSER prépare le dossier à son prochain tour, c'\''est toi qui envoies la candidature sur LinkedIn.' ;;
     line.apply_relink_account_cloud_account) printf '%s' 'apply relink-account : compte cloud non disponible. Lance d'\''abord jht cloud pair.' ;;
     line.attenzione_le_cli_interne_verranno) printf '%s' 'ATTENTION : les CLI internes seront réinstallées et les secrets ne seront pas conservés. La configuration et l'\''état du mail restent, mais tu devras ressaisir le mot de passe mail et refaire la connexion LinkedIn.' ;;
     line.autorizzata_s_verso_s_il) printf '%s' '#%s autorisée, vers %s : le CLOSER la prendra au prochain tour.' ;;
@@ -3013,6 +3083,11 @@ Cette aide ne démarre rien et ne télécharge rien.' ;;
     line.mail.address_prompt) printf '%s' 'Adresse de la boîte :' ;;
     line.mail.app_password_prompt) printf '%s' 'Mot de passe d'\''application (il ne s'\''affiche pas) :' ;;
     line.mail.dedicated_prompt) printf '%s' 'C'\''est une boîte DÉDIÉE aux alertes d'\''emploi transférées ?' ;;
+    line.mail.draft_ask) printf '%s' 'L'\''envoyer à toutes ?' ;;
+    line.mail.draft_missing) printf '%s' 'Il n'\''y a pas de brouillon avec ce numéro : jht mail drafts montre ceux qui attendent.' ;;
+    line.mail.draft_note) printf '%s' 'C'\''est un e-mail écrit par un agent, pas une candidature : il ne compte pas dans la limite de candidatures par jour.' ;;
+    line.mail.draft_to) printf '%s' 'Cet e-mail part vers %s adresses :' ;;
+    line.mail.draft_unknown) printf '%s' 'Cet e-mail est peut-être déjà parti le %s : l'\''envoi avait commencé et aucune réponse n'\''est arrivée. JHT ne l'\''envoie pas de nouveau. Regarde dans les messages envoyés de ta boîte ; puis retire le brouillon avec : jht mail discard %s' ;;
     line.mail_setup_opzione_sconosciuta_s) printf '%s' 'mail setup : option inconnue %s' ;;
     line.mail_setup_password_vuota) printf '%s' 'mail setup : mot de passe vide' ;;
     line.migrazione_docker_podman_gia_verificata) printf '%s' 'Migration Docker -> Podman déjà vérifiée ; les volumes Docker restent intacts et contiennent encore les mots de passe mail, les accès aux portails et les tokens Telegram.' ;;
@@ -3166,6 +3241,8 @@ Cette aide ne démarre rien et ne télécharge rien.' ;;
     migrate.left) printf '%s' 'Non copié ou non vérifié : le volume %s.' ;;
     monitor.window_failed) printf '%s' 'monitor_window_unavailable : impossible d'\''ouvrir une fenêtre de terminal ici. Lance '\''jht monitor'\'' dans le terminal actuel (ou dans ta session tmux).' ;;
     monitor.window_invalid) printf '%s' 'monitor_window_invalid : utilise '\''jht monitor --window'\'' sans autres options.' ;;
+    ps.apply_auto_send_warning_1) printf '%s' '  Quand l'\''envoi automatique est activé, l'\''équipe remplit et ENVOIE la candidature,' ;;
+    ps.apply_auto_send_warning_2) printf '%s' '  sans autre confirmation. Une fois partie, elle ne peut plus être rappelée.' ;;
     removed.office) printf '%s' ''\''jht %s'\'' a été retiré dans la 0.4.0 avec le bureau Godot : utilise les commandes jht (jht help).' ;;
     status.container) printf '%s' 'Conteneur' ;;
     status.image) printf '%s' 'Image' ;;
@@ -3179,8 +3256,9 @@ Cette aide ne démarre rien et ne télécharge rien.' ;;
     status.title) printf '%s' 'État' ;;
     team.stopped) printf '%s' 'Job Hunter Team est arrêté : '\''jht up'\'' le redémarre.' ;;
     tools.arriving) printf '%s' 'Les outils des Scout arrivent : l'\''image complète se télécharge en arrière-plan (environ 3 Go). La recherche d'\''offres démarre toute seule dès qu'\''ils sont là ; tu n'\''as rien à faire.' ;;
-    tools.chat_reconnecting) printf '%s' 'L'\''équipe passe aux outils complets des Scout, donc le chat s'\''arrête un instant : il revient tout seul dès que l'\''équipe tourne à nouveau (quelques minutes).' ;;
+    tools.chat_reconnecting) printf '%s' 'L'\''équipe passe aux outils complets des Scout, donc le chat s'\''arrête un instant : il revient tout seul dès que l'\''équipe tourne à nouveau. Cela prend en général quelques minutes, dix ou plus sur un disque lent : laisse-le ouvert.' ;;
     tools.chat_resumed) printf '%s' 'L'\''équipe est passée aux outils complets : reprenons.' ;;
+    tools.chat_still_switching) printf '%s' 'L'\''équipe passe encore aux outils complets : sur un disque lent, cela prend dix minutes ou plus. Laisse le chat ouvert, il revient tout seul.' ;;
     tools.chat_switched) printf '%s' 'L'\''équipe passe aux outils complets des Scout, donc ce chat s'\''est fermé. Rouvre-le dans quelques minutes avec jht team chat.' ;;
     tools.chat_update_closed) printf '%s' 'JHT se met à jour, donc ce chat s'\''est fermé. Rouvre-le dans quelques minutes avec jht team chat.' ;;
     tools.chat_update_resumed) printf '%s' 'JHT est à jour : reprenons.' ;;
@@ -3191,7 +3269,7 @@ Cette aide ne démarre rien et ne télécharge rien.' ;;
     tools.not_started) printf '%s' 'Le téléchargement des outils des Scouts n'\''a pas commencé, l'\''équipe ne peut donc pas encore chercher d'\''offres. Lance jht tools pull pour le démarrer (jht up le démarre aussi).' ;;
     tools.ready) printf '%s' 'Les outils des Scout sont là : l'\''équipe cherche avec l'\''image complète.' ;;
     tools.switch_failed) printf '%s' 'Les outils des Scout sont là, mais l'\''équipe n'\''a pas pu redémarrer avec eux : lance jht down, puis jht up.' ;;
-    tools.switch_wait) printf '%s' 'L'\''équipe passe aux outils complets des Scout : j'\''attends qu'\''elle redémarre (quelques minutes au plus).' ;;
+    tools.switch_wait) printf '%s' 'L'\''équipe passe aux outils complets des Scout : j'\''attends qu'\''elle redémarre (en général quelques minutes, plus sur un disque lent).' ;;
     tools.waiting) printf '%s' 'Les outils des Scout sont là : l'\''équipe passe dessus toute seule dès que l'\''onboarding est terminé.' ;;
     uninstall.bad_home) printf '%s' 'HOME n'\''est pas valide : suppression refusée.' ;;
     uninstall.colima_busy) printf '%s' 'Colima tourne encore : l'\''installeur JHT l'\''a démarré, mais d'\''autres conteneurs y tournent, donc il reste allumé. Pour l'\''arrêter : colima stop.' ;;
@@ -3391,6 +3469,11 @@ Esta ajuda não inicia nada nem descarrega nada.' ;;
     line.annullato_niente_autorizzato) printf '%s' 'Cancelado: nada autorizado.' ;;
     line.anteprima_non_valida_niente_autorizzato) printf '%s' 'Pré-visualização inválida: nada autorizado.' ;;
     line.apply.authorize) printf '%s' 'Autorizas esta candidatura?' ;;
+    line.apply.earlier_send) printf '%s' 'Pode já ter saído: o envio começou e não chegou nenhuma confirmação. O JHT não a envia de novo. Verifica o teu email e o site; se não chegou, candidata-te tu.' ;;
+    line.apply.linkedin_1) printf '%s' '  No LinkedIn o JHT nunca envia: a equipa prepara o CV, as respostas que já guardaste e os passos,' ;;
+    line.apply.linkedin_2) printf '%s' '  e a candidatura és tu que a envias.' ;;
+    line.apply.linkedin_ask) printf '%s' 'Preparo o material para esta posição?' ;;
+    line.apply.linkedin_done) printf '%s' 'Pedida #%s: o CLOSER prepara o material na próxima volta, a candidatura no LinkedIn és tu que a envias.' ;;
     line.apply_relink_account_cloud_account) printf '%s' 'apply relink-account: conta cloud não disponível. Corre primeiro jht cloud pair.' ;;
     line.attenzione_le_cli_interne_verranno) printf '%s' 'ATENÇÃO: as CLI internas vão ser reinstaladas e os segredos não vão ser guardados. A configuração e o estado do correio ficam, mas vais ter de voltar a introduzir a palavra-passe do correio e voltar a iniciar sessão no LinkedIn.' ;;
     line.autorizzata_s_verso_s_il) printf '%s' 'Autorizada #%s, para %s: o CLOSER vai tratá-la na próxima ronda.' ;;
@@ -3491,6 +3574,11 @@ Esta ajuda não inicia nada nem descarrega nada.' ;;
     line.mail.address_prompt) printf '%s' 'Endereço da caixa de correio:' ;;
     line.mail.app_password_prompt) printf '%s' 'Palavra-passe de aplicação (não é mostrada):' ;;
     line.mail.dedicated_prompt) printf '%s' 'É uma caixa DEDICADA aos alertas de emprego reencaminhados?' ;;
+    line.mail.draft_ask) printf '%s' 'Envio para todos?' ;;
+    line.mail.draft_missing) printf '%s' 'Não há nenhum rascunho com este número: jht mail drafts mostra os que estão à espera.' ;;
+    line.mail.draft_note) printf '%s' 'É um email escrito por um agente, não uma candidatura: não conta no limite de candidaturas por dia.' ;;
+    line.mail.draft_to) printf '%s' 'Este email vai para %s endereços:' ;;
+    line.mail.draft_unknown) printf '%s' 'Este email pode já ter saído em %s: o envio começou e não chegou resposta. O JHT não o envia de novo. Vê nos enviados da tua caixa; depois retira o rascunho com: jht mail discard %s' ;;
     line.mail_setup_opzione_sconosciuta_s) printf '%s' 'mail setup: opção desconhecida %s' ;;
     line.mail_setup_password_vuota) printf '%s' 'mail setup: palavra-passe vazia' ;;
     line.migrazione_docker_podman_gia_verificata) printf '%s' 'Migração Docker -> Podman já verificada; os volumes do Docker ficam intactos e ainda contêm as palavras-passe do correio, os acessos aos portais e os tokens do Telegram.' ;;
@@ -3644,6 +3732,8 @@ Esta ajuda não inicia nada nem descarrega nada.' ;;
     migrate.left) printf '%s' 'Não copiado ou não verificado: o volume %s.' ;;
     monitor.window_failed) printf '%s' 'monitor_window_unavailable: não é possível abrir uma janela de terminal aqui. Corre '\''jht monitor'\'' no terminal atual (ou dentro da tua sessão tmux).' ;;
     monitor.window_invalid) printf '%s' 'monitor_window_invalid: usa '\''jht monitor --window'\'' sem outras opções.' ;;
+    ps.apply_auto_send_warning_1) printf '%s' '  Com o envio automático ligado, a equipa preenche e ENVIA a candidatura,' ;;
+    ps.apply_auto_send_warning_2) printf '%s' '  sem outra confirmação. Depois de enviada, não se pode retirar.' ;;
     removed.office) printf '%s' ''\''jht %s'\'' foi removido na 0.4.0 juntamente com o escritório Godot: usa os comandos jht (jht help).' ;;
     status.container) printf '%s' 'Contentor' ;;
     status.image) printf '%s' 'Imagem' ;;
@@ -3657,8 +3747,9 @@ Esta ajuda não inicia nada nem descarrega nada.' ;;
     status.title) printf '%s' 'Estado' ;;
     team.stopped) printf '%s' 'O Job Hunter Team está parado: '\''jht up'\'' volta a ligá-lo.' ;;
     tools.arriving) printf '%s' 'As ferramentas dos Scout estão a caminho: a imagem completa está a ser descarregada em segundo plano (cerca de 3 GB). A procura de vagas começa sozinha quando chegarem; não tens de fazer nada.' ;;
-    tools.chat_reconnecting) printf '%s' 'A equipa passa para as ferramentas completas dos Scout, por isso o chat para por um momento: volta sozinho assim que a equipa estiver a funcionar outra vez (alguns minutos).' ;;
+    tools.chat_reconnecting) printf '%s' 'A equipa passa para as ferramentas completas dos Scout, por isso o chat para por um momento: volta sozinho assim que a equipa estiver a funcionar outra vez. Costuma demorar alguns minutos, num disco lento dez ou mais: deixa-o aberto.' ;;
     tools.chat_resumed) printf '%s' 'A equipa passou para as ferramentas completas: vamos continuar.' ;;
+    tools.chat_still_switching) printf '%s' 'A equipa ainda está a passar para as ferramentas completas: num disco lento demora dez minutos ou mais. Deixa o chat aberto, ele volta sozinho.' ;;
     tools.chat_switched) printf '%s' 'A equipa passa para as ferramentas completas dos Scout, por isso este chat fechou-se. Volta a abri-lo dentro de alguns minutos com jht team chat.' ;;
     tools.chat_update_closed) printf '%s' 'O JHT está a atualizar-se, por isso este chat fechou-se. Volta a abri-lo dentro de alguns minutos com jht team chat.' ;;
     tools.chat_update_resumed) printf '%s' 'O JHT está atualizado: vamos continuar.' ;;
@@ -3669,7 +3760,7 @@ Esta ajuda não inicia nada nem descarrega nada.' ;;
     tools.not_started) printf '%s' 'A descarga das ferramentas dos Scouts não começou, por isso a equipa ainda não pode procurar posições. Corre jht tools pull para a iniciar (jht up também a inicia).' ;;
     tools.ready) printf '%s' 'As ferramentas dos Scout já chegaram: a equipa procura com a imagem completa.' ;;
     tools.switch_failed) printf '%s' 'As ferramentas dos Scout já chegaram, mas não foi possível reiniciar a equipa com elas: corre jht down e depois jht up.' ;;
-    tools.switch_wait) printf '%s' 'A equipa está a passar para as ferramentas completas dos Scout: espero que volte a arrancar (no máximo alguns minutos).' ;;
+    tools.switch_wait) printf '%s' 'A equipa está a passar para as ferramentas completas dos Scout: espero que volte a arrancar (costuma demorar alguns minutos, mais num disco lento).' ;;
     tools.waiting) printf '%s' 'As ferramentas dos Scout já chegaram: a equipa passa para elas sozinha quando o onboarding estiver concluído.' ;;
     uninstall.bad_home) printf '%s' 'HOME não é válida: remoção recusada.' ;;
     uninstall.colima_busy) printf '%s' 'O Colima continua a correr: foi o instalador do JHT que o ligou, mas há outros contentores a correr nele, por isso fica ligado. Para o parar: colima stop.' ;;
@@ -3948,6 +4039,14 @@ tools_tell_person() {
   ) || true
 }
 
+# The same job, put back without a word by any command that needs the team (ensure_up): after a restart of the server nobody else
+# does, and the Assistente went on saying the tools were on their way (JHT-T383).
+tools_job_back() {
+  [ -f "$RUNTIME_TIER_FILE" ] || return 0
+  [ -n "$(runtime_helper_digest jht-tools.sh 2>/dev/null)" ] || return 0
+  ( runtime_helper_load jht-tools.sh && tools_resume ) </dev/null >/dev/null 2>&1 || true
+}
+
 # The team just moved onto this version (`jht up`, `jht setup`): when the disk is already under the agents' threshold (disk_low),
 # the old images of JHT go now, with the trim of a Mac's machine, before the agents start, and not only before the pull of the
 # tools. An update by the installer left the old version's image beside the new one, and every agent refused to start (giro Mac
@@ -4004,12 +4103,22 @@ team_chat_ended_by_switch() {
 # A command that starts the team (ensure_up) while the switch of the tools is between its down and its up: it waits for the switch
 # to end instead of starting a second `compose up` next to the job's (two creates at once lose the keep-id map on Podman <= 6.0.2,
 # and an up before the tier goes starts the core image again). A tetto: JHT_TOOLS_SWITCH_WAIT_MAX seconds, 300 by default.
+# With `chat` it is the open chat that waits: it promised to come back by itself, so it waits as long as the switch goes on (1800
+# seconds by default; on a slow disk the full image alone took thirteen minutes) and says every three minutes that it still does.
 wait_for_tools_switch() {
-  local left="${JHT_TOOLS_SWITCH_WAIT_MAX:-300}"
-  case "$left" in ''|*[!0-9]*) left=300 ;; esac
+  local max=300 left waited=0
+  [ "${1:-}" != chat ] || max=1800
+  left="${JHT_TOOLS_SWITCH_WAIT_MAX:-$max}"
+  case "$left" in ''|*[!0-9]*) left="$max" ;; esac
   team_chat_ended_by_switch || return 0
-  [ "${1:-}" = quiet ] || info "$(jht_say tools.switch_wait)"
-  while team_chat_ended_by_switch && [ "$left" -gt 0 ]; do sleep 2; left=$((left - 2)); done
+  [ -n "${1:-}" ] || info "$(jht_say tools.switch_wait)"
+  while team_chat_ended_by_switch && [ "$left" -gt 0 ]; do
+    sleep 2
+    left=$((left - 2))
+    waited=$((waited + 2))
+    if [ "${1:-}" = chat ] && [ $((waited % 180)) -eq 0 ]; then info "$(jht_say tools.chat_still_switching)"; fi
+  done
+  [ -z "${RUNTIME_IMAGE_SELECTED:-}" ] || runtime_image_select   # the image of after the switch
 }
 
 # The agent a `jht team chat <agent>` talks to is there again (its tmux session in the container): after the switch the container
@@ -4046,7 +4155,8 @@ team_chat_through_switch() {
   # on a line of its own: the REPL ended in the middle of the person's line (JHT-T346); the line itself the chat kept, and gives back
   [ -t 2 ] && printf '\n' >&2
   info "$(jht_say tools.chat_reconnecting)"
-  wait_for_tools_switch quiet
+  wait_for_tools_switch chat
+  [ -z "${RUNTIME_IMAGE_SELECTED:-}" ] || runtime_image_select   # the fresh wrapper inherits JHT_IMAGE
   export JHT_TEAM_CHAT_RESUME=$((round + 1)) JHT_TEAM_CHAT_RESUME_AFTER=switch
   exec bash "$WRAPPER_PATH" "$@"
 }
@@ -4083,6 +4193,7 @@ team_chat_through_update() {
     info "$(jht_say tools.chat_update_closed)"
     return 0
   fi
+  [ -z "${RUNTIME_IMAGE_SELECTED:-}" ] || runtime_image_select   # as after the switch
   export JHT_TEAM_CHAT_RESUME=$((round + 1)) JHT_TEAM_CHAT_RESUME_AFTER=update
   exec bash "$WRAPPER_PATH" "$@"
 }
@@ -4368,11 +4479,21 @@ require_trusted_runtime() {
     fi
     return 1
   }
-  # Il pin del canale di test vince su un JHT_IMAGE dell'ambiente: il canale
-  # e' deciso all'installazione, non da chi lancia il comando.
+  runtime_image_select
+}
+
+# Il pin del canale di test vince su un JHT_IMAGE dell'ambiente: il canale
+# e' deciso all'installazione, non da chi lancia il comando.
+# The image of NOW: one this wrapper had selected before goes first. The switch of the tools takes the core tier away, and with the
+# core image still exported the full container was never the expected one (JHT-T346). An image the person set stays.
+RUNTIME_IMAGE_SELECTED=""
+runtime_image_select() {
+  [ -z "${RUNTIME_IMAGE_SELECTED:-}" ] || unset JHT_IMAGE
+  RUNTIME_IMAGE_SELECTED=""
   if [ -f "$RUNTIME_IMAGE_PIN" ] || [ -f "$RUNTIME_TIER_FILE" ]; then
     JHT_IMAGE="$(runtime_selected_image)" || return 1
     export JHT_IMAGE
+    RUNTIME_IMAGE_SELECTED=1
   fi
 }
 
@@ -5545,7 +5666,7 @@ telegram_image() {
 }
 
 telegram_legacy() {
-  local command="${1:-}" image mode home_mount
+  local command="${1:-}" image mode home_mount scratch=/tmp:size=4m,mode=1777
   local -a userns_args=()
   case "$command" in inventory|remaining) mode=ro ;; remove) mode=rw ;; *) return 2 ;; esac
   image="$(telegram_image)" || return 1
@@ -5553,10 +5674,12 @@ telegram_legacy() {
   home_mount="${JHT_HOME_HOST:-$HOME/.jht}"
   if [ "$CONTAINER_RUNTIME" = podman ]; then
     userns_args=(--userns keep-id:uid=1001,gid=1001)
+    # Podman copies what the image has in /tmp into the new one, which is too small for it: the container died at its start.
+    scratch="$scratch,notmpcopyup"
   fi
   docker run --rm \
     ${userns_args[@]+"${userns_args[@]}"} \
-    --user 1001:1001 --read-only --tmpfs /tmp:size=4m,mode=1777 \
+    --user 1001:1001 --read-only --tmpfs "$scratch" \
     --network none --cap-drop ALL --security-opt no-new-privileges \
     --volume "$home_mount:/jht_home:$mode" \
     --entrypoint /usr/bin/python3 "$image" -I \
@@ -5934,6 +6057,7 @@ apply_host_command() {
   fi
   line="$(apply_skill show "$id")" || true
   IFS=$'\t' read -r ok reason confirm destination instant summary <<<"$line"
+  if [ "$ok" != 1 ] && [ "$reason" = earlier_send_unknown ]; then err "$(jht_say line.apply.earlier_send)"; return 1; fi
   if [ "$ok" != 1 ]; then
     err "$(jht_say line.non_autorizzabile_s "${reason:-$(jht_say line.no_answer_from_container)}")"
     return 1
@@ -5948,9 +6072,15 @@ apply_host_command() {
     return 1
   fi
   printf '\n  #%s  %s\n\n' "$id" "$summary"
-  printf '  Con l'"'"'invio automatico acceso il team compila e INVIA la candidatura,\n'
-  printf '  senza un'"'"'altra conferma. Una volta partita non si richiama.\n'
-  printf '  %s [s/N] ' "$(jht_say line.apply.authorize)"
+  local linkedin=0
+  case "$destination" in portal:linkedin|web:lnkd.in) linkedin=1 ;; esac   # JHT never sends there
+  if [ "$linkedin" = 1 ]; then
+    printf '%s\n%s\n' "$(jht_say line.apply.linkedin_1)" "$(jht_say line.apply.linkedin_2)"
+    printf '  %s [s/N] ' "$(jht_say line.apply.linkedin_ask)"
+  else
+    printf '%s\n%s\n' "$(jht_say ps.apply_auto_send_warning_1)" "$(jht_say ps.apply_auto_send_warning_2)"
+    printf '  %s [s/N] ' "$(jht_say line.apply.authorize)"
+  fi
   IFS= read -r answer || answer=""
   case "$answer" in s|S|si|SI|Si|sì|y|Y|yes) ;; *) info "$(jht_say line.annullato_niente_autorizzato)"; return 1 ;; esac
 
@@ -5971,7 +6101,8 @@ apply_host_command() {
     err "$(jht_say line.il_broker_non_ha_registrato)"
     return 1
   fi
-  info "$(jht_say line.autorizzata_s_verso_s_il "$id" "$destination")"
+  if [ "$linkedin" = 1 ]; then info "$(jht_say line.apply.linkedin_done "$id")"
+  else info "$(jht_say line.autorizzata_s_verso_s_il "$id" "$destination")"; fi
   return 0
 }
 
@@ -6586,6 +6717,39 @@ mail_setup() {
   return $rc
 }
 
+# The draft is shown whole, with every recipient, and leaves only after a yes in a terminal.
+mail_approve() {
+  local id="${1:-}" lines ok count since key text answer out code=0
+  case "$id" in ''|*[!0-9a-f]*) err "$(jht_say line.mail.draft_missing)"; return 2 ;; esac
+  lines="$(broker_admin mail show "$id" </dev/null)" || true
+  [ -n "$lines" ] || return 1   # the broker did not answer, and why is already on the screen
+  IFS=$'\t' read -r ok count since <<<"$lines"
+  if [ "$ok" != 1 ]; then mail_not_sent "$count" "$since" "$id"; return 1; fi
+  if [ ! -t 0 ]; then err "$(jht_say line.serve_un_terminale_l_autorizzazione)"; return 1; fi
+  printf '\n  %s\n' "$(jht_say line.mail.draft_to "$count")"
+  while IFS=$'\t' read -r key text; do
+    case "$key" in to) printf '    %s\n' "$text" ;; subject) printf '\n  %s\n\n' "$text" ;; body) printf '  %s\n' "$text" ;; esac
+  done <<<"${lines#*$'\n'}"
+  printf '\n  %s\n  %s [s/N] ' "$(jht_say line.mail.draft_note)" "$(jht_say line.mail.draft_ask)"
+  IFS= read -r answer || answer=""
+  case "$answer" in s|S|si|SI|Si|sì|y|Y|yes) ;; *) info "$(jht_say line.annullato_niente_autorizzato)"; return 1 ;; esac
+  out="$(broker_admin mail approve "$id" </dev/null)" || code=$?
+  case "$out" in
+    *'"reason": "send_outcome_unknown"'*) ;;
+    *'"ok"'*) printf '%s\n' "$out"; return "$code" ;;
+  esac
+  mail_not_sent send_outcome_unknown "$(date -u +%Y-%m-%d)" "$id"   # no answer at all is an unknown outcome too
+  return 1
+}
+
+mail_not_sent() {
+  case "$1" in
+    send_outcome_unknown) err "$(jht_say line.mail.draft_unknown "$2" "$3")" ;;
+    draft_not_found) err "$(jht_say line.mail.draft_missing)" ;;
+    *) err "$1" ;;
+  esac
+}
+
 mail_command() {
   local action="${1:-status}"
   shift || true
@@ -6595,7 +6759,8 @@ mail_command() {
     admission) broker_admin mailbox admission "$@" ;;
     allow) broker_admin mailbox allow "$@" ;;
     drafts) broker_admin mail drafts ;;
-    approve|discard) broker_admin mail "$action" "$@" ;;
+    approve) mail_approve "$@" ;;
+    discard) broker_admin mail discard "$@" ;;
     journal) broker_admin mail journal "$@" ;;
     delete) broker_admin secrets delete email_monitor ;;
     migrate) broker_migrate_legacy && : > "$BROKER_LEGACY_MARKER" ;;
@@ -7797,6 +7962,7 @@ ensure_up() {
   local status=0
   wait_for_tools_switch
   if container_up; then
+    tools_job_back
     return 0
   else
     status=$?
@@ -7831,6 +7997,7 @@ ensure_up() {
     sleep 0.5
   done
   telegram_lifecycle_if_available resume || exit $?
+  tools_job_back
 }
 
 # `jht download`: la 0.4.0 non ha l'app desktop e la release non allega nessun installer, per nessun sistema: un download
@@ -9060,10 +9227,10 @@ convert_setup_key_args() {
 # ChatGPT host observer. A relay is created only after the CLI asks to start a login.
 CHATGPT_LOGIN_HELPER=/app/cli/src/auth/chatgpt-login.js
 CHATGPT_LOGIN_ENV=()
+CHATGPT_LOGIN_LANG=""
 chatgpt_login_url_allowed() {
   case "$1" in *[[:space:]]*|*\\*) return 1 ;; esac
-  [ "$1" != https://auth.openai.com/codex/device ] || return 0
-  printf '%s\n' "$1" | LC_ALL=C grep -Eq '^https://auth\.openai\.com/oauth/authorize\?response_type=code&client_id=app_EMoamEEZ73f0CkXaXp7hrann&redirect_uri=http%3A%2F%2Flocalhost%3A1455%2Fauth%2Fcallback&scope=openid\+profile\+email\+offline_access&code_challenge=[A-Za-z0-9_-]{43}&code_challenge_method=S256&state=[a-f0-9]{32}&id_token_add_organizations=true&codex_cli_simplified_flow=true&originator=pi$'
+  printf '%s\n' "$1" | LC_ALL=C grep -Eq '^https://auth\.openai\.com/api/accounts/authorize\?client_id=dynamic_agent_client&agent_name_hint=Pi&ext_agent_host_id=urn%3Auuid%3A[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}&response_type=code&redirect_uri=http%3A%2F%2F127\.0\.0\.1%3A1455%2Fauth%2Fcallback&resource=https%3A%2F%2Fapi\.openai\.com%2Fv1&scope=openid\+profile\+email\+offline_access\+resource\.invoke\+chatgpt\.tokens\.use\.direct&state=[A-Za-z0-9_-]{43}&code_challenge=[A-Za-z0-9_-]{43}&code_challenge_method=S256&nonce=[A-Za-z0-9_-]{43}$'
 }
 chatgpt_relay_stop() {
   [ -n "${CHATGPT_RELAY:-}" ] || return 0
@@ -9096,11 +9263,15 @@ chatgpt_bridge_cleanup() {
   chatgpt_relay_stop || true
 }
 chatgpt_relay_start() {
-  local image n language
-  language="$(docker exec "$ATTESTED_CONTAINER_ID" node "$CHATGPT_LOGIN_HELPER" --language 2>/dev/null)" || language=en
+  local image n language scratch
+  language="${CHATGPT_LOGIN_LANG:-}"
+  [ -n "$language" ] || language="$(docker exec "$ATTESTED_CONTAINER_ID" node "$CHATGPT_LOGIN_HELPER" --language 2>/dev/null)" || language=en
   case "$language" in en|it|hu|de|es|fr|pt) ;; *) language=en ;; esac
   image="$(docker inspect "$ATTESTED_CONTAINER_ID" --format '{{.Image}}')" || return 1
-  if docker run -d --rm --pull=never -e "JHT_LANG=$language" --name "$CHATGPT_RELAY" --publish 127.0.0.1:1455:1455 --read-only --tmpfs /tmp:rw,noexec,nosuid,size=1m --cap-drop ALL --security-opt no-new-privileges --log-driver none --user 1001:1001 --entrypoint node "$image" "$CHATGPT_LOGIN_HELPER" --relay >/dev/null 2>&1; then
+  # Podman copies what the image has in /tmp into the new one, which is too small for it: the relay died at its start.
+  scratch=/tmp:rw,noexec,nosuid,size=1m
+  [ "${CONTAINER_RUNTIME:-docker}" != podman ] || scratch="$scratch,notmpcopyup"
+  if docker run -d --rm --pull=never -e "JHT_LANG=$language" --name "$CHATGPT_RELAY" --publish 127.0.0.1:1455:1455 --read-only --tmpfs "$scratch" --cap-drop ALL --security-opt no-new-privileges --log-driver none --user 1001:1001 --entrypoint node "$image" "$CHATGPT_LOGIN_HELPER" --relay >/dev/null 2>&1; then
     for n in 1 2 3 4 5; do
       docker exec "$CHATGPT_RELAY" node "$CHATGPT_LOGIN_HELPER" --health >/dev/null 2>&1 && return 0
       sleep 0.2
@@ -9110,30 +9281,40 @@ chatgpt_relay_start() {
   return 1
 }
 chatgpt_bridge_watch() {
-  local prepared=0 opened_auth=0 opened_device=0 url callback state method open_url
+  local prepared=0 opened_auth=0 screen=0 n url callback state method=paste
+  if [ -z "${SSH_CONNECTION:-}" ]; then
+    if [ "$(uname -s)" = Darwin ] || { [ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ] && command -v xdg-open >/dev/null 2>&1; }; then screen=1; fi
+  fi
   while :; do
     url="$(docker exec "$ATTESTED_CONTAINER_ID" node "$CHATGPT_LOGIN_HELPER" --request "$CHATGPT_LOGIN_SESSION" 2>/dev/null)" || url=''
+    # A new question after a link was given: the sign-in did not finish and the setup tries again (JHT-T365). The relay waits for
+    # the state of the first link, so another one takes its place and its name (the cleanup of the wrapper knows that name).
+    if [ "$url" = probe ] && [ "$opened_auth" -eq 1 ]; then
+      prepared=0; opened_auth=0; method=paste
+      chatgpt_relay_stop || true
+      CHATGPT_RELAY="jht-chatgpt-$CHATGPT_LOGIN_SESSION"
+      for n in 1 2 3 4 5 6 7 8 9 10; do docker inspect "$CHATGPT_RELAY" --format '{{.State.Running}}' >/dev/null 2>&1 || break; sleep 0.2; done
+    fi
     if [ "$url" = probe ] && [ "$prepared" -eq 0 ]; then
-      prepared=1; method=device_code
-      if [ "$(uname -s)" = Darwin ] || { [ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ] && command -v xdg-open >/dev/null 2>&1; }; then
-        if chatgpt_relay_start; then method=browser; fi
-      fi
-      docker exec "$ATTESTED_CONTAINER_ID" node "$CHATGPT_LOGIN_HELPER" --mode "$CHATGPT_LOGIN_SESSION" "$method" >/dev/null 2>&1 || true
-    fi
-    open_url=0
-    if chatgpt_login_url_allowed "$url"; then
-      if [ "$url" = https://auth.openai.com/codex/device ]; then
-        if [ "$opened_device" -eq 0 ]; then opened_device=1; open_url=1; fi
-      elif [ "$opened_auth" -eq 0 ]; then
-        opened_auth=1; open_url=1
-        state="${url#*&state=}"; state="${state%%&*}"
-        docker exec "$CHATGPT_RELAY" node "$CHATGPT_LOGIN_HELPER" --arm "$state" >/dev/null 2>&1 || true
+      # With no browser on this computer (a server, or a terminal that came over ssh) the address is pasted; the relay is there
+      # all the same, for who forwards the port.
+      prepared=1
+      if chatgpt_relay_start; then
+        if [ "$screen" -eq 1 ]; then method=browser; else method=tunnel; fi
       fi
     fi
-    if [ "$open_url" -eq 1 ]; then
+    # said at every question: a sign-in that ended before its link (and is tried again) asks once more
+    [ "$url" != probe ] || docker exec "$ATTESTED_CONTAINER_ID" node "$CHATGPT_LOGIN_HELPER" --mode "$CHATGPT_LOGIN_SESSION" "$method" >/dev/null 2>&1 || true
+    if [ "$opened_auth" -eq 0 ] && chatgpt_login_url_allowed "$url"; then
+      opened_auth=1
+      state="${url#*&state=}"; state="${state%%&*}"
+      [ "$method" = paste ] || docker exec "$CHATGPT_RELAY" node "$CHATGPT_LOGIN_HELPER" --arm "$state" >/dev/null 2>&1 || true
+      [ "$screen" -eq 0 ] ||
       case "$(uname -s)" in
         Darwin) open "$url" >/dev/null 2>&1 || true ;;
-        *) [ -z "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ] || xdg-open "$url" >/dev/null 2>&1 || true ;;
+        # In the background, away from input and output: an xdg-open that stays in the foreground (the first window of a
+        # browser, a desktop with no handler) must not hold the loop that hands the callback over.
+        *) [ -z "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ] || { xdg-open "$url" </dev/null >/dev/null 2>&1 & } 2>/dev/null || true ;;
       esac
     fi
     if [ "$prepared" -eq 1 ] && [ -n "$CHATGPT_RELAY" ]; then
@@ -9143,12 +9324,21 @@ chatgpt_bridge_watch() {
     sleep 1
   done
 }
+# The copy command the sign-in suggests is one this computer has: none is better than one that is not there.
+chatgpt_login_clipboard() {
+  if [ "$(uname -s)" = Darwin ]; then printf pbcopy; return 0; fi
+  if [ -n "${WAYLAND_DISPLAY:-}" ] && command -v wl-copy >/dev/null 2>&1; then printf wl-copy
+  elif [ -n "${DISPLAY:-}" ] && command -v xclip >/dev/null 2>&1; then printf xclip
+  elif [ -n "${DISPLAY:-}" ] && command -v xsel >/dev/null 2>&1; then printf xsel
+  else printf none; fi
+}
 chatgpt_bridge_start() {
   CHATGPT_LOGIN_SESSION="$(od -An -N16 -tx1 /dev/urandom 2>/dev/null | tr -d ' \n')" || CHATGPT_LOGIN_SESSION=''
   case "$CHATGPT_LOGIN_SESSION" in ''|*[!a-f0-9]*) return 0 ;; esac
   [ "${#CHATGPT_LOGIN_SESSION}" -eq 32 ] || return 0
   CHATGPT_RELAY="jht-chatgpt-$CHATGPT_LOGIN_SESSION"
-  CHATGPT_LOGIN_ENV=(-e "JHT_LOGIN_CLIPBOARD=$(if [ "$(uname -s)" = Darwin ]; then printf pbcopy; else printf clipboard; fi)" -e "JHT_CHATGPT_LOGIN_SESSION=$CHATGPT_LOGIN_SESSION" -e JHT_CHATGPT_LOGIN_METHOD=bridge)
+  CHATGPT_LOGIN_ENV=(-e "JHT_LOGIN_CLIPBOARD=$(chatgpt_login_clipboard)" -e "JHT_CHATGPT_LOGIN_SESSION=$CHATGPT_LOGIN_SESSION" -e JHT_CHATGPT_LOGIN_METHOD=bridge)
+  [ -z "$CHATGPT_LOGIN_LANG" ] || CHATGPT_LOGIN_ENV+=(-e "JHT_COMMAND_LANG=$CHATGPT_LOGIN_LANG")
   chatgpt_bridge_watch &
   CHATGPT_WATCH_PID=$!
   trap 'chatgpt_bridge_cleanup' EXIT
@@ -10453,6 +10643,10 @@ case "$SUB" in
     require_compose_file
     require_docker
     ensure_up
+    # The sign-in speaks to the person who launches it: JHT_LANG as they set it in this terminal, otherwise the language of the
+    # wrapper. The setup does not get this: there the person chooses the language on the way.
+    CHATGPT_LOGIN_LANG="$JHT_SAY_LANG"
+    if jht_host_env_value_valid JHT_LANG "${JHT_CALLER_LANG:-}"; then CHATGPT_LOGIN_LANG="$JHT_CALLER_LANG"; fi
     chatgpt_bridge_start
     docker exec $EXEC_FLAGS ${CHATGPT_LOGIN_ENV[@]+"${CHATGPT_LOGIN_ENV[@]}"} "$ATTESTED_CONTAINER_ID" node "$NODE_ENTRY" login chatgpt
     exit $?

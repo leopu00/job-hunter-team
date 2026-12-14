@@ -46,7 +46,7 @@ from typing import Any, Callable, Iterator, Mapping
 if __name__ == "__main__" or __package__ == "shared.skills":
     # Run as a script, this module is `__main__`; a package import has another
     # qualified name. The recipes that live in
-    # their own modules (`linkedin_apply`) import it as `apply_flow`: without
+    # their own modules (`workday_apply`) import it as `apply_flow`: without
     # this line they would get a second copy whose BlockedHuman the flow
     # below never catches.
     sys.modules.setdefault("apply_flow", sys.modules[__name__])
@@ -55,12 +55,12 @@ if __name__ == "__main__" or __package__ == "shared.skills":
 try:
     from apply_flow_constants import (
         LOG, CHECKPOINT_VERSION, SUPPORTED_PLATFORMS, GREENHOUSE_HOSTS,
-        LEVER_HOSTS, LINKEDIN_HOSTS, _LINKEDIN_COUNTRY_HOST, STEP_ORDER,
+        LEVER_HOSTS, STEP_ORDER,
         EMAIL_CHANNEL_STATE, CONTACT_FORM_CHANNEL, RECEIPT_CHANNELS, RETRY_LATER_EXIT,
         _MAILTO_CONTROLS_JS, _MAILTO_APPLY_LABEL, _VACANCY_CLOSED_PATTERNS, _NOTICE_CONDITION,
         _NOTICE_DATE_AFTER, _CORE_PATH_FACTS, ANSWER_ORIGINS, _REFUSED_ANSWER_REASONS,
         MAX_INFERRED_REFUSALS, _CV_REASON, _OPTIONAL_IMPORT_ERRORS, _utc_now,
-        _parse_utc, _file_sha256, _optional_module, _linkedin_module,
+        _parse_utc, _file_sha256, _optional_module,
         detect_ats, application_answers, profile_facts, apply_vocabulary,
         page_failure, location_choice, _NOUNS_EN, _NOUNS_IT,
         _NOUNS_DE, _NOUNS_FR, _NOUNS_ES, _NOUNS_PT,
@@ -73,7 +73,7 @@ try:
     from apply_flow_page import (
         _resolve_headless, _normalise_label, _safe_label, _exact_form_text,
         _control_option_labels, vacancy_closed_evidence, vacancy_redirected_away, mailto_application_href,
-        linkedin_vacancy_host, _any_linkedin_host, is_linkedin_job, linkedin_job_url,
+        is_linkedin_address,
         _fill_secret, _secrets_hidden,
     )
     from apply_flow_profile import (
@@ -92,7 +92,7 @@ try:
         AshbyRecipe,
     )
     from apply_flow_recipes import (
-        _linkedin_module, _optional_module, _recipe_class,
+        _optional_module, _recipe_class,
     )
     from apply_flow_greenhouse import (
         GreenhouseRecipe,
@@ -106,12 +106,12 @@ try:
 except ImportError:  # package-style import outside the CLI
     from shared.skills.apply_flow_constants import (
         LOG, CHECKPOINT_VERSION, SUPPORTED_PLATFORMS, GREENHOUSE_HOSTS,
-        LEVER_HOSTS, LINKEDIN_HOSTS, _LINKEDIN_COUNTRY_HOST, STEP_ORDER,
+        LEVER_HOSTS, STEP_ORDER,
         EMAIL_CHANNEL_STATE, CONTACT_FORM_CHANNEL, RECEIPT_CHANNELS, RETRY_LATER_EXIT,
         _MAILTO_CONTROLS_JS, _MAILTO_APPLY_LABEL, _VACANCY_CLOSED_PATTERNS, _NOTICE_CONDITION,
         _NOTICE_DATE_AFTER, _CORE_PATH_FACTS, ANSWER_ORIGINS, _REFUSED_ANSWER_REASONS,
         MAX_INFERRED_REFUSALS, _CV_REASON, _OPTIONAL_IMPORT_ERRORS, _utc_now,
-        _parse_utc, _file_sha256, _optional_module, _linkedin_module,
+        _parse_utc, _file_sha256, _optional_module,
         detect_ats, application_answers, profile_facts, apply_vocabulary,
         page_failure, location_choice, _NOUNS_EN, _NOUNS_IT,
         _NOUNS_DE, _NOUNS_FR, _NOUNS_ES, _NOUNS_PT,
@@ -124,7 +124,7 @@ except ImportError:  # package-style import outside the CLI
     from shared.skills.apply_flow_page import (
         _resolve_headless, _normalise_label, _safe_label, _exact_form_text,
         _control_option_labels, vacancy_closed_evidence, vacancy_redirected_away, mailto_application_href,
-        linkedin_vacancy_host, _any_linkedin_host, is_linkedin_job, linkedin_job_url,
+        is_linkedin_address,
         _fill_secret, _secrets_hidden,
     )
     from shared.skills.apply_flow_profile import (
@@ -143,7 +143,7 @@ except ImportError:  # package-style import outside the CLI
         AshbyRecipe,
     )
     from shared.skills.apply_flow_recipes import (
-        _linkedin_module, _optional_module, _recipe_class,
+        _optional_module, _recipe_class,
     )
     from shared.skills.apply_flow_greenhouse import (
         GreenhouseRecipe,
@@ -217,6 +217,16 @@ def ask_pending_question(
     return flow.ask_pending(checkpoint)
 
 
+def _another_vacancy(position_id: int, url: str, db_path: str | Path | None) -> bool:
+    """Is `--url` not the address of the position? The yes was given for that one; an unreadable row is the gate's to refuse."""
+    try:
+        with contextlib.closing(sqlite3.connect(_resolve_db_path(db_path), timeout=10)) as conn:
+            row = conn.execute("SELECT url FROM positions WHERE id = ?", (int(position_id),)).fetchone()
+    except (FlowError, sqlite3.Error):
+        return False
+    return bool(row) and str(row[0] or "").strip() != str(url).strip()
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--position-id", type=int, required=True)
@@ -251,6 +261,10 @@ def main(argv: list[str] | None = None) -> int:
             return 2
         print(json.dumps(asked, sort_keys=True))
         return 0 if asked["status"] == "asked" else 3
+
+    if _another_vacancy(args.position_id, args.url, args.db):
+        print(json.dumps({"status": "denied", "state": "", "reason": "position_changed", "receipt": None}))
+        return 1
 
     try:
         flow = ApplicationFlow(

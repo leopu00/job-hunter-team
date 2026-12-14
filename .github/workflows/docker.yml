@@ -147,6 +147,14 @@ jobs:
       - name: Agent shell cannot reach root
         run: python3 scripts/ci/agent_shell_privileges.py jht:agent-shell-check
 
+      # JHT-T392: only a process the host starts with exec (the terminal, the app's chat) is taken for the person.
+      # A pane, an orphan or a namespace of an agent's own never is. The second run is the control: with the two
+      # guards on /proc taken out, the cases they are there for must come out as the person or be refused by Docker.
+      - name: Only the host's exec is the person
+        run: |
+          python3 scripts/ci/person_console_origin.py jht:agent-shell-check
+          python3 scripts/ci/person_console_origin.py jht:agent-shell-check --without-the-guards
+
       # Broker dei segreti dei portali (P1 del 08/10), sull'immagine vera: utente
       # 1002, mount point creati dall'immagine (i volumi con nome ne copiano
       # proprietario e modo), tini e il symlink in /usr/local/bin. L'agente

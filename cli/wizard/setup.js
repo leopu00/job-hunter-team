@@ -30,7 +30,7 @@ import {
   showSummary,
 } from './setup-steps.js';
 import { formatSecretForConfig } from './secret-ref.js';
-import { promptBudget, askPace, budgetSummary, budgetPaceNote, stampedAt } from './setup-budget.js';
+import { promptBudget, askPace, budgetSummary, budgetPaceNote, stampedAt, BUDGET_SETUP } from './setup-budget.js';
 import { checkPrerequisites, runHealthCheck } from './setup-checks.js';
 import { t, tf, currentLang } from './i18n.js';
 import { askLanguage } from './setup-language.js';
@@ -47,6 +47,7 @@ import { piApiProvider } from '../../shared/runtime/provider-models.js';
 import { RELEASE_PROVIDERS, RELEASE_HARNESS, codexLegacy, configOffered, offeredWay } from '../../shared/runtime/release-providers.js';
 import pc from 'picocolors';
 import { diskLowRefusal } from '../src/lib/disk-guard.js';
+import { teamNeverStarted } from '../src/lib/team-halt-note.js';
 import { setupOutro } from './setup-outro.js';
 
 /** «[2/3] text»: the slow steps after the choices, numbered the same way as the installer's. */
@@ -158,7 +159,7 @@ export async function runSetupWizard(prompter, { diskRefusal = diskLowRefusal } 
   const home = dirname(JHT_CONFIG_PATH);
   openSetup(home);
   try {
-    return await runSetupSteps(prompter, state, { diskRefusal });
+    return await runSetupSteps(prompter, state, { diskRefusal, before });
   } catch (err) {
     if (err instanceof WizardCancelledError) undoCancelledSetup(before, state);
     throw err;
@@ -182,6 +183,10 @@ function readConfigBytes(path = JHT_CONFIG_PATH) {
   try { return readFileSync(path); } catch { return null; }
 }
 
+function readKeyFile(path) {
+  try { return readFileSync(path); } catch { return null; }
+}
+
 /** The config back to what it was (removed when there was none) and the key the cancelled setup stored taken away. */
 export function undoCancelledSetup(before, state, { path = JHT_CONFIG_PATH } = {}) {
   try {
@@ -199,7 +204,42 @@ export function undoCancelledSetup(before, state, { path = JHT_CONFIG_PATH } = {
   }
 }
 
-async function runSetupSteps(prompter, state, { diskRefusal = diskLowRefusal } = {}) {
+/**
+ * The last step of a setup: the team starts on what was saved, and the person reads how to talk to it. `restart` stops first the
+ * agents that run on another service or access, the Assistente too (`stop --all` keeps it after the onboarding): the agents read
+ * the service when they start, so «already active» would leave all of them on the old one and its refusals.
+ */
+async function startTeamAndFinish(prompter, { selectedProvider, restart = false, noCreditLabel = null, diskRefusal }) {
+  const home = dirname(JHT_CONFIG_PATH);
+  closeSetup(home); // the sign-in is done and the configuration is saved: the team may start, and this setup starts it
+  if (restart) {
+    console.log(t('wizard.team.restarting'));
+    runJhtSubcommand(['team', 'stop', '--all'], 'team stop');
+    runJhtSubcommand(['team', 'stop', 'assistente'], 'team stop');
+  }
+  const startOk = runJhtSubcommand(['team', 'start'], 'team start');
+  // The agents refused because the disk is almost full (giro Mac build8): the setup is done and its configuration saved, what is
+  // missing is room on the disk. Said as such, and not as a setup that did not finish.
+  const disk = startOk ? null : diskRefusal();
+  if (disk) {
+    await prompter.outro(tf('wizard.team.start_disk_low', disk.message || ''));
+    return SETUP_TEAM_NEEDS_SPACE;
+  }
+  if (!startOk) {
+    await prompter.outro(t('wizard.team.start_failed'));
+    return false;
+  }
+
+  // The configuration is said to be saved here, at the end, once everything it was for has been done.
+  await showSummary(prompter, { selectedProvider });
+  // the key is right and the account is empty: the Assistente will not answer until it is topped up (collaudo Linux, 12/11)
+  // the onboarding is over when the Assistente wrote profile/ready.flag: «answer its questions to start the onboarding» would be false
+  const onboardingDone = existsSync(join(home, 'profile', 'ready.flag'));
+  await prompter.outro(setupOutro(noCreditLabel ? tf('wizard.outro_no_credit', noCreditLabel) : t(onboardingDone ? 'wizard.outro_done_running' : 'wizard.outro_done')));
+  return true;
+}
+
+async function runSetupSteps(prompter, state, { diskRefusal = diskLowRefusal, before = null } = {}) {
   await prompter.intro(t('wizard.intro_title'));
   await askLanguage(prompter);
 
@@ -247,8 +287,10 @@ async function runSetupSteps(prompter, state, { diskRefusal = diskLowRefusal } =
     } else if (action === 'keep') {
       // Kept values do not say there is a login: the wait for it may have run out before (30 minutes) and the setup
       // be run again. The kept provider is asked for its login the same way, and a login that is there ends it at once.
+      // A provider reached with an API key has no login to wait for: asking for one sent back, at every setup, whoever has only the key.
       const keptProvider = AI_PROVIDERS.find((p) => p.value === baseConfig.active_provider);
-      const keptCmd = keptProvider && loginCmdFor(baseConfig.harness, keptProvider.value, PROVIDER_OAUTH_CMD);
+      const keptWithKey = baseConfig.providers?.[baseConfig.active_provider]?.auth_method === 'api_key';
+      const keptCmd = keptProvider && !keptWithKey && loginCmdFor(baseConfig.harness, keptProvider.value, PROVIDER_OAUTH_CMD);
       if (keptCmd) {
         const keptLogin = await runProviderLoginStep({
           cmdName: keptCmd, label: keptCmd === 'pi' ? 'Pi' : keptProvider.label, isVps: (process.env.JHT_HOST_TYPE || '').toLowerCase() === 'vps', prompter, t, tf,
@@ -258,6 +300,13 @@ async function runSetupSteps(prompter, state, { diskRefusal = diskLowRefusal } =
           await prompter.outro(t('wizard.oauth.aborted'));
           return false;
         }
+      }
+      // The first setup stopped before its last step (the sign-in did not come, the disk was full): the team has never started,
+      // and nothing else starts it. Keeping the values is the way back here, so this setup goes on to the end.
+      const keptChoice = WIZARD_PROVIDERS.find((p) => p.value === (piApiProvider(baseConfig.active_provider) ?? baseConfig.active_provider));
+      if (keptChoice && teamNeverStarted(dirname(JHT_CONFIG_PATH))) {
+        console.log(t('wizard.team.starting'));
+        return startTeamAndFinish(prompter, { selectedProvider: keptChoice, diskRefusal });
       }
       await prompter.outro(t('wizard.config_kept'));
       return true;
@@ -407,18 +456,20 @@ async function runSetupSteps(prompter, state, { diskRefusal = diskLowRefusal } =
     askHours: () => promptWorkingHours(prompter, baseConfig.team?.working_hours),
   });
   const { kind: budgetKind, workingHours, dailyUsd } = asked;
-  // the pace (spreading the spending over the period, with pauses) is the person's to ask for: off unless they say yes
+  // the pace (spreading the spending over the period, with pauses): on for every budget of a period (BUDGET_SETUP.periodPace)
   const budget = await askPace(prompter, { t, budget: asked.budget });
   const paceNote = budgetPaceNote(t, { budget });
   // one line of what was chosen, the note of the pace when there is one, and how to change it later (JHT-T345b)
-  const summary = budgetSummary(t, tf, { budget, workingHours, kind: budgetKind, dailyUsd, lang: currentLang() });
+  const dailyPace = BUDGET_SETUP.dailyPace === true;
+  const summary = budgetSummary(t, tf, { budget, workingHours, kind: budgetKind, dailyUsd, lang: currentLang(), dailyPace: dailyPace && !budget });
   await prompter.note([summary, paceNote, t('wizard.budget.change_later')].filter(Boolean).join('\n\n'), t('wizard.budget.title'));
 
   // --- Salva e riepilogo ---
   await assembleAndSaveConfig(prompter, {
     providerChoice, authMethod, apiKey: apiKeySecret, subscriptionConfig, model,
     // a budget confirmed in the setup always opens a new period (new saved_at: the dollars and state/budget-start.json start again)
-    baseProviders: baseConfig.providers || {}, workingHours, budget: stampedAt(budget), dailyUsd, harness,
+    baseProviders: baseConfig.providers || {}, workingHours, budget: stampedAt(budget), dailyUsd, dailyPace, harness,
+    previous: baseConfig,
   });
 
   // ────────────────────────────────────────────────────────────────────────
@@ -479,7 +530,17 @@ async function runSetupSteps(prompter, state, { diskRefusal = diskLowRefusal } =
     cmdName: oauthCmd, label: harness === 'pi' ? 'Pi' : selectedProvider.label, isVps, prompter, t, tf,
     provider: providerChoice, model,
   });
+  // the running agents are on another service, or sign in another way, than what this setup saved
+  const keyReplaced = takesApiKey && Boolean(state.keyPath) && !(state.keyBefore !== null && readKeyFile(state.keyPath)?.equals(state.keyBefore));
+  const restart = serviceChanged(snapshot.config, providerChoice, harness, { authMethod, keyReplaced });
   if (!loggedIn) {
+    // The sign-in did not come and the config of before was of a team on another service or access, which still works: it is put
+    // back, or the next start of the team would find only the new way, with no sign-in.
+    if (restart && before !== null && (configOffered(snapshot.config) || codexLegacy(snapshot.config))) {
+      undoCancelledSetup(before, state);
+      await prompter.outro(t('wizard.oauth.aborted_kept'));
+      return false;
+    }
     await prompter.outro(t('wizard.oauth.aborted'));
     return false;
   }
@@ -489,32 +550,7 @@ async function runSetupSteps(prompter, state, { diskRefusal = diskLowRefusal } =
   // ────────────────────────────────────────────────────────────────────────
   console.log('');
   console.log(stepLine(3, 3, t('wizard.team.starting')));
-  closeSetup(dirname(JHT_CONFIG_PATH)); // the sign-in is done and the configuration is saved: the team may start, and this setup starts it
-  // A team that ran on another service is stopped first, the Assistente too (`stop --all` keeps it after the onboarding): the
-  // agents read the service when they start, so «already active» would leave all of them on the old one and its refusals.
-  if (serviceChanged(snapshot.config, providerChoice, harness)) {
-    console.log(t('wizard.team.restarting'));
-    runJhtSubcommand(['team', 'stop', '--all'], 'team stop');
-    runJhtSubcommand(['team', 'stop', 'assistente'], 'team stop');
-  }
-  const startOk = runJhtSubcommand(['team', 'start'], 'team start');
-  // The agents refused because the disk is almost full (giro Mac build8): the setup is done and its configuration saved, what is
-  // missing is room on the disk. Said as such, and not as a setup that did not finish.
-  const disk = startOk ? null : diskRefusal();
-  if (disk) {
-    await prompter.outro(tf('wizard.team.start_disk_low', disk.message || ''));
-    return SETUP_TEAM_NEEDS_SPACE;
-  }
-  if (!startOk) {
-    await prompter.outro(t('wizard.team.start_failed'));
-    return false;
-  }
-
-  // The configuration is said to be saved here, at the end, once everything it was for has been done.
-  await showSummary(prompter, { selectedProvider });
-  // the key is right and the account is empty: the Assistente will not answer until it is topped up (collaudo Linux, 12/11)
-  // the onboarding is over when the Assistente wrote profile/ready.flag: «answer its questions to start the onboarding» would be false
-  const onboardingDone = existsSync(join(dirname(JHT_CONFIG_PATH), 'profile', 'ready.flag'));
-  await prompter.outro(setupOutro(keyVerdict?.state === 'no_credit' ? tf('wizard.outro_no_credit', keyVerdict.label) : t(onboardingDone ? 'wizard.outro_done_running' : 'wizard.outro_done')));
-  return true;
+  return startTeamAndFinish(prompter, {
+    selectedProvider, restart, noCreditLabel: keyVerdict?.state === 'no_credit' ? keyVerdict.label : null, diskRefusal,
+  });
 }

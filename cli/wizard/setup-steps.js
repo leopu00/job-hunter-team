@@ -16,6 +16,7 @@ import { t } from './i18n.js';
 import { migrateToLatest } from '../src/commands/migrate.js';
 import { summarizeRoleModels } from './setup-models.js';
 import { localTimeZone } from '../src/lib/local-tz.js';
+import { piApiProvider } from '../../shared/runtime/provider-models.js';
 
 /**
  * Setup Telegram CONSIGLIATO ma OPZIONALE (direction shift "interaction
@@ -91,9 +92,23 @@ export async function promptWorkingHours(prompter, currentWorkingHours) {
   };
 }
 
+/**
+ * What a setup done again keeps of the config it starts from: everything it does not ask about (the Telegram channels, the
+ * sending of applications, the settings of the team). The working hours and the budget are asked again, so what is saved is
+ * the answer; the models chosen for each role are names of one provider, and stay only with that provider.
+ */
+function keptFromBefore(previous, providerChoice) {
+  if (!previous || typeof previous !== 'object' || Array.isArray(previous)) return { rest: {}, team: {} };
+  const { active_provider: was, providers: _providers, harness: _harness, no_quota_cap: cap, team, ...rest } = previous;
+  const { working_hours: _hours, budget: _budget, role_models: models, ...keptTeam } = team && typeof team === 'object' ? team : {};
+  if (models !== undefined && (piApiProvider(was) ?? was) === providerChoice) keptTeam.role_models = models;
+  return { rest, team: keptTeam, tokensPerHour: cap?.tokens_per_hour };
+}
+
 export async function assembleAndSaveConfig(prompter, params) {
   const { providerChoice, authMethod, apiKey, subscriptionConfig, model,
-          baseProviders, workingHours, budget, dailyUsd, harness } = params;
+          baseProviders, workingHours, budget, dailyUsd, dailyPace = false, harness, previous } = params;
+  const kept = keptFromBefore(previous, providerChoice);
 
   const providerConfig = { name: providerChoice, auth_method: authMethod };
   if (authMethod === 'api_key' && apiKey) {
@@ -114,10 +129,12 @@ export async function assembleAndSaveConfig(prompter, params) {
   // a new config is born at the latest version: `jht doctor` must not offer a migration for it
   const config = migrateToLatest({
     version: 1,
+    channels: {},
+    ...kept.rest,
     active_provider: providerChoice,
     providers: { ...baseProviders, [providerChoice]: providerConfig },
-    channels: {},
   });
+  if (Object.keys(kept.team).length > 0) config.team = kept.team;
 
   // La CLI che guida gli agenti, scritta esplicita anche quando e' quella di sempre.
   if (harness) config.harness = harness;
@@ -135,7 +152,10 @@ export async function assembleAndSaveConfig(prompter, params) {
   }
 
   // The ceiling per day of the «custom» budget (JHT-T345): no_quota_cap.usd, the daily ceiling the brake of pi already applies.
-  if (dailyUsd) config.no_quota_cap = { usd: dailyUsd };
+  // pace: the ceiling spread over the working time of the day (JHT-T345b), read by the brake only when there is no budget of a period
+  if (dailyUsd) config.no_quota_cap = dailyPace ? { usd: dailyUsd, pace: true } : { usd: dailyUsd };
+  // the limit of tokens per hour is written by hand and never asked here: it stays
+  if (kept.tokensPerHour) config.no_quota_cap = { ...config.no_quota_cap, tokens_per_hour: kept.tokensPerHour };
 
   // Written without a word: «saved» is said at the end of the setup, not before the steps that can still fail.
   writeConfigFile(config);

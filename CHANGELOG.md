@@ -56,7 +56,11 @@ The desktop app is not in 0.4.0. The release notes say which of this was tested 
   asks for (typed hidden) or takes from a file or from standard input. Its cost is yours: set a spending ceiling
   (`no_quota_cap`, see PROVIDERS) and the team pauses there; without one nothing stops the spending.
 - **The ChatGPT subscription on Pi** is offered without an API key, with one command: `jht login chatgpt`. It opens the sign-in page
-  in your browser and finishes by itself; on a computer without a screen, such as a VPS, it gives you a code to type on any other device.
+  in your browser and finishes by itself. On a computer without a screen, such as a VPS, you open the link on your own computer and
+  paste in the terminal of the server the address of its last page, or forward port 1455 over ssh and paste nothing. It says
+  «complete» only after a first small call that OpenAI accepts; if that call does not work, the access you had before comes back.
+- **If you signed in with `jht login chatgpt` on an earlier test version of 0.4.0, run it again**: OpenAI refuses the calls made with
+  that sign-in.
 - **Teams set up with 0.3.x on Codex keep working**, with one warning (in `jht team start`, `jht doctor`, `jht status`
   and `jht providers`); Codex is no longer offered for new teams.
 - **The Claude subscription is not part of 0.4.0.** Pi itself warns that using a Claude subscription from Pi may be billed
@@ -88,7 +92,8 @@ The desktop app is not in 0.4.0. The release notes say which of this was tested 
   API, and keeps the search inside the area of a person who does not relocate.
 - **Where you live and how far you travel.** You can say the way to the office in your own words («20 minutes by car»). JHT turns
   them into a distance only when they are clear, and asks you again when they are not. A distance that JHT could not check is marked
-  «not verified» and costs a position a few points, never as many as one measured beyond your limit.
+  «not verified» and costs a position 10 points, or 20 in another country unless you named it and would move there; one measured
+  beyond your limit costs 25. If you do not want to move, jobs in countries that do not border yours are left out.
 - **Only big cities**, if you ask for it, for jobs on site and hybrid. The list is complete for Italy and has only the main cities
   for the other countries.
 - **The roles have a name in your language** in the CLI, the chat and the notices: Captain, Capitano, Kapitány. Commands and folders

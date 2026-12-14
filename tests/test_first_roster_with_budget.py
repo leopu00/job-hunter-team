@@ -104,3 +104,19 @@ def test_an_older_config_with_only_no_quota_cap_keeps_its_steps(tmp_path, monkey
     (tmp_path / "jht.config.json").write_text(json.dumps(cfg), encoding="utf-8")
     got = plan_registry.burst_roster(host_cap=100)
     assert got["tier"] == 5 and got["assumed"] is None
+
+
+@pytest.mark.parametrize("usd,minutes,pace,roster", [
+    (5, 30, True, {"scout": 2, "analista": 1, "scorer": 1}),
+    (3.5, 30, True, SMALLEST),
+    (12, 30, True, FULL),
+    (5, 30, False, FULL),
+    (5, 600, True, FULL),
+])
+def test_a_short_budget_with_the_pace_opens_on_a_team_that_fits_its_rate(tmp_path, monkeypatch, usd, minutes, pace, roster):
+    """JHT-T345: a full team on a short paced budget is paused again and again, and most of the money goes into waking it."""
+    monkeypatch.setenv("JHT_HOME", str(tmp_path))
+    cfg = {"active_provider": "claude", "providers": {"claude": {"auth_method": "api_key"}}, "team": {"budget": {
+        "usd": usd, "duration_minutes": minutes, "saved_at": stamp(time.time()), "timezone": "UTC", "pace": pace}}}
+    (tmp_path / "jht.config.json").write_text(json.dumps(cfg), encoding="utf-8")
+    assert plan_registry.burst_roster(plan_registry.api_key_plan(cfg, "claude"), host_cap=20)["roster"] == roster

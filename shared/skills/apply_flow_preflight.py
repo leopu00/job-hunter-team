@@ -8,13 +8,13 @@ if __package__ == "shared.skills":
 try:
     from apply_flow_constants import EMAIL_CHANNEL_STATE, page_failure
     from apply_flow_errors import BlockedHuman, FlowError
-    from apply_flow_models import FlowCheckpoint, FlowResult, Receipt, _DeniedVerdict
-    from apply_flow_page import linkedin_job_url
+    from apply_flow_models import FlowCheckpoint, FlowResult, Receipt, _DeniedVerdict, submit_started_on
+    from apply_flow_page import is_linkedin_address
 except ImportError:
     from shared.skills.apply_flow_constants import EMAIL_CHANNEL_STATE, page_failure
     from shared.skills.apply_flow_errors import BlockedHuman, FlowError
-    from shared.skills.apply_flow_models import FlowCheckpoint, FlowResult, Receipt, _DeniedVerdict
-    from shared.skills.apply_flow_page import linkedin_job_url
+    from shared.skills.apply_flow_models import FlowCheckpoint, FlowResult, Receipt, _DeniedVerdict, submit_started_on
+    from shared.skills.apply_flow_page import is_linkedin_address
 
 
 class FlowPreflightMixin:
@@ -25,10 +25,16 @@ class FlowPreflightMixin:
             )
             # A multi-step recipe saves its step on the checkpoint of this run.
             self._live_checkpoint = checkpoint
-            # A LinkedIn vacancy is opened on www (see linkedin_job_url).
-            self.url = linkedin_job_url(queue_url)
+            self.url = queue_url
         except FlowError as exc:
             checkpoint = FlowCheckpoint.new(self.position_id, queue_url)
+            if submit_started_on(self.checkpoint_path, self.position_id):
+                # The vacancy has another address now, and a run of before had clicked: the file stays as it is.
+                return self._block(checkpoint, BlockedHuman(
+                    "submit_outcome_unknown",
+                    "An earlier run started a submit for another address of this position; it is never sent again",
+                    "submit",
+                ))
             return self._block(
                 checkpoint,
                 BlockedHuman("checkpoint_invalid", str(exc), "detect"),
@@ -53,7 +59,7 @@ class FlowPreflightMixin:
         # A recipe that works with the user's account reads it (no sign-in in a dry run).
         self._mode = mode
 
-        if checkpoint.state == EMAIL_CHANNEL_STATE:
+        if checkpoint.state == EMAIL_CHANNEL_STATE and not is_linkedin_address(self._queue_url):
             # Detection already handed this position to the email channel; a
             # rerun must not reopen the page and "find" a form again.
             return FlowResult(EMAIL_CHANNEL_STATE, EMAIL_CHANNEL_STATE, "mailto_application")
@@ -132,12 +138,3 @@ class FlowPreflightMixin:
             receipt = Receipt.from_dict(checkpoint.receipt)
             if receipt.is_valid():
                 return self._record(checkpoint, receipt)
-
-        # After the answers and the CV, right before the browser: a pending
-        # question stays visible to the CLOSER during the pause.
-        throttled = self._linkedin_pause(checkpoint)
-        if throttled is not None:
-            return throttled
-        profile_stop = self._linkedin_profile_stop(checkpoint)
-        if profile_stop is not None:
-            return profile_stop

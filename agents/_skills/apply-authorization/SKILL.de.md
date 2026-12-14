@@ -30,7 +30,7 @@ Exit `0` nur, wenn jetzt etwas rausgehen kann; sonst Exit `1`. Das JSON:
 | `ready` | `true` = mindestens eine Position kann jetzt genommen werden |
 | `reason` | stabiles Token, siehe unten |
 | `mode` | `authorised` (sendet) oder `dry_run` (Diagnose, füllt aus und stoppt vor dem Button) |
-| `max_per_day` / `sent_today` / `remaining_today` | heute vom CLOSER gesendet, und das Tageslimit, falls der User eins gesetzt hat (null = kein Limit, nichts wird wegen der Anzahl abgelehnt) |
+| `max_per_day` / `sent_today` / `remaining_today` | heute vom CLOSER gesendet, und das Tageslimit: 10, wenn der User es nicht geändert hat (null = kein Limit, nichts wird wegen der Anzahl abgelehnt) |
 | `positions` | was du nehmen darfst, in Autorisierungsreihenfolge: `position_id`, `url`, `cv_pdf_path` |
 | `held` | autorisierte Positionen, die jetzt NICHT genommen werden dürfen, jede mit ihrem `reason` |
 
@@ -46,7 +46,7 @@ CLOSER nur, wenn der Befehl mit `0` endet.
 | `consent_mode_unknown` / `consent_cap_invalid` | der Block existiert, aber ein Wert wird nicht erkannt | nichts: das Tor lehnt ab, statt zu raten |
 | `db_unavailable` / `queue_unreadable` | die lokale Datenbank ist nicht lesbar | `[BLOCKED]` an den Capitano |
 | `queue_empty` | keine autorisierte Position kann genommen werden | beenden |
-| `daily_cap_reached` | der User hat `max_per_day` gesetzt und der CLOSER hat heute schon so viele gesendet (nie ohne Limit) | beenden; die Queue öffnet morgen wieder |
+| `daily_cap_reached` | der CLOSER hat heute schon so viele gesendet, wie `max_per_day` sagt (nie ohne Limit); die anderen bleiben freigegeben | beenden; die Queue öffnet morgen wieder |
 
 ## Warum eine Position zurückgehalten wird (`held[].reason`)
 
@@ -56,6 +56,9 @@ CLOSER nur, wenn der Befehl mit `0` endet.
 | `position_not_authorised` | das Flag ist aus (der User hat es widerrufen) |
 | `authorisation_undated` | das Flag hat keinen Zeitstempel |
 | `authorisation_not_from_user` | das Flag wurde nicht von einem User-Kanal gesetzt. Ein von einem Prozess gesetztes Flag ist keine Autorisierung |
+| `position_not_ready` | die Position ist nicht mehr `ready` |
+| `earlier_send_unknown` | ein früherer Lauf hatte begonnen, diese Bewerbung zu senden, und das Ergebnis ist unbekannt: sie ist vielleicht schon rausgegangen, deshalb sendet JHT sie nie wieder, auch nicht mit einem neuen Ja. Dem User sagt es der Code: sag nie, dass nichts gesendet wurde |
+| `web_sync_paused` / `web_sync_waiting` | das Ja wurde auf der Website gegeben und die Synchronisierung ist pausiert, oder die Website hat nach der Wiederaufnahme noch nicht geantwortet. Der Code sagt dem User, wo er es erneut geben kann: für dich nichts zu tun |
 | `url_missing` / `cv_pdf_missing` | es gibt nichts, womit das Formular ausgefüllt werden kann |
 | `checkpoint_blocked_human` | der Flow hat auf dieser Position schon gestoppt und den User gefragt. Sie kommt erst zurück, wenn der User sie erneut autorisiert |
 | `checkpoint_dry_run` | schon im Diagnosemodus ausgefüllt |

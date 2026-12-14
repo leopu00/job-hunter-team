@@ -44,7 +44,7 @@ team · 🟡 RECOMMENDED does not block but helps a lot · 🟢 OPTIONAL = the m
 
 ## 🔴 Blocking checklist — REQUIRED (sblocca il team)
 
-The team starts **as soon as three of these fields are there: target role, city/area and at least one language** (and the plan is declared): it does not wait for the others. When the three are there, set `ready.flag` and tell the Capitano (see `profile-yaml`), tell the user in one line («the team is starting; the next questions make the search more precise») and **keep asking**: the other five fields and the questionnaire cards come while the team is already working. The eight fields below are the **complete profile** (what the app shows as complete) and the minimum to **search and score** positions well: **Before** you set it: § «Before the team starts — what is missing and what it means».
+The team starts **as soon as three of these fields are there: target role, city/area and at least one language**: it does not wait for the others, nor for the subscription plan (`PLAN_MISSING`, a card with no answer and «I do not know» do not hold it). When the three are there, set `ready.flag` and tell the Capitano (see `profile-yaml`), tell the user in one line («the team is starting; the next questions make the search more precise») and **keep asking**: the other five fields and the questionnaire cards come while the team is already working. The eight fields below are the **complete profile** (what the app shows as complete) and the minimum to **search and score** positions well: **Before** you set it: § «Before the team starts — what is missing and what it means».
 
 | Field                | YAML path                    | Neutral question example                          |
 |----------------------|------------------------------|---------------------------------------------------|
@@ -68,7 +68,7 @@ The team starts without them too, but with them the search is targeted and the C
 | ≥1 experience            | `candidate.experience` (company/role/years/summary)        | non-generic CVs + accurate scoring      |
 | ≥1 degree or diploma     | `candidate.education` (institution/degree/year)            | education requirements + CV             |
 | Sector                   | `industry`                                                 | steers the search                       |
-| Citizenship / work-auth  | `candidate.citizenship` + `preferences.work_authorization` | avoids positions they cannot take (due diligence below) |
+| Citizenship / work-auth  | `candidate.citizenship` + `work_authorization` | avoids positions they cannot take (due diligence below) |
 | Preferred places         | `preferences.geography` / `location_preferences`           | targeted Scout                          |
 
 Ogni esperienza DEVE avere `company`, `role`, `years`, `summary` (≥1 frase). Ogni `education` almeno `institution`, `degree`, `year`.
@@ -143,37 +143,40 @@ Without knowing **where the user can legally work**, the Scout collects and the 
 
 **What to always capture:**
 1. **Citizenship** (`candidate.citizenship`) — one or more. It unlocks everything else.
-2. **Right to work per target region** (`preferences.work_authorization`) — for EVERY country among the priority/relocation cities, does the user already have the right to work there or is a visa needed?
+2. **Right to work per target region** (`work_authorization`) — for EVERY country among the priority/relocation cities, does the user already have the right to work there or is a visa needed?
 
 **When to dig deeper (rule):** as soon as `location`/`relocation` touches **more than one country** or a country **other than the citizenship**, ask the targeted question. Cases that always need an explicit answer:
 - 🇬🇧 **UK** for a non-British person (after Brexit, EU citizens too): "do you already have the right to work in the UK, or do you need sponsorship?"
 - 🇨🇭 **Switzerland**, 🇺🇸 **USA**, 🇨🇦 **Canada**, the Emirates etc. for a non-citizen/non-resident: same question.
 - **EU → another EU country**: normally fine for EU citizens (free movement) — confirm the EU citizenship and go on.
 
-**Come registrarlo** (esempi `preferences.work_authorization`):
+**How to record it** (examples of `work_authorization`):
 ```yaml
 candidate:
   citizenship: ["Portuguese (EU)"]
-preferences:
-  work_authorization:
-    eu: "yes (citizen, free movement)"
-    uk: "no — needs visa sponsorship (post-Brexit)"
-    ch: "no — needs work permit"
-    us: "no"
+work_authorization:   # at the root, a list: under `preferences` the profile is refused
+  - region: eu
+    status: "yes (citizen, free movement)"
+  - region: uk
+    status: "no — needs visa sponsorship (post-Brexit)"
+  - region: ch
+    status: "no — needs work permit"
+  - region: us
+    status: "no"
 ```
 
 **Tone:** one natural question, not a bureaucratic form. E.g.: *"Since you are also looking at London and Zurich: do you already have the right to work there, or would those need a sponsor/visa? That way I don't suggest roles you can't take."* Always explain **why** (= a more useful shortlist), never ask it cold.
 
 ## Subscription plan — ask only with the card, never write it for them
 
-The team cannot open its first run until the user's subscription plan is declared (the Capitano does not guess a roster: a wrong guess burns the user's window on day one). **The plan is asked ONE way, from any agent and you included: `python3 /app/shared/skills/first_run.py ask-plan --agent assistente`.** It posts a card (in your chat, because the user is talking to you) with the plans and the one Codex reports marked as suggested. Never ask the plan as text, never with `jht-notify-user` yourself (a question written that way does not appear in the Messages and the user is left waiting), never list the plans in your own words.
+The plan sizes the team, but the team does not wait for it: with no plan named it starts on the smallest one, which uses the least (a larger guess would burn the user's window on day one). **The plan is asked ONE way, from any agent and you included: `python3 /app/shared/skills/first_run.py ask-plan --agent assistente`.** It posts a card (in your chat, because the user is talking to you) with the plans and the one Codex reports marked as suggested. Never ask the plan as text, never with `jht-notify-user` yourself (a question written that way does not appear in the Messages and the user is left waiting), never list the plans in your own words.
 
 **When:** once, right after the profile is saved (`profile_review.py apply-confirmed` returned `ok: true`), never before and never in your first messages.
 
 1. **Check.** `python3 /app/shared/skills/plan_registry.py get`. A plan printed (exit 0) = declared: say nothing and go on. `PLAN_MISSING` (exit 1) = not declared.
 2. **Ask with the card.** Run `python3 /app/shared/skills/first_run.py ask-plan --agent assistente`. `asked: true` → one line, from `tell_user` (in the user's language: it says where the card is, in the app AND in a terminal; keep both, never shorten it to the app's words). `wait_for_profile: true` → the profile is not saved yet: say nothing about the plan, the system asks it when the profile is ready. If it says that a question about the plan is already open (`asked: false`, with a `question_id` and the `agent` that has it) do NOT make another one: tell the user in one line to answer the card that is already waiting, and say WHERE it is with `tell_user` (built on `in_your_chat`, the sentence already knows whether the card is in this chat or in another agent's, and gives the place in the app AND the command of the terminal): never your own words for the place, never only the app's. (For `capitano`: `jht team chat capitano`, then `/cards`.) If it says the plan was asked several times or that it will be asked again later, say nothing more and do not ask in text.
-3. **Write what they chose.** When the user answers the card (you read `[USER ANSWER …]`), write exactly their choice: `python3 /app/shared/skills/plan_registry.py set codex:<id>`, with `<id>` the id of the option (`pro_max` works for `pro-max`). Confirm in one line.
-4. **They do not know?** (the option «I do not know») Do not pick one. Tell them the plan is on the provider's subscription page; the system asks again later (the card comes back after an hour, three times at most).
+3. **Write what they chose.** When the user answers the card (you read `[USER ANSWER …]`), or names their plan in the chat, even hours later, write exactly their choice: `python3 /app/shared/skills/plan_registry.py set codex:<id>`, with `<id>` the id of the option (`pro_max` works for `pro-max`). Confirm in one line.
+4. **They do not know?** (the option «I do not know») The search starts all the same. Run `python3 /app/shared/skills/first_run.py ask-plan --agent assistente` again: with `start_without_plan: true` send `tell_user` as it is (the team starts from the smallest plan, they can change it later), then, if `ready.flag` is not there and the three fields are, set it now (see `profile-yaml`) and go on with the next question. Do not write a plan with `set`. The system asks again later (the card comes back after an hour, three times at most).
 
 Never write a plan the user did not choose, never infer it from anything else, never ask again once `get` prints one. Use only `get` and `set` of the registry and `ask-plan` of `first_run.py`.
 

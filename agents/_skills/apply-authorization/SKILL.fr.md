@@ -30,7 +30,7 @@ Exit `0` seulement quand quelque chose peut partir maintenant ; exit `1` sinon. 
 | `ready` | `true` = au moins une position peut être prise maintenant |
 | `reason` | token stable, voir plus bas |
 | `mode` | `authorised` (envoie) ou `dry_run` (diagnostic, remplit et s'arrête avant le bouton) |
-| `max_per_day` / `sent_today` / `remaining_today` | les envois du jour du CLOSER, et le plafond quotidien si l'utilisateur en a fixé un (null = pas de plafond, rien n'est refusé pour le nombre) |
+| `max_per_day` / `sent_today` / `remaining_today` | les envois du jour du CLOSER, et le plafond quotidien : 10 si l'utilisateur ne l'a pas changé (null = pas de plafond, rien n'est refusé pour le nombre) |
 | `positions` | ce que tu peux prendre, dans l'ordre d'autorisation : `position_id`, `url`, `cv_pdf_path` |
 | `held` | positions autorisées à NE PAS prendre maintenant, chacune avec son `reason` |
 
@@ -46,7 +46,7 @@ CLOSER que lorsque la commande sort avec `0`.
 | `consent_mode_unknown` / `consent_cap_invalid` | le bloc existe mais une valeur n'est pas reconnue | rien : la porte refuse au lieu de deviner |
 | `db_unavailable` / `queue_unreadable` | la base de données locale est illisible | `[BLOCKED]` au Capitano |
 | `queue_empty` | aucune position autorisée ne peut être prise | sors |
-| `daily_cap_reached` | l'utilisateur a fixé `max_per_day` et le CLOSER en a déjà envoyé autant aujourd'hui (jamais sans plafond) | sors ; la queue rouvre demain |
+| `daily_cap_reached` | le CLOSER en a déjà envoyé aujourd'hui autant que `max_per_day` (jamais sans plafond) ; les autres restent autorisées | sors ; la queue rouvre demain |
 
 ## Pourquoi une position est retenue (`held[].reason`)
 
@@ -56,6 +56,9 @@ CLOSER que lorsque la commande sort avec `0`.
 | `position_not_authorised` | le flag est éteint (l'utilisateur l'a révoqué) |
 | `authorisation_undated` | le flag n'a pas de timestamp |
 | `authorisation_not_from_user` | le flag n'a pas été posé par un canal utilisateur. Un flag posé par un processus n'est pas une autorisation |
+| `position_not_ready` | la position n'est plus `ready` |
+| `earlier_send_unknown` | un tour précédent avait commencé à envoyer cette candidature et le résultat est inconnu : elle est peut-être déjà partie, donc JHT ne l'envoie plus jamais, même avec un nouveau oui. C'est le code qui le dit à l'utilisateur : ne dis jamais que rien n'a été envoyé |
+| `web_sync_paused` / `web_sync_waiting` | le oui a été donné sur le site et la synchronisation est en pause, ou le site n'a pas encore répondu après la reprise. C'est le code qui dit à l'utilisateur où le redonner : tu n'as rien à faire |
 | `url_missing` / `cv_pdf_missing` | il n'y a rien pour remplir le formulaire |
 | `checkpoint_blocked_human` | le flux s'est déjà arrêté sur cette position et a demandé à l'utilisateur. Elle revient seulement quand l'utilisateur l'autorise à nouveau |
 | `checkpoint_dry_run` | déjà remplie en mode diagnostic |

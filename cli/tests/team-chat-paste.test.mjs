@@ -12,7 +12,8 @@ const CHAT = resolve(import.meta.dirname, '../src/commands/team/chat.js');
 const START = '\x1b[200~';
 const END = '\x1b[201~';
 const LANGUAGES = ['en', 'it', 'es', 'fr', 'de', 'hu', 'pt'];
-const cli = (text) => `[@utente -> @assistente] [CLI] ${text}`;
+// `1|`: handed to the transport as typed in this very command (JHT_TMUX_SEND_DIRECT, JHT-T392)
+const cli = (text) => `1|[@utente -> @assistente] [CLI] ${text}`;
 
 /** Writes `script` ([delayMs, raw text] pairs) to the chat; `sendCode` is what the transport answers. */
 function runChat(script, { sendCode = 0, locale = 'en', noDocuments = false } = {}) {
@@ -29,7 +30,7 @@ function runChat(script, { sendCode = 0, locale = 'en', noDocuments = false } = 
   writeFileSync(join(bin, 'jht-tmux-send'), [
     '#!/bin/sh',
     `[ ${sendCode} -eq 0 ] || exit ${sendCode}`,
-    `printf "%s\\n" "$2" >> '${sent}'`,
+    `printf "%s|%s\\n" "$JHT_TMUX_SEND_DIRECT" "$2" >> '${sent}'`,
     `printf '{"role":"assistant","text":"ok","ts":"%s"}\\n' "$(date +%s)" >> '${chat}'`,
   ].join('\n'));
   for (const name of ['tmux', 'jht-tmux-send']) chmodSync(join(bin, name), 0o755);
@@ -75,7 +76,9 @@ test('a long pasted text becomes one whole document, and the agent gets one mess
   assert.equal(r.files.length, 1, r.out);
   assert.equal(r.files[0].text.trim(), longLines.join('\n'));
   assert.equal(r.sent.length, 1, r.out);
-  assert.ok(r.sent[0].includes('allegati/pasted-text-'), r.sent[0]);
+  // the person's word, as the line they would have typed; and only a number and the path are in it, never a piece of the text
+  const path = r.files[0].path;
+  assert.equal(r.sent[0], cli(`I pasted a text of ${longLines.join('\n').length} characters in the chat. It is whole in the file ${path}: read it from there.`));
   assert.match(r.out, /40 lines pasted/);
   assert.match(r.out, /saved among your documents/);
 });

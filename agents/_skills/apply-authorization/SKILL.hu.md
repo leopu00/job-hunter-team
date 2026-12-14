@@ -30,7 +30,7 @@ Exit `0` csak akkor, ha most kimehet valami; különben exit `1`. A JSON:
 | `ready` | `true` = legalább egy pozíció most felvehető |
 | `reason` | stabil token, lásd lent |
 | `mode` | `authorised` (küld) vagy `dry_run` (diagnosztika, kitölt és a gomb előtt megáll) |
-| `max_per_day` / `sent_today` / `remaining_today` | a CLOSER által ma küldöttek, és a napi limit, ha a felhasználó beállított egyet (null = nincs limit, szám miatt semmit nem utasítunk el) |
+| `max_per_day` / `sent_today` / `remaining_today` | a CLOSER által ma küldöttek, és a napi limit: 10, ha a felhasználó nem változtatta meg (null = nincs limit, szám miatt semmit nem utasítunk el) |
 | `positions` | amit felvehetsz, engedélyezési sorrendben: `position_id`, `url`, `cv_pdf_path` |
 | `held` | engedélyezett pozíciók, amelyeket most NEM szabad felvenni, mindegyik a saját `reason`-jével |
 
@@ -46,7 +46,7 @@ CLOSER-t, ha a parancs `0`-val lép ki.
 | `consent_mode_unknown` / `consent_cap_invalid` | a blokk létezik, de egy értéket nem ismer fel | semmi: a kapu elutasít, nem találgat |
 | `db_unavailable` / `queue_unreadable` | a helyi adatbázis nem olvasható | `[BLOCKED]` a Capitanónak |
 | `queue_empty` | egyetlen engedélyezett pozíció sem vehető fel | lépj ki |
-| `daily_cap_reached` | a felhasználó beállította a `max_per_day`-t, és a CLOSER ma már ennyit elküldött (limit nélkül soha) | lépj ki; a queue holnap újranyílik |
+| `daily_cap_reached` | a CLOSER ma már annyit elküldött, amennyit a `max_per_day` mond (limit nélkül soha); a többi engedélyezett marad | lépj ki; a queue holnap újranyílik |
 
 ## Miért van visszatartva egy pozíció (`held[].reason`)
 
@@ -56,6 +56,9 @@ CLOSER-t, ha a parancs `0`-val lép ki.
 | `position_not_authorised` | a flag ki van kapcsolva (a felhasználó visszavonta) |
 | `authorisation_undated` | a flagnek nincs időbélyege |
 | `authorisation_not_from_user` | a flaget nem felhasználói csatorna állította be. Egy folyamat által bekapcsolt flag nem engedély |
+| `position_not_ready` | a pozíció már nem `ready` |
+| `earlier_send_unknown` | egy korábbi kör elkezdte elküldeni ezt a jelentkezést, és a kimenetel ismeretlen: lehet, hogy már elment, ezért a JHT soha többé nem küldi el, új igennel sem. A felhasználónak a kód szól: soha ne mondd, hogy semmi nem ment el |
+| `web_sync_paused` / `web_sync_waiting` | az igent a weboldalon adták, és a szinkronizálás szünetel, vagy a weboldal a folytatás óta még nem válaszolt. A kód mondja meg a felhasználónak, hol adhatja meg újra: neked nincs teendőd |
 | `url_missing` / `cv_pdf_missing` | nincs mivel kitölteni az űrlapot |
 | `checkpoint_blocked_human` | a folyamat már megállt ezen a pozíción és megkérdezte a felhasználót. Csak akkor tér vissza, ha a felhasználó újra engedélyezi |
 | `checkpoint_dry_run` | diagnosztikai módban már kitöltve |

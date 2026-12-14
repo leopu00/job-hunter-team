@@ -25,7 +25,8 @@ test('a key the provider refuses: the provider, the reason and the command that 
   assert.match(text, / assistente is blocked: GLM \(Z\.ai\) rejected the API key \(wrong, expired or revoked\)\./);
   assert.match(text, /jht setup --non-interactive --provider glm --harness pi --api-key-file <file>/);
   assert.match(text, /--api-key-stdin/);
-  assert.match(text, /jht team stop, jht team start/);
+  // `jht team stop` alone leaves the Assistente on, with the old key
+  assert.match(text, /jht team stop, jht team stop assistente, jht team start/);
 });
 
 test('the same words on every system: nothing in the line depends on the host', () => {
@@ -40,6 +41,14 @@ test('a login that is refused (no key on this provider) says so and sends to the
   assert.match(text, /assistente is blocked: codex refused the login \(expired or revoked\)\./);
   assert.match(text, /Sign in again with: jht setup/);
   assert.doesNotMatch(text, /api-key/);
+});
+
+test('a permission the provider does not give is not «expired»: it names the sign-in that has it, or the key', () => {
+  const lines = (provider) => strip(blockedLines(snapshot(row({ reason: 'permesso_mancante' })), provider).join('\n'));
+  const login = lines(activeProviderOf({ active_provider: 'openai', harness: 'pi', providers: { openai: { auth_method: 'oauth' } } }));
+  assert.match(login, /accepted the sign-in but does not give it permission to use the models\. .*jht login chatgpt/);
+  assert.doesNotMatch(login, /expired|revoked/);
+  assert.match(lines(activeProviderOf(glmOnPi)), /Use an API key with permission to call the models/);
 });
 
 test('a provider that is not known still gets a sentence, not a bare «blocked»', () => {

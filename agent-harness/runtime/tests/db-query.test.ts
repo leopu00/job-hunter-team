@@ -142,11 +142,11 @@ function twins(agent = "scout-1", python: string | null = skills) {
     const tool = tools.find((t) => t.spec.name === name) as ToolHandler;
     return tool.execute(tool.spec.schema.parse({ args }), context);
   };
-  const py = (script: string, args: string[]) =>
+  const py = (script: string, args: string[], caller = agent) =>
     runPython(python!, [script, ...args], {
       JHT_DB: pyPath,
       JHT_HOME: join(root, "py-home"),
-      JHT_AGENT_NAME: agent,
+      JHT_AGENT_NAME: caller,
       JHT_EXTERNAL_CONTENT_NONCE: NONCE,
       COLUMNS: "80",
     });
@@ -387,10 +387,16 @@ describe("the seed's clock (the flake that keeps coming back)", () => {
   });
 });
 
+/**
+ * To an Analista or a Scorer the script gives one position, claimed for it (queue_claims.py); to anybody else, the whole list. The port
+ * has no claims and gives the list to everybody: these queues are compared with what the script tells a caller that is not an agent.
+ */
+const NOT_AN_AGENT = "person";
+
 describe("db_query against db_query.py", () => {
   it.skipIf(skills === null).each(ANALISTA_QUERIES.map((q) => [`analista: ${q.join(" ")}`, q]))("%s", async (_label, args) => {
     const { call, py } = twins("analista-1");
-    expectSame(await call("db_query", args as string[]), py("db_query.py", args as string[]));
+    expectSame(await call("db_query", args as string[]), py("db_query.py", args as string[], args[0] === "next-for-analista" ? NOT_AN_AGENT : undefined));
   });
 
   it.skipIf(skills === null)("an empty next-for-analista names the user's requests still waiting, with their counts", async () => {
@@ -417,7 +423,7 @@ describe("db_query against db_query.py", () => {
   it.skipIf(skills === null)("next-for-scorer, as the SCORER runs it (T15)", async () => {
     const { call, py } = twins("scorer-1");
     for (const args of [["next-for-scorer"], ["next-for-scorer", "--json"]]) {
-      expectSame(await call("db_query", args), py("db_query.py", args));
+      expectSame(await call("db_query", args), py("db_query.py", args, NOT_AN_AGENT));
     }
   });
 

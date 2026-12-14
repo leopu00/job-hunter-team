@@ -134,8 +134,9 @@ def no_quota_reason(provider, config, sessions_dir, now, jht_home=None):
     """Why this access has no quota data, or None when the missing reading may be an outage.
 
     `jht_home` lets the harness be told: agents on the pi harness write no Codex rollout, so a team made of them
-    has no file to read the 5h and weekly windows from. That is structural only when pi is really working and no
-    Codex rollout with limits is alive (a team with both keeps reading the limits from the Codex ones)."""
+    has no file to read the 5h and weekly windows from. That is structural when the configuration puts the agents on
+    pi, however long they were quiet (a night out of the hours was told as an outage, JHT-T383), or when pi is really
+    working; never while a Codex rollout with limits is alive (a team with both keeps reading the limits from it)."""
     if _auth_method(config, provider) == "api_key":
         return "api_key"
     if str(provider).lower() in CODEX_PROVIDERS and sessions_dir is not None:
@@ -143,8 +144,9 @@ def no_quota_reason(provider, config, sessions_dir, now, jht_home=None):
             return "custom_model_provider"
         if _recent_rollout_without_limits(sessions_dir, now):
             return "no_rate_limits_in_rollouts"
-        if jht_home is not None and not _recent_rollout_with_limits(sessions_dir, now) \
-                and _pi_worked_recently(jht_home, now):
+        on_pi = (isinstance(config, dict) and config.get("harness") == "pi") \
+            or (jht_home is not None and _pi_worked_recently(jht_home, now))
+        if on_pi and not _recent_rollout_with_limits(sessions_dir, now):
             return "harness_pi"
     return None
 
@@ -199,8 +201,9 @@ def _declared_ceiling(config):
     budget = _team_budget(config)
     if budget:
         when = (lambda moment: time.strftime("%Y-%m-%d %H:%M %z", time.localtime(moment)))
-        period = ("from %s to %s" % (when(budget["starts"]), when(budget["ends"])) if budget["starts"] is not None else
-                  "over %g minutes that start at the first work of a Scout, an Analista or a Scorer" % (budget["duration"] / 60))
+        period = ("with no end (only the dollars, and the ceiling a day, stop the team)" if budget.get("open") else
+                  "from %s to %s" % (when(budget["starts"]), when(budget["ends"])) if budget["starts"] is not None else
+                  "over %g minutes that start at the first work of a Scout" % (budget["duration"] / 60))
         parts.append("a budget of %g USD %s (pi_spend_cap pauses the team at it, at its pace over the working hours, and "
                      "at the end of the period)" % (budget["usd"], period))
     return "; ".join(parts + _provider_caps(config))
@@ -238,7 +241,9 @@ def user_text(ceiling="", config=None):
     i18n = shared_i18n()
     budget = _team_budget(config) if config is not None else None
     if budget:
-        if budget["starts"] is not None:
+        if budget.get("open"):
+            amount = i18n.tf("quota_mode.budget_open", "%g" % budget["usd"])
+        elif budget["starts"] is not None:
             when = (lambda moment: time.strftime("%Y-%m-%d %H:%M", time.localtime(moment)))
             amount = i18n.tf("quota_mode.budget_dates", "%g" % budget["usd"], when(budget["starts"]), when(budget["ends"]))
         else:

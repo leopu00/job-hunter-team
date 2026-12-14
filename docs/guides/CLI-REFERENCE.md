@@ -81,6 +81,7 @@ via wipe + re-pair, not concurrent runs.
 | Command                          | Layer | What it does                                                                            |
 |----------------------------------|-------|-----------------------------------------------------------------------------------------|
 | `jht setup [flags]`              | Both  | Host pre-flight (swap on low-RAM VPS, lang picker) → Node interactive wizard inside the container. |
+| `jht login chatgpt`           | Host  | Signs in to a ChatGPT subscription in the browser. With no browser on this computer (a server, ssh) it shows the steps: open the link on yours, then paste the address of the last page, which stays hidden. With `ssh -L 1455:127.0.0.1:1455` open on yours the browser comes back by itself and nothing is pasted. It speaks the language of the terminal (`JHT_LANG`), or the one you chose. It says «complete» only after a first small call that OpenAI accepts. |
 | `jht oauth-login` (legacy alias `claude-login`) | Host  | Reads `active_provider` and opens the matching subscription flow: Codex device code, or, with `harness: pi`, the sign-in of Pi (run it in a terminal: Pi has `/login` only in its screen). |
 | `jht doctor`                     | Node  | Surfaces Docker, Node, auth, DB checks. **Must** exit 0 before declaring setup done.    |
 | `jht health`                     | Node  | Granular service health (Supabase pairing, provider creds, bridge).                     |
@@ -103,7 +104,7 @@ be copied with credential values into shell history, issues or logs.
 | `jht providers autoupdate`    | Node  | Boot step: updates the CLI of the **active** provider only, then re-checks the model pin. Fail-safe — never fails the boot. Disable with `JHT_PROVIDER_AUTOUPDATE=0`. |
 | `jht providers model-pin`     | Node  | Revisits the model the provider CLI pinned at login: picks among the aliases the config already lists (wider window), probes it, and only then writes it. `--dry-run` reports without writing; `JHT_MODEL_PIN=<alias>` freezes the choice. |
 | `jht providers check`         | Node  | List providers with an update available (scriptable, exit 1 if any). |
-| `jht providers plan [id]`     | Node  | Show the subscription plan you declared and the plans of the active provider; with an `id`, declare it; `--json` prints one JSON object (the desktop app's setup reads and writes the plan with it). The Capitano does not open the first run without a declared plan. |
+| `jht providers plan [id]`     | Node  | Show the subscription plan you declared and the plans of the active provider; with an `id`, declare it; `--json` prints one JSON object (the desktop app's setup reads and writes the plan with it). Until you declare one, the first run uses the smallest plan of the provider. |
 
 ### Choosing your plan
 
@@ -138,6 +139,37 @@ the container).
 
 > 💡 To reload an agent after editing `jht.config.json`:
 > `jht team stop --all && jht team start`.
+
+## Daily limit of automatic applications
+
+The CLOSER sends at most **10 applications a day**, and only the ones you
+authorised one by one. Past the limit the others stay authorised and go out
+from the next day; you get one message a day that says how many are waiting. The
+day is yours, from midnight in the time zone you chose at the setup. LinkedIn
+positions do not count: JHT prepares them and never sends them.
+
+There is no command for it: edit `~/.jht/jht.config.json`.
+
+| `applications.auto_apply.max_per_day` | What happens                    |
+| ------------------------------------- | ------------------------------- |
+| not in the file                       | 10 a day                        |
+| a whole number, e.g. `25`             | that many a day                 |
+| `null`                                | no limit                        |
+| anything else (`0`, `"10"`, `2.5`)    | nothing is sent until it is fixed |
+
+```json
+{ "applications": { "auto_apply": { "enabled": true, "max_per_day": 25 } } }
+```
+
+The new value counts from the next application, with no restart. The
+applications authorised from the website keep their own limit too
+(`max_web_per_day`, 5 a day when it is not in the file).
+
+The limit is for applications. The emails an agent writes for you in the chat
+are not applications and do not count: each one waits as a draft
+(`jht mail drafts`), and `jht mail approve <id>` shows every recipient and the
+text, then asks before sending it. If the mail server does not say whether it
+took the email, JHT does not send it again and tells you to check.
 
 ## Working mode
 

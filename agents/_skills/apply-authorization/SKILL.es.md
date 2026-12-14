@@ -30,7 +30,7 @@ Exit `0` solo cuando algo puede salir ahora; exit `1` en otro caso. El JSON:
 | `ready` | `true` = al menos una posición se puede tomar ahora |
 | `reason` | token estable, ver abajo |
 | `mode` | `authorised` (envía) o `dry_run` (diagnóstico, rellena y se detiene antes del botón) |
-| `max_per_day` / `sent_today` / `remaining_today` | las enviadas hoy por el CLOSER y el tope diario si el usuario puso uno (null = sin tope, nada se rechaza por el número) |
+| `max_per_day` / `sent_today` / `remaining_today` | las enviadas hoy por el CLOSER y el tope diario: 10 si el usuario no lo cambió (null = sin tope, nada se rechaza por el número) |
 | `positions` | lo que puedes tomar, en orden de autorización: `position_id`, `url`, `cv_pdf_path` |
 | `held` | posiciones autorizadas que NO se deben tomar ahora, cada una con su `reason` |
 
@@ -46,7 +46,7 @@ solo cuando el comando sale con `0`.
 | `consent_mode_unknown` / `consent_cap_invalid` | el bloque existe pero un valor no se reconoce | nada: la puerta rechaza en vez de adivinar |
 | `db_unavailable` / `queue_unreadable` | la base de datos local no se puede leer | `[BLOCKED]` al Capitano |
 | `queue_empty` | ninguna posición autorizada se puede tomar | sal |
-| `daily_cap_reached` | el usuario fijó `max_per_day` y el CLOSER ya envió esa cantidad hoy (nunca sin tope) | sal; la cola reabre mañana |
+| `daily_cap_reached` | el CLOSER ya envió hoy tantas como dice `max_per_day` (nunca sin tope); las demás siguen autorizadas | sal; la cola reabre mañana |
 
 ## Por qué una posición está retenida (`held[].reason`)
 
@@ -56,6 +56,9 @@ solo cuando el comando sale con `0`.
 | `position_not_authorised` | el flag está apagado (el usuario lo revocó) |
 | `authorisation_undated` | el flag no tiene timestamp |
 | `authorisation_not_from_user` | el flag no lo puso un canal del usuario. Un flag puesto por un proceso no es una autorización |
+| `position_not_ready` | la posición ya no está `ready` |
+| `earlier_send_unknown` | una ronda anterior empezó a enviar esta candidatura y el resultado se desconoce: puede haber salido ya, así que JHT no la envía nunca más, ni siquiera con un nuevo sí. Al usuario se lo dice el código: nunca digas que no se ha enviado nada |
+| `web_sync_paused` / `web_sync_waiting` | el sí se dio en el sitio web y la sincronización está en pausa, o el sitio aún no ha respondido tras reanudarla. El código dice al usuario dónde volver a darlo: tú no haces nada |
 | `url_missing` / `cv_pdf_missing` | no hay con qué rellenar el formulario |
 | `checkpoint_blocked_human` | el flujo ya se detuvo en esta posición y preguntó al usuario. Vuelve solo cuando el usuario la autoriza de nuevo |
 | `checkpoint_dry_run` | ya rellenada en modo diagnóstico |

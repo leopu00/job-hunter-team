@@ -17,40 +17,42 @@ from typing import Any, Iterator
 
 try:
     from apply_flow_constants import (
-        LOG, SUPPORTED_PLATFORMS, _OPTIONAL_IMPORT_ERRORS, _linkedin_module,
+        LOG, SUPPORTED_PLATFORMS, _OPTIONAL_IMPORT_ERRORS,
         detect_ats, page_failure,
     )
     from apply_flow_errors import (
         FlowError, _HeadedRetry, BlockedHuman, PlatformHandoff,
     )
     from apply_flow_page import (
-        vacancy_closed_evidence, vacancy_redirected_away, _any_linkedin_host, is_linkedin_job,
+        vacancy_closed_evidence, vacancy_redirected_away, is_linkedin_address,
     )
     from apply_flow_models import (
         FlowCheckpoint, FlowResult, _DeniedVerdict,
     )
     from apply_flow_recipes import (
-        _linkedin_module, _recipe_class,
+        _recipe_class,
     )
     from playwright_extras import headful_executable
+    import linkedin_manual
 except ImportError:  # package-style import outside the CLI
     from shared.skills.apply_flow_constants import (
-        LOG, SUPPORTED_PLATFORMS, _OPTIONAL_IMPORT_ERRORS, _linkedin_module,
+        LOG, SUPPORTED_PLATFORMS, _OPTIONAL_IMPORT_ERRORS,
         detect_ats, page_failure,
     )
     from shared.skills.apply_flow_errors import (
         FlowError, _HeadedRetry, BlockedHuman, PlatformHandoff,
     )
     from shared.skills.apply_flow_page import (
-        vacancy_closed_evidence, vacancy_redirected_away, _any_linkedin_host, is_linkedin_job,
+        vacancy_closed_evidence, vacancy_redirected_away, is_linkedin_address,
     )
     from shared.skills.apply_flow_models import (
         FlowCheckpoint, FlowResult, _DeniedVerdict,
     )
     from shared.skills.apply_flow_recipes import (
-        _linkedin_module, _recipe_class,
+        _recipe_class,
     )
     from shared.skills.playwright_extras import headful_executable
+    from shared.skills import linkedin_manual
 
 
 class FlowBrowserMixin:
@@ -79,26 +81,7 @@ class FlowBrowserMixin:
             from playwright.sync_api import sync_playwright
         except ImportError as exc:
             raise FlowError("playwright is not installed") from exc
-        profile = getattr(self, "_linkedin_profile", None)
         with sync_playwright() as runtime:
-            if profile is not None:
-                # The profile the user signed in to by hand (linkedin_apply.py
-                # login --interactive): one browser at a time on it.
-                module = _linkedin_module()
-                with module.profile_lock(self._jht_home(), wait_s=module.PROFILE_WAIT_S):
-                    context = runtime.chromium.launch_persistent_context(
-                        str(profile),
-                        headless=self.headless,
-                        **self._window_browser(),
-                        args=["--no-sandbox", "--disable-dev-shm-usage"],
-                        locale="en-US",
-                        viewport={"width": 1280, "height": 900},
-                    )
-                    try:
-                        yield context.pages[0] if context.pages else context.new_page()
-                    finally:
-                        context.close()
-                return
             browser = runtime.chromium.launch(
                 headless=self.headless,
                 **self._window_browser(),
@@ -111,6 +94,8 @@ class FlowBrowserMixin:
                 browser.close()
 
     def _navigate(self, page) -> None:
+        if is_linkedin_address(self.url):
+            raise BlockedHuman(linkedin_manual.REASON, linkedin_manual.DETAIL, "detect")
         try:
             from safe_fetch import resolve_public_address
             from url_guard import check_url
@@ -190,10 +175,9 @@ class FlowBrowserMixin:
 
     def _open_application(self, checkpoint: FlowCheckpoint, page, *, navigate: bool):
         """Detect the platform and open its form: (detection, recipe, injected_blank) or a FlowResult."""
-        if is_linkedin_job(self.url):
-            detection = replace(detect_ats(self.url), platform="linkedin")
-        else:
-            detection = detect_ats(self.url, page.content())
+        if is_linkedin_address(self.url) or is_linkedin_address(page.url):
+            raise BlockedHuman(linkedin_manual.REASON, linkedin_manual.DETAIL, "detect")
+        detection = detect_ats(self.url, page.content())
         if detection.platform not in SUPPORTED_PLATFORMS:
             company_page = not detection.url_match and not detection.conflict
             # A known ATS host without a recipe has no form the flow can read:
@@ -279,18 +263,14 @@ class FlowBrowserMixin:
         destination = detect_ats(target) if host else None
         # A known ATS host: its recipe applies, or the stop names it (ats_unsupported).
         known_ats = bool(
-            destination and destination.url_match and destination.platform not in {"unknown", "generic", "linkedin"}
+            destination and destination.url_match and destination.platform not in {"unknown", "generic"}
         )
         if count > 2 or (count == 2 and not (checkpoint.platform == "generic" and known_ats)):
             # One handoff, or the chain board → company site → that company's ATS
             # (1843, 1944, 14/09: LinkedIn → careers.axa.com → iCIMS).
             allowed, why = False, "a further handoff in one run (handoff_loop)"
-        elif parsed.scheme != "https" or not host or _any_linkedin_host(host):
+        elif parsed.scheme != "https" or not host or is_linkedin_address(target):
             allowed, why = False, "the handed-over address is not an HTTPS page outside the board"
-        elif checkpoint.platform == "linkedin":
-            # A board's "apply on company website": any public site, whose
-            # recipe detection picks (a known ATS or the company form).
-            allowed, why = True, ""
         else:
             allowed = known_ats
             why = "" if allowed else "the handed-over address is not a known application platform"

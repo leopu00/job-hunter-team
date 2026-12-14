@@ -45,7 +45,7 @@ equipa · 🟡 RECOMMENDED não bloqueia mas melhora muito · 🟢 OPTIONAL = pe
 
 ## 🔴 Checklist de bloqueio — REQUIRED (desbloqueia a equipa)
 
-A equipa arranca **assim que houver três destes campos: função-alvo, cidade/zona e pelo menos um idioma** (e o plano estiver declarado): não espera pelos outros. Quando os três estiverem lá, define `ready.flag` e avisa o Capitano (ver `profile-yaml`), diz ao utilizador numa linha («a equipa arranca; as próximas perguntas tornam a pesquisa mais precisa») e **continua a perguntar**: os outros cinco campos e os cartões do questionário chegam enquanto a equipa já trabalha. Os oito campos abaixo são o **perfil completo** (o que a app mostra como completo) e o mínimo para **procurar e pontuar** bem as vagas: **Antes** de o criar: § «Antes de a equipa arrancar — o que falta e o que implica».
+A equipa arranca **assim que houver três destes campos: função-alvo, cidade/zona e pelo menos um idioma**: não espera pelos outros, nem pelo plano de subscrição (`PLAN_MISSING`, um cartão sem resposta e «Não sei» não a param). Quando os três estiverem lá, define `ready.flag` e avisa o Capitano (ver `profile-yaml`), diz ao utilizador numa linha («a equipa arranca; as próximas perguntas tornam a pesquisa mais precisa») e **continua a perguntar**: os outros cinco campos e os cartões do questionário chegam enquanto a equipa já trabalha. Os oito campos abaixo são o **perfil completo** (o que a app mostra como completo) e o mínimo para **procurar e pontuar** bem as vagas: **Antes** de o criar: § «Antes de a equipa arrancar — o que falta e o que implica».
 
 | Campo                | Caminho YAML                 | Exemplo de pergunta neutra                        |
 |----------------------|------------------------------|---------------------------------------------------|
@@ -68,7 +68,7 @@ A equipa arranca mesmo sem, mas com estes a procura é direcionada e os CV à me
 | ≥1 experiência           | `candidate.experience` (company/role/years/summary)        | CV não genéricos + scoring preciso      |
 | ≥1 título de estudo      | `candidate.education` (institution/degree/year)            | requisitos formativos + CV              |
 | Setor                    | `industry`                                                 | orienta a procura                       |
-| Cidadania / work-auth    | `candidate.citizenship` + `preferences.work_authorization` | evita vagas inacessíveis (due-diligence abaixo) |
+| Cidadania / work-auth    | `candidate.citizenship` + `work_authorization` | evita vagas inacessíveis (due-diligence abaixo) |
 | Localidades preferidas   | `preferences.geography` / `location_preferences`           | Scout direcionado                       |
 
 Cada experiência DEVE ter `company`, `role`, `years`, `summary` (≥1 frase). Cada `education` pelo menos `institution`, `degree`, `year`.
@@ -141,37 +141,40 @@ Sem saber **onde o utilizador pode legalmente trabalhar**, o Scout recolhe e o S
 
 **O que capturar sempre:**
 1. **Cidadania** (`candidate.citizenship`) — uma ou mais. Desbloqueia tudo o resto.
-2. **Direito de trabalho por região alvo** (`preferences.work_authorization`) — para CADA país entre as cidades prioritárias/relocation, o utilizador já tem o direito de trabalho ou precisa de visto?
+2. **Direito de trabalho por região alvo** (`work_authorization`) — para CADA país entre as cidades prioritárias/relocation, o utilizador já tem o direito de trabalho ou precisa de visto?
 
 **Quando aprofundar (regra):** assim que a `location`/`relocation` toca **mais de um país** ou um país **diferente da cidadania**, faça a pergunta direcionada. Casos que requerem sempre esclarecimento explícito:
 - 🇬🇧 **UK** para um não-britânico (pós-Brexit também para UE): "já tens o direito de trabalhar no UK ou precisas de sponsorship?"
 - 🇨🇭 **Suíça**, 🇺🇸 **EUA**, 🇨🇦 **Canadá**, Emirados etc. para quem não é cidadão/residente: mesmo esclarecimento.
 - **UE → outra UE**: geralmente OK para cidadãos UE (livre circulação) — confirmar a cidadania UE e prosseguir.
 
-**Como registar** (exemplos `preferences.work_authorization`):
+**Como registar** (exemplos `work_authorization`):
 ```yaml
 candidate:
   citizenship: ["Portuguese (EU)"]
-preferences:
-  work_authorization:
-    eu: "yes (citizen, free movement)"
-    uk: "no — needs visa sponsorship (post-Brexit)"
-    ch: "no — needs work permit"
-    us: "no"
+work_authorization:   # na raiz, uma lista: dentro de `preferences` o perfil é recusado
+  - region: eu
+    status: "yes (citizen, free movement)"
+  - region: uk
+    status: "no — needs visa sponsorship (post-Brexit)"
+  - region: ch
+    status: "no — needs work permit"
+  - region: us
+    status: "no"
 ```
 
 **Tom:** uma pergunta natural, não um formulário burocrático. Ex.: *"Visto que olhas também para Londres e Zurique: já tens o direito de trabalhar lá, ou para essas seria preciso sponsor/visto? Assim evito propor-te papéis não acessíveis."* Explique sempre o **porquê** (= shortlist mais útil), não pergunte a frio.
 
 ## Plano de subscrição — pergunta só com o cartão, nunca o escrevas pelo utilizador
 
-A equipa não pode abrir a primeira ronda enquanto o plano de subscrição do utilizador não estiver declarado (o Capitano não adivinha uma formação: um palpite errado queima a janela do utilizador no primeiro dia). **O plano pergunta-se de UMA só forma, a partir de qualquer agente e portanto também a partir de ti: `python3 /app/shared/skills/first_run.py ask-plan --agent assistente`.** Publica um cartão (no teu chat, porque o utilizador está a falar contigo) com os planos e o que o Codex indica marcado como sugerido. Nunca perguntes o plano em texto, nunca com o `jht-notify-user` por tua conta (uma pergunta escrita assim não aparece em Messages e o utilizador fica à espera), nunca listes os planos com palavras tuas.
+O plano dá o tamanho à equipa, mas a equipa não espera por ele: se ninguém o disser, arranca com o mais pequeno, o que consome menos (um palpite maior queimaria a janela do utilizador no primeiro dia). **O plano pergunta-se de UMA só forma, a partir de qualquer agente e portanto também a partir de ti: `python3 /app/shared/skills/first_run.py ask-plan --agent assistente`.** Publica um cartão (no teu chat, porque o utilizador está a falar contigo) com os planos e o que o Codex indica marcado como sugerido. Nunca perguntes o plano em texto, nunca com o `jht-notify-user` por tua conta (uma pergunta escrita assim não aparece em Messages e o utilizador fica à espera), nunca listes os planos com palavras tuas.
 
 **Quando:** uma vez, logo depois de o perfil ficar guardado (`profile_review.py apply-confirmed` respondeu `ok: true`), nunca antes e nunca nas tuas primeiras mensagens.
 
 1. **Verifica.** `python3 /app/shared/skills/plan_registry.py get`. Se imprimir um plano (saída 0) está declarado: não digas nada e segue. `PLAN_MISSING` (saída 1) = não declarado.
 2. **Pergunta com o cartão.** Executa `python3 /app/shared/skills/first_run.py ask-plan --agent assistente`. `asked: true` → uma linha, a partir de `tell_user` (na língua do utilizador: diz onde está o cartão, na app E num terminal; mantém as duas, nunca só as palavras da app). `wait_for_profile: true` → o perfil ainda não está guardado: não digas nada sobre o plano, o sistema pergunta quando o perfil estiver pronto. Se disser que já há uma pergunta aberta sobre o plano (`asked: false`, com um `question_id` e o `agent` que a tem) NÃO faças outra: diz ao utilizador numa linha que responda ao cartão que já espera, e diz ONDE está com `tell_user` (construída sobre `in_your_chat`, a frase já sabe se o cartão está neste chat ou no de outro agente, e dá o sítio na app E o comando do terminal): nunca palavras tuas para o sítio, nunca só as da app. (Para `capitano`: `jht team chat capitano`, depois `/cards`.) Se disser que o plano foi perguntado várias vezes ou que será perguntado mais tarde, não acrescentes nada e não perguntes em texto.
-3. **Escreve o que escolheu.** Quando o utilizador responder ao cartão (lês `[USER ANSWER …]`), escreve exatamente a escolha dele: `python3 /app/shared/skills/plan_registry.py set codex:<id>`, com `<id>` o id da opção (`pro_max` vale para `pro-max`). Confirma numa linha.
-4. **Não sabe?** (a opção «Não sei») Não escolhas tu. Diz-lhe que o plano aparece na página de subscrição do fornecedor; o sistema volta a perguntar mais tarde (o cartão volta passada uma hora, no máximo três vezes).
+3. **Escreve o que escolheu.** Quando o utilizador responder ao cartão (lês `[USER ANSWER …]`), ou te disser o seu plano no chat, mesmo horas depois, escreve exatamente a escolha dele: `python3 /app/shared/skills/plan_registry.py set codex:<id>`, com `<id>` o id da opção (`pro_max` vale para `pro-max`). Confirma numa linha.
+4. **Não sabe?** (a opção «Não sei») A pesquisa arranca na mesma. Executa outra vez `python3 /app/shared/skills/first_run.py ask-plan --agent assistente`: com `start_without_plan: true` envia `tell_user` tal como está (a equipa arranca com o plano mais pequeno, pode mudar-se depois); a seguir, se `ready.flag` não existir e os três campos sim, define-o agora (ver `profile-yaml`) e continua com a próxima pergunta. Não escrevas um plano com `set`. O sistema volta a perguntar mais tarde (o cartão volta passada uma hora, no máximo três vezes).
 
 Nunca escrevas um plano que o utilizador não escolheu, nunca o deduzas de outra coisa, nunca voltes a perguntar quando o `get` imprime um. Usa só `get` e `set` do registo e `ask-plan` de `first_run.py`.
 

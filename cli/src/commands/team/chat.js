@@ -29,6 +29,7 @@ import { agentTitle } from '../../../../shared/i18n/role-names.js';
 import { toolsSwitch } from '../../lib/tools-switch.js';
 import { createPasteCollector, documentOnTheComputer, markPastes, pastedFileName } from '../../lib/pasted-text.js';
 import { uploadBytesToTeam } from '../artifacts.js';
+import { isBackLine } from '../../lib/back-line.js';
 
 // Escape per passare il messaggio dentro single-quote bash:
 //   ' -> '\''   $ -> \$   ` -> \`
@@ -97,8 +98,14 @@ export function cliEnvelope(session, text) {
  * Invia un messaggio testuale all'agente e ne VERIFICA la consegna. `fromPerson`: the text is the person's own words
  * (`jht team send`, `jht team chat`) and travels behind `[CLI]`; a text the product composes (`jht profile import`) does
  * not wear the person's envelope.
+ *
+ * `typedNow` (JHT-T392) is a second, separate thing: the text was typed in THIS command, now (the argument of `jht team
+ * send`, the line just read from the prompt). Only then is it handed to the transport as received now, which is what lets
+ * the transport take it for the person's word. It is off unless asked for: a text read back from a file (the question
+ * asked again after a restart is read from `state/`, a folder the agents write) keeps the person's envelope and arrives
+ * [!UNVERIFIED SENDER]. A new caller that forgets the option gets the mark, never the trust.
  */
-export function sendMessage(session, message, { fromPerson = false } = {}) {
+export function sendMessage(session, message, { fromPerson = false, typedNow = false } = {}) {
   // MAI `tmux send-keys` a mano: esce 0 appena la sessione esiste, quindi
   // dichiarerebbe consegnato anche un messaggio che la TUI ha ignorato. Il
   // wrapper aspetta il pane libero, verifica che il testo sia comparso e
@@ -108,10 +115,14 @@ export function sendMessage(session, message, { fromPerson = false } = {}) {
   // JHT_TMUX_SEND_FROM=user-console: lo scrive chi usa la console, che aspetta il comando (il trasporto gli concede
   // l'attesa del composer). Il testo dopo la busta [CLI] il trasporto lo recinta come quello della chat:
   // shared/skills/message_origin.py, JHT-T21 e JHT-T348.
+  // JHT_TMUX_SEND_DIRECT=1 (JHT-T392): only for the person's own words, typed in this very command. The transport
+  // takes them for the person's when this process came in from the host with `docker exec` / `podman exec`, which
+  // no agent can do; the variable alone grants nothing.
   const from = 'JHT_TMUX_SEND_FROM=user-console';
+  const direct = fromPerson && typedNow ? 'JHT_TMUX_SEND_DIRECT=1 ' : '';
   const cmd =
-    `if command -v jht-tmux-send >/dev/null 2>&1; then ${from} jht-tmux-send ${args}; ` +
-    `else ${from} /app/agents/_skills/tmux-send/jht-tmux-send ${args}; fi`;
+    `if command -v jht-tmux-send >/dev/null 2>&1; then ${direct}${from} jht-tmux-send ${args}; ` +
+    `else ${direct}${from} /app/agents/_skills/tmux-send/jht-tmux-send ${args}; fi`;
   const fail = (code, raw) => ({
     ok: false,
     code,
@@ -464,7 +475,7 @@ export function sendAction(agentArg, message) {
     return;
   }
 
-  const r = sendMessage(session, message, { fromPerson: true });
+  const r = sendMessage(session, message, { fromPerson: true, typedNow: true });   // the argument of this very command
   if (!r.ok) {
     console.error(c.red(`Failed sending: ${(r.error || '').split('\n')[0]}`));
     process.exitCode = 1;
@@ -490,11 +501,14 @@ function askedFile(agent, home) {
   return join(home, 'state', `chat-asked-${String(agent).replace(/[^a-z0-9-]/gi, '')}.json`);
 }
 
-/** Keeps `text` as the last question sent to `agent`. Never throws: a chat that cannot keep it works as before. */
-export function rememberAsked(agent, text, { home = JHT_HOME, now = () => Date.now() / 1000 } = {}) {
+/**
+ * Keeps `text` as the last question to `agent`; `sent: false` while it waits for a busy agent: nothing can have answered it yet.
+ * Never throws: a chat that cannot keep it works as before.
+ */
+export function rememberAsked(agent, text, { home = JHT_HOME, now = () => Date.now() / 1000, sent = true } = {}) {
   try {
     mkdirSync(join(home, 'state'), { recursive: true });
-    writeFileSync(askedFile(agent, home), JSON.stringify({ text, at: now() }), { mode: 0o600 });
+    writeFileSync(askedFile(agent, home), JSON.stringify({ text, at: now(), ...(sent ? {} : { sent: false }) }), { mode: 0o600 });
   } catch {
     /* nothing kept, nothing asked again */
   }
@@ -509,9 +523,9 @@ export function forgetAsked(agent, { home = JHT_HOME } = {}) {
   }
 }
 
-/** Whether a row of the chat is something the agent said (not the person's own turn, not a line of the system). */
+/** Whether a row of the chat is something the agent said (not the person's own turn, not a line of the system, not «I'm back»). */
 function isAgentRow(row) {
-  return Boolean(row) && !row.card && row.role !== 'user' && row.role !== 'system';
+  return Boolean(row) && !row.card && row.role !== 'user' && row.role !== 'system' && !isBackLine(row.text);
 }
 
 /**
@@ -531,7 +545,7 @@ export function unansweredQuestion(agent, rows, { home = JHT_HOME, now = () => D
   const raw = typeof kept?.text === 'string' ? kept.text.trim() : '';
   const text = raw.replace(CONTROLS, '');
   if (!text || text !== raw || text.length > ASKED_MAX_CHARS || !(at > 0) || now() - at > ASKED_MAX_AGE_S) return null;
-  if ((rows || []).some((row) => isAgentRow(row) && Number(row.at) >= at - 1)) return null;
+  if (kept.sent !== false && (rows || []).some((row) => isAgentRow(row) && Number(row.at) >= at - 1)) return null;
   return text;
 }
 
@@ -542,6 +556,7 @@ export function unansweredQuestion(agent, rows, { home = JHT_HOME, now = () => D
 // team's own folder, about once a second; the chat that comes back after the restart (JHT_TEAM_CHAT_RESUMED=1) puts it back on
 // the prompt. A line sent or a chat closed by the person leaves nothing behind.
 const DRAFT_MAX_AGE_S = 30 * 60;
+const LINE_BREAKS = /[\n\r\u000b\u000c\u0085\u2028\u2029]/;
 const DRAFT_TICK_MS = 1000;
 
 function draftFile(agent, home) {
@@ -574,6 +589,9 @@ export function takeDraft(agent, { home = JHT_HOME, now = () => Date.now() / 100
   const raw = typeof kept?.text === 'string' ? kept.text : '';
   const at = Number(kept?.at);
   if (!raw.trim() || raw.replace(CONTROLS, '') !== raw || raw.length > ASKED_MAX_CHARS || !(at > 0) || now() - at > DRAFT_MAX_AGE_S) return null;
+  // One line only (JHT-T392): put back on the prompt, a line break would submit the text by itself, as if the person
+  // had pressed Enter on words they never saw.
+  if (LINE_BREAKS.test(raw)) return null;
   return raw;
 }
 
@@ -660,14 +678,17 @@ export async function chatAction(agentArg, options = {}) {
   const restartTimer = output.isTTY ? setInterval(() => restart.tick(), DRAFT_TICK_MS) : null;
   restartTimer?.unref?.();
   // The chat came back after a restart: the line that was being typed goes back on the prompt.
-  let typedBefore = agent && process.env.JHT_TEAM_CHAT_RESUMED === '1' ? takeDraft(agent) : null;
+  // Only on a terminal (JHT-T392): there the text waits on the prompt for the person's Enter. On a pipe readline hands
+  // over whatever is left on the line when the input ends, so a kept text would be sent with nobody pressing anything.
+  let typedBefore = agent && input.isTTY && process.env.JHT_TEAM_CHAT_RESUMED === '1' ? takeDraft(agent) : null;
   // A message that arrives while the person is at the prompt is printed above it.
   let poller = null;
+  let unsent = false;   // a message waits for the agent to be free: what the agent writes meanwhile does not answer it
   if (feed && !options.quiet) {
     poller = setInterval(() => {
       const rows = pump.tick();
       if (!rows.length) return;
-      if (rows.some(isAgentRow)) forgetAsked(agent);
+      if (!unsent && rows.some(isAgentRow)) forgetAsked(agent);
       output.write('\r\x1b[K');
       show(rows);
       rl.prompt(true);
@@ -686,18 +707,28 @@ export async function chatAction(agentArg, options = {}) {
   // One question to the agent: wait for it to be free, send it, keep it until it is answered, wait for the answer.
   // True when the message was sent.
   const ask = async (msg, { again = false } = {}) => {
+    // Kept before it is sent: a restart while the agent was busy took the message away without a word (JHT-T346).
+    unsent = true;
+    if (agent) rememberAsked(agent, msg, { sent: false });
     // Never paste into a turn in progress: the text can be lost without a word. Wait for the agent, say so.
     const free = await waitForFreePane({
       capture: () => capturePane(session, 12),
       onWait: () => console.log(c.dim(`  ${say('chat.repl.busy')}`)),
     });
     if (!free) {
+      unsent = false;
+      if (agent) forgetAsked(agent);   // the person is told it was not sent
       console.log(c.red(`  ${say('chat.repl.still_busy')}`));
       console.log(c.dim(`  ${say('chat.repl.still_busy_fix', { text: msg.length > 80 ? msg.slice(0, 80) + '…' : msg })}`));
       return false;
     }
-    const r = sendMessage(session, msg, { fromPerson: true });
+    // The line just read from the prompt is typed now. A question asked again was read from a file in `state/`, a
+    // folder the agents write: it goes as the person's envelope, never as received now (JHT-T392).
+    const r = sendMessage(session, msg, { fromPerson: true, typedNow: !again });
+    unsent = false;
     if (!r.ok) {
+      // a container that goes away is the switch itself: the message stays for the chat that comes back
+      if (agent && !toolsSwitch()) forgetAsked(agent);
       console.log(c.red(`  ${say('chat.repl.send_failed', { why: sendFailure(r) })}`));
       if (r.code === 3 || r.code === 5) console.log(c.dim(`  ${say('chat.repl.send_failed_fix', { agent: String(agentArg).toLowerCase() })}`));
       return false;
@@ -719,7 +750,8 @@ export async function chatAction(agentArg, options = {}) {
   };
 
   // A text longer than a message (a pasted CV) does not go through the agent's prompt: it becomes a document of the person's, and
-  // the agent is told where it is.
+  // the agent is told where it is. The sentence is the product's, with nothing in it but a number and the path the store gave back; it
+  // goes as the person's word because the person has just pasted the text and pressed Enter (JHT-T392). What the file holds is a document.
   const handOver = async (text) => {
     const saved = uploadBytesToTeam(pastedFileName(), Buffer.from(`${text.replace(CONTROLS, '')}\n`, 'utf8'));
     if (!saved.ok) {

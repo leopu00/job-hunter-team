@@ -59,6 +59,9 @@ if (skills !== null) {
   mkdirSync(join(TREE, "shared", "cloud"), { recursive: true });
   cpSync(join(REPO, "shared", "cloud", "apply-request-rule.json"), join(TREE, "shared", "cloud", "apply-request-rule.json"));
   cpSync(join(REPO, "shared", "feedback-reasons.json"), join(TREE, "shared", "feedback-reasons.json"));
+  // `queue` also tells the person about the daily cap, in their language: closer_notices.py loads its texts from here.
+  cpSync(join(REPO, "shared", "i18n.py"), join(TREE, "shared", "i18n.py"));
+  cpSync(join(REPO, "shared", "locales"), join(TREE, "shared", "locales"), { recursive: true });
 }
 const TREE_SKILLS = skills === null ? null : join(TREE, "shared", "skills");
 
@@ -342,6 +345,13 @@ describe.skipIf(skills === null || !pythonReady)("apply_gate against apply_gate.
       { applications: { auto_apply: { enabled: [true, { "l'utente": "è" }] } } },
     ];
     for (const config of configs) compareGate([["consent"], ["consent", "--json"], ["position", "7", "--json"]], () => writeConfig(config));
+  });
+
+  it("no choice is 10 a day, a null written by the user is no cap, on both sides", () => {
+    const absent = compareGate([["consent", "--json"]], () => writeConfig({ applications: { auto_apply: { enabled: true } } }));
+    expect(JSON.parse(absent[0]![0]!).context.max_per_day).toBe(10);
+    const none = compareGate([["consent", "--json"]], () => writeConfig({ applications: { auto_apply: { enabled: true, max_per_day: null } } }));
+    expect(JSON.parse(none[0]![0]!).context.max_per_day).toBeNull();
   });
 
   it("a float is not an int: `max_per_day: 2.0` is refused on both sides, and `2` is a cap", () => {

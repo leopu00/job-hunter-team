@@ -68,7 +68,7 @@ except ImportError:  # pragma: no cover - package import
 KNOWN_REASONS = (
     "ats_unsupported",
     "ats_conflict",
-    "linkedin_easy_apply",
+    "linkedin_manual_apply",
     "application_form_embedded",
     "application_redirect_untrusted",
     "generic_form_missing",
@@ -90,14 +90,10 @@ KNOWN_REASONS = (
     "bot_protection",
     "page_temporarily_unavailable",
     # Every stop goes to the summary now (14/09): the live round
-    # had 8 separate notices, 6 of them linkedin_credentials_missing. A sent or
+    # had 8 separate notices, 6 of them the same LinkedIn stop. A sent or
     # probably sent email must never read as "nothing was sent".
     "receipt_incomplete",
     "send_outcome_unknown",
-    "linkedin_credentials_missing",
-    "linkedin_login_failed",
-    "linkedin_challenge",
-    "linkedin_session_expired",
     "unknown_required_control",
 )
 FLUSH_AFTER = timedelta(hours=6)
@@ -297,8 +293,11 @@ def _latest_per_position(pending: list[Mapping[str, Any]]) -> list[Mapping[str, 
     return [entry for index, entry in enumerate(pending) if last[_entry_position(entry)] == index]
 
 
-def defer(position_id: int, reason: str, url: str) -> None:
-    """Queue a site stop for the round's summary instead of notifying now."""
+def defer(position_id: int, reason: str, url: str, *, sheet: str = "") -> None:
+    """Queue a site stop for the round's summary instead of notifying now.
+
+    `sheet` is the name of the file with the material to apply by hand (linkedin_manual.py): its line also carries the link.
+    """
     path = _state_path()
     state = _read_state(path)
     facts = _position(position_id)
@@ -319,6 +318,7 @@ def defer(position_id: int, reason: str, url: str) -> None:
             "reason": str(reason),
             "host": host,
             "at": _now().isoformat(),
+            **({"sheet": str(sheet), "url": str(url)} if sheet else {}),
         })
         _write_state(path, state)
     oldest = min((entry.get("at", "") for entry in state["pending"]), default="")
@@ -334,13 +334,22 @@ def summary_message(pending: list[Mapping[str, Any]]) -> str:
     lines = [text("closer.digest.header", count=len(pending))]
     for entry in pending[:MAX_LINES]:
         pid = int(entry["position_id"])
+        action = reason_action(str(entry["reason"]))
+        if entry["reason"] == "linkedin_manual_apply" and not entry.get("sheet"):
+            action = text("closer.by_hand.no_sheet")  # no file was written: never «the material is ready»
         lines.append(text(
             "closer.digest.line",
             position=_position_label(pid, _position(pid)),
             why=reason_why(str(entry["reason"])),
-            action=reason_action(str(entry["reason"])),
+            action=action,
             host=flatten_to_one_line(entry.get("host", "")),
         ))
+        if entry.get("sheet"):
+            lines.append("  " + text(
+                "closer.by_hand.material",
+                url=flatten_to_one_line(entry.get("url", "")),
+                file=flatten_to_one_line(entry["sheet"]),
+            ))
     if len(pending) > MAX_LINES:
         lines.append(text("closer.digest.more", count=len(pending) - MAX_LINES))
     lines.append("")
@@ -399,18 +408,157 @@ def flush(notifier: Callable[..., Any] | None = None) -> dict[str, Any]:
     return {"status": "sent", "count": len(pending), "source_id": source_id}
 
 
+def notify_daily_cap(
+    notifier: Callable[..., Any] | None = None, *, today: str | None = None, queue: Mapping[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Tell the person, once a local day, that authorised applications wait for the daily cap of sends.
+
+    The queue closes by itself (`daily_cap_reached`) and the person would see only a yes that does not go out. Asked at the end
+    of a round (`flush`) and at every plain read of the queue, so a yes given later in the day is told too. The LinkedIn
+    positions are not counted: they wait for no cap. The day is the one of the person, and it is written after the message
+    left: a message that did not leave is tried again.
+    """
+    try:
+        import apply_gate
+        from linkedin_address import is_linkedin_address
+    except ImportError:  # pragma: no cover - package import
+        from shared.skills import apply_gate
+        from shared.skills.linkedin_address import is_linkedin_address
+    queue = queue if queue is not None else apply_gate.application_queue()
+    waiting = [int(item["position_id"]) for item in queue.get("held", []) if item.get("reason") == "daily_cap_reached"]
+    if queue["reason"] == "daily_cap_reached":
+        waiting += [int(item["position_id"]) for item in queue["positions"] if not is_linkedin_address(item.get("url"))]
+    if not waiting:
+        return {"status": "empty", "count": 0}
+    day = today or apply_gate._user_day()[0]
+    path = _state_path()
+    if _read_state(path).get("daily_cap_day") == day:
+        return {"status": "already_sent", "count": len(waiting)}
+    message = text("closer.daily_cap.message", cap=queue["max_per_day"], count=len(waiting))
+    try:
+        (notifier or _default_notifier)(
+            message=message, source_id=f"closer-daily-cap:{day}", payload={"position_ids": waiting}
+        )
+    except Exception as exc:
+        return {"status": "failed", "count": len(waiting), "error": type(exc).__name__}
+    _write_state(path, {**_read_state(path), "daily_cap_day": day})
+    return {"status": "sent", "count": len(waiting)}
+
+
+def _tell_once(key: str, message: str, position_id: int, notifier: Callable[..., Any] | None) -> bool:
+    """One message of its own, once per key: kept with the keys of the summary, written after the message left."""
+    path = _state_path()
+    if key in _read_state(path)["sent"]:
+        return False
+    (notifier or _default_notifier)(
+        message=message, source_id="closer-" + hashlib.sha256(key.encode("utf-8")).hexdigest()[:24],
+        payload={"position_ids": [position_id]},
+    )
+    state = _read_state(path)
+    state["sent"] = (list(state["sent"]) + [key])[-KEEP_SENT:]
+    _write_state(path, state)
+    return True
+
+
+def _gate():
+    try:
+        import apply_gate
+    except ImportError:  # pragma: no cover - package import
+        from shared.skills import apply_gate
+    return apply_gate
+
+
+def notify_earlier_sends(notifier: Callable[..., Any] | None = None, *, queue: Mapping[str, Any]) -> int:
+    """A new yes for an application that may already have gone out: say so, once per yes. The number of messages sent.
+
+    The stop itself was told when it happened, for the yes of then; this is for the yes that came after it, from the website,
+    Telegram or the app, which the gate refuses (`earlier_send_unknown`).
+    """
+    gate, told = _gate(), 0
+    for item in queue.get("held", []):
+        if item.get("reason") != gate.EARLIER_SEND:
+            continue
+        pid = int(item["position_id"])
+        facts = _position(pid)
+        with contextlib.closing(sqlite3.connect(f"{_db_path().resolve().as_uri()}?mode=ro", uri=True, timeout=5)) as conn:
+            since = gate._parse_instant(gate.earlier_send(conn, pid))
+        asked = gate._parse_instant(facts["apply_requested_at"])
+        if since is None or asked is None or asked <= since:
+            continue
+        message = text("closer.earlier_send.message", position=_position_label(pid, facts), day=since.date().isoformat())
+        told += _tell_once(f"earlier:{pid}:{facts['apply_requested_at']}", message, pid, notifier)
+    return told
+
+
+def notify_paused_website_yes(notifier: Callable[..., Any] | None = None, *, queue: Mapping[str, Any]) -> int:
+    """Applications authorised on the website while the sync is paused: why they are still, and where to give the yes again.
+    One message for all the new ones, once per yes."""
+    fresh = []
+    sent = set(_read_state(_state_path())["sent"])
+    for item in queue.get("held", []):
+        if item.get("reason") == "web_sync_paused":
+            pid = int(item["position_id"])
+            facts = _position(pid)
+            key = f"web_paused:{pid}:{facts['apply_requested_at']}"
+            if key not in sent:
+                fresh.append((key, pid, _position_label(pid, facts)))
+    if not fresh:
+        return 0
+    shown = ", ".join(label for _, _, label in fresh[:MAX_LINES]) + (" …" if len(fresh) > MAX_LINES else "")
+    keys = [key for key, _, _ in fresh]
+    (notifier or _default_notifier)(
+        message=text("closer.web_paused.message", positions=shown),
+        source_id="closer-" + hashlib.sha256("\n".join(keys).encode("utf-8")).hexdigest()[:24],
+        payload={"position_ids": [pid for _, pid, _ in fresh]},
+    )
+    path = _state_path()
+    state = _read_state(path)
+    state["sent"] = (list(state["sent"]) + keys)[-KEEP_SENT:]
+    _write_state(path, state)
+    return 1
+
+
+def notify_withdrawn_yeses(notifier: Callable[..., Any] | None = None, *, queue: Mapping[str, Any] | None = None) -> int:
+    """The yeses the database took back (`apply_yes_withdrawn`): narrowed in the broker too, and told when the vacancy
+    changed. An exclusion is the person's own doing: no message. A row stays until both are done."""
+    del queue  # the same call as the others; the rows are the source
+    try:
+        import apply_notary
+    except ImportError:  # pragma: no cover - package import
+        from shared.skills import apply_notary
+    told = 0
+    with contextlib.closing(sqlite3.connect(_db_path(), timeout=10)) as conn:
+        if not _gate()._table_exists(conn, "apply_yes_withdrawn"):
+            return 0
+        for pid, reason, at in conn.execute("SELECT position_id, reason, at FROM apply_yes_withdrawn").fetchall():
+            done, _status = apply_notary.revoke(pid, at)
+            again = conn.execute("SELECT apply_requested FROM positions WHERE id = ?", (pid,)).fetchone()
+            if reason == "changed" and not (again and again[0] == 1):
+                label = _position_label(pid, _position(pid))
+                since = _gate().earlier_send(conn, pid)
+                # «Nothing was sent» only when no send had started.
+                message = text("closer.changed.message", position=label) if not since else text(
+                    "closer.earlier_send.message", position=label, day=since[:10])
+                told += _tell_once(f"changed:{pid}:{at}", message, pid, notifier)
+            if done:
+                conn.execute("DELETE FROM apply_yes_withdrawn WHERE position_id = ? AND at = ?", (pid, at))
+                conn.commit()
+    return told
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="CLOSER notices: send the round's summary")
     sub = parser.add_subparsers(dest="command", required=True)
-    sub.add_parser("flush", help="send the pending site stops as one message")
+    sub.add_parser("flush", help="send the pending site stops as one message, and once a day that the daily cap is reached")
     sub.add_parser("pending", help="print the pending stops as JSON")
     args = parser.parse_args(argv)
     if args.command == "pending":
         print(json.dumps(_read_state(_state_path())["pending"], ensure_ascii=False))
         return 0
     result = flush()
+    result["daily_cap"] = cap = notify_daily_cap()
     print(json.dumps(result, sort_keys=True))
-    return 0 if result["status"] in {"sent", "empty"} else 1
+    return 0 if result["status"] in {"sent", "empty"} and cap["status"] != "failed" else 1
 
 
 if __name__ == "__main__":
