@@ -34,7 +34,10 @@ RUN = text("web/app/run/page.tsx")
 
 def test_the_run_page_asks_for_no_docker_and_says_who_prepares_the_runtime():
     assert "Docker" not in RUN
-    assert RUN.count("Podman") >= 7 * 2, "the local mode and the desktop app's description, in seven languages"
+    # the desktop app is told as part of 0.3, which ran on another engine: its text names none
+    assert len(re.findall(r'ctrlDesktopLabel: "[^"\n]* \(0\.3\)"', RUN)) == 7
+    app = re.findall(r'ctrlDesktopBody:\s+"([^"\n]*)"', RUN)
+    assert len(app) == 7 and all("0.3" in text and "0.4.0" in text and "Podman" not in text for text in app)
     # a new installation is on Linux only for now: the local mode says so, and what happens on a Mac and on Windows
     local = [req for req in re.findall(r'req: "([^"\n]*)"', RUN) if "0.4.0" in req]
     assert len(local) == 7 and all("Linux" in req and "Mac" in req and "Windows" in req and "Podman" in req for req in local)
