@@ -7,6 +7,7 @@ retries, and the team looks alive while it does nothing. pi writes the answer of
   Kimi (Moonshot)  HTTP 429, «... suspended due to insufficient balance ...»
   GLM (Z.ai)       HTTP 429, business code 1113 written as `"code": "1113"` («Insufficient balance or no resource package. Please recharge.»)
   OpenAI           HTTP 429, `insufficient_quota` («You exceeded your current quota»)
+  Claude           HTTP 400, «Your credit balance is too low to access the Anthropic API»
 
 A plain rate limit is a 429 too, and is NOT this: only these words count. The brake of the spending
 (`pi_spend_cap.py`) uses `exhausted` to pause the team in a declared way, and lifts the pause when a call passes again;
@@ -32,10 +33,11 @@ SIGNS = (
     ("moonshotai", re.compile(r"suspended due to insufficient balance", re.IGNORECASE)),
     ("zai", re.compile(r"""["']?code["']?\s*[:=]\s*["']?1113\b|insufficient balance or no resource package""", re.IGNORECASE)),
     ("openai", re.compile(r"insufficient_quota|exceeded your current quota", re.IGNORECASE)),
+    ("anthropic", re.compile(r"credit balance is too low", re.IGNORECASE)),
 )
 WINDOW_S = 30 * 60  # an answer older than this no longer says the credit is gone: the person may have topped it up
 # The provider as the person knows it, by the name pi gives it.
-PROVIDER_NAMES = {"moonshotai": "Kimi (Moonshot)", "zai": "GLM (Z.ai)", "openai": "OpenAI"}
+PROVIDER_NAMES = {"moonshotai": "Kimi (Moonshot)", "zai": "GLM (Z.ai)", "openai": "OpenAI", "anthropic": "Claude (Anthropic)"}
 
 
 def credit_gone(message: str) -> str | None:

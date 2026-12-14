@@ -25,6 +25,9 @@ RATE_LIMIT = "429 Rate limit reached for requests: please retry after 20 seconds
                                                    (RATE_LIMIT, None), ("500 server error", None), ("", None), (None, None),
                                                    ("500 upstream error, request id 1113, try again", None),
                                                    ("503 gateway at 11:13, port 1113 unreachable", None),
+                                                   ('400 {"type":"error","error":{"type":"invalid_request_error","message":"Your credit balance is too '
+                                                    'low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits."}}', "anthropic"),
+                                                   ('400 {"type":"error","error":{"type":"invalid_request_error","message":"max_tokens: too low"}}', None),
                                                    ('429 {"error":{"code":1113,"message":"x"}}', "zai")])
 def test_only_the_words_of_a_credit_that_is_gone_are_told(message, provider):
     assert provider_credit.credit_gone(message) == provider

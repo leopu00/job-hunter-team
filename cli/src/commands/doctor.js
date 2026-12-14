@@ -2,7 +2,7 @@ import { readFile, access, stat } from 'node:fs/promises'
 import { join } from 'node:path'
 import { homedir } from 'node:os'
 import { execSync } from 'node:child_process'
-import { statSync } from 'node:fs'
+import { existsSync, statSync } from 'node:fs'
 import { JHT_HOME } from '../jht-paths.js';
 import { c } from './_colors.js'
 import { hint, statusLine, title } from '../lib/ui.js'
@@ -189,7 +189,8 @@ function checkWorkers() {
       .trim().split('\n').filter(Boolean)
     // tmux may hold the person's own sessions: only the team's count
     if (!sessions.some((s) => AGENTS.some((a) => isAgentSession(s, a)))) return [{ warn: true, msg: later('doctor.team_off'), hint: 'jht team start' }]
-    const expected = ['assistente', 'capitano', 'mentor', 'sentinella']
+    // until the profile is ready the Assistente is alone by design: the others start by themselves after the first questions
+    const expected = existsSync(join(JHT_HOME, 'profile', 'ready.flag')) ? ['assistente', 'capitano', 'mentor', 'sentinella'] : ['assistente']
     return expected.map(role => {
       const agent = AGENTS.find(a => a.role === role)
       const active = !!agent && sessions.some(s => isAgentSession(s, agent))
