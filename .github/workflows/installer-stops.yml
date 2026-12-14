@@ -1,0 +1,97 @@
+# One round only, on a branch of its own and never merged: the installers of the candidate on a real Mac and a real Windows.
+name: The installers stop on Mac and Windows
+on:
+  push:
+    branches: ['gate-*']
+permissions:
+  contents: read
+env:
+  RAW: https://raw.githubusercontent.com/leopu00/job-hunter-team/3ef6e8e761f3dcc818e34f63a01af0fe4f5b5104/web/public
+jobs:
+  mac:
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - name: The public command, as a person gives it
+        shell: bash
+        run: |
+          set +e +o pipefail; set -u  # the shell of the runner stops at the first exit that is not 0: here 83 is the right one
+          fail=0
+          sw_vers; uname -sm
+          env | grep -i '^JHT' && { echo "FAIL a JHT variable is already set"; fail=1; }
+          out="$RUNNER_TEMP/out"; mkdir -p "$out"
+          curl -fsSL "$RAW/install.sh" -o "$out/install.sh"
+          echo "SHA256_SH $(shasum -a 256 "$out/install.sh" | cut -c1-64)"
+          marker="$out/marker"; touch "$marker"; sleep 2
+          changed() {
+            find "$HOME" /usr/local /opt /Applications /Library/LaunchAgents /Library/LaunchDaemons /private/tmp "${TMPDIR:-/private/tmp}" \
+              \( -path "$RUNNER_TEMP" -o -path "$HOME/work" -o -path "$HOME/actions-runner" -o -path "$HOME/runners" \) -prune \
+              -o \( -newer "$marker" -o -cnewer "$marker" \) -print 2>/dev/null | sort -u
+          }
+          ours() { grep -iE 'jht|job.?hunter' ; }
+          check() {  # name rc
+            echo "--- $1: exit $2"; cat "$out/stdout" "$out/stderr"
+            [ "$2" = 83 ] || { echo "FAIL $1: exit $2"; fail=1; }
+            grep -q 'installs on Linux only' "$out/stderr" || { echo "FAIL $1: the sentence is missing"; fail=1; }
+          }
+          curl -fsSL "$RAW/install.sh" | bash >"$out/stdout" 2>"$out/stderr"; check 'curl | bash' "$?"
+          curl -fsSL "$RAW/install.sh" | bash -s -- --runtime podman >"$out/stdout" 2>"$out/stderr"; check 'curl | bash -s -- --runtime podman' "$?"
+          bash "$out/install.sh" >"$out/stdout" 2>"$out/stderr"; check 'bash install.sh' "$?"
+          echo "--- changed on the computer since the start (the runner's own noise is listed too):"; changed | tee "$out/changed" | head -60
+          ours < "$out/changed" && { echo "FAIL a file of ours"; fail=1; }
+          mkdir -p "$RUNNER_TEMP/empty/home" "$RUNNER_TEMP/empty/tmp"
+          curl -fsSL "$RAW/install.sh" | HOME="$RUNNER_TEMP/empty/home" TMPDIR="$RUNNER_TEMP/empty/tmp" bash >"$out/stdout" 2>"$out/stderr"; check 'empty home' "$?"
+          left="$(find "$RUNNER_TEMP/empty" -mindepth 2)"; [ -z "$left" ] && echo "empty home: still empty" || { echo "FAIL left: $left"; fail=1; }
+          # the look above can see a file: one made by hand must be found
+          mkdir "$HOME/.jht-control"; changed | ours | grep -q jht-control && echo "control: seen" || { echo "FAIL the control was not seen"; fail=1; }
+          rmdir "$HOME/.jht-control"
+          [ "$fail" = 0 ] && echo "RESULT mac OK" || { echo "RESULT mac FAIL"; exit 1; }
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - name: The public command, as a person gives it
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Continue'
+          $script:fail = 0
+          function Fail([string]$Why) { Write-Host "FAIL $Why"; $script:fail = 1 }
+          Write-Host ([Environment]::OSVersion.VersionString)
+          if (Get-ChildItem env: | Where-Object Name -like 'JHT*') { Fail 'a JHT variable is already set' }
+          $out = Join-Path $env:RUNNER_TEMP 'out'; New-Item -ItemType Directory -Force $out | Out-Null
+          $file = Join-Path $out 'install.ps1'
+          Invoke-WebRequest "$env:RAW/install.ps1" -OutFile $file
+          Write-Host "SHA256_PS1 $((Get-FileHash $file).Hash.ToLower())"
+          $pathBefore = [Environment]::GetEnvironmentVariable('Path', 'User')
+          Start-Sleep 2; $since = Get-Date; Start-Sleep 1
+          function Get-Changed {
+            foreach ($root in $env:USERPROFILE, $env:ProgramData, $env:ProgramFiles, ${env:ProgramFiles(x86)}) {
+              Get-ChildItem -LiteralPath $root -Recurse -Force -ErrorAction SilentlyContinue |
+                Where-Object { ($_.CreationTime -gt $since -or $_.LastWriteTime -gt $since) -and -not $_.FullName.StartsWith($env:RUNNER_TEMP) } | ForEach-Object FullName
+            }
+          }
+          function Test-Run([string]$Name, [string]$Shell, [string[]]$Arguments) {
+            $p = Start-Process -FilePath $Shell -ArgumentList $Arguments -Wait -PassThru -NoNewWindow -RedirectStandardOutput "$out\stdout" -RedirectStandardError "$out\stderr"
+            $text = [IO.File]::ReadAllText("$out\stdout") + [IO.File]::ReadAllText("$out\stderr")
+            Write-Host "--- ${Name}: exit $($p.ExitCode)"; Write-Host $text
+            if ($p.ExitCode -ne 83) { Fail "${Name}: exit $($p.ExitCode)" }
+            if (($text -replace '\s+', ' ') -notmatch 'installs on Linux only') { Fail "${Name}: the sentence is missing" }
+          }
+          $line = "`"irm $env:RAW/install.ps1 | iex`""
+          foreach ($shell in 'powershell', 'pwsh') {
+            Test-Run "$shell, irm | iex" $shell @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', $line)
+            Test-Run "$shell, -File" $shell @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$file`"")
+          }
+          $changed = @(Get-Changed)
+          Write-Host "--- changed on the computer since the start (the runner's own noise is listed too): $($changed.Count)"
+          $changed | Select-Object -First 60 | ForEach-Object { Write-Host $_ }
+          $ours = @($changed | Where-Object { $_ -match 'jht|job.?hunter' })
+          if ($ours.Count) { Fail "files of ours: $($ours -join ', ')" }
+          if ([Environment]::GetEnvironmentVariable('Path', 'User') -cne $pathBefore) { Fail 'the PATH of the user changed' } else { Write-Host 'PATH of the user: as before' }
+          if (Get-ScheduledTask -ErrorAction SilentlyContinue | Where-Object { $_.TaskName -match 'jht|job.?hunter' }) { Fail 'a scheduled task of ours' }
+          # the look above can see a file: one made by hand must be found
+          $control = Join-Path $env:USERPROFILE '.jht-control'; New-Item -ItemType Directory $control | Out-Null
+          if (@(Get-Changed | Where-Object { $_ -match 'jht-control' }).Count) { Write-Host 'control: seen' } else { Fail 'the control was not seen' }
+          Remove-Item $control
+          if ($script:fail) { Write-Host 'RESULT windows FAIL'; exit 1 }
+          Write-Host 'RESULT windows OK'
