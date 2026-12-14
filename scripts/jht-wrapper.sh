@@ -5624,7 +5624,7 @@ telegram_image() {
 }
 
 telegram_legacy() {
-  local command="${1:-}" image mode home_mount
+  local command="${1:-}" image mode home_mount scratch=/tmp:size=4m,mode=1777
   local -a userns_args=()
   case "$command" in inventory|remaining) mode=ro ;; remove) mode=rw ;; *) return 2 ;; esac
   image="$(telegram_image)" || return 1
@@ -5632,10 +5632,12 @@ telegram_legacy() {
   home_mount="${JHT_HOME_HOST:-$HOME/.jht}"
   if [ "$CONTAINER_RUNTIME" = podman ]; then
     userns_args=(--userns keep-id:uid=1001,gid=1001)
+    # Podman copies what the image has in /tmp into the new one, which is too small for it: the container died at its start.
+    scratch="$scratch,notmpcopyup"
   fi
   docker run --rm \
     ${userns_args[@]+"${userns_args[@]}"} \
-    --user 1001:1001 --read-only --tmpfs /tmp:size=4m,mode=1777 \
+    --user 1001:1001 --read-only --tmpfs "$scratch" \
     --network none --cap-drop ALL --security-opt no-new-privileges \
     --volume "$home_mount:/jht_home:$mode" \
     --entrypoint /usr/bin/python3 "$image" -I \
