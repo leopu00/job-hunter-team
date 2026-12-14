@@ -20,7 +20,7 @@ const T = {
       'JHT e distribuito sotto licenza MIT. Puoi usarlo, modificarlo e redistribuirlo liberamente, purche la licenza originale sia inclusa. Il software e fornito "cosi com\'e", senza garanzie di alcun tipo.',
     s2_title: "Uso consentito",
     s2_body:
-      "JHT e progettato per assistere nella ricerca di lavoro attraverso agenti AI. L'uso del software per attivita illegali, spam, frode o per violare i termini di servizio di piattaforme terze (LinkedIn, Indeed, ecc.) e espressamente vietato.",
+      "JHT è progettato per assistere nella ricerca di lavoro attraverso agenti AI. L'uso del software per attività illegali, spam o frode è espressamente vietato. Alcune funzioni leggono in automatico siti di terzi, e le regole di alcuni (per esempio LinkedIn) lo vietano: controllare quelle regole e decidere se usare queste funzioni spetta a te, e l'account a rischio è il tuo.",
     s3_title: "Provider AI di terze parti",
     s3_body:
       "JHT fa lavorare gli agenti sul programma Pi con un provider che scegli tu: OpenAI o Claude (Anthropic) con una tua chiave API, pagata a consumo, oppure OpenAI con un tuo abbonamento ChatGPT. L'uso di quel servizio è soggetto ai suoi termini e ai suoi costi; JHT non promette nulla su ciò che quei termini o il tuo piano consentono. Sei responsabile dell'account, del pagamento e dell'uso delle credenziali. JHT non fa da intermediario e non fattura nulla.",
@@ -50,7 +50,7 @@ const T = {
       'JHT is distributed under the MIT License. You can use, modify, and redistribute it freely, provided the original license is included. The software is provided "as is", without warranties of any kind.',
     s2_title: "Permitted use",
     s2_body:
-      "JHT is designed to assist in job searching through AI agents. Using the software for illegal activities, spam, fraud, or to violate the terms of service of third-party platforms (LinkedIn, Indeed, etc.) is expressly prohibited.",
+      "JHT is designed to assist in job searching through AI agents. Using the software for illegal activities, spam or fraud is expressly prohibited. Some features read third-party sites automatically, and the rules of some of them (for example LinkedIn) forbid it: checking those rules and deciding whether to use these features is up to you, and the account at risk is yours.",
     s3_title: "Third-party AI providers",
     s3_body:
       "JHT runs the agents on the Pi program with a provider you choose: OpenAI or Claude (Anthropic) with your own API key, paid per call, or OpenAI with your own ChatGPT subscription. Use of that service is subject to its terms and its costs; JHT promises nothing about what those terms or your plan allow. You are responsible for the account, payment, and credential use. JHT does not intermediate or charge anything.",
@@ -80,7 +80,7 @@ const T = {
       'A JHT MIT licenc alatt kerül terjesztésre. Szabadon használhatod, módosíthatod és újraterjesztheted, feltéve, hogy az eredeti licenc benne van. A szoftver „ahogy van" alapon készült, mindennemű garancia nélkül.',
     s2_title: "Engedélyezett használat",
     s2_body:
-      "A JHT az AI ügynökökön keresztül történő álláskeresés támogatására készült. A szoftver használata illegális tevékenységre, spamre, csalásra vagy harmadik féltől származó platformok (LinkedIn, Indeed, stb.) szolgáltatási feltételeinek megsértésére kifejezetten tilos.",
+      "A JHT az AI ügynökökön keresztül történő álláskeresés támogatására készült. A szoftver használata illegális tevékenységre, spamre vagy csalásra kifejezetten tilos. Egyes funkciók automatikusan olvasnak harmadik felek webhelyeiről, és ezek némelyikének szabályai (például a LinkedIné) ezt tiltják: ezeknek a szabályoknak az ellenőrzése és annak eldöntése, hogy használod-e ezeket a funkciókat, a te dolgod, és a te fiókod van kockázatnak kitéve.",
     s3_title: "Harmadik féltől származó AI szolgáltatók",
     s3_body:
       "A JHT a Pi programon futtatja az ügynököket egy általad választott szolgáltatóval: OpenAI vagy Claude (Anthropic) a saját, hívásonként fizetett API-kulcsoddal, vagy OpenAI a saját ChatGPT-előfizetéseddel. E szolgáltatás használatára a saját feltételei és költségei vonatkoznak; a JHT semmit nem ígér arról, hogy ezek a feltételek vagy a csomagod mit engednek meg. A fiókért, a fizetésért és a hitelesítő adatok használatáért te vagy felelős. A JHT nem közvetít és nem számláz semmit.",
@@ -110,7 +110,7 @@ const T = {
       'JHT se distribuye bajo la Licencia MIT. Puedes usarlo, modificarlo y redistribuirlo libremente, siempre que se incluya la licencia original. El software se proporciona "tal cual", sin garantías de ningún tipo.',
     s2_title: "Uso permitido",
     s2_body:
-      "JHT está diseñado para ayudar en la búsqueda de empleo mediante agentes de IA. El uso del software para actividades ilegales, spam, fraude o para violar los términos de servicio de plataformas de terceros (LinkedIn, Indeed, etc.) está expresamente prohibido.",
+      "JHT está diseñado para ayudar en la búsqueda de empleo mediante agentes de IA. El uso del software para actividades ilegales, spam o fraude está expresamente prohibido. Algunas funciones leen automáticamente sitios de terceros, y las reglas de algunos (por ejemplo, LinkedIn) lo prohíben: te corresponde a ti comprobar esas reglas y decidir si usas estas funciones, y la cuenta en riesgo es la tuya.",
     s3_title: "Proveedores de IA de terceros",
     s3_body:
       "JHT ejecuta los agentes en el programa Pi con un proveedor que eliges tú: OpenAI o Claude (Anthropic) con tu propia clave API, de pago por uso, u OpenAI con tu propia suscripción a ChatGPT. El uso de ese servicio está sujeto a sus términos y a sus costes; JHT no promete nada sobre lo que esos términos o tu plan permiten. Eres responsable de la cuenta, del pago y del uso de las credenciales. JHT no intermedia ni factura nada.",
@@ -140,7 +140,7 @@ const T = {
       'JHT wird unter der MIT-Lizenz vertrieben. Du kannst es frei verwenden, ändern und weiterverbreiten, sofern die ursprüngliche Lizenz beigefügt ist. Die Software wird „wie besehen" bereitgestellt, ohne jegliche Gewährleistung.',
     s2_title: "Zulässige Nutzung",
     s2_body:
-      "JHT wurde entwickelt, um bei der Jobsuche durch KI-Agenten zu unterstützen. Die Nutzung der Software für illegale Aktivitäten, Spam, Betrug oder zur Verletzung der Nutzungsbedingungen von Drittanbieter-Plattformen (LinkedIn, Indeed usw.) ist ausdrücklich untersagt.",
+      "JHT wurde entwickelt, um bei der Jobsuche durch KI-Agenten zu unterstützen. Die Nutzung der Software für illegale Aktivitäten, Spam oder Betrug ist ausdrücklich untersagt. Einige Funktionen lesen automatisch Websites Dritter, und die Regeln mancher dieser Websites (zum Beispiel LinkedIn) verbieten das: Diese Regeln zu prüfen und zu entscheiden, ob du diese Funktionen nutzt, ist deine Sache, und das gefährdete Konto ist deines.",
     s3_title: "KI-Anbieter von Drittanbietern",
     s3_body:
       "JHT führt die Agenten auf dem Programm Pi mit einem Anbieter aus, den du wählst: OpenAI oder Claude (Anthropic) mit deinem eigenen API-Schlüssel, pro Aufruf bezahlt, oder OpenAI mit deinem eigenen ChatGPT-Abonnement. Die Nutzung dieses Dienstes unterliegt dessen Bedingungen und Kosten; JHT verspricht nichts darüber, was diese Bedingungen oder dein Tarif erlauben. Du bist für das Konto, die Zahlung und die Verwendung der Anmeldedaten verantwortlich. JHT vermittelt nichts und stellt nichts in Rechnung.",
@@ -170,7 +170,7 @@ const T = {
       "JHT est distribué sous licence MIT. Vous pouvez l'utiliser, le modifier et le redistribuer librement, à condition d'inclure la licence originale. Le logiciel est fourni « tel quel », sans garantie d'aucune sorte.",
     s2_title: "Utilisation autorisée",
     s2_body:
-      "JHT est conçu pour aider à la recherche d'emploi grâce à des agents IA. L'utilisation du logiciel pour des activités illégales, du spam, de la fraude ou pour violer les conditions d'utilisation de plateformes tierces (LinkedIn, Indeed, etc.) est expressément interdite.",
+      "JHT est conçu pour aider à la recherche d'emploi grâce à des agents IA. L'utilisation du logiciel pour des activités illégales, du spam ou de la fraude est expressément interdite. Certaines fonctions lisent automatiquement des sites tiers, et les règles de certains (par exemple LinkedIn) l'interdisent : c'est à vous de vérifier ces règles et de décider d'utiliser ou non ces fonctions, et le compte exposé est le vôtre.",
     s3_title: "Fournisseurs d'IA tiers",
     s3_body:
       "JHT fait fonctionner les agents sur le programme Pi avec un fournisseur que vous choisissez : OpenAI ou Claude (Anthropic) avec votre propre clé API, payée à l'usage, ou OpenAI avec votre propre abonnement ChatGPT. L'utilisation de ce service est soumise à ses conditions et à ses coûts ; JHT ne promet rien sur ce que ces conditions ou votre formule permettent. Vous êtes responsable du compte, du paiement et de l'utilisation des identifiants. JHT n'intermédie rien et ne facture rien.",
@@ -200,7 +200,7 @@ const T = {
       'O JHT é distribuído sob a Licença MIT. Pode usá-lo, modificá-lo e redistribuí-lo livremente, desde que a licença original seja incluída. O software é fornecido "tal como está", sem garantias de qualquer tipo.',
     s2_title: "Utilização permitida",
     s2_body:
-      "O JHT foi concebido para ajudar na procura de emprego através de agentes de IA. A utilização do software para atividades ilegais, spam, fraude ou para violar os termos de serviço de plataformas de terceiros (LinkedIn, Indeed, etc.) é expressamente proibida.",
+      "O JHT foi concebido para ajudar na procura de emprego através de agentes de IA. A utilização do software para atividades ilegais, spam ou fraude é expressamente proibida. Algumas funções leem automaticamente sites de terceiros, e as regras de alguns (por exemplo, o LinkedIn) proíbem-no: cabe-lhe a si verificar essas regras e decidir se usa estas funções, e a conta em risco é a sua.",
     s3_title: "Fornecedores de IA de terceiros",
     s3_body:
       "O JHT faz funcionar os agentes no programa Pi com um fornecedor que escolhe: OpenAI ou Claude (Anthropic) com a sua própria chave de API, paga por uso, ou OpenAI com a sua própria subscrição ChatGPT. A utilização desse serviço está sujeita aos seus termos e aos seus custos; o JHT nada promete sobre o que esses termos ou o seu plano permitem. É responsável pela conta, pelo pagamento e pela utilização das credenciais. O JHT não intermedeia nem fatura nada.",
