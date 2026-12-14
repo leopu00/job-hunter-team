@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import test from 'node:test';
-import { answerTyped, describeAnswer } from '../src/lib/terminal-answer.js';
+import { answerTyped, describeAnswer, openCardHint } from '../src/lib/terminal-answer.js';
 
 const ok = (result) => () => ({ ok: true, code: 0, stdout: `${JSON.stringify(result)}\n`, stderr: '' });
 
@@ -62,4 +62,13 @@ test('team send and team chat ask before they send, and both stop on an answer',
     assert.ok(send < Infinity, 'the send follows the question');
     assert.ok(call.slice(0, send).includes("typed.result !== 'chat'"));
   }
+});
+
+test('a number that went to the agent while a card is open says how to answer the card', () => {
+  const found = answerTyped('ASSISTENTE', '3', { usingContainer: true, run: ok({ result: 'chat', openCard: 'Q1A2B' }) });
+  assert.deepEqual(found, { result: 'chat', openCard: 'Q1A2B' });
+  for (const language of ['en', 'it', 'de', 'es', 'fr', 'hu', 'pt']) assert.match(openCardHint(found, '3', language), /Q1A2B 3/);
+  assert.equal(openCardHint({ result: 'chat' }, '3', 'en'), '');
+  // only a code of ours reaches the screen
+  assert.deepEqual(answerTyped('ASSISTENTE', '3', { usingContainer: true, run: ok({ result: 'chat', openCard: '\u001b[2J' }) }), { result: 'chat' });
 });
