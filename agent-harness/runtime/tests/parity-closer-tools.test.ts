@@ -485,6 +485,10 @@ describe.skipIf(skills === null || !pythonReady)("apply_gate against apply_gate.
       db.prepare(
         "INSERT INTO email_application_attempts (position_id, idempotency_key, state, message_id, recipients_json, body_sha256, attachments_json, send_started_at) VALUES (9, 'k', 'send_started', 'm', '[]', 'h', '[]', '2026-09-20T10:00:00Z')",
       ).run();
+      // Its step already told the person: the plain read of the Python gate tells an email cut in the middle, and here nobody
+      // carries the message (the notices are not part of the port).
+      mkdirSync(join(home, ".cache", "apply-flow"), { recursive: true });
+      writeFileSync(join(home, ".cache", "apply-flow", "notices.json"), JSON.stringify({ sent: ["9:send_outcome_unknown:2026-09-20 10:00:00"] }));
       position(db, { id: 10 });
       application(db, 10);
       checkpoint(10, { state: "denied", updated_at: "2026-09-21T00:00:00Z" }, "email-application");
