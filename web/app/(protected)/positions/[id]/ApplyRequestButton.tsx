@@ -169,6 +169,7 @@ export function withdrawAuthorisation(
 /** La frase per un rifiuto che la route motiva con un codice noto. */
 export function refusalText(t: Translate, error: string | null): string | null {
   if (error === "already_submitted") return t("refused_already_submitted");
+  if (error === "earlier_send_unknown") return t("refused_earlier_send");
   if (error === "position_not_ready") return t("refused_position_not_ready");
   if (error === "reauth_required") return t("refused_reauth_required");
   if (error === "rate_limited") return t("refused_rate_limited");

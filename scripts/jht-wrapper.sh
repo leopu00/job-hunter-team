@@ -518,6 +518,7 @@ This help starts nothing and downloads nothing.' ;;
     line.annullato_niente_autorizzato) printf '%s' 'Cancelled: nothing authorized.' ;;
     line.anteprima_non_valida_niente_autorizzato) printf '%s' 'Invalid preview: nothing authorized.' ;;
     line.apply.authorize) printf '%s' 'Do you authorize this application?' ;;
+    line.apply.earlier_send) printf '%s' 'It may already have gone out: a send started and no confirmation came. JHT does not send it again. Check your email and the site; if it did not arrive, apply yourself.' ;;
     line.apply.linkedin_1) printf '%s' '  On LinkedIn JHT never sends: the team prepares the CV, the answers you already saved and the steps,' ;;
     line.apply.linkedin_2) printf '%s' '  and you send the application yourself.' ;;
     line.apply.linkedin_ask) printf '%s' 'Prepare the material for this position?' ;;
@@ -622,6 +623,11 @@ This help starts nothing and downloads nothing.' ;;
     line.mail.address_prompt) printf '%s' 'Mailbox address:' ;;
     line.mail.app_password_prompt) printf '%s' 'App password (it is not shown):' ;;
     line.mail.dedicated_prompt) printf '%s' 'Is it a mailbox DEDICATED to forwarded job alerts?' ;;
+    line.mail.draft_ask) printf '%s' 'Send it to all of them?' ;;
+    line.mail.draft_missing) printf '%s' 'There is no draft with this number: jht mail drafts shows the ones waiting.' ;;
+    line.mail.draft_note) printf '%s' 'It is an email written by an agent, not an application: it does not count in the limit of applications a day.' ;;
+    line.mail.draft_to) printf '%s' 'This email goes to %s address(es):' ;;
+    line.mail.draft_unknown) printf '%s' 'This email may already have left on %s: the sending started and no answer came. JHT does not send it again. Look in the sent mail of your mailbox; then take the draft away with: jht mail discard %s' ;;
     line.mail_setup_opzione_sconosciuta_s) printf '%s' 'mail setup: unknown option %s' ;;
     line.mail_setup_password_vuota) printf '%s' 'mail setup: empty password' ;;
     line.migrazione_docker_podman_gia_verificata) printf '%s' 'Docker -> Podman migration already verified; the Docker volumes stay intact and still hold the mail passwords, the portal logins and the Telegram tokens.' ;;
@@ -1003,6 +1009,7 @@ Questo aiuto non avvia niente e non scarica niente.' ;;
     line.annullato_niente_autorizzato) printf '%s' 'Annullato: niente autorizzato.' ;;
     line.anteprima_non_valida_niente_autorizzato) printf '%s' 'Anteprima non valida: niente autorizzato.' ;;
     line.apply.authorize) printf '%s' 'Autorizzi questa candidatura?' ;;
+    line.apply.earlier_send) printf '%s' 'Potrebbe essere già partita: l'\''invio era iniziato e non è arrivata una conferma. JHT non la invia di nuovo. Controlla la tua email e il sito; se non è arrivata, candidati tu.' ;;
     line.apply.linkedin_1) printf '%s' '  Su LinkedIn JHT non invia mai: il team prepara il CV, le risposte che hai già salvato e i passi,' ;;
     line.apply.linkedin_2) printf '%s' '  e la candidatura la invii tu.' ;;
     line.apply.linkedin_ask) printf '%s' 'Preparo il materiale per questa posizione?' ;;
@@ -1107,6 +1114,11 @@ Questo aiuto non avvia niente e non scarica niente.' ;;
     line.mail.address_prompt) printf '%s' 'Indirizzo della casella:' ;;
     line.mail.app_password_prompt) printf '%s' 'Password per app (non viene mostrata):' ;;
     line.mail.dedicated_prompt) printf '%s' 'È una casella DEDICATA agli avvisi di lavoro inoltrati?' ;;
+    line.mail.draft_ask) printf '%s' 'La mando a tutti?' ;;
+    line.mail.draft_missing) printf '%s' 'Non c'\''è una bozza con questo numero: jht mail drafts mostra quelle in attesa.' ;;
+    line.mail.draft_note) printf '%s' 'È un'\''email scritta da un agente, non una candidatura: non conta nel limite di candidature al giorno.' ;;
+    line.mail.draft_to) printf '%s' 'Questa email va a %s indirizzi:' ;;
+    line.mail.draft_unknown) printf '%s' 'Questa email potrebbe essere già partita il %s: l'\''invio era iniziato e non è arrivata risposta. JHT non la manda di nuovo. Guarda nella posta inviata della tua casella; poi togli la bozza con: jht mail discard %s' ;;
     line.mail_setup_opzione_sconosciuta_s) printf '%s' 'mail setup: opzione sconosciuta %s' ;;
     line.mail_setup_password_vuota) printf '%s' 'mail setup: password vuota' ;;
     line.migrazione_docker_podman_gia_verificata) printf '%s' 'Migrazione Docker -> Podman gia'\'' verificata; i volumi Docker restano intatti e contengono ancora le password della posta, gli accessi ai portali e i token di Telegram.' ;;
@@ -1489,6 +1501,7 @@ Ez a súgó semmit nem indít el és semmit nem tölt le.' ;;
     line.annullato_niente_autorizzato) printf '%s' 'Megszakítva: semmi sincs engedélyezve.' ;;
     line.anteprima_non_valida_niente_autorizzato) printf '%s' 'Érvénytelen előnézet: semmi sincs engedélyezve.' ;;
     line.apply.authorize) printf '%s' 'Engedélyezed ezt a jelentkezést?' ;;
+    line.apply.earlier_send) printf '%s' 'Lehet, hogy már elment: a küldés elkezdődött, de nem jött visszaigazolás. A JHT nem küldi el újra. Nézd meg az e-mailjeidet és az oldalt; ha nem érkezett meg, jelentkezz te.' ;;
     line.apply.linkedin_1) printf '%s' '  A LinkedInen a JHT soha nem küld: a csapat előkészíti az önéletrajzot, a már elmentett válaszaidat és a lépéseket,' ;;
     line.apply.linkedin_2) printf '%s' '  a jelentkezést te küldöd el.' ;;
     line.apply.linkedin_ask) printf '%s' 'Előkészítsem az anyagot ehhez az álláshoz?' ;;
@@ -1593,6 +1606,11 @@ Ez a súgó semmit nem indít el és semmit nem tölt le.' ;;
     line.mail.address_prompt) printf '%s' 'A postafiók címe:' ;;
     line.mail.app_password_prompt) printf '%s' 'Alkalmazásjelszó (nem jelenik meg):' ;;
     line.mail.dedicated_prompt) printf '%s' 'Ez a postafiók KIZÁRÓLAG a továbbított állásértesítőknek szól?' ;;
+    line.mail.draft_ask) printf '%s' 'Elküldjem mindenkinek?' ;;
+    line.mail.draft_missing) printf '%s' 'Nincs ilyen számú piszkozat: a jht mail drafts mutatja a várakozókat.' ;;
+    line.mail.draft_note) printf '%s' 'Ezt az e-mailt egy ügynök írta, nem jelentkezés: nem számít bele a napi jelentkezési limitbe.' ;;
+    line.mail.draft_to) printf '%s' 'Ez az e-mail %s címre megy:' ;;
+    line.mail.draft_unknown) printf '%s' 'Ez az e-mail lehet, hogy már elment ekkor: %s. A küldés elkezdődött, de nem jött válasz. A JHT nem küldi el újra. Nézd meg a postafiókod elküldött leveleit; utána töröld a piszkozatot: jht mail discard %s' ;;
     line.mail_setup_opzione_sconosciuta_s) printf '%s' 'mail setup: ismeretlen kapcsoló: %s' ;;
     line.mail_setup_password_vuota) printf '%s' 'mail setup: üres jelszó' ;;
     line.migrazione_docker_podman_gia_verificata) printf '%s' 'A Docker -> Podman migráció már ellenőrizve; a Docker-kötetek érintetlenek maradnak, és még tartalmazzák a levelezési jelszavakat, a portálok hozzáféréseit és a Telegram-tokeneket.' ;;
@@ -1978,6 +1996,7 @@ Esta ayuda no arranca nada ni descarga nada.' ;;
     line.annullato_niente_autorizzato) printf '%s' 'Cancelado: no se ha autorizado nada.' ;;
     line.anteprima_non_valida_niente_autorizzato) printf '%s' 'Vista previa no válida: no se ha autorizado nada.' ;;
     line.apply.authorize) printf '%s' '¿Autorizas esta candidatura?' ;;
+    line.apply.earlier_send) printf '%s' 'Puede haber salido ya: el envío empezó y no llegó ninguna confirmación. JHT no la envía de nuevo. Revisa tu correo y el sitio; si no llegó, candidátate tú.' ;;
     line.apply.linkedin_1) printf '%s' '  En LinkedIn JHT nunca envía: el equipo prepara el CV, las respuestas que ya guardaste y los pasos,' ;;
     line.apply.linkedin_2) printf '%s' '  y la candidatura la envías tú.' ;;
     line.apply.linkedin_ask) printf '%s' '¿Preparo el material para esta posición?' ;;
@@ -2082,6 +2101,11 @@ Esta ayuda no arranca nada ni descarga nada.' ;;
     line.mail.address_prompt) printf '%s' 'Dirección del buzón:' ;;
     line.mail.app_password_prompt) printf '%s' 'Contraseña de aplicación (no se muestra):' ;;
     line.mail.dedicated_prompt) printf '%s' '¿Es un buzón DEDICADO a los avisos de empleo reenviados?' ;;
+    line.mail.draft_ask) printf '%s' '¿Lo envío a todas?' ;;
+    line.mail.draft_missing) printf '%s' 'No hay ningún borrador con este número: jht mail drafts muestra los que esperan.' ;;
+    line.mail.draft_note) printf '%s' 'Es un correo escrito por un agente, no una candidatura: no cuenta en el límite de candidaturas al día.' ;;
+    line.mail.draft_to) printf '%s' 'Este correo va a %s direcciones:' ;;
+    line.mail.draft_unknown) printf '%s' 'Este correo puede haber salido ya el %s: el envío empezó y no llegó respuesta. JHT no lo envía de nuevo. Mira en los enviados de tu buzón; luego quita el borrador con: jht mail discard %s' ;;
     line.mail_setup_opzione_sconosciuta_s) printf '%s' 'mail setup: opción desconocida %s' ;;
     line.mail_setup_password_vuota) printf '%s' 'mail setup: contraseña vacía' ;;
     line.migrazione_docker_podman_gia_verificata) printf '%s' 'Migración Docker -> Podman ya verificada; los volúmenes de Docker siguen intactos y aún contienen las contraseñas del correo, los accesos a los portales y los tokens de Telegram.' ;;
@@ -2463,6 +2487,7 @@ Diese Hilfe startet nichts und lädt nichts herunter.' ;;
     line.annullato_niente_autorizzato) printf '%s' 'Abgebrochen: nichts autorisiert.' ;;
     line.anteprima_non_valida_niente_autorizzato) printf '%s' 'Vorschau ungültig: nichts autorisiert.' ;;
     line.apply.authorize) printf '%s' 'Autorisierst du diese Bewerbung?' ;;
+    line.apply.earlier_send) printf '%s' 'Sie ist vielleicht schon rausgegangen: Das Senden hatte begonnen, und es kam keine Bestätigung. JHT sendet sie nicht noch einmal. Prüfe deine E-Mails und die Website; wenn sie nicht angekommen ist, bewirb dich selbst.' ;;
     line.apply.linkedin_1) printf '%s' '  Auf LinkedIn sendet JHT nie: Das Team bereitet den Lebenslauf, deine gespeicherten Antworten und die Schritte vor,' ;;
     line.apply.linkedin_2) printf '%s' '  und du sendest die Bewerbung selbst.' ;;
     line.apply.linkedin_ask) printf '%s' 'Soll das Team das Material für diese Stelle vorbereiten?' ;;
@@ -2567,6 +2592,11 @@ Diese Hilfe startet nichts und lädt nichts herunter.' ;;
     line.mail.address_prompt) printf '%s' 'Adresse des Postfachs:' ;;
     line.mail.app_password_prompt) printf '%s' 'App-Passwort (wird nicht angezeigt):' ;;
     line.mail.dedicated_prompt) printf '%s' 'Ist das ein EIGENES Postfach für weitergeleitete Jobbenachrichtigungen?' ;;
+    line.mail.draft_ask) printf '%s' 'An alle senden?' ;;
+    line.mail.draft_missing) printf '%s' 'Es gibt keinen Entwurf mit dieser Nummer: jht mail drafts zeigt die wartenden.' ;;
+    line.mail.draft_note) printf '%s' 'Es ist eine E-Mail eines Agenten, keine Bewerbung: Sie zählt nicht zum Tageslimit der Bewerbungen.' ;;
+    line.mail.draft_to) printf '%s' 'Diese E-Mail geht an %s Adressen:' ;;
+    line.mail.draft_unknown) printf '%s' 'Diese E-Mail ist vielleicht schon am %s rausgegangen: Das Senden hatte begonnen, und es kam keine Antwort. JHT sendet sie nicht noch einmal. Sieh in den gesendeten E-Mails deines Postfachs nach; entferne dann den Entwurf mit: jht mail discard %s' ;;
     line.mail_setup_opzione_sconosciuta_s) printf '%s' 'mail setup: unbekannte Option %s' ;;
     line.mail_setup_password_vuota) printf '%s' 'mail setup: leeres Passwort' ;;
     line.migrazione_docker_podman_gia_verificata) printf '%s' 'Migration Docker -> Podman schon geprüft; die Docker-Volumes bleiben unverändert und enthalten noch die Mail-Passwörter, die Portal-Zugänge und die Telegram-Tokens.' ;;
@@ -2948,6 +2978,7 @@ Cette aide ne démarre rien et ne télécharge rien.' ;;
     line.annullato_niente_autorizzato) printf '%s' 'Annulé : rien d'\''autorisé.' ;;
     line.anteprima_non_valida_niente_autorizzato) printf '%s' 'Aperçu non valide : rien d'\''autorisé.' ;;
     line.apply.authorize) printf '%s' 'Tu autorises cette candidature ?' ;;
+    line.apply.earlier_send) printf '%s' 'Elle est peut-être déjà partie : l'\''envoi avait commencé et aucune confirmation n'\''est arrivée. JHT ne l'\''envoie pas de nouveau. Vérifie ta boîte mail et le site ; si elle n'\''est pas arrivée, postule toi-même.' ;;
     line.apply.linkedin_1) printf '%s' '  Sur LinkedIn, JHT n'\''envoie jamais : l'\''équipe prépare le CV, les réponses que tu as déjà enregistrées et les étapes,' ;;
     line.apply.linkedin_2) printf '%s' '  et c'\''est toi qui envoies la candidature.' ;;
     line.apply.linkedin_ask) printf '%s' 'Préparer le dossier pour ce poste ?' ;;
@@ -3052,6 +3083,11 @@ Cette aide ne démarre rien et ne télécharge rien.' ;;
     line.mail.address_prompt) printf '%s' 'Adresse de la boîte :' ;;
     line.mail.app_password_prompt) printf '%s' 'Mot de passe d'\''application (il ne s'\''affiche pas) :' ;;
     line.mail.dedicated_prompt) printf '%s' 'C'\''est une boîte DÉDIÉE aux alertes d'\''emploi transférées ?' ;;
+    line.mail.draft_ask) printf '%s' 'L'\''envoyer à toutes ?' ;;
+    line.mail.draft_missing) printf '%s' 'Il n'\''y a pas de brouillon avec ce numéro : jht mail drafts montre ceux qui attendent.' ;;
+    line.mail.draft_note) printf '%s' 'C'\''est un e-mail écrit par un agent, pas une candidature : il ne compte pas dans la limite de candidatures par jour.' ;;
+    line.mail.draft_to) printf '%s' 'Cet e-mail part vers %s adresses :' ;;
+    line.mail.draft_unknown) printf '%s' 'Cet e-mail est peut-être déjà parti le %s : l'\''envoi avait commencé et aucune réponse n'\''est arrivée. JHT ne l'\''envoie pas de nouveau. Regarde dans les messages envoyés de ta boîte ; puis retire le brouillon avec : jht mail discard %s' ;;
     line.mail_setup_opzione_sconosciuta_s) printf '%s' 'mail setup : option inconnue %s' ;;
     line.mail_setup_password_vuota) printf '%s' 'mail setup : mot de passe vide' ;;
     line.migrazione_docker_podman_gia_verificata) printf '%s' 'Migration Docker -> Podman déjà vérifiée ; les volumes Docker restent intacts et contiennent encore les mots de passe mail, les accès aux portails et les tokens Telegram.' ;;
@@ -3433,6 +3469,7 @@ Esta ajuda não inicia nada nem descarrega nada.' ;;
     line.annullato_niente_autorizzato) printf '%s' 'Cancelado: nada autorizado.' ;;
     line.anteprima_non_valida_niente_autorizzato) printf '%s' 'Pré-visualização inválida: nada autorizado.' ;;
     line.apply.authorize) printf '%s' 'Autorizas esta candidatura?' ;;
+    line.apply.earlier_send) printf '%s' 'Pode já ter saído: o envio começou e não chegou nenhuma confirmação. O JHT não a envia de novo. Verifica o teu email e o site; se não chegou, candidata-te tu.' ;;
     line.apply.linkedin_1) printf '%s' '  No LinkedIn o JHT nunca envia: a equipa prepara o CV, as respostas que já guardaste e os passos,' ;;
     line.apply.linkedin_2) printf '%s' '  e a candidatura és tu que a envias.' ;;
     line.apply.linkedin_ask) printf '%s' 'Preparo o material para esta posição?' ;;
@@ -3537,6 +3574,11 @@ Esta ajuda não inicia nada nem descarrega nada.' ;;
     line.mail.address_prompt) printf '%s' 'Endereço da caixa de correio:' ;;
     line.mail.app_password_prompt) printf '%s' 'Palavra-passe de aplicação (não é mostrada):' ;;
     line.mail.dedicated_prompt) printf '%s' 'É uma caixa DEDICADA aos alertas de emprego reencaminhados?' ;;
+    line.mail.draft_ask) printf '%s' 'Envio para todos?' ;;
+    line.mail.draft_missing) printf '%s' 'Não há nenhum rascunho com este número: jht mail drafts mostra os que estão à espera.' ;;
+    line.mail.draft_note) printf '%s' 'É um email escrito por um agente, não uma candidatura: não conta no limite de candidaturas por dia.' ;;
+    line.mail.draft_to) printf '%s' 'Este email vai para %s endereços:' ;;
+    line.mail.draft_unknown) printf '%s' 'Este email pode já ter saído em %s: o envio começou e não chegou resposta. O JHT não o envia de novo. Vê nos enviados da tua caixa; depois retira o rascunho com: jht mail discard %s' ;;
     line.mail_setup_opzione_sconosciuta_s) printf '%s' 'mail setup: opção desconhecida %s' ;;
     line.mail_setup_password_vuota) printf '%s' 'mail setup: palavra-passe vazia' ;;
     line.migrazione_docker_podman_gia_verificata) printf '%s' 'Migração Docker -> Podman já verificada; os volumes do Docker ficam intactos e ainda contêm as palavras-passe do correio, os acessos aos portais e os tokens do Telegram.' ;;
@@ -6015,6 +6057,7 @@ apply_host_command() {
   fi
   line="$(apply_skill show "$id")" || true
   IFS=$'\t' read -r ok reason confirm destination instant summary <<<"$line"
+  if [ "$ok" != 1 ] && [ "$reason" = earlier_send_unknown ]; then err "$(jht_say line.apply.earlier_send)"; return 1; fi
   if [ "$ok" != 1 ]; then
     err "$(jht_say line.non_autorizzabile_s "${reason:-$(jht_say line.no_answer_from_container)}")"
     return 1
@@ -6674,6 +6717,39 @@ mail_setup() {
   return $rc
 }
 
+# The draft is shown whole, with every recipient, and leaves only after a yes in a terminal.
+mail_approve() {
+  local id="${1:-}" lines ok count since key text answer out code=0
+  case "$id" in ''|*[!0-9a-f]*) err "$(jht_say line.mail.draft_missing)"; return 2 ;; esac
+  lines="$(broker_admin mail show "$id" </dev/null)" || true
+  [ -n "$lines" ] || return 1   # the broker did not answer, and why is already on the screen
+  IFS=$'\t' read -r ok count since <<<"$lines"
+  if [ "$ok" != 1 ]; then mail_not_sent "$count" "$since" "$id"; return 1; fi
+  if [ ! -t 0 ]; then err "$(jht_say line.serve_un_terminale_l_autorizzazione)"; return 1; fi
+  printf '\n  %s\n' "$(jht_say line.mail.draft_to "$count")"
+  while IFS=$'\t' read -r key text; do
+    case "$key" in to) printf '    %s\n' "$text" ;; subject) printf '\n  %s\n\n' "$text" ;; body) printf '  %s\n' "$text" ;; esac
+  done <<<"${lines#*$'\n'}"
+  printf '\n  %s\n  %s [s/N] ' "$(jht_say line.mail.draft_note)" "$(jht_say line.mail.draft_ask)"
+  IFS= read -r answer || answer=""
+  case "$answer" in s|S|si|SI|Si|sì|y|Y|yes) ;; *) info "$(jht_say line.annullato_niente_autorizzato)"; return 1 ;; esac
+  out="$(broker_admin mail approve "$id" </dev/null)" || code=$?
+  case "$out" in
+    *'"reason": "send_outcome_unknown"'*) ;;
+    *'"ok"'*) printf '%s\n' "$out"; return "$code" ;;
+  esac
+  mail_not_sent send_outcome_unknown "$(date -u +%Y-%m-%d)" "$id"   # no answer at all is an unknown outcome too
+  return 1
+}
+
+mail_not_sent() {
+  case "$1" in
+    send_outcome_unknown) err "$(jht_say line.mail.draft_unknown "$2" "$3")" ;;
+    draft_not_found) err "$(jht_say line.mail.draft_missing)" ;;
+    *) err "$1" ;;
+  esac
+}
+
 mail_command() {
   local action="${1:-status}"
   shift || true
@@ -6683,7 +6759,8 @@ mail_command() {
     admission) broker_admin mailbox admission "$@" ;;
     allow) broker_admin mailbox allow "$@" ;;
     drafts) broker_admin mail drafts ;;
-    approve|discard) broker_admin mail "$action" "$@" ;;
+    approve) mail_approve "$@" ;;
+    discard) broker_admin mail discard "$@" ;;
     journal) broker_admin mail journal "$@" ;;
     delete) broker_admin secrets delete email_monitor ;;
     migrate) broker_migrate_legacy && : > "$BROKER_LEGACY_MARKER" ;;

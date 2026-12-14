@@ -13,7 +13,7 @@ value, length or hash of a secret.
     mailbox setup --user U [--imap-host H] [--smtp-host S] --admission P   password on stdin
     mailbox admission allowlist|whole_mailbox
     mailbox allow add|remove <address|@domain>
-    mail drafts | mail approve <id> | mail discard <id> | mail journal [--limit N]
+    mail drafts | mail show <id> | mail approve <id> | mail discard <id> | mail journal [--limit N]
     apply record <position_id> <instant> <destination> | apply revoke <position_id> <instant>
     apply show <position_id> | apply account <uuid> | apply web-token | apply web-status | apply web-sync on|off | apply sync-web
 """
@@ -27,6 +27,7 @@ import hashlib
 import json
 import re
 import sys
+from datetime import datetime, timezone
 
 from . import mailops, notary, store, webauth
 from .mailfilter import ADMISSION_POLICIES
@@ -323,18 +324,48 @@ def mail_approve(draft_id: str) -> dict:
         draft = drafts.get(draft_id)
         if draft is None:
             raise AdminError("draft_not_found")
+        if draft.get("send_started_at"):
+            raise AdminError("send_outcome_unknown")
         try:
             creds = mailops.mailbox_account()
         except mailops.BrokerRefusal as err:
             raise AdminError(err.code) from None
+        # Written before the letter goes: if this process dies, or the server takes it and does not answer, the draft stays
+        # marked and is never sent again. Only a certain «it did not leave» takes the mark away.
+        draft["send_started_at"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        store.write_state("drafts", drafts)
         result = mailops.deliver(creds, draft["to"], draft["subject"], draft["body"], "chat", draft.get("role", ""),
                                  draft_id=draft_id)
         if not result.get("ok"):
-            raise AdminError(result.get("reason", "smtp_failed"))
+            reason = result.get("reason", "send_outcome_unknown")
+            if reason != "send_outcome_unknown":
+                del draft["send_started_at"]
+                store.write_state("drafts", drafts)
+            raise AdminError(reason)
         drafts.pop(draft_id)
         store.write_state("drafts", drafts)
-    return _with_rotation_warning(
-        {"ok": True, "status": "sent", "draft_id": draft_id, "to": _shown_mail({"to": draft["to"]})["to"]})
+    sent = {"ok": True, "status": "sent", "draft_id": draft_id, "to": _shown_mail({"to": draft["to"]})["to"]}
+    if result.get("refused"):
+        sent["refused"] = _shown_mail({"to": result["refused"]})["to"]
+    return _with_rotation_warning(sent)
+
+
+def mail_show(draft_id: str) -> int:
+    """One draft for the host's question before the approval, one field a line and tab-separated: the shell reads it with no
+    parser. `1` and how many recipients, or `0`, a reason and since when; then every recipient, the subject, the body."""
+    draft = store.read_state("drafts", {}).get(draft_id)
+    if draft is None:
+        print("0\tdraft_not_found\t-")
+        return 1
+    if draft.get("send_started_at"):
+        print(f"0\tsend_outcome_unknown\t{str(draft['send_started_at'])[:10]}")
+        return 1
+    shown = _shown_mail(draft)
+    print(f"1\t{len(shown['to'])}\t-")
+    for key, text in [("to", address) for address in shown["to"]] + [("subject", shown["subject"])] + [
+            ("body", line) for line in shown["body"].split("\n")]:
+        print(f"{key}\t" + text.replace("\t", " "))
+    return 0
 
 
 def mail_discard(draft_id: str) -> dict:
@@ -382,6 +413,7 @@ def main(argv: list[str]) -> int:
 
     ml = sub.add_parser("mail").add_subparsers(dest="cmd", required=True)
     ml.add_parser("drafts")
+    ml.add_parser("show").add_argument("draft_id")
     ml.add_parser("approve").add_argument("draft_id")
     ml.add_parser("discard").add_argument("draft_id")
     ml.add_parser("journal").add_argument("--limit", type=int, default=50)
@@ -454,6 +486,8 @@ def main(argv: list[str]) -> int:
         if args.area == "mail":
             if args.cmd == "drafts":
                 return _out(mail_drafts())
+            if args.cmd == "show":
+                return mail_show(args.draft_id)
             if args.cmd == "approve":
                 return _out(mail_approve(args.draft_id))
             if args.cmd == "discard":

@@ -601,6 +601,23 @@ def same_site(url_a: str, url_b: str) -> bool:
 # ── the recipe ──────────────────────────────────────────────────────────────
 
 
+# An upload, or an email with another text field, that belongs to no <form>: an application sent by a script.
+_LOOSE_APPLICATION_JS = """() => {
+  const loose = [...document.querySelectorAll('input, textarea')].filter(el => !el.form && !el.disabled);
+  const text = loose.filter(el => el.tagName === 'TEXTAREA' || ['text', 'tel', ''].includes(el.getAttribute('type') || ''));
+  return loose.some(el => el.type === 'file') || (loose.some(el => el.type === 'email') && text.length > 0);
+}"""
+
+
+def assert_not_the_application(page, platform: str, step_name: str) -> None:
+    """Before a «next» click of an identity or account step: a page with an upload is the application itself, and its button
+    is pressed only by `submit`, after the gate and the cap."""
+    if page.locator("input[type=file]").count():
+        raise BlockedHuman(
+            f"{platform}_step_unrecognised", f"{step_name} also has a file to attach: it may be the application itself", "detect",
+        )
+
+
 class GenericRecipe:
     PLATFORM = PLATFORM
     # "The application form is still there", for the flow's confirmation: a
@@ -715,8 +732,8 @@ class GenericRecipe:
                 try:
                     if not control.is_visible():
                         continue
-                    if control.evaluate("el => !!el.closest('form')"):
-                        continue  # a submit inside a form is not the Apply entry point
+                    if control.evaluate("el => !!(el.form || el.closest('form'))"):
+                        continue  # a submit of a form, also from outside it (form="…"), is not the Apply entry point
                     href = control.get_attribute("href") or ""
                 except Exception:
                     continue
@@ -878,6 +895,13 @@ class GenericRecipe:
                 raise BlockedHuman("url_refused", "The Apply link failed the public-address guard", "detect") from exc
             page.goto(checked, wait_until="domcontentloaded", timeout=30_000)
         else:
+            # Fields with no <form> around them: this button may send them, and the gate and the cap come later.
+            if page.evaluate(_LOOSE_APPLICATION_JS):
+                raise BlockedHuman(
+                    "generic_form_unrecognised",
+                    "The application fields are outside any form: the button could send them before the last check",
+                    "detect",
+                )
             control.click(timeout=10_000)
         cookie_consent.dismiss(page)  # the form's page can bring its own banner
         deadline = self.FORM_WAIT_MS

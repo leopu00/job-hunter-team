@@ -12,6 +12,7 @@ import email.message
 import io
 import json
 import os
+import smtplib
 import sys
 from pathlib import Path
 
@@ -296,6 +297,95 @@ def test_chat_mail_becomes_a_draft_and_leaves_only_on_host_approval(broker, smtp
     code, journal = admin_run(broker, ["mail", "journal"])
     assert journal["journal"][-1]["to"] == ["recruiter@example.com"]
     assert admin_run(broker, ["mail", "drafts"])[1]["drafts"] == []
+
+
+@pytest.fixture
+def waiting(broker, smtp):
+    admin_run(broker, ["secrets", "set", "email_monitor"], mailbox_json())
+    return chat(broker, ["recruiter@example.com", "second@example.com"])["draft_id"]
+
+
+def failing(smtp, monkeypatch, error, *, taken=True):
+    def send_message(self, msg):
+        if taken:
+            smtp.sent.append(msg)
+        raise error
+
+    monkeypatch.setattr(smtp, "send_message", send_message)
+
+
+@pytest.mark.parametrize("error", [
+    smtplib.SMTPServerDisconnected("closed"), TimeoutError("synthetic"), ConnectionResetError("synthetic"),
+], ids=["disconnected", "timeout", "reset"])
+def test_a_letter_the_server_may_have_taken_is_never_sent_again(broker, smtp, waiting, monkeypatch, error):
+    with monkeypatch.context() as patch:
+        failing(smtp, patch, error)
+        assert admin_run(broker, ["mail", "approve", waiting])[1] == {"ok": False, "reason": "send_outcome_unknown"}
+    assert admin_run(broker, ["mail", "approve", waiting])[1]["reason"] == "send_outcome_unknown"
+    assert len(smtp.sent) == 1
+    assert admin_run(broker, ["mail", "discard", waiting])[0] == 0
+
+
+@pytest.mark.parametrize("step", ["send", "journal", "draft"])
+def test_a_process_that_dies_around_the_send_leaves_a_draft_that_is_never_sent_again(broker, smtp, waiting, monkeypatch, step):
+    from broker import admin, mailops
+
+    real, calls = admin.store.write_state, []
+
+    def second_write_dies(name, data):
+        calls.append(name)
+        if calls.count("drafts") == 2:
+            raise KeyboardInterrupt
+        return real(name, data)
+
+    with monkeypatch.context() as patch:
+        if step == "send":
+            failing(smtp, patch, KeyboardInterrupt())
+        elif step == "journal":
+            patch.setattr(mailops, "journal_append", lambda _entry: (_ for _ in ()).throw(KeyboardInterrupt()))
+        else:
+            patch.setattr(admin.store, "write_state", second_write_dies)
+        with pytest.raises(KeyboardInterrupt):
+            admin_run(broker, ["mail", "approve", waiting])
+    assert len(smtp.sent) == 1
+    draft = broker.store.read_json(broker.state, "drafts.json", {})[waiting]
+    assert draft["send_started_at"]
+    assert admin_run(broker, ["mail", "approve", waiting])[1]["reason"] == "send_outcome_unknown"
+    assert len(smtp.sent) == 1
+
+
+@pytest.mark.parametrize("error, reason", [
+    (smtplib.SMTPRecipientsRefused({}), "recipient_refused"), (smtplib.SMTPDataError(554, b"no"), "smtp_unavailable"),
+    (smtplib.SMTPSenderRefused(550, b"no", "me@example.com"), "smtp_unavailable"),
+])
+def test_a_letter_that_certainly_did_not_leave_can_be_approved_again(broker, smtp, waiting, monkeypatch, error, reason):
+    real = smtp.send_message
+    failing(smtp, monkeypatch, error, taken=False)
+    assert admin_run(broker, ["mail", "approve", waiting])[1]["reason"] == reason
+    monkeypatch.setattr(smtp, "send_message", real)
+    assert admin_run(broker, ["mail", "approve", waiting])[1]["status"] == "sent"
+    assert len(smtp.sent) == 1
+
+
+def test_a_failed_goodbye_after_the_send_is_a_send(broker, smtp, waiting, monkeypatch):
+    monkeypatch.setattr(smtp, "__exit__", lambda *_: (_ for _ in ()).throw(OSError("synthetic")))
+    assert admin_run(broker, ["mail", "approve", waiting])[1]["status"] == "sent"
+
+
+def test_the_recipients_the_server_refused_are_said(broker, smtp, waiting, monkeypatch):
+    monkeypatch.setattr(smtp, "send_message", lambda self, msg: {"second@example.com": (550, b"no")})
+    assert admin_run(broker, ["mail", "approve", waiting])[1]["refused"] == ["second@example.com"]
+
+
+def test_the_draft_is_shown_with_every_recipient_before_the_question(broker, smtp, waiting, capsys):
+    from broker import admin
+
+    assert admin.main(["mail", "show", waiting]) == 0
+    assert capsys.readouterr().out.splitlines() == [
+        "1\t2\t-", "to\trecruiter@example.com", "to\tsecond@example.com", "subject\tHello", "body\tBody"]
+    assert admin.main(["mail", "show", "000000000000"]) == 1
+    assert capsys.readouterr().out == "0\tdraft_not_found\t-\n"
+    assert smtp.sent == []
 
 
 def test_a_draft_shows_its_hidden_characters_to_the_user(broker, smtp):

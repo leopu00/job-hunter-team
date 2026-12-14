@@ -217,6 +217,16 @@ def ask_pending_question(
     return flow.ask_pending(checkpoint)
 
 
+def _another_vacancy(position_id: int, url: str, db_path: str | Path | None) -> bool:
+    """Is `--url` not the address of the position? The yes was given for that one; an unreadable row is the gate's to refuse."""
+    try:
+        with contextlib.closing(sqlite3.connect(_resolve_db_path(db_path), timeout=10)) as conn:
+            row = conn.execute("SELECT url FROM positions WHERE id = ?", (int(position_id),)).fetchone()
+    except (FlowError, sqlite3.Error):
+        return False
+    return bool(row) and str(row[0] or "").strip() != str(url).strip()
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--position-id", type=int, required=True)
@@ -251,6 +261,10 @@ def main(argv: list[str] | None = None) -> int:
             return 2
         print(json.dumps(asked, sort_keys=True))
         return 0 if asked["status"] == "asked" else 3
+
+    if _another_vacancy(args.position_id, args.url, args.db):
+        print(json.dumps({"status": "denied", "state": "", "reason": "position_changed", "receipt": None}))
+        return 1
 
     try:
         flow = ApplicationFlow(

@@ -49,9 +49,9 @@ except ImportError:  # pragma: no cover - package import
     )
 
 try:
-    from apply_generic import GenericRecipe
+    from apply_generic import GenericRecipe, assert_not_the_application
 except ImportError:  # pragma: no cover - package import
-    from shared.skills.apply_generic import GenericRecipe  # type: ignore[no-redef]
+    from shared.skills.apply_generic import GenericRecipe, assert_not_the_application  # type: ignore[no-redef]
 
 try:
     from profile_facts import profile_value
@@ -196,6 +196,7 @@ class OracleCERecipe(GenericRecipe):
             except Exception:
                 continue
             if _FORWARD.match(label) or _FORWARD.match(label.split("\n")[0]):
+                assert_not_the_application(page, PLATFORM, "The step")
                 return control
         return None
 

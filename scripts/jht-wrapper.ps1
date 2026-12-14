@@ -193,6 +193,7 @@ function Get-JhtTextTable {
     'en:line.annullato_niente_autorizzato' { return 'Cancelled: nothing authorized.' }
     'en:line.anteprima_non_valida_niente_autorizzato' { return 'Invalid preview: nothing authorized.' }
     'en:line.apply.authorize' { return 'Do you authorize this application?' }
+    'en:line.apply.earlier_send' { return 'It may already have gone out: a send started and no confirmation came. JHT does not send it again. Check your email and the site; if it did not arrive, apply yourself.' }
     'en:line.apply.linkedin_1' { return '  On LinkedIn JHT never sends: the team prepares the CV, the answers you already saved and the steps,' }
     'en:line.apply.linkedin_2' { return '  and you send the application yourself.' }
     'en:line.apply.linkedin_ask' { return 'Prepare the material for this position?' }
@@ -236,6 +237,11 @@ function Get-JhtTextTable {
     'en:line.mail.address_prompt' { return 'Mailbox address:' }
     'en:line.mail.app_password_prompt' { return 'App password (it is not shown):' }
     'en:line.mail.dedicated_prompt' { return 'Is it a mailbox DEDICATED to forwarded job alerts?' }
+    'en:line.mail.draft_ask' { return 'Send it to all of them?' }
+    'en:line.mail.draft_missing' { return 'There is no draft with this number: jht mail drafts shows the ones waiting.' }
+    'en:line.mail.draft_note' { return 'It is an email written by an agent, not an application: it does not count in the limit of applications a day.' }
+    'en:line.mail.draft_to' { return 'This email goes to %s address(es):' }
+    'en:line.mail.draft_unknown' { return 'This email may already have left on %s: the sending started and no answer came. JHT does not send it again. Look in the sent mail of your mailbox; then take the draft away with: jht mail discard %s' }
     'en:line.mail_setup_opzione_sconosciuta_s' { return 'mail setup: unknown option %s' }
     'en:line.mail_setup_password_vuota' { return 'mail setup: empty password' }
     'en:line.nessun_provider_attivo_scegline_uno' { return 'no active provider: choose one with ''jht setup''' }
@@ -452,6 +458,7 @@ function Get-JhtTextTable {
     'it:line.annullato_niente_autorizzato' { return 'Annullato: niente autorizzato.' }
     'it:line.anteprima_non_valida_niente_autorizzato' { return 'Anteprima non valida: niente autorizzato.' }
     'it:line.apply.authorize' { return 'Autorizzi questa candidatura?' }
+    'it:line.apply.earlier_send' { return ('Potrebbe essere gi' + [char]0x00E0 + ' partita: l''invio era iniziato e non ' + [char]0x00E8 + ' arrivata una conferma. JHT non la invia di nuovo. Controlla la tua email e il sito; se non ' + [char]0x00E8 + ' arrivata, candidati tu.') }
     'it:line.apply.linkedin_1' { return ('  Su LinkedIn JHT non invia mai: il team prepara il CV, le risposte che hai gi' + [char]0x00E0 + ' salvato e i passi,') }
     'it:line.apply.linkedin_2' { return '  e la candidatura la invii tu.' }
     'it:line.apply.linkedin_ask' { return 'Preparo il materiale per questa posizione?' }
@@ -495,6 +502,11 @@ function Get-JhtTextTable {
     'it:line.mail.address_prompt' { return 'Indirizzo della casella:' }
     'it:line.mail.app_password_prompt' { return 'Password per app (non viene mostrata):' }
     'it:line.mail.dedicated_prompt' { return ('' + [char]0x00C8 + ' una casella DEDICATA agli avvisi di lavoro inoltrati?') }
+    'it:line.mail.draft_ask' { return 'La mando a tutti?' }
+    'it:line.mail.draft_missing' { return ('Non c''' + [char]0x00E8 + ' una bozza con questo numero: jht mail drafts mostra quelle in attesa.') }
+    'it:line.mail.draft_note' { return ('' + [char]0x00C8 + ' un''email scritta da un agente, non una candidatura: non conta nel limite di candidature al giorno.') }
+    'it:line.mail.draft_to' { return 'Questa email va a %s indirizzi:' }
+    'it:line.mail.draft_unknown' { return ('Questa email potrebbe essere gi' + [char]0x00E0 + ' partita il %s: l''invio era iniziato e non ' + [char]0x00E8 + ' arrivata risposta. JHT non la manda di nuovo. Guarda nella posta inviata della tua casella; poi togli la bozza con: jht mail discard %s') }
     'it:line.mail_setup_opzione_sconosciuta_s' { return 'mail setup: opzione sconosciuta %s' }
     'it:line.mail_setup_password_vuota' { return 'mail setup: password vuota' }
     'it:line.nessun_provider_attivo_scegline_uno' { return 'nessun provider attivo: scegline uno con ''jht setup''' }
@@ -711,6 +723,7 @@ function Get-JhtTextTable {
     'hu:line.annullato_niente_autorizzato' { return ('Megszak' + [char]0x00ED + 'tva: semmi sincs enged' + [char]0x00E9 + 'lyezve.') }
     'hu:line.anteprima_non_valida_niente_autorizzato' { return ('' + [char]0x00C9 + 'rv' + [char]0x00E9 + 'nytelen el' + [char]0x0151 + 'n' + [char]0x00E9 + 'zet: semmi sincs enged' + [char]0x00E9 + 'lyezve.') }
     'hu:line.apply.authorize' { return ('Enged' + [char]0x00E9 + 'lyezed ezt a jelentkez' + [char]0x00E9 + 'st?') }
+    'hu:line.apply.earlier_send' { return ('Lehet, hogy m' + [char]0x00E1 + 'r elment: a k' + [char]0x00FC + 'ld' + [char]0x00E9 + 's elkezd' + [char]0x0151 + 'd' + [char]0x00F6 + 'tt, de nem j' + [char]0x00F6 + 'tt visszaigazol' + [char]0x00E1 + 's. A JHT nem k' + [char]0x00FC + 'ldi el ' + [char]0x00FA + 'jra. N' + [char]0x00E9 + 'zd meg az e-mailjeidet ' + [char]0x00E9 + 's az oldalt; ha nem ' + [char]0x00E9 + 'rkezett meg, jelentkezz te.') }
     'hu:line.apply.linkedin_1' { return ('  A LinkedInen a JHT soha nem k' + [char]0x00FC + 'ld: a csapat el' + [char]0x0151 + 'k' + [char]0x00E9 + 'sz' + [char]0x00ED + 'ti az ' + [char]0x00F6 + 'n' + [char]0x00E9 + 'letrajzot, a m' + [char]0x00E1 + 'r elmentett v' + [char]0x00E1 + 'laszaidat ' + [char]0x00E9 + 's a l' + [char]0x00E9 + 'p' + [char]0x00E9 + 'seket,') }
     'hu:line.apply.linkedin_2' { return ('  a jelentkez' + [char]0x00E9 + 'st te k' + [char]0x00FC + 'ld' + [char]0x00F6 + 'd el.') }
     'hu:line.apply.linkedin_ask' { return ('El' + [char]0x0151 + 'k' + [char]0x00E9 + 'sz' + [char]0x00ED + 'tsem az anyagot ehhez az ' + [char]0x00E1 + 'll' + [char]0x00E1 + 'shoz?') }
@@ -754,6 +767,11 @@ function Get-JhtTextTable {
     'hu:line.mail.address_prompt' { return ('A postafi' + [char]0x00F3 + 'k c' + [char]0x00ED + 'me:') }
     'hu:line.mail.app_password_prompt' { return ('Alkalmaz' + [char]0x00E1 + 'sjelsz' + [char]0x00F3 + ' (nem jelenik meg):') }
     'hu:line.mail.dedicated_prompt' { return ('Ez a postafi' + [char]0x00F3 + 'k KIZ' + [char]0x00C1 + 'R' + [char]0x00D3 + 'LAG a tov' + [char]0x00E1 + 'bb' + [char]0x00ED + 'tott ' + [char]0x00E1 + 'll' + [char]0x00E1 + 's' + [char]0x00E9 + 'rtes' + [char]0x00ED + 't' + [char]0x0151 + 'knek sz' + [char]0x00F3 + 'l?') }
+    'hu:line.mail.draft_ask' { return ('Elk' + [char]0x00FC + 'ldjem mindenkinek?') }
+    'hu:line.mail.draft_missing' { return ('Nincs ilyen sz' + [char]0x00E1 + 'm' + [char]0x00FA + ' piszkozat: a jht mail drafts mutatja a v' + [char]0x00E1 + 'rakoz' + [char]0x00F3 + 'kat.') }
+    'hu:line.mail.draft_note' { return ('Ezt az e-mailt egy ' + [char]0x00FC + 'gyn' + [char]0x00F6 + 'k ' + [char]0x00ED + 'rta, nem jelentkez' + [char]0x00E9 + 's: nem sz' + [char]0x00E1 + 'm' + [char]0x00ED + 't bele a napi jelentkez' + [char]0x00E9 + 'si limitbe.') }
+    'hu:line.mail.draft_to' { return ('Ez az e-mail %s c' + [char]0x00ED + 'mre megy:') }
+    'hu:line.mail.draft_unknown' { return ('Ez az e-mail lehet, hogy m' + [char]0x00E1 + 'r elment ekkor: %s. A k' + [char]0x00FC + 'ld' + [char]0x00E9 + 's elkezd' + [char]0x0151 + 'd' + [char]0x00F6 + 'tt, de nem j' + [char]0x00F6 + 'tt v' + [char]0x00E1 + 'lasz. A JHT nem k' + [char]0x00FC + 'ldi el ' + [char]0x00FA + 'jra. N' + [char]0x00E9 + 'zd meg a postafi' + [char]0x00F3 + 'kod elk' + [char]0x00FC + 'ld' + [char]0x00F6 + 'tt leveleit; ut' + [char]0x00E1 + 'na t' + [char]0x00F6 + 'r' + [char]0x00F6 + 'ld a piszkozatot: jht mail discard %s') }
     'hu:line.mail_setup_opzione_sconosciuta_s' { return ('mail setup: ismeretlen kapcsol' + [char]0x00F3 + ': %s') }
     'hu:line.mail_setup_password_vuota' { return ('mail setup: ' + [char]0x00FC + 'res jelsz' + [char]0x00F3) }
     'hu:line.nessun_provider_attivo_scegline_uno' { return ('nincs akt' + [char]0x00ED + 'v szolg' + [char]0x00E1 + 'ltat' + [char]0x00F3 + ': v' + [char]0x00E1 + 'lassz egyet a ''jht setup'' paranccsal') }
@@ -970,6 +988,7 @@ function Get-JhtTextTable {
     'es:line.annullato_niente_autorizzato' { return 'Cancelado: no se ha autorizado nada.' }
     'es:line.anteprima_non_valida_niente_autorizzato' { return ('Vista previa no v' + [char]0x00E1 + 'lida: no se ha autorizado nada.') }
     'es:line.apply.authorize' { return ('' + [char]0x00BF + 'Autorizas esta candidatura?') }
+    'es:line.apply.earlier_send' { return ('Puede haber salido ya: el env' + [char]0x00ED + 'o empez' + [char]0x00F3 + ' y no lleg' + [char]0x00F3 + ' ninguna confirmaci' + [char]0x00F3 + 'n. JHT no la env' + [char]0x00ED + 'a de nuevo. Revisa tu correo y el sitio; si no lleg' + [char]0x00F3 + ', candid' + [char]0x00E1 + 'tate t' + [char]0x00FA + '.') }
     'es:line.apply.linkedin_1' { return ('  En LinkedIn JHT nunca env' + [char]0x00ED + 'a: el equipo prepara el CV, las respuestas que ya guardaste y los pasos,') }
     'es:line.apply.linkedin_2' { return ('  y la candidatura la env' + [char]0x00ED + 'as t' + [char]0x00FA + '.') }
     'es:line.apply.linkedin_ask' { return ('' + [char]0x00BF + 'Preparo el material para esta posici' + [char]0x00F3 + 'n?') }
@@ -1013,6 +1032,11 @@ function Get-JhtTextTable {
     'es:line.mail.address_prompt' { return ('Direcci' + [char]0x00F3 + 'n del buz' + [char]0x00F3 + 'n:') }
     'es:line.mail.app_password_prompt' { return ('Contrase' + [char]0x00F1 + 'a de aplicaci' + [char]0x00F3 + 'n (no se muestra):') }
     'es:line.mail.dedicated_prompt' { return ('' + [char]0x00BF + 'Es un buz' + [char]0x00F3 + 'n DEDICADO a los avisos de empleo reenviados?') }
+    'es:line.mail.draft_ask' { return ('' + [char]0x00BF + 'Lo env' + [char]0x00ED + 'o a todas?') }
+    'es:line.mail.draft_missing' { return ('No hay ning' + [char]0x00FA + 'n borrador con este n' + [char]0x00FA + 'mero: jht mail drafts muestra los que esperan.') }
+    'es:line.mail.draft_note' { return ('Es un correo escrito por un agente, no una candidatura: no cuenta en el l' + [char]0x00ED + 'mite de candidaturas al d' + [char]0x00ED + 'a.') }
+    'es:line.mail.draft_to' { return 'Este correo va a %s direcciones:' }
+    'es:line.mail.draft_unknown' { return ('Este correo puede haber salido ya el %s: el env' + [char]0x00ED + 'o empez' + [char]0x00F3 + ' y no lleg' + [char]0x00F3 + ' respuesta. JHT no lo env' + [char]0x00ED + 'a de nuevo. Mira en los enviados de tu buz' + [char]0x00F3 + 'n; luego quita el borrador con: jht mail discard %s') }
     'es:line.mail_setup_opzione_sconosciuta_s' { return ('mail setup: opci' + [char]0x00F3 + 'n desconocida %s') }
     'es:line.mail_setup_password_vuota' { return ('mail setup: contrase' + [char]0x00F1 + 'a vac' + [char]0x00ED + 'a') }
     'es:line.nessun_provider_attivo_scegline_uno' { return ('no hay ning' + [char]0x00FA + 'n proveedor activo: elige uno con ''jht setup''') }
@@ -1229,6 +1253,7 @@ function Get-JhtTextTable {
     'de:line.annullato_niente_autorizzato' { return 'Abgebrochen: nichts autorisiert.' }
     'de:line.anteprima_non_valida_niente_autorizzato' { return ('Vorschau ung' + [char]0x00FC + 'ltig: nichts autorisiert.') }
     'de:line.apply.authorize' { return 'Autorisierst du diese Bewerbung?' }
+    'de:line.apply.earlier_send' { return ('Sie ist vielleicht schon rausgegangen: Das Senden hatte begonnen, und es kam keine Best' + [char]0x00E4 + 'tigung. JHT sendet sie nicht noch einmal. Pr' + [char]0x00FC + 'fe deine E-Mails und die Website; wenn sie nicht angekommen ist, bewirb dich selbst.') }
     'de:line.apply.linkedin_1' { return '  Auf LinkedIn sendet JHT nie: Das Team bereitet den Lebenslauf, deine gespeicherten Antworten und die Schritte vor,' }
     'de:line.apply.linkedin_2' { return '  und du sendest die Bewerbung selbst.' }
     'de:line.apply.linkedin_ask' { return ('Soll das Team das Material f' + [char]0x00FC + 'r diese Stelle vorbereiten?') }
@@ -1272,6 +1297,11 @@ function Get-JhtTextTable {
     'de:line.mail.address_prompt' { return 'Adresse des Postfachs:' }
     'de:line.mail.app_password_prompt' { return 'App-Passwort (wird nicht angezeigt):' }
     'de:line.mail.dedicated_prompt' { return ('Ist das ein EIGENES Postfach f' + [char]0x00FC + 'r weitergeleitete Jobbenachrichtigungen?') }
+    'de:line.mail.draft_ask' { return 'An alle senden?' }
+    'de:line.mail.draft_missing' { return 'Es gibt keinen Entwurf mit dieser Nummer: jht mail drafts zeigt die wartenden.' }
+    'de:line.mail.draft_note' { return ('Es ist eine E-Mail eines Agenten, keine Bewerbung: Sie z' + [char]0x00E4 + 'hlt nicht zum Tageslimit der Bewerbungen.') }
+    'de:line.mail.draft_to' { return 'Diese E-Mail geht an %s Adressen:' }
+    'de:line.mail.draft_unknown' { return 'Diese E-Mail ist vielleicht schon am %s rausgegangen: Das Senden hatte begonnen, und es kam keine Antwort. JHT sendet sie nicht noch einmal. Sieh in den gesendeten E-Mails deines Postfachs nach; entferne dann den Entwurf mit: jht mail discard %s' }
     'de:line.mail_setup_opzione_sconosciuta_s' { return 'mail setup: unbekannte Option %s' }
     'de:line.mail_setup_password_vuota' { return 'mail setup: leeres Passwort' }
     'de:line.nessun_provider_attivo_scegline_uno' { return ('Kein Anbieter aktiv: W' + [char]0x00E4 + 'hle einen mit ''jht setup''') }
@@ -1488,6 +1518,7 @@ function Get-JhtTextTable {
     'fr:line.annullato_niente_autorizzato' { return ('Annul' + [char]0x00E9 + ' : rien d''autoris' + [char]0x00E9 + '.') }
     'fr:line.anteprima_non_valida_niente_autorizzato' { return ('Aper' + [char]0x00E7 + 'u non valide : rien d''autoris' + [char]0x00E9 + '.') }
     'fr:line.apply.authorize' { return 'Tu autorises cette candidature ?' }
+    'fr:line.apply.earlier_send' { return ('Elle est peut-' + [char]0x00EA + 'tre d' + [char]0x00E9 + 'j' + [char]0x00E0 + ' partie : l''envoi avait commenc' + [char]0x00E9 + ' et aucune confirmation n''est arriv' + [char]0x00E9 + 'e. JHT ne l''envoie pas de nouveau. V' + [char]0x00E9 + 'rifie ta bo' + [char]0x00EE + 'te mail et le site ; si elle n''est pas arriv' + [char]0x00E9 + 'e, postule toi-m' + [char]0x00EA + 'me.') }
     'fr:line.apply.linkedin_1' { return ('  Sur LinkedIn, JHT n''envoie jamais : l''' + [char]0x00E9 + 'quipe pr' + [char]0x00E9 + 'pare le CV, les r' + [char]0x00E9 + 'ponses que tu as d' + [char]0x00E9 + 'j' + [char]0x00E0 + ' enregistr' + [char]0x00E9 + 'es et les ' + [char]0x00E9 + 'tapes,') }
     'fr:line.apply.linkedin_2' { return '  et c''est toi qui envoies la candidature.' }
     'fr:line.apply.linkedin_ask' { return ('Pr' + [char]0x00E9 + 'parer le dossier pour ce poste ?') }
@@ -1531,6 +1562,11 @@ function Get-JhtTextTable {
     'fr:line.mail.address_prompt' { return ('Adresse de la bo' + [char]0x00EE + 'te :') }
     'fr:line.mail.app_password_prompt' { return 'Mot de passe d''application (il ne s''affiche pas) :' }
     'fr:line.mail.dedicated_prompt' { return ('C''est une bo' + [char]0x00EE + 'te D' + [char]0x00C9 + 'DI' + [char]0x00C9 + 'E aux alertes d''emploi transf' + [char]0x00E9 + 'r' + [char]0x00E9 + 'es ?') }
+    'fr:line.mail.draft_ask' { return ('L''envoyer ' + [char]0x00E0 + ' toutes ?') }
+    'fr:line.mail.draft_missing' { return ('Il n''y a pas de brouillon avec ce num' + [char]0x00E9 + 'ro : jht mail drafts montre ceux qui attendent.') }
+    'fr:line.mail.draft_note' { return ('C''est un e-mail ' + [char]0x00E9 + 'crit par un agent, pas une candidature : il ne compte pas dans la limite de candidatures par jour.') }
+    'fr:line.mail.draft_to' { return 'Cet e-mail part vers %s adresses :' }
+    'fr:line.mail.draft_unknown' { return ('Cet e-mail est peut-' + [char]0x00EA + 'tre d' + [char]0x00E9 + 'j' + [char]0x00E0 + ' parti le %s : l''envoi avait commenc' + [char]0x00E9 + ' et aucune r' + [char]0x00E9 + 'ponse n''est arriv' + [char]0x00E9 + 'e. JHT ne l''envoie pas de nouveau. Regarde dans les messages envoy' + [char]0x00E9 + 's de ta bo' + [char]0x00EE + 'te ; puis retire le brouillon avec : jht mail discard %s') }
     'fr:line.mail_setup_opzione_sconosciuta_s' { return 'mail setup : option inconnue %s' }
     'fr:line.mail_setup_password_vuota' { return 'mail setup : mot de passe vide' }
     'fr:line.nessun_provider_attivo_scegline_uno' { return 'aucun fournisseur actif : choisis-en un avec ''jht setup''' }
@@ -1747,6 +1783,7 @@ function Get-JhtTextTable {
     'pt:line.annullato_niente_autorizzato' { return 'Cancelado: nada autorizado.' }
     'pt:line.anteprima_non_valida_niente_autorizzato' { return ('Pr' + [char]0x00E9 + '-visualiza' + [char]0x00E7 + [char]0x00E3 + 'o inv' + [char]0x00E1 + 'lida: nada autorizado.') }
     'pt:line.apply.authorize' { return 'Autorizas esta candidatura?' }
+    'pt:line.apply.earlier_send' { return ('Pode j' + [char]0x00E1 + ' ter sa' + [char]0x00ED + 'do: o envio come' + [char]0x00E7 + 'ou e n' + [char]0x00E3 + 'o chegou nenhuma confirma' + [char]0x00E7 + [char]0x00E3 + 'o. O JHT n' + [char]0x00E3 + 'o a envia de novo. Verifica o teu email e o site; se n' + [char]0x00E3 + 'o chegou, candidata-te tu.') }
     'pt:line.apply.linkedin_1' { return ('  No LinkedIn o JHT nunca envia: a equipa prepara o CV, as respostas que j' + [char]0x00E1 + ' guardaste e os passos,') }
     'pt:line.apply.linkedin_2' { return ('  e a candidatura ' + [char]0x00E9 + 's tu que a envias.') }
     'pt:line.apply.linkedin_ask' { return ('Preparo o material para esta posi' + [char]0x00E7 + [char]0x00E3 + 'o?') }
@@ -1790,6 +1827,11 @@ function Get-JhtTextTable {
     'pt:line.mail.address_prompt' { return ('Endere' + [char]0x00E7 + 'o da caixa de correio:') }
     'pt:line.mail.app_password_prompt' { return ('Palavra-passe de aplica' + [char]0x00E7 + [char]0x00E3 + 'o (n' + [char]0x00E3 + 'o ' + [char]0x00E9 + ' mostrada):') }
     'pt:line.mail.dedicated_prompt' { return ('' + [char]0x00C9 + ' uma caixa DEDICADA aos alertas de emprego reencaminhados?') }
+    'pt:line.mail.draft_ask' { return 'Envio para todos?' }
+    'pt:line.mail.draft_missing' { return ('N' + [char]0x00E3 + 'o h' + [char]0x00E1 + ' nenhum rascunho com este n' + [char]0x00FA + 'mero: jht mail drafts mostra os que est' + [char]0x00E3 + 'o ' + [char]0x00E0 + ' espera.') }
+    'pt:line.mail.draft_note' { return ('' + [char]0x00C9 + ' um email escrito por um agente, n' + [char]0x00E3 + 'o uma candidatura: n' + [char]0x00E3 + 'o conta no limite de candidaturas por dia.') }
+    'pt:line.mail.draft_to' { return ('Este email vai para %s endere' + [char]0x00E7 + 'os:') }
+    'pt:line.mail.draft_unknown' { return ('Este email pode j' + [char]0x00E1 + ' ter sa' + [char]0x00ED + 'do em %s: o envio come' + [char]0x00E7 + 'ou e n' + [char]0x00E3 + 'o chegou resposta. O JHT n' + [char]0x00E3 + 'o o envia de novo. V' + [char]0x00EA + ' nos enviados da tua caixa; depois retira o rascunho com: jht mail discard %s') }
     'pt:line.mail_setup_opzione_sconosciuta_s' { return ('mail setup: op' + [char]0x00E7 + [char]0x00E3 + 'o desconhecida %s') }
     'pt:line.mail_setup_password_vuota' { return 'mail setup: palavra-passe vazia' }
     'pt:line.nessun_provider_attivo_scegline_uno' { return 'nenhum fornecedor ativo: escolhe um com ''jht setup''' }
@@ -6281,6 +6323,64 @@ function Invoke-ApplySkill {
   return Read-ApplyFields ([string]$lines[$lines.Count - 1])
 }
 
+function Write-MailNotSent {
+  param([string]$Reason, [string]$Since, [string]$Id)
+  if ($Reason -ceq 'send_outcome_unknown') { Write-Err (Format-JhtText 'line.mail.draft_unknown' $Since $Id) }
+  elseif ($Reason -ceq 'draft_not_found') { Write-Err (Get-JhtText 'line.mail.draft_missing') }
+  else { Write-Err $Reason }
+}
+
+function Invoke-MailDraft {
+  param([string]$ContainerId, [string]$Action, [string]$Id)
+  $previous = [Console]::OutputEncoding
+  [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
+  try { & docker exec $ContainerId jht-broker-admin mail $Action $Id } finally { [Console]::OutputEncoding = $previous }
+}
+
+# The draft is shown whole, with every recipient, and leaves only after a yes in a terminal.
+function Invoke-MailApprove {
+  param([string]$Id)
+  if ($Id -cnotmatch '^[0-9a-f]+$') { Write-Err (Get-JhtText 'line.mail.draft_missing'); return 2 }
+  $brokerId = Get-RunningComposeServiceId $BrokerContainer
+  if (-not $brokerId) { return Invoke-BrokerAdmin -AdminArgs @('mail', 'show', $Id) }   # it says why
+  $lines = @(Invoke-MailDraft $brokerId 'show' $Id)
+  if ($lines.Count -eq 0) { return 1 }   # the broker did not answer, and why is already on the screen
+  $head = @(([string]($lines | Select-Object -First 1)) -split "`t")
+  if ($head[0] -cne '1') {
+    $reason = ''; $since = ''
+    if ($head.Count -ge 2) { $reason = [string]$head[1] }
+    if ($head.Count -ge 3) { $since = [string]$head[2] }
+    Write-MailNotSent $reason $since $Id
+    return 1
+  }
+  if ([Console]::IsInputRedirected -or -not [Environment]::UserInteractive) {
+    Write-Err (Get-JhtText 'line.serve_un_terminale_l_autorizzazione')
+    return 1
+  }
+  Write-Host ''
+  Write-Host ('  ' + (Format-JhtText 'line.mail.draft_to' $head[1]))
+  foreach ($line in @($lines | Select-Object -Skip 1)) {
+    $pair = ([string]$line).Split([char[]]"`t", 2)
+    $text = ''
+    if ($pair.Count -eq 2) { $text = $pair[1] }
+    if ($pair[0] -ceq 'to') { Write-Host "    $text" }
+    elseif ($pair[0] -ceq 'subject') { Write-Host ''; Write-Host "  $text"; Write-Host '' }
+    elseif ($pair[0] -ceq 'body') { Write-Host "  $text" }
+  }
+  Write-Host ''
+  Write-Host ('  ' + (Get-JhtText 'line.mail.draft_note'))
+  $answer = Read-Host ('  ' + (Get-JhtText 'line.mail.draft_ask') + ' [s/N]')
+  if (@('s', 'si', ('s' + [char]0x00EC), 'y', 'yes') -notcontains ([string]$answer).Trim().ToLowerInvariant()) {
+    Write-Info (Get-JhtText 'line.annullato_niente_autorizzato')
+    return 1
+  }
+  $out = @(Invoke-MailDraft $brokerId 'approve' $Id) -join "`n"
+  $code = $LASTEXITCODE
+  if ($out.Contains('"ok"') -and -not $out.Contains('"reason": "send_outcome_unknown"')) { Write-Host $out; return $code }
+  Write-MailNotSent 'send_outcome_unknown' ([DateTime]::UtcNow.ToString('yyyy-MM-dd')) $Id   # no answer at all is an unknown outcome too
+  return 1
+}
+
 function Get-ApplyReason {
   param($Fields)
   if ($null -eq $Fields) { return 'nessuna risposta dal container' }
@@ -6307,6 +6407,10 @@ function Invoke-ApplyHostCommand {
   }
 
   $shown = Invoke-ApplySkill $containerId @('show', $id)
+  if ($null -ne $shown -and $shown[0] -cne '1' -and $shown[1] -ceq 'earlier_send_unknown') {
+    Write-Err (Get-JhtText 'line.apply.earlier_send')
+    return 1
+  }
   if ($null -eq $shown -or $shown[0] -cne '1') {
     Write-Err (Format-JhtText 'line.non_autorizzabile_s' (Get-ApplyReason $shown))
     return 1
@@ -7287,7 +7391,8 @@ function Invoke-MailCommand {
     'admission' { return Invoke-BrokerAdmin -AdminArgs (@('mailbox', 'admission') + @($rest)) }
     'allow' { return Invoke-BrokerAdmin -AdminArgs (@('mailbox', 'allow') + @($rest)) }
     'drafts' { return Invoke-BrokerAdmin -AdminArgs @('mail', 'drafts') }
-    { $_ -in @('approve', 'discard') } { return Invoke-BrokerAdmin -AdminArgs (@('mail', $action) + @($rest)) }
+    'approve' { return Invoke-MailApprove ([string](@($rest) | Select-Object -First 1)) }
+    'discard' { return Invoke-BrokerAdmin -AdminArgs (@('mail', 'discard') + @($rest)) }
     'journal' { return Invoke-BrokerAdmin -AdminArgs (@('mail', 'journal') + @($rest)) }
     'delete' { return Invoke-BrokerAdmin -AdminArgs @('secrets', 'delete', 'email_monitor') }
     'migrate' {
