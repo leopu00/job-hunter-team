@@ -11,10 +11,10 @@ from wrapper_texts import say_functions
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = (ROOT / "scripts/jht-wrapper.sh").read_text()
 FUNCTIONS = SOURCE[SOURCE.index("CHATGPT_LOGIN_HELPER="):SOURCE.index("# The setup in the container:")]
-URL = ('https://auth.openai.com/oauth/authorize?response_type=code&client_id=app_EMoamEEZ73f0CkXaXp7hrann'
-       '&redirect_uri=http%3A%2F%2Flocalhost%3A1455%2Fauth%2Fcallback&scope=openid+profile+email+offline_access'
-       '&code_challenge=' + 'a' * 43 + '&code_challenge_method=S256&state=' + 'b' * 32
-       + '&id_token_add_organizations=true&codex_cli_simplified_flow=true&originator=pi')
+URL = ('https://auth.openai.com/api/accounts/authorize?client_id=dynamic_agent_client&agent_name_hint=Pi&ext_agent_host_id=urn%3Auuid%3A00000000-0000-4000-8000-000000000001'
+       '&response_type=code&redirect_uri=http%3A%2F%2F127.0.0.1%3A1455%2Fauth%2Fcallback&resource=https%3A%2F%2Fapi.openai.com%2Fv1'
+       '&scope=openid+profile+email+offline_access+resource.invoke+chatgpt.tokens.use.direct&state=' + 'b' * 43
+       + '&code_challenge=' + 'a' * 43 + '&code_challenge_method=S256&nonce=' + 'n' * 43)
 
 
 @pytest.mark.parametrize("busy,dead,probe,interrupt,cleanup", [
@@ -69,7 +69,7 @@ if [ "$INTERRUPT" = 1 ]; then
 fi
 exit 9
 ''')
-    env = {**os.environ, 'PATH': str(tmp_path) + os.pathsep + os.environ['PATH'], 'CALLS': str(calls),
+    env = {**{k: v for k, v in os.environ.items() if k != 'SSH_CONNECTION'}, 'PATH': str(tmp_path) + os.pathsep + os.environ['PATH'], 'CALLS': str(calls),
            'MODE_SENT': str(tmp_path / 'mode'), 'READY': str(tmp_path / 'ready'), 'BUSY': str(int(busy)),
            'INTERRUPT': str(int(interrupt)), 'PROBE': str(int(probe)), 'DEAD': str(int(dead)),
            'AUTH_URL': URL, 'OPENED': str(tmp_path / 'opened'), 'CLEANUP': cleanup, 'RELAY_REF': str(tmp_path / 'relay-ref'), 'RETAINED': str(tmp_path / 'retained'),
@@ -97,7 +97,9 @@ exit 9
         assert '--pull=never' in launch and '--publish 127.0.0.1:1455:1455' in launch
         assert '--entrypoint node sha256:synthetic-core-image' in launch
         assert '--volume' not in launch and '--mount' not in launch
-        expected = 'device_code' if busy or dead else 'browser'
+        # the fake engine is named podman in the «unknown» case: only Podman knows the option, and needs it
+        assert ('size=1m,notmpcopyup ' in launch) == (cleanup == 'unknown') and '--tmpfs /tmp:rw,noexec,nosuid,size=1m' in launch
+        expected = 'paste' if busy or dead else 'browser'
         assert (tmp_path / 'mode').read_text().endswith(' ' + expected)
         assert (tmp_path / 'opened').read_text().splitlines() == [URL], 'each URL type opens at most once'
     assert any(line.startswith('stop --time 10 jht-chatgpt-') for line in lines)
@@ -113,9 +115,10 @@ exit 9
         assert command + ' ' + retained in err.decode()
 
 
-@pytest.mark.parametrize("opener_kind", ["stays", "fails"])
+@pytest.mark.parametrize("opener_kind", ["stays", "fails", "no-screen", "ssh"])
 def test_linux_bridge_hands_the_callback_over_while_the_browser_opener_stays_in_the_foreground(tmp_path, opener_kind):
-    """Linux with a screen: an xdg-open that never returns (or fails) must not hold the loop that delivers the callback."""
+    """Linux with a screen: an xdg-open that never returns (or fails) must not hold the loop that delivers the callback.
+    With no screen, or in a terminal that came over ssh, nothing is opened and the relay is there for a forwarded port."""
     if os.name == 'nt':
         pytest.skip('POSIX host bridge')
     calls = tmp_path / 'calls'
@@ -129,7 +132,7 @@ case "$1" in
  exec) case "$*" in
   *--request*) if [ -f "$MODE_SENT" ]; then printf '%s' "$AUTH_URL"; else printf probe; fi ;;
   *--mode*) printf '%s' "$*" > "$MODE_SENT" ;;
-  *--relay-read*) [ -f "$OPENED" ] && printf 'synthetic-callback_1' ;;
+  *--relay-read*) { [ -f "$OPENED" ] || { [ "$NOTHING_TO_OPEN" = 1 ] && grep -q -e --arm "$CALLS"; }; } && printf 'synthetic-callback_1' ;;
   *) exit 0 ;;
  esac ;;
 esac
@@ -146,7 +149,9 @@ warn() { printf '%s\\n' "$*" >&2; }
 ATTESTED_CONTAINER_ID=attested-team
 uname() { printf Linux; }
 chatgpt_login_clipboard > "$CLIPBOARD"
+CHATGPT_LOGIN_LANG=hu
 chatgpt_bridge_start
+case " ${CHATGPT_LOGIN_ENV[*]} " in *" -e JHT_COMMAND_LANG=hu "*) ;; *) exit 5 ;; esac
 trap 'chatgpt_bridge_cleanup' EXIT
 for attempt in $(seq 1 80); do [ ! -s "$ACCEPTED" ] || exit 9; sleep 0.1; done
 exit 6
@@ -156,13 +161,26 @@ exit 6
            'OPENED': str(tmp_path / 'opened'), 'ACCEPTED': str(tmp_path / 'accepted'), 'OPENER_PID': str(tmp_path / 'opener.pid'),
            'CLIPBOARD': str(tmp_path / 'clipboard'), 'DISPLAY': ':0', 'CONTAINER_RUNTIME': 'docker'}
     env.pop('WAYLAND_DISPLAY', None)
+    env.pop('SSH_CONNECTION', None)
+    remote = opener_kind in ('no-screen', 'ssh')
+    env['NOTHING_TO_OPEN'] = str(int(remote))
+    if opener_kind == 'ssh':
+        env['SSH_CONNECTION'] = '192.0.2.1 50000 192.0.2.2 22'
+    elif remote:
+        env['DISPLAY'] = ''
     proc = subprocess.Popen(['bash', str(harness)], env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     try:
         out, err = proc.communicate(timeout=30)
         lines = calls.read_text().splitlines()
         assert proc.returncode == 9, ('the callback never reached the sign-in', out, err)
-        assert (tmp_path / 'mode').read_text().endswith(' browser')
-        assert (tmp_path / 'opened').read_text().splitlines() == [URL], 'the address is opened once'
+        assert (tmp_path / 'mode').read_text().endswith(' tunnel' if remote else ' browser')
+        if remote:
+            assert not (tmp_path / 'opened').exists()
+        else:
+            assert (tmp_path / 'opened').read_text().splitlines() == [URL], 'the address is opened once'
+        assert any('--publish 127.0.0.1:1455:1455' in line for line in lines)
+        assert any(line.startswith('run ') and ' -e JHT_LANG=hu ' in line for line in lines), 'the page of the return speaks it too'
+        assert any(line.endswith('--arm ' + 'b' * 43) for line in lines)
         assert (tmp_path / 'accepted').read_text().split()[0] == 'synthetic-callback_1'
         assert any(line.startswith('stop --time 10 jht-chatgpt-') for line in lines)
     finally:
@@ -196,3 +214,33 @@ def test_the_copy_tool_named_to_the_sign_in_is_one_this_computer_has(tmp_path, s
     result = subprocess.run(['bash', str(harness)], env=env, capture_output=True, text=True, timeout=20)
     assert result.returncode == 0 and result.stdout == expected, result
     assert '-e "JHT_LOGIN_CLIPBOARD=$(chatgpt_login_clipboard)"' in SOURCE
+
+
+@pytest.mark.parametrize("caller,wrapper,expected", [("de", "it", "de"), ("", "it", "it"), ("klingon", "fr", "fr")])
+def test_the_sign_in_speaks_the_language_of_who_launches_it(tmp_path, caller, wrapper, expected):
+    if os.name == 'nt':
+        pytest.skip('POSIX host bridge')
+    branch = SOURCE[SOURCE.index('    CHATGPT_LOGIN_LANG="$JHT_SAY_LANG"'):]
+    branch = branch[:branch.index('    chatgpt_bridge_start')]
+    valid = SOURCE[SOURCE.index('jht_host_env_value_valid() {'):]
+    valid = valid[:valid.index('\n}\n') + 3]
+    harness = tmp_path / 'case.sh'
+    harness.write_text(f'set -eu\n{valid}JHT_SAY_LANG={wrapper}\nJHT_CALLER_LANG={caller}\n{branch}printf %s "$CHATGPT_LOGIN_LANG"\n')
+    result = subprocess.run(['bash', str(harness)], capture_output=True, text=True, timeout=20)
+    assert (result.returncode, result.stdout) == (0, expected), result
+
+
+@pytest.mark.parametrize("runtime", ["docker", "podman"])
+def test_the_inventory_of_the_old_telegram_tokens_does_not_take_the_tmp_of_the_image_on_podman(tmp_path, runtime):
+    """scripts/ci/chatgpt_relay_real_engines.py proves it on the real engines; here, that only Podman gets the option only it knows."""
+    if os.name == 'nt':
+        pytest.skip('POSIX wrapper')
+    legacy = SOURCE[SOURCE.index('telegram_legacy() {'):SOURCE.index('read_hidden_tty() {')]
+    harness = tmp_path / 'case.sh'
+    harness.write_text('set -euo pipefail\ntelegram_image() { printf image; }\nhost_data_dirs_supported() { return 0; }\n'
+                       'docker() { printf "%s\\n" "$*"; }\n' + legacy + 'telegram_legacy inventory assistente\n')
+    env = {**os.environ, 'CONTAINER_RUNTIME': runtime, 'JHT_HOME_HOST': str(tmp_path)}
+    result = subprocess.run(['bash', str(harness)], env=env, capture_output=True, text=True, timeout=20)
+    assert result.returncode == 0, result.stderr
+    expected = '/tmp:size=4m,mode=1777' + (',notmpcopyup' if runtime == 'podman' else '')
+    assert f'--tmpfs {expected} --network none' in result.stdout

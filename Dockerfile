@@ -368,6 +368,11 @@ RUN JHT_PI_PREFIX=/opt/jht-pi NPM_CONFIG_CACHE=/tmp/jht-pi-npm-cache \
     && ln -sf /opt/jht-pi/bin/pi /usr/local/bin/pi \
     && PI_SKIP_VERSION_CHECK=1 PI_TELEMETRY=0 pi --version
 
+# The ChatGPT sign-in takes two modules out of that Pi: it must find them and reach its
+# code, with an invented network. An image where nobody can sign in is not built.
+RUN node /app/cli/src/auth/chatgpt-login-check.js \
+    || { echo "BUILD GATE FAILED: jht login chatgpt does not work with the Pi of the image — see cli/src/auth/chatgpt-login.js" >&2; exit 1; }
+
 RUN useradd --create-home --shell /bin/bash jht \
     # Il trasporto Telegram non condivide uid con gli agenti. Il gruppo serve
     # soltanto a leggere gli allegati inbound dal mount :ro; non ha scrittura.

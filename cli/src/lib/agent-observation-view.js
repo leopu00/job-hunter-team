@@ -53,6 +53,10 @@ export function blockedLines(snapshot, provider = null, width = terminalWidth(),
     } else if (why === 'accesso_scaduto') {
       out.push(sentence(say('observation.blocked_login', { id, provider: provider ? safe(provider.label) : say('observation.the_provider') })),
         hint(say('observation.blocked_login_fix'), 2, width));
+    } else if (why === 'permesso_mancante') {
+      // a 401 too, but the access did not expire: it is of the wrong kind
+      out.push(sentence(say('observation.blocked_permission', { id, provider: provider ? safe(provider.label) : say('observation.the_provider') })),
+        hint(provider?.apiKey ? say('observation.blocked_permission_key_fix') : say('observation.blocked_permission_fix'), 2, width));
     } else if (why === 'credito_esaurito') {
       // a 429 too, but no limit that frees itself: the person has to top the account up
       out.push(sentence(say('observation.blocked_credit', { id, provider: provider ? safe(provider.label) : say('observation.the_provider') })),

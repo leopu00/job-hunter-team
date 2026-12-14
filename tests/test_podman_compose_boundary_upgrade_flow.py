@@ -175,3 +175,25 @@ def test_upgrade_activate_commits_canonical_project_metadata_for_later_probes(
     assert "runtimeInstalled=1" in snapshot.stdout
     assert "containerRunning=1" in snapshot.stdout
     assert all(connection == "" for connection, _ in _docker_calls(env))
+
+
+def test_an_upgrade_that_brings_another_command_leaves_it_trusted(tmp_path: Path):
+    # The manifest holds the fingerprint of the command: one replaced without the other makes every later `jht` refuse to run.
+    wrapper, env, _, _ = _runtime(tmp_path)
+    candidate = tmp_path / "candidate-wrapper.sh"
+    candidate.write_bytes(wrapper.read_bytes() + b"\n# candidate-release\n")
+    env["JHT_FIXTURE_CANDIDATE_WRAPPER"] = str(candidate)
+    manifest = Path(env["JHT_RUNTIME_DIR"]) / ".runtime-integrity"
+
+    upgraded = _run(wrapper, env, "upgrade", "--apply", "--json")
+
+    assert upgraded.returncode == 0, upgraded.stderr
+    assert wrapper.read_bytes() == candidate.read_bytes()
+    fingerprint = hashlib.sha256(candidate.read_bytes()).hexdigest()
+    assert f"jht-wrapper.sh={fingerprint}" in manifest.read_text(encoding="utf-8").splitlines()
+    chat = _run(wrapper, env, "desktop-chat", "probe")
+    assert (chat.returncode, chat.stdout) == (0, "true\n"), chat.stderr
+
+    # and the check does look at the command: changed by hand, with the manifest left as it was, it is refused
+    wrapper.write_bytes(wrapper.read_bytes() + b"# by hand\n")
+    assert _run(wrapper, env, "desktop-chat", "probe").returncode != 0

@@ -2,7 +2,8 @@
  * cli/wizard/i18n.js — Node-side i18n helper
  *
  * Reads shared/locales/<lang>.json — same catalog used by bash i18n.sh.
- * Resolves canonical i18n-prefs.json, then bootstrap env → host.env → 'en'.
+ * Resolves the language of the one command (JHT_COMMAND_LANG, set by the wrapper for the person who launches it), then canonical
+ * i18n-prefs.json, then bootstrap env → host.env → 'en'.
  * Missing key: returns the key (visible in dev, doesn't break UI).
  *
  * Designed for CLI wizards / Node scripts that need the same strings
@@ -42,6 +43,7 @@ function readKvFile(filePath, key) {
 }
 
 function resolveLang() {
+  if (VALID_LANGS.has(process.env.JHT_COMMAND_LANG)) return process.env.JHT_COMMAND_LANG;
   const home = process.env.JHT_HOME || '/jht_home';
   try {
     const prefs = JSON.parse(fs.readFileSync(path.join(home, 'i18n-prefs.json'), 'utf8'));

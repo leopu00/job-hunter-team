@@ -5624,7 +5624,7 @@ telegram_image() {
 }
 
 telegram_legacy() {
-  local command="${1:-}" image mode home_mount
+  local command="${1:-}" image mode home_mount scratch=/tmp:size=4m,mode=1777
   local -a userns_args=()
   case "$command" in inventory|remaining) mode=ro ;; remove) mode=rw ;; *) return 2 ;; esac
   image="$(telegram_image)" || return 1
@@ -5632,10 +5632,12 @@ telegram_legacy() {
   home_mount="${JHT_HOME_HOST:-$HOME/.jht}"
   if [ "$CONTAINER_RUNTIME" = podman ]; then
     userns_args=(--userns keep-id:uid=1001,gid=1001)
+    # Podman copies what the image has in /tmp into the new one, which is too small for it: the container died at its start.
+    scratch="$scratch,notmpcopyup"
   fi
   docker run --rm \
     ${userns_args[@]+"${userns_args[@]}"} \
-    --user 1001:1001 --read-only --tmpfs /tmp:size=4m,mode=1777 \
+    --user 1001:1001 --read-only --tmpfs "$scratch" \
     --network none --cap-drop ALL --security-opt no-new-privileges \
     --volume "$home_mount:/jht_home:$mode" \
     --entrypoint /usr/bin/python3 "$image" -I \
@@ -9148,10 +9150,10 @@ convert_setup_key_args() {
 # ChatGPT host observer. A relay is created only after the CLI asks to start a login.
 CHATGPT_LOGIN_HELPER=/app/cli/src/auth/chatgpt-login.js
 CHATGPT_LOGIN_ENV=()
+CHATGPT_LOGIN_LANG=""
 chatgpt_login_url_allowed() {
   case "$1" in *[[:space:]]*|*\\*) return 1 ;; esac
-  [ "$1" != https://auth.openai.com/codex/device ] || return 0
-  printf '%s\n' "$1" | LC_ALL=C grep -Eq '^https://auth\.openai\.com/oauth/authorize\?response_type=code&client_id=app_EMoamEEZ73f0CkXaXp7hrann&redirect_uri=http%3A%2F%2Flocalhost%3A1455%2Fauth%2Fcallback&scope=openid\+profile\+email\+offline_access&code_challenge=[A-Za-z0-9_-]{43}&code_challenge_method=S256&state=[a-f0-9]{32}&id_token_add_organizations=true&codex_cli_simplified_flow=true&originator=pi$'
+  printf '%s\n' "$1" | LC_ALL=C grep -Eq '^https://auth\.openai\.com/api/accounts/authorize\?client_id=dynamic_agent_client&agent_name_hint=Pi&ext_agent_host_id=urn%3Auuid%3A[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}&response_type=code&redirect_uri=http%3A%2F%2F127\.0\.0\.1%3A1455%2Fauth%2Fcallback&resource=https%3A%2F%2Fapi\.openai\.com%2Fv1&scope=openid\+profile\+email\+offline_access\+resource\.invoke\+chatgpt\.tokens\.use\.direct&state=[A-Za-z0-9_-]{43}&code_challenge=[A-Za-z0-9_-]{43}&code_challenge_method=S256&nonce=[A-Za-z0-9_-]{43}$'
 }
 chatgpt_relay_stop() {
   [ -n "${CHATGPT_RELAY:-}" ] || return 0
@@ -9184,11 +9186,15 @@ chatgpt_bridge_cleanup() {
   chatgpt_relay_stop || true
 }
 chatgpt_relay_start() {
-  local image n language
-  language="$(docker exec "$ATTESTED_CONTAINER_ID" node "$CHATGPT_LOGIN_HELPER" --language 2>/dev/null)" || language=en
+  local image n language scratch
+  language="${CHATGPT_LOGIN_LANG:-}"
+  [ -n "$language" ] || language="$(docker exec "$ATTESTED_CONTAINER_ID" node "$CHATGPT_LOGIN_HELPER" --language 2>/dev/null)" || language=en
   case "$language" in en|it|hu|de|es|fr|pt) ;; *) language=en ;; esac
   image="$(docker inspect "$ATTESTED_CONTAINER_ID" --format '{{.Image}}')" || return 1
-  if docker run -d --rm --pull=never -e "JHT_LANG=$language" --name "$CHATGPT_RELAY" --publish 127.0.0.1:1455:1455 --read-only --tmpfs /tmp:rw,noexec,nosuid,size=1m --cap-drop ALL --security-opt no-new-privileges --log-driver none --user 1001:1001 --entrypoint node "$image" "$CHATGPT_LOGIN_HELPER" --relay >/dev/null 2>&1; then
+  # Podman copies what the image has in /tmp into the new one, which is too small for it: the relay died at its start.
+  scratch=/tmp:rw,noexec,nosuid,size=1m
+  [ "${CONTAINER_RUNTIME:-docker}" != podman ] || scratch="$scratch,notmpcopyup"
+  if docker run -d --rm --pull=never -e "JHT_LANG=$language" --name "$CHATGPT_RELAY" --publish 127.0.0.1:1455:1455 --read-only --tmpfs "$scratch" --cap-drop ALL --security-opt no-new-privileges --log-driver none --user 1001:1001 --entrypoint node "$image" "$CHATGPT_LOGIN_HELPER" --relay >/dev/null 2>&1; then
     for n in 1 2 3 4 5; do
       docker exec "$CHATGPT_RELAY" node "$CHATGPT_LOGIN_HELPER" --health >/dev/null 2>&1 && return 0
       sleep 0.2
@@ -9198,27 +9204,26 @@ chatgpt_relay_start() {
   return 1
 }
 chatgpt_bridge_watch() {
-  local prepared=0 opened_auth=0 opened_device=0 url callback state method open_url
+  local prepared=0 opened_auth=0 screen=0 url callback state method=paste
+  if [ -z "${SSH_CONNECTION:-}" ]; then
+    if [ "$(uname -s)" = Darwin ] || { [ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ] && command -v xdg-open >/dev/null 2>&1; }; then screen=1; fi
+  fi
   while :; do
     url="$(docker exec "$ATTESTED_CONTAINER_ID" node "$CHATGPT_LOGIN_HELPER" --request "$CHATGPT_LOGIN_SESSION" 2>/dev/null)" || url=''
     if [ "$url" = probe ] && [ "$prepared" -eq 0 ]; then
-      prepared=1; method=device_code
-      if [ "$(uname -s)" = Darwin ] || { [ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ] && command -v xdg-open >/dev/null 2>&1; }; then
-        if chatgpt_relay_start; then method=browser; fi
+      # With no browser on this computer (a server, or a terminal that came over ssh) the address is pasted; the relay is there
+      # all the same, for who forwards the port.
+      prepared=1
+      if chatgpt_relay_start; then
+        if [ "$screen" -eq 1 ]; then method=browser; else method=tunnel; fi
       fi
       docker exec "$ATTESTED_CONTAINER_ID" node "$CHATGPT_LOGIN_HELPER" --mode "$CHATGPT_LOGIN_SESSION" "$method" >/dev/null 2>&1 || true
     fi
-    open_url=0
-    if chatgpt_login_url_allowed "$url"; then
-      if [ "$url" = https://auth.openai.com/codex/device ]; then
-        if [ "$opened_device" -eq 0 ]; then opened_device=1; open_url=1; fi
-      elif [ "$opened_auth" -eq 0 ]; then
-        opened_auth=1; open_url=1
-        state="${url#*&state=}"; state="${state%%&*}"
-        docker exec "$CHATGPT_RELAY" node "$CHATGPT_LOGIN_HELPER" --arm "$state" >/dev/null 2>&1 || true
-      fi
-    fi
-    if [ "$open_url" -eq 1 ]; then
+    if [ "$opened_auth" -eq 0 ] && chatgpt_login_url_allowed "$url"; then
+      opened_auth=1
+      state="${url#*&state=}"; state="${state%%&*}"
+      [ "$method" = paste ] || docker exec "$CHATGPT_RELAY" node "$CHATGPT_LOGIN_HELPER" --arm "$state" >/dev/null 2>&1 || true
+      [ "$screen" -eq 0 ] ||
       case "$(uname -s)" in
         Darwin) open "$url" >/dev/null 2>&1 || true ;;
         # In the background, away from input and output: an xdg-open that stays in the foreground (the first window of a
@@ -9247,6 +9252,7 @@ chatgpt_bridge_start() {
   [ "${#CHATGPT_LOGIN_SESSION}" -eq 32 ] || return 0
   CHATGPT_RELAY="jht-chatgpt-$CHATGPT_LOGIN_SESSION"
   CHATGPT_LOGIN_ENV=(-e "JHT_LOGIN_CLIPBOARD=$(chatgpt_login_clipboard)" -e "JHT_CHATGPT_LOGIN_SESSION=$CHATGPT_LOGIN_SESSION" -e JHT_CHATGPT_LOGIN_METHOD=bridge)
+  [ -z "$CHATGPT_LOGIN_LANG" ] || CHATGPT_LOGIN_ENV+=(-e "JHT_COMMAND_LANG=$CHATGPT_LOGIN_LANG")
   chatgpt_bridge_watch &
   CHATGPT_WATCH_PID=$!
   trap 'chatgpt_bridge_cleanup' EXIT
@@ -10551,6 +10557,10 @@ case "$SUB" in
     require_compose_file
     require_docker
     ensure_up
+    # The sign-in speaks to the person who launches it: JHT_LANG as they set it in this terminal, otherwise the language of the
+    # wrapper. The setup does not get this: there the person chooses the language on the way.
+    CHATGPT_LOGIN_LANG="$JHT_SAY_LANG"
+    if jht_host_env_value_valid JHT_LANG "${JHT_CALLER_LANG:-}"; then CHATGPT_LOGIN_LANG="$JHT_CALLER_LANG"; fi
     chatgpt_bridge_start
     docker exec $EXEC_FLAGS ${CHATGPT_LOGIN_ENV[@]+"${CHATGPT_LOGIN_ENV[@]}"} "$ATTESTED_CONTAINER_ID" node "$NODE_ENTRY" login chatgpt
     exit $?
