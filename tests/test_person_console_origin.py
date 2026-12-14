@@ -384,7 +384,14 @@ def test_the_terminal_says_it_only_for_the_words_of_the_person():
     source = (ROOT / "cli" / "src" / "commands" / "team" / "chat.js").read_text(encoding="utf-8")
     send = source[source.index("export function sendMessage("):]
     send = send[:send.index("\n}\n")]
-    assert "const direct = fromPerson ? 'JHT_TMUX_SEND_DIRECT=1 ' : '';" in send
+    assert "const direct = fromPerson && typedNow ? 'JHT_TMUX_SEND_DIRECT=1 ' : '';" in send
+    # «typed now» is asked for, never assumed: off by default, on for the argument of `team send` and for the line
+    # just read from the prompt, off for the question read back from a file (cli/tests/team-chat-typed-now.test.mjs
+    # runs the three for real)
+    assert "{ fromPerson = false, typedNow = false } = {}" in source
+    assert "sendMessage(session, message, { fromPerson: true, typedNow: true })" in source
+    assert "sendMessage(session, msg, { fromPerson: true, typedNow: !again })" in source
+    assert source.count("typedNow:") == 2
     # both the PATH tool and the /app fallback carry it, and nothing else in the command does
     assert send.count("${direct}${from} ") == 2 and send.count("${direct}") == 2
 

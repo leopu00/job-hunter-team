@@ -85,8 +85,14 @@ export function cliEnvelope(session, text) {
  * Invia un messaggio testuale all'agente e ne VERIFICA la consegna. `fromPerson`: the text is the person's own words
  * (`jht team send`, `jht team chat`) and travels behind `[CLI]`; a text the product composes (`jht profile import`) does
  * not wear the person's envelope.
+ *
+ * `typedNow` (JHT-T392) is a second, separate thing: the text was typed in THIS command, now (the argument of `jht team
+ * send`, the line just read from the prompt). Only then is it handed to the transport as received now, which is what lets
+ * the transport take it for the person's word. It is off unless asked for: a text read back from a file (the question
+ * asked again after a restart is read from `state/`, a folder the agents write) keeps the person's envelope and arrives
+ * [!UNVERIFIED SENDER]. A new caller that forgets the option gets the mark, never the trust.
  */
-export function sendMessage(session, message, { fromPerson = false } = {}) {
+export function sendMessage(session, message, { fromPerson = false, typedNow = false } = {}) {
   // MAI `tmux send-keys` a mano: esce 0 appena la sessione esiste, quindi
   // dichiarerebbe consegnato anche un messaggio che la TUI ha ignorato. Il
   // wrapper aspetta il pane libero, verifica che il testo sia comparso e
@@ -100,7 +106,7 @@ export function sendMessage(session, message, { fromPerson = false } = {}) {
   // takes them for the person's when this process came in from the host with `docker exec` / `podman exec`, which
   // no agent can do; the variable alone grants nothing.
   const from = 'JHT_TMUX_SEND_FROM=user-console';
-  const direct = fromPerson ? 'JHT_TMUX_SEND_DIRECT=1 ' : '';
+  const direct = fromPerson && typedNow ? 'JHT_TMUX_SEND_DIRECT=1 ' : '';
   const cmd =
     `if command -v jht-tmux-send >/dev/null 2>&1; then ${direct}${from} jht-tmux-send ${args}; ` +
     `else ${direct}${from} /app/agents/_skills/tmux-send/jht-tmux-send ${args}; fi`;
@@ -453,7 +459,7 @@ export function sendAction(agentArg, message) {
     return;
   }
 
-  const r = sendMessage(session, message, { fromPerson: true });
+  const r = sendMessage(session, message, { fromPerson: true, typedNow: true });   // the argument of this very command
   if (!r.ok) {
     console.error(c.red(`Failed sending: ${(r.error || '').split('\n')[0]}`));
     process.exitCode = 1;
@@ -533,6 +539,7 @@ export function unansweredQuestion(agent, rows, { home = JHT_HOME, now = () => D
 // team's own folder, about once a second; the chat that comes back after the restart (JHT_TEAM_CHAT_RESUMED=1) puts it back on
 // the prompt. A line sent or a chat closed by the person leaves nothing behind.
 const DRAFT_MAX_AGE_S = 30 * 60;
+const LINE_BREAKS = /[\n\r\u000b\u000c\u0085\u2028\u2029]/;
 const DRAFT_TICK_MS = 1000;
 
 function draftFile(agent, home) {
@@ -565,6 +572,9 @@ export function takeDraft(agent, { home = JHT_HOME, now = () => Date.now() / 100
   const raw = typeof kept?.text === 'string' ? kept.text : '';
   const at = Number(kept?.at);
   if (!raw.trim() || raw.replace(CONTROLS, '') !== raw || raw.length > ASKED_MAX_CHARS || !(at > 0) || now() - at > DRAFT_MAX_AGE_S) return null;
+  // One line only (JHT-T392): put back on the prompt, a line break would submit the text by itself, as if the person
+  // had pressed Enter on words they never saw.
+  if (LINE_BREAKS.test(raw)) return null;
   return raw;
 }
 
@@ -643,7 +653,9 @@ export async function chatAction(agentArg, options = {}) {
   const restartTimer = output.isTTY ? setInterval(() => restart.tick(), DRAFT_TICK_MS) : null;
   restartTimer?.unref?.();
   // The chat came back after a restart: the line that was being typed goes back on the prompt.
-  let typedBefore = agent && process.env.JHT_TEAM_CHAT_RESUMED === '1' ? takeDraft(agent) : null;
+  // Only on a terminal (JHT-T392): there the text waits on the prompt for the person's Enter. On a pipe readline hands
+  // over whatever is left on the line when the input ends, so a kept text would be sent with nobody pressing anything.
+  let typedBefore = agent && input.isTTY && process.env.JHT_TEAM_CHAT_RESUMED === '1' ? takeDraft(agent) : null;
   // A message that arrives while the person is at the prompt is printed above it.
   let poller = null;
   let unsent = false;   // a message waits for the agent to be free: what the agent writes meanwhile does not answer it
@@ -685,7 +697,9 @@ export async function chatAction(agentArg, options = {}) {
       console.log(c.dim(`  Send it again when it has answered (/read shows the answer). Your text: ${msg.length > 80 ? msg.slice(0, 80) + '…' : msg}`));
       return false;
     }
-    const r = sendMessage(session, msg, { fromPerson: true });
+    // The line just read from the prompt is typed now. A question asked again was read from a file in `state/`, a
+    // folder the agents write: it goes as the person's envelope, never as received now (JHT-T392).
+    const r = sendMessage(session, msg, { fromPerson: true, typedNow: !again });
     unsent = false;
     if (!r.ok) {
       // a container that goes away is the switch itself: the message stays for the chat that comes back
