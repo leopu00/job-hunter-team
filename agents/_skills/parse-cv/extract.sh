@@ -56,7 +56,7 @@ case "$MIME" in
     # No pandoc: the image of the first setup does not have it. doc_text.py needs only python3.
     # It stops by itself after 20 seconds; here the memory is bounded (1 GB; macOS does not know this limit and goes on without).
     if ! OUT="$(ulimit -v 1048576 2>/dev/null; python3 "$(dirname "$0")/doc_text.py" "$KIND" "$SRC" 2>/dev/null)" || [ -z "$OUT" ]; then
-      echo "ERROR: nessun testo leggibile in $SRC ($MIME). Chiedi lo stesso CV in PDF." >&2
+      echo "ERROR: no readable text in $SRC ($MIME). Ask for the same CV as a PDF." >&2
       exit 5
     fi
     ;;
@@ -64,9 +64,9 @@ case "$MIME" in
     OUT="$(cat "$SRC")"
     ;;
   *)
-    echo "ERROR: MIME type non supportato: $MIME" >&2
-    echo "       Formati supportati: pdf, docx, odt, rtf, txt, md (un .doc va salvato come PDF o DOCX)" >&2
-    echo "       Per immagini usa vision multimodal direttamente." >&2
+    echo "ERROR: MIME type not supported: $MIME" >&2
+    echo "       Supported formats: pdf, docx, odt, rtf, txt, md (a .doc has to be saved as PDF or DOCX)" >&2
+    echo "       For images use multimodal vision directly." >&2
     exit 6
     ;;
 esac
