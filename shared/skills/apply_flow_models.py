@@ -184,7 +184,7 @@ class FlowCheckpoint:
     # sha256 of the CV file as the flow handed it to the form (see Receipt).
     cv_sha256: str = ""
     # A site's one-time code after Submit: "" · code_required (the code screen
-    # is open, no code typed) · code_entered (typed and confirmed once).  The
+    # is open, no code typed) · code_entered (from right before it is typed).  The
     # code itself is never saved.
     verification: str = ""
     # When and on what the flow saw that code screen: the proof, written as it

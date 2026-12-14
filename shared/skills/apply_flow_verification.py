@@ -185,13 +185,19 @@ class FlowVerificationMixin:
                 f"No usable verification code ({missing.reason}): {missing.detail}",
                 "submit",
             ) from None
-        try:
-            recipe.enter_security_code(page, code)
-        finally:
-            del code
+        # Written before the first character: the site may send by itself at the last one, and a process that dies in between must not
+        # leave «no code typed», which lets a new yes send the application again.
         checkpoint.verification = "code_entered"
+        checkpoint.save(self.checkpoint_path)
         try:
-            checkpoint.save(self.checkpoint_path)
+            try:
+                recipe.enter_security_code(page, code)
+            except BlockedHuman:
+                # The recipe did not find its fields: nothing was typed.
+                checkpoint.verification = "code_required"
+                raise
+            finally:
+                del code
             recipe.submit(page)
             # The code screen stays up while the site checks the code: wait for
             # the confirmation, do not stop on the screen itself.
