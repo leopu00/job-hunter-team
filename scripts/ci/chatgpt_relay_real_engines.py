@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""The relay of `jht login chatgpt`, started by the functions of scripts/jht-wrapper.sh on the real Docker and on the real Podman.
+"""The two containers the wrapper starts with a small /tmp, on the real Docker and on the real Podman.
 
 The tests of the wrapper use an invented engine, and with it green the relay died at its start on every Podman: Podman copies the /tmp of
-the image into the small one the wrapper gives. This builds an image with the sign-in of this checkout over the published core one, starts
-the relay as the wrapper does, sends it a return of the browser from this computer and reads it back.
+the image into the small one the wrapper gives. This builds an image with the sign-in of this checkout over the published core one, and with
+the functions of scripts/jht-wrapper.sh starts the relay, sends it a return of the browser from this computer and reads it back, then makes
+the inventory of the old Telegram tokens, without which `jht upgrade` goes back to the version before.
 
 Usage: chatgpt_relay_real_engines.py [ENGINE...]   (docker and podman when none is named)
-Exit 0 when the return comes back on every engine.
+Exit 0 when both work on every engine.
 """
 from __future__ import annotations
 
@@ -35,6 +36,27 @@ docker exec "$CHATGPT_RELAY" node "$CHATGPT_LOGIN_HELPER" --arm "$STATE"
 curl -fsS --max-time 10 "$RETURN" >/dev/null
 docker exec "$CHATGPT_RELAY" node "$CHATGPT_LOGIN_HELPER" --relay-read
 """
+
+
+INVENTORY = r"""
+set -euo pipefail
+telegram_image() { printf '%s\n' "$IMAGE"; }
+host_data_dirs_supported() { return 0; }
+telegram_legacy inventory assistente && echo "inventory made"
+"""
+
+
+def telegram_functions() -> str:
+    source = (ROOT / "scripts" / "jht-wrapper.sh").read_text(encoding="utf-8")
+    return source[source.index("telegram_legacy() {"):source.index("read_hidden_tty() {")]
+
+
+def inventory(folder: Path, runtime: str) -> subprocess.CompletedProcess:
+    home = folder / "jht-home"
+    home.mkdir(exist_ok=True)
+    env = {**os.environ, "PATH": f"{folder}{os.pathsep}{os.environ['PATH']}", "CONTAINER_RUNTIME": runtime, "JHT_HOME_HOST": str(home),
+           "IMAGE": TAG}
+    return subprocess.run(["bash", "-c", telegram_functions() + INVENTORY], env=env, capture_output=True, text=True, timeout=180)
 
 
 def wrapper_functions() -> str:
@@ -73,7 +95,10 @@ def check(engine: str) -> bool:
                 # It decides nothing: it says whether the image still needs the option that only Podman has.
                 bare = relay(folder, team, "docker")
                 print(f"   without notmpcopyup: {'starts' if bare.returncode == 0 else 'does not start'}", flush=True)
-            return came_back
+            telegram = inventory(folder, engine)
+            made = telegram.returncode == 0 and telegram.stdout == "inventory made\n"
+            print(f"   {engine}: {'INVENTORY_OK' if made else 'INVENTORY_FAILED ' + telegram.stdout + telegram.stderr}", flush=True)
+            return came_back and made
         finally:
             run("stop", "--time", "1", team)
 

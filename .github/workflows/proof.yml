@@ -1,0 +1,21 @@
+name: Small tmpfs of the wrapper on real engines (proof)
+on: {push: {branches: ["gate-*"]}}
+permissions: {contents: read}
+jobs:
+  proof:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: What fills the /tmp of the image
+        run: |
+          podman --version; docker --version
+          image="$(python3 -c 'import sys; sys.path.insert(0, "scripts/ci"); import chatgpt_login_in_image as c; print(c.published_images()[0])')"
+          docker run --rm --entrypoint sh "$image" -c 'du -sh /tmp; du -a /tmp 2>/dev/null | sort -rn | head -8'
+      - name: The wrapper as it is (the inventory is expected red on Podman)
+        run: if python3 scripts/ci/chatgpt_relay_real_engines.py; then echo AS_IT_IS=green; else echo AS_IT_IS=red; fi
+      - name: The same with the word of Podman in the inventory
+        run: |
+          sed -i 's#--tmpfs /tmp:size=4m,mode=1777 #--tmpfs /tmp:size=4m,mode=1777,notmpcopyup #' scripts/jht-wrapper.sh
+          git diff --stat
+          python3 scripts/ci/chatgpt_relay_real_engines.py podman
