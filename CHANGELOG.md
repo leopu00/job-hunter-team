@@ -9,7 +9,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 **The agent team runs in a Podman container on your computer, driven from the `jht` CLI, with the sync with the website
 off. The team runs on Pi with a Claude (Anthropic) API key, an OpenAI API key or a ChatGPT subscription.**
-The desktop app is not in 0.4.0. The release notes say which of this was tested on real machines and which was not.
+The desktop app is not in 0.4.0. What was not tried for this release is listed below, under «Known limits».
 
 ### Platforms
 
@@ -55,8 +55,9 @@ The desktop app is not in 0.4.0. The release notes say which of this was tested 
 
 ### Providers
 
-- **Tested for 0.4.0: Pi with Claude (Anthropic)** and **Pi with OpenAI**, each with an **API key** that `jht setup`
-  asks for (typed hidden) or takes from a file or from standard input. Its cost is yours; a limit on the spending is below.
+- **Pi with Claude (Anthropic)** and **Pi with OpenAI**, each with an **API key** that `jht setup` asks for (typed hidden) or takes
+  from a file or from standard input. Its cost is yours; a limit on the spending is below. The OpenAI API key is offered but was not
+  tested for 0.4.0.
 - **A limit on what the team spends, with an API key.** `jht setup` proposes 10 $ a day, and you can choose another amount, a
   budget for a period, or no limit: then nothing stops the spending until your credit ends. The least a day is 3 $. The team
   spreads the amount over the day or the period and pauses for a while when it goes faster. A limit a day starts again at
@@ -90,9 +91,9 @@ The desktop app is not in 0.4.0. The release notes say which of this was tested 
 
 - The image is split into core, full and extras: Google, media/OCR (Chromium included), the mail broker and
   Telegram are not in the first download; add them with `jht integration add …`.
-- `jht screen on|off|status` (the live screen of the assistant's browser) and `jht linkedin login|status`
-  (a manual LinkedIn sign-in in an isolated browser with no network) run in separate containers, started only
-  on request.
+- `jht screen on|off|status` (the live screen of the assistant's browser) and the browser for a manual sign-in to LinkedIn run in
+  separate containers, started only on request. The second one reaches the network only through a separate container that lets a
+  short list of sites through. LinkedIn's terms forbid automated access: see the README.
 - `jht uninstall --confirm` removes the team's containers, volumes and images; `--purge` deletes the data too.
 - **The installer counts new installations.** When a new installation succeeds it downloads one small file from GitHub, and the number
   of downloads is the count. It sends no identifier and nothing about your computer; GitHub sees your IP address, the time and
@@ -142,6 +143,14 @@ The desktop app is not in 0.4.0. The release notes say which of this was tested 
 
 - **Codex is no longer offered to new teams.** Teams set up with 0.3.x on Codex keep working, with a warning.
   The ChatGPT subscription on Pi remains offered.
+- **Not tried for this release:**
+  - installing on Debian 13, Fedora and Arch: the installer supports them, and was tried on Ubuntu 24.04 only;
+  - the OpenAI API key, as said above; the Claude API key was last tried on an earlier build;
+  - replacing a working API key with another one;
+  - the ChatGPT sign-in on a Linux computer with its own screen. It finished by itself once, on an earlier build, and pasting the
+    address of the last page was never tried with a real account;
+  - Telegram with a real bot, and so giving your yes to an application there;
+  - the move of a real 0.3.x team to 0.4.0 on Linux.
 - **Sending was not tried on real websites for this release.** No application form was sent on a real website while testing this release.
   Sending is off until you turn it on; when you do, check on the company's site that the first ones arrived.
 - **In 0.4.0 an authorisation given on the website sends nothing**, even with the sync on, and even if you gave it before updating.

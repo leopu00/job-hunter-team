@@ -25,13 +25,13 @@ Security vulnerabilities follow the private process in
 
 ## What is stable
 
-- The agent pipeline runs end to end on a Codex subscription.
-- Codex has completed a one-month autonomous run; the data and method are in
-  [`RESULTS.md`](../about/RESULTS.md).
-- The native office contains local and VPS setup, embedded provider login,
-  profile, email, Telegram, cloud sync, positions and agent observability.
-- The CLI, native office, web dashboard and Telegram share the same
-  container-backed team.
+- Before 0.4, the agent pipeline ran for one month by itself on a Codex
+  subscription, which 0.4.0 no longer offers to new users; the data and method are
+  in [`RESULTS.md`](../about/RESULTS.md). On Pi there is no run of that length yet.
+- The CLI, the web dashboard and Telegram share the same container-backed team.
+  The desktop app is not in 0.4.0.
+- What was not tried for 0.4.0 is in the [release notes](../../CHANGELOG.md), under
+  «Known limits».
 
 0.4.0 offers OpenAI and Claude with an API key, and OpenAI with a ChatGPT subscription,
 all on the Pi harness. GLM and Kimi are paused. The Codex CLI with the subscription is not in 0.4.0; teams already configured on it keep working. The provider-specific

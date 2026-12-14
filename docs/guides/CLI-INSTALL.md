@@ -22,7 +22,7 @@ For onboarding inside an already-cloned repo, see [legacy `setup.sh` / `setup.ps
 | HTTP cache | `public, max-age=300, s-maxage=3600, stale-while-revalidate=86400` |
 | Container runtime | Podman, the only one since 0.4. Colima, Docker Desktop and Docker Engine are no longer installed nor accepted |
 | Expert mode | `--no-docker` (clone + build from source) |
-| OS support | Linux (apt/dnf/pacman). For now 0.4.0 installs from scratch on Linux only |
+| OS support | Linux (apt/dnf/pacman). Tried for 0.4.0 on Ubuntu 24.04 only; Debian 13, Fedora and Arch are supported by the installer but not tried yet. For now 0.4.0 installs from scratch on Linux only |
 | macOS, Windows, WSL | The installer stops with `platform_not_supported` (exit 83) before it downloads or changes anything. What this page says of macOS (Apple silicon, macOS 15 or later) and of Windows describes the code that is already there, for the release that opens them |
 | Job Hunter Team already on a Mac or on Windows | It stays as it is and you can keep using it: do not uninstall it to get 0.4.0. From 0.3.4 to 0.3.9 `jht upgrade` stops by itself before it changes anything; up to 0.3.3, do not run it |
 
@@ -79,7 +79,7 @@ The script is `set -euo pipefail`, idempotent, and prints a step counter
 | `--with-docker` | on | Alias kept for retro-compat (the container path is already the default) |
 | `--dry-run` | off | Print every install/download/mutating action without executing any of them |
 | `--runtime <id>` | `podman` | `podman` (or `auto`), the only engine: `colima`, `docker`, `docker-desktop` and `orbstack` are refused with `runtime_not_supported` |
-| `--branch <name>` | `master` | Source branch for wrapper and Compose downloads |
+| `--branch <name>` | `production` | Source branch for wrapper and Compose downloads |
 | `-h`, `--help` | — | Print the header banner and exit |
 | `JHT_REPO_URL` | `https://github.com/leopu00/job-hunter-team.git` | Repo cloned in native mode |
 | `JHT_BRANCH` | `production` | Stable release branch checked out in native mode + raw download base in container mode |
@@ -177,8 +177,9 @@ The script is `set -euo pipefail`, idempotent, and prints a step counter
 - Prints final banner with what was installed, the file layout, and
   uninstall instructions.
 - If an interactive terminal is available and `JHT_SKIP_ONBOARD=0`, launches
-  `jht setup` immediately. The wizard starts the container, installs the
-  selected provider CLI, waits for subscription login and starts the team.
+  `jht setup` immediately. The wizard starts the container, asks for
+  the API key and checks it, or gives the link of the ChatGPT sign-in and waits for
+  it, then starts the team.
 
 ### 📁 Where things land
 
@@ -287,7 +288,7 @@ What `--dry-run` intentionally does **not** do:
 
 ## ⚠️ Current limitations
 
-- 📌 **Endpoint pins `master`, not a release tag** — a stable curl
+- 📌 **Endpoint pins the `production` branch, not a release tag** — a stable curl
   install would benefit from pinning to the latest GitHub release tag
   (rewrite to `raw.githubusercontent.com/.../<tag>/scripts/install.sh`,
   or generate `web/public/install.sh` from the latest release at build

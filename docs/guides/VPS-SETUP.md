@@ -16,7 +16,7 @@ the machine with your infrastructure provider before continuing.
   root, and the team runs as that user, in rootless Podman (no Docker);
 - SSH key authentication from your computer;
 - outbound HTTPS access;
-- a dedicated supported provider subscription.
+- a way to pay for the AI: an API key (OpenAI or Claude) or a ChatGPT subscription.
 
 Use a dedicated SSH key for the server. Examples below use `192.0.2.10`, an
 address reserved for documentation; replace it locally and never put the real
@@ -75,8 +75,8 @@ bash install.sh
 The installer:
 
 1. detects the Linux distribution;
-2. sets up rootless Podman and its Compose provider for your user, using `sudo`
-   for the packages that are missing; it never installs Docker;
+2. sets up rootless Podman for your user, using `sudo` for the packages that are
+   missing, and brings JHT's own podman-compose; it never installs Docker;
 3. verifies that Podman answers;
 4. downloads the Compose file, host wrapper and host preflight helper;
 5. writes `~/.jht/host.env`, prepares the bind-mounted directories and may
@@ -97,15 +97,20 @@ jht setup
 
 `jht setup` offers optional cloud pairing and asks for the provider. Skipping or
 failing cloud pairing does not block the team runtime. An API key is typed in the
-setup, hidden. The ChatGPT subscription is signed in with one command, which on a
-server without a screen gives a code to type in the browser of any other device:
+setup, hidden. With a ChatGPT subscription the setup opens the sign-in itself; to
+do it again:
 
 ```bash
 jht login chatgpt
 ```
 
+On a server without a screen you open the link on your own computer and paste in
+the terminal of the server the address of its last page. Or sign in to the server
+with `ssh -L 1455:127.0.0.1:1455`: the browser then comes back by itself and you
+paste nothing.
+
 Follow only the URLs and instructions printed by the current CLI; do not copy
-codes or credentials into chat or public logs. Telegram is optional and can be
+that address, codes or credentials into chat or public logs. Telegram is optional and can be
 configured later.
 
 ## 4. Verify before disconnecting
@@ -139,9 +144,9 @@ jht up                # recreate/start it from the installed Compose file
 jht upgrade           # pull the current image and recreate as needed
 ```
 
-`jht upgrade` updates the container image, not the host wrapper or Compose
-file. To refresh installer-managed host files, download and inspect the public
-installer again, then rerun it.
+`jht upgrade` updates the container image, the `jht` command on the host and the
+Compose file together, and goes back to the previous ones when the new image does
+not pass its check.
 
 Powering off or removing a VPS is controlled by its provider, not JHT. Confirm
 data retention and billing behavior with that provider before taking either

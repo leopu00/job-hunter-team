@@ -75,7 +75,7 @@ const T: Record<
 👤  You      review it and send it yourself`,
     calloutScoreStrong: "The score is a compatibility estimate, not a verdict.",
     calloutScoreRest:
-      "It ranks how well a posting matches your profile — you stay the judge of what's worth pursuing. A CV is drafted only when you ask, and nothing is ever submitted on your behalf.",
+      "It ranks how well a posting matches your profile — you stay the judge of what's worth pursuing. A CV is drafted only when you ask, and a form is submitted only if you turned sending on and authorised that position.",
     whereH2: "🖥️ Where to read it",
     webH3: "The web dashboard",
     webP: "From a browser you get the full picture:",
@@ -97,7 +97,7 @@ jht stats                 # found / scored / applied counts`,
     withSignupStrong: "With sign-up",
     withSignupRest1: " — local data mirrors to the cloud; open ",
     withSignupRest2:
-      " from any browser, share with a mentor. Your CVs stay local; only metadata syncs.",
+      " from any browser, share with a mentor. Positions, profile, messages and the team's status are copied; the CV files only when you open them from the website.",
     withoutStrong: "Without",
     withoutRest1: " — your data stays on your computer, in the desktop app ",
     withoutRest2:
@@ -136,7 +136,7 @@ jht stats                 # found / scored / applied counts`,
     calloutScoreStrong:
       "Il punteggio è una stima di compatibilità, non un verdetto.",
     calloutScoreRest:
-      "Indica quanto un annuncio corrisponde al tuo profilo — sei tu a decidere cosa vale la pena perseguire. Il CV viene scritto solo quando lo chiedi tu e nulla viene mai inviato a tuo nome.",
+      "Indica quanto un annuncio corrisponde al tuo profilo — sei tu a decidere cosa vale la pena perseguire. Il CV viene scritto solo quando lo chiedi tu, e un modulo parte solo se hai acceso l'invio e autorizzato quella posizione.",
     whereH2: "🖥️ Dove leggerlo",
     webH3: "La dashboard web",
     webP: "Da un browser hai il quadro completo:",
@@ -158,7 +158,7 @@ jht stats                 # conteggi trovate / valutate / candidate`,
     withSignupStrong: "Con la registrazione",
     withSignupRest1: " — i dati locali si rispecchiano nel cloud; apri ",
     withSignupRest2:
-      " da qualsiasi browser, condividi con un mentore. I tuoi CV restano in locale; si sincronizzano solo i metadati.",
+      " da qualsiasi browser, condividi con un mentore. Si copiano posizioni, profilo, messaggi e stato del team; i file dei CV solo quando li apri dal sito.",
     withoutStrong: "Senza",
     withoutRest1: " — i tuoi dati restano sul tuo computer, nell’app desktop ",
     withoutRest2:
@@ -197,7 +197,7 @@ jht stats                 # conteggi trovate / valutate / candidate`,
     calloutScoreStrong:
       "La puntuación es una estimación de compatibilidad, no un veredicto.",
     calloutScoreRest:
-      "Indica cómo de bien encaja un anuncio con tu perfil — tú sigues siendo quien decide qué vale la pena perseguir. El CV se escribe solo cuando lo pides y nunca se envía nada en tu nombre.",
+      "Indica cómo de bien encaja un anuncio con tu perfil — tú sigues siendo quien decide qué vale la pena perseguir. El CV se escribe solo cuando lo pides, y un formulario se envía solo si has activado el envío y autorizado esa posición.",
     whereH2: "🖥️ Dónde leerlo",
     webH3: "El panel web",
     webP: "Desde un navegador tienes la imagen completa:",
@@ -219,7 +219,7 @@ jht stats                 # recuentos de encontradas / puntuadas / aplicadas`,
     withSignupStrong: "Con registro",
     withSignupRest1: " — los datos locales se reflejan en la nube; abre ",
     withSignupRest2:
-      " desde cualquier navegador, comparte con un mentor. Tus CV permanecen en local; solo se sincronizan los metadatos.",
+      " desde cualquier navegador, comparte con un mentor. Se copian las posiciones, el perfil, los mensajes y el estado del equipo; los archivos de los CV, solo cuando los abres desde el sitio.",
     withoutStrong: "Sin registro",
     withoutRest1:
       " — tus datos se quedan en tu ordenador, en la app de escritorio ",
@@ -259,7 +259,7 @@ jht stats                 # recuentos de encontradas / puntuadas / aplicadas`,
     calloutScoreStrong:
       "Le score est une estimation de compatibilité, pas un verdict.",
     calloutScoreRest:
-      "Il indique à quel point une annonce correspond à votre profil — c'est vous qui restez juge de ce qui vaut la peine d'être poursuivi. Le CV n'est rédigé que lorsque vous le demandez et rien n'est jamais envoyé en votre nom.",
+      "Il indique à quel point une annonce correspond à votre profil — c'est vous qui restez juge de ce qui vaut la peine d'être poursuivi. Le CV n'est rédigé que lorsque vous le demandez, et un formulaire n'est envoyé que si vous avez activé l'envoi et autorisé ce poste.",
     whereH2: "🖥️ Où le lire",
     webH3: "Le tableau de bord web",
     webP: "Depuis un navigateur, vous avez la vue d'ensemble :",
@@ -282,7 +282,7 @@ jht stats                 # nombres trouvés / notés / postulés`,
     withSignupRest1:
       " — les données locales se reflètent dans le cloud ; ouvrez ",
     withSignupRest2:
-      " depuis n'importe quel navigateur, partagez avec un mentor. Vos CV restent en local ; seules les métadonnées se synchronisent.",
+      " depuis n'importe quel navigateur, partagez avec un mentor. Les postes, le profil, les messages et l'état de l'équipe sont copiés ; les fichiers des CV, seulement quand vous les ouvrez depuis le site.",
     withoutStrong: "Sans inscription",
     withoutRest1:
       " — vos données restent sur votre ordinateur, dans l’app de bureau ",
@@ -322,7 +322,7 @@ jht stats                 # nombres trouvés / notés / postulés`,
     calloutScoreStrong:
       "Der Score ist eine Kompatibilitätsschätzung, kein Urteil.",
     calloutScoreRest:
-      "Er bewertet, wie gut eine Anzeige zu deinem Profil passt — du bleibst der Richter darüber, was sich zu verfolgen lohnt. Ein CV wird nur geschrieben, wenn du es verlangst, und nichts wird je in deinem Namen abgeschickt.",
+      "Er bewertet, wie gut eine Anzeige zu deinem Profil passt — du bleibst der Richter darüber, was sich zu verfolgen lohnt. Ein CV wird nur geschrieben, wenn du es verlangst, und ein Formular wird nur gesendet, wenn du das Senden eingeschaltet und diese Stelle freigegeben hast.",
     whereH2: "🖥️ Wo du es liest",
     webH3: "Das Web-Dashboard",
     webP: "Im Browser bekommst du das vollständige Bild:",
@@ -344,7 +344,7 @@ jht stats                 # Zähler gefunden / bewertet / beworben`,
     withSignupStrong: "Mit Registrierung",
     withSignupRest1: " — lokale Daten spiegeln in die Cloud; öffne ",
     withSignupRest2:
-      " in jedem Browser, teile mit einem Mentor. Deine Lebensläufe bleiben lokal; nur Metadaten werden synchronisiert.",
+      " in jedem Browser, teile mit einem Mentor. Kopiert werden Stellen, Profil, Nachrichten und der Stand des Teams; die Dateien der Lebensläufe nur, wenn du sie auf der Website öffnest.",
     withoutStrong: "Ohne",
     withoutRest1:
       " — deine Daten bleiben auf deinem Computer, in der Desktop-App ",
@@ -384,7 +384,7 @@ jht stats                 # Zähler gefunden / bewertet / beworben`,
 👤  Te         átnézed és te küldöd el`,
     calloutScoreStrong: "A pontszám kompatibilitási becslés, nem ítélet.",
     calloutScoreRest:
-      "Azt mutatja, mennyire illik egy hirdetés a profilodhoz — te maradsz a bíró afelett, mit érdemes követni. CV csak akkor készül, ha kéred, és soha semmit nem küldünk el a nevedben.",
+      "Azt mutatja, mennyire illik egy hirdetés a profilodhoz — te maradsz a bíró afelett, mit érdemes követni. CV csak akkor készül, ha kéred, és űrlap csak akkor megy el, ha bekapcsoltad a küldést, és engedélyezted azt az állást.",
     whereH2: "🖥️ Hol olvasd",
     webH3: "A webes irányítópult",
     webP: "Böngészőből a teljes képet kapod:",
@@ -406,7 +406,7 @@ jht stats                 # talált / pontozott / jelentkezett darabszámok`,
     withSignupStrong: "Regisztrációval",
     withSignupRest1: " — a helyi adatok tükröződnek a felhőbe; nyisd meg a ",
     withSignupRest2:
-      " címet bármely böngészőből, oszd meg egy mentorral. Az önéletrajzaid helyben maradnak; csak a metaadatok szinkronizálódnak.",
+      " címet bármely böngészőből, oszd meg egy mentorral. A pozíciók, a profil, az üzenetek és a csapat állapota másolódik át; az önéletrajzok fájljai csak akkor, ha a webhelyről megnyitod őket.",
     withoutStrong: "Regisztráció nélkül",
     withoutRest1:
       " — az adataid a gépeden maradnak, az asztali alkalmazásban: ",
@@ -446,7 +446,7 @@ jht stats                 # talált / pontozott / jelentkezett darabszámok`,
     calloutScoreStrong:
       "A pontuação é uma estimativa de compatibilidade, não um veredicto.",
     calloutScoreRest:
-      "Indica o quão bem um anúncio corresponde ao teu perfil — continuas a ser tu a decidir o que vale a pena perseguir. O CV só é escrito quando o pedes e nada é jamais enviado em teu nome.",
+      "Indica o quão bem um anúncio corresponde ao teu perfil — continuas a ser tu a decidir o que vale a pena perseguir. O CV só é escrito quando o pedes, e um formulário só é enviado se ligaste o envio e autorizaste essa vaga.",
     whereH2: "🖥️ Onde o ler",
     webH3: "O painel web",
     webP: "A partir de um navegador, tens o quadro completo:",
@@ -468,7 +468,7 @@ jht stats                 # contagens encontradas / pontuadas / candidatadas`,
     withSignupStrong: "Com registo",
     withSignupRest1: " — os dados locais espelham-se na nuvem; abre ",
     withSignupRest2:
-      " a partir de qualquer navegador, partilha com um mentor. Os teus CV ficam em local; só os metadados sincronizam.",
+      " a partir de qualquer navegador, partilha com um mentor. São copiadas as posições, o perfil, as mensagens e o estado da equipa; os ficheiros dos CV, só quando os abres no site.",
     withoutStrong: "Sem registo",
     withoutRest1:
       " — os teus dados ficam no teu computador, na app de desktop ",

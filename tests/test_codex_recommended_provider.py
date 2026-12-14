@@ -219,7 +219,7 @@ def test_the_guides_and_the_changelog_say_what_the_release_offers():
     changelog = text("CHANGELOG.md")
     release = changelog[changelog.index("## [0.4.0]"):changelog.index("## [0.3.9]")]  # the whole section
     assert "team runs on Pi with a Claude (Anthropic) API key, an OpenAI API key or a ChatGPT subscription" in release.replace("\n", " ")
-    assert "**Tested for 0.4.0: Pi with Claude (Anthropic)** and **Pi with OpenAI**" in release
+    assert "**Pi with Claude (Anthropic)** and **Pi with OpenAI**" in release
     assert "**GLM (Z.ai) and Kimi (Moonshot) are paused**" in release
     assert "**The ChatGPT subscription on Pi** is offered" in release
     assert "**The Claude subscription is not part of 0.4.0.**" in release

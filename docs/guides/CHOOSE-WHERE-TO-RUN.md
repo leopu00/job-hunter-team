@@ -45,9 +45,9 @@ choosing.
 | **What must stay available?** | Your PC, its container runtime and network connection | Dedicated PC, Podman, power and the LAN | VPS, Podman, provider account and network |
 | **Where persistent workspace data lives** | On your PC | On the dedicated PC | On the VPS provider's storage |
 | **Extra operating work** | Keep the container runtime and the PC healthy | Administer Linux, SSH, Podman, power, updates and backups | Administer Linux, SSH, Podman, provider billing, updates and backups |
-| **Cost categories** | Existing hardware, power, internet and AI-provider subscription | Hardware, power, internet, maintenance and AI-provider subscription | VPS service, optional provider add-ons and AI-provider subscription |
+| **Cost categories** | Existing hardware, power, internet and the AI provider | Hardware, power, internet, maintenance and the AI provider | VPS service, optional provider add-ons and the AI provider |
 
-The project does not sell the server or AI subscription. Prices vary by
+The project does not sell the server or the access to the AI. Prices vary by
 provider, region, taxes, billing period and options, so this guide intentionally
 does not quote them. Check the current terms and prices of both providers
 before committing. The [provider guide](../about/PROVIDERS.md) explains the
@@ -58,9 +58,8 @@ supported AI accounts without turning an old price into a deployment promise.
 - **The container is the runtime boundary.** The supported team runs in the
   JHT container. The container publishes no network port; the desktop controls a
   local runtime directly and a remote runtime through SSH.
-- **A supported AI-provider subscription is separate.** JHT uses the selected
-  provider's official CLI under your account. It does not include or resell
-  that subscription.
+- **The AI provider is separate.** You need an API key (OpenAI or Claude) or a
+  ChatGPT subscription, under your own account. JHT does not include or resell it.
 - **A host choice is not an offline mode.** Agents fetch job information, and
   the selected provider can process prompts, profile or CV context needed for
   the work. Review that provider's current terms and privacy policy.
@@ -109,7 +108,7 @@ command when you intend to stop it.
 You operate the computer, the container runtime, updates, disk space and
 backups. There is no
 separate hosting invoice from JHT, but the computer still uses power, internet
-and the AI subscription you chose.
+and the AI provider you chose.
 
 ### Privacy and data boundary
 
@@ -190,10 +189,9 @@ native desktop or install through the CLI.
 
 ### What you need
 
-- The currently validated baseline: **Ubuntu 24.04 x64, 4 GB total RAM,
-  2 vCPU, 80 GB SSD and 2 GB preventive swap**. This is a dedicated-server
-  baseline, not a claim that every workload or Linux distribution behaves the
-  same way.
+- The reference size: **Ubuntu 24.04 x64, 4 GB total RAM, 2 vCPU, 80 GB SSD and
+  2 GB preventive swap**. It is a starting point for a dedicated server, not a
+  claim that every workload or Linux distribution behaves the same way.
 - SSH key authentication from your computer, and an ed25519 host key on the
   server. The desktop asks for the SSH port.
 - For the desktop app, a normal user that is not `root`, with passwordless
@@ -202,7 +200,7 @@ native desktop or install through the CLI.
   requirements.
 - Outbound HTTPS for installation, AI-provider authorization, job sources and
   any optional cloud features.
-- A supported AI-provider subscription in addition to the VPS account.
+- An API key (OpenAI or Claude) or a ChatGPT subscription, in addition to the VPS account.
 
 ### Availability and operations
 

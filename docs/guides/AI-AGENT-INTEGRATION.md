@@ -32,9 +32,9 @@ Confirm all of the following with the user:
   Mac, on Windows and inside WSL the installer stops before it changes anything.
   If the user already has Job Hunter Team there, leave it as it is: do not
   uninstall it to get 0.4.0, and do not run `jht upgrade` up to 0.3.3;
-- a Docker-compatible runtime, or permission to install one where the
-  installer supports it;
-- a dedicated supported provider subscription (see
+- permission to set up rootless Podman, which the installer does with `sudo`
+  for what is missing (no Docker);
+- a way to pay for the AI: an API key (OpenAI or Claude) or a ChatGPT subscription (see
   [`PROVIDERS.md`](../about/PROVIDERS.md));
 - about 8 GB of RAM available before starting a local team for comfortable
   use. This is a measured recommendation, not a universal minimum.
@@ -107,18 +107,15 @@ it did not, run:
 jht setup
 ```
 
-The assistant may narrate the choices, but the user operates subscription
-login. When the wizard displays the provider-login step:
+The assistant may narrate the choices, but the user gives the access to the AI:
 
-1. leave the wizard open;
-2. open a second terminal on the same host;
-3. run `jht oauth-login`;
-4. let the user complete the provider's browser flow and exit the provider
-   terminal interface.
+- with an API key, the user types it in the wizard, hidden: never ask for it in
+  the chat;
+- with a ChatGPT subscription, the wizard itself gives the link of the sign-in
+  and waits for the user's browser. To do it again: `jht login chatgpt`.
 
-The wizard detects the saved credentials and starts the team. On a VPS, the
-wizard first requires cloud pairing; the user follows the displayed browser
-flow. Telegram remains optional.
+The wizard then starts the team. On a VPS it also offers the cloud pairing,
+which can be skipped. Telegram remains optional.
 
 ## Verification gate
 
@@ -189,8 +186,8 @@ available.
   fallback printed by the installer.
 - If setup was interrupted, run `jht setup` again and follow the current
   prompts.
-- If provider authentication is missing, keep setup open and repeat
-  `jht oauth-login` in a second terminal.
+- If provider authentication is missing, run `jht login chatgpt` for the ChatGPT
+  subscription, or `jht setup` again for an API key.
 - If the container does not start, use `jht status`, then
   `jht logs --tail 200`.
 - If installation files may be stale, download and inspect the installer

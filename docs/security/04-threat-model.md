@@ -148,6 +148,7 @@ Reports lacking a reproducible PoC or that fail to demonstrate a boundary bypass
 
 ### Encryption at-rest
 - Primary module `shared/credentials/`: credentials (OpenAI/Anthropic API keys, Google OAuth) encrypted in `~/.jht/credentials/*.enc.json` with **AES-256-GCM** + **PBKDF2-SHA512 100k iterations**.
+- The API key given to `jht setup` is **not encrypted**: it is a plain file (mode 0600, in a 0700 folder) on the container's volume, readable by the user the agents run as. The configuration holds only its path.
 - Legacy module `cli/src/commands/secrets.js`: AES-256-CBC. Migration to GCM tracked as `[H5]` in [`05-checklist.md`](05-checklist.md).
 - Random salt per installation, persisted in `~/.jht/credentials/.salt` with 0600 permissions.
 - Master key derived from:

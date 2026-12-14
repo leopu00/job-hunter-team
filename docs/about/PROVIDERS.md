@@ -25,7 +25,7 @@ The plan matters: the app asks which one you have (a card in the Assistant's cha
 
 ## 🟢 Pi with OpenAI and a ChatGPT subscription
 
-Choose OpenAI in `jht setup` and answer that Pi signs in with the ChatGPT subscription: no key is asked, Pi is installed and opened for its own `/login` (the Codex CLI is not involved), and the team starts when the login is there. Without the guided setup: `jht setup --non-interactive --provider openai --harness pi --auth-method subscription`, then `jht setup` (keep the configuration) to sign in to Pi. This way is new in 0.4.0 and not yet measured; JHT promises nothing about OpenAI's terms for this use or about what a given plan covers. A team on Codex with the subscription from 0.3.9 is a different thing: it keeps running on Codex, as above.
+Choose OpenAI in `jht setup` and answer that Pi signs in with the ChatGPT subscription: no key is asked, `jht setup` gives the link of the sign-in and waits for your browser (the Codex CLI is not involved), and the team starts when the sign-in is there. To do it again: `jht login chatgpt`. Without the guided setup: `jht setup --non-interactive --provider openai --harness pi --auth-method subscription`, then `jht setup` (keep the configuration) to sign in to Pi. This way is new in 0.4.0 and not yet measured; JHT promises nothing about OpenAI's terms for this use or about what a given plan covers. A team on Codex with the subscription from 0.3.9 is a different thing: it keeps running on Codex, as above.
 
 ## 🟢 Pi with an API key (OpenAI, Claude)
 
