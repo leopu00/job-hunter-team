@@ -38,11 +38,15 @@ BROKER_SERVICE=jht-broker; TELEGRAM_SERVICE=jht-telegram; JHT_HOST_TYPE=local
 compose_project_name() {{ echo jht; }}
 docker_reachable() {{ docker info >/dev/null 2>&1; }}
 require_docker() {{ docker_reachable || {{ err "motore spento"; exit 1; }}; }}
-read_only_service_id() {{ grep -qx "$1" "$FAKE_RUNNING" && {{ echo "id-$1"; return 0; }}; return 3; }}
+read_only_service_id() {{ [ "$1" != "${{FAKE_FOREIGN:-}}" ] || return 1; grep -qx "$1" "$FAKE_RUNNING" && {{ echo "id-$1"; return 0; }}; return 3; }}
 compose() {{
   printf 'COMPOSE profiles=%s image=%s %s\\n' "${{COMPOSE_PROFILES:-}}" "${{JHT_EXTRAS_IMAGE:-}}" "$*" >> "$FAKE_LOG"
   [ -z "${{COMPOSE_EXTRA_FILE:-}}" ] || printf 'COMPOSE_EXTRA %s\\n' "$COMPOSE_EXTRA_FILE" >> "$FAKE_LOG"
   [ -z "${{FAKE_COMPOSE_FAIL:-}}" ] || return 1
+  # podman-compose: no `rm`, and a `stop` of what is not there fails
+  if [ "${{CONTAINER_RUNTIME:-docker}}" = podman ]; then
+    case "$1" in rm) return 2 ;; stop) grep -qx "$2" "$FAKE_RUNNING" || return 1 ;; esac
+  fi
   if [ "$1" = run ]; then echo "${{FAKE_CHECK_WORD:-login_required}}"; return 0; fi
   case "$1" in
     up) shift 2; for s in "$@"; do echo "$s" >> "$FAKE_RUNNING"; done ;;
@@ -107,6 +111,19 @@ def test_a_token_with_a_carriage_return_still_goes_on_clean(host):
     done = run(host, "login", stdin=TOKEN + "\r\n", FAKE_GRANT=GOOD)
     assert done.returncode == 0, done.stderr
     assert (host.tmp / "grant-stdin").read_text() == TOKEN + "\n"
+
+
+def test_a_good_token_is_never_refused_because_the_computer_is_busy():
+    # `head | head | tr` under pipefail: a writer still at work when the reader had gone made a good token `token_required`.
+    text = (Path(__file__).resolve().parents[1] / "scripts" / "jht-integration.sh").read_text(encoding="utf-8")
+    function = re.search(r"^linkedin_read_token\(\) \{\n.*?^\}\n", text, re.S | re.M).group(0)
+    assert "head" not in "".join(line for line in function.splitlines(True) if not line.lstrip().startswith("#"))
+    pattern = re.search(r"^LINKEDIN_TOKEN_PATTERN=.*$", text, re.M).group(0)
+    script = (f"set -euo pipefail\n{pattern}\n{function}"
+              f"for i in $(seq 300); do [ \"$(printf '%s\\r\\nmore\\n' {TOKEN} | linkedin_read_token)\" = {TOKEN} ] || echo REFUSED; done\n"
+              f"printf '%s' {TOKEN} | linkedin_read_token\n")
+    done = subprocess.run(["bash", "-c", script], capture_output=True, text=True, timeout=60)
+    assert done.returncode == 0 and done.stdout == TOKEN, done.stdout + done.stderr
 
 
 def test_the_token_is_given_again_to_every_try_while_the_browser_is_not_ready(host):
@@ -178,6 +195,34 @@ def test_a_reason_of_the_contract_from_the_view_is_passed_on_and_the_containers_
     done = run(host, "login", FAKE_GRANT=json.dumps({"ok": False, "reason": reason}))
     assert done.returncode == 1 and last_line(done) == {"ok": False, "reason": reason}
     assert host.running.read_text().strip() == "", "nothing is left running"
+
+
+def test_folders_the_engine_made_first_open_to_others_are_closed(host):
+    profile = host.tmp / "jht-home" / "secrets" / "linkedin-profile"
+    profile.mkdir(parents=True)
+    for folder in (profile, profile.parent):
+        folder.chmod(0o775)
+    assert run(host, "login", FAKE_GRANT=GOOD).returncode == 0
+    assert [stat.S_IMODE(folder.stat().st_mode) for folder in (profile, profile.parent)] == [0o700, 0o700]
+
+
+def test_a_container_that_is_not_ours_opens_nothing_and_the_command_says_so(host):
+    # One it cannot attest: it ended there with an exit code and not a word.
+    done = run(host, "login", CONTAINER_RUNTIME="podman", FAKE_GRANT=GOOD, FAKE_FOREIGN="jht-login-proxy")
+    assert done.returncode == 1 and last_line(done) == {"ok": False, "reason": "view_unavailable"}
+    log = host.log.read_text()
+    assert "up -d" not in log and "DOCKER rm" not in log
+
+
+@pytest.mark.parametrize("running", ["", "jht-login\njht-login-proxy\njht-login-view\n"], ids=["nothing", "a-session"])
+def test_on_podman_where_compose_has_no_rm_the_session_opens_and_stops(host, running):
+    # podman-compose 1.6.0: «invalid choice: 'rm'». The sign-in ended there, before it started, with not a word (Ubuntu 24.04, 14/12).
+    host.running.write_text(running)
+    stopped = run(host, "login --stop", CONTAINER_RUNTIME="podman")
+    assert stopped.returncode == 0 and last_line(stopped) == {"ok": True}, stopped.stderr
+    assert host.running.read_text().strip() == ""
+    opened = run(host, "login", CONTAINER_RUNTIME="podman", FAKE_GRANT=GOOD)
+    assert opened.returncode == 0 and opened.stdout.strip().splitlines()[-1] == GOOD, opened.stderr
 
 
 def test_stop_takes_all_three_down_and_says_ok(host):

@@ -62,6 +62,8 @@ def _in_function(name: str):
 NATIVE_UNINSTALL_WHY = ("the uninstall of rootless Podman on Linux, where there is no machine: uninstall_machine calls it only "
                         "on Linux with Podman chosen, after unsetting CONTAINER_HOST and CONTAINER_CONNECTION")
 
+NATIVE_IMAGE_WHY = "the image made ready before `up`, only with native Podman on Linux: there is no JHT machine to name"
+
 
 # The calls that name no JHT machine on purpose, each by name: what the call
 # starts with, the proof it must carry, and why. Any other call without the
@@ -87,6 +89,16 @@ NAMED_EXCEPTIONS = {
     "native-uninstall-containers": ("ps -aq --filter ", _in_function("uninstall_podman_native_ids"), NATIVE_UNINSTALL_WHY),
     "native-uninstall-network": ("network ls -q --filter ", _in_function("uninstall_podman_native_ids"), NATIVE_UNINSTALL_WHY),
     "native-uninstall-volumes": ("volume ls -q --filter ", _in_function("uninstall_podman_native_ids"), NATIVE_UNINSTALL_WHY),
+    "native-image-exists": ('image exists "$image"', _native_function, NATIVE_IMAGE_WHY),
+    "native-image-pull": ("pull ", _native_function, NATIVE_IMAGE_WHY),
+    "native-image-id": ("image inspect --format '{{.Id}}' ", _native_function, NATIVE_IMAGE_WHY),
+    "native-image-still-there": ('image exists "${id:-$image}"', _native_function, NATIVE_IMAGE_WHY),
+    "native-image-copy-redo": ('rmi -f "${id:-$image}"', _native_function, NATIVE_IMAGE_WHY),
+    "native-image-of-the-team": ("container inspect --format '{{.Image}}' ", _native_function, NATIVE_IMAGE_WHY),
+    "native-image-copy-fast": ('--storage-opt "overlay.mountopt=$fast" "${create[@]}"', _native_function, NATIVE_IMAGE_WHY),
+    "native-image-copy-options": ("info --format '{{.Store.GraphDriverName}} ", _native_function, NATIVE_IMAGE_WHY),
+    "native-image-store": ("info --format '{{.Store.GraphRoot}}'", _native_function, NATIVE_IMAGE_WHY),
+    "native-image-copy-rm": ('rm -f -v "$PODMAN_PREPARE_CONTAINER"', _native_function, NATIVE_IMAGE_WHY),
     "native-rootless-probe": (
         "info --format '{{.Host.Security.Rootless}} {{.Host.ServiceIsRemote}}'",
         _native_function,

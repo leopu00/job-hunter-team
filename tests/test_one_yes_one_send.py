@@ -144,6 +144,7 @@ def clicked(home):
 def test_after_a_click_the_queue_never_says_unproven(home, monkeypatch):
     monkeypatch.setattr(apply_notary, "check", lambda _pid: (False, "not_authorised", {}))
     clicked(home)
+    rows(home, "UPDATE positions SET apply_requested_by = 'user_local'")
     queue = apply_gate.application_queue(db_path=str(home / "jobs.db"))
     held = {item["position_id"]: item["reason"] for item in queue["held"]}
     assert held[41] == "earlier_send_unknown" and held[42] == "authorisation_unproven"
@@ -283,21 +284,47 @@ def test_the_command_refuses_an_address_that_is_not_the_one_of_the_position(home
     assert (code, json.loads(capsys.readouterr().out)["reason"]) == (1, "position_changed")
 
 
-# ── 5. a yes of the website while the sync is paused ─────────────────────────
+# ── 5. a yes of the website, which sends nothing in this version ─────────────
 
 
+@pytest.mark.parametrize("why", ("not_authorised", "web_yes_closed"))  # never recorded, or recorded by an earlier version
 @pytest.mark.parametrize("lang", ("en", "it", "es", "fr", "de", "pt", "hu"))
-def test_a_yes_of_the_website_held_by_the_pause_is_explained_once(home, monkeypatch, lang):
+def test_a_yes_of_the_website_is_held_and_where_to_give_it_is_told_once(home, monkeypatch, lang, why):
     monkeypatch.setenv("JHT_LANG", lang)
-    why = ["web_sync_paused"]
-    monkeypatch.setattr(apply_notary, "check", lambda _pid: (False, why[0], {}))
+    monkeypatch.setattr(apply_notary, "check", lambda _pid: (False, why, {}))
+    rows(home, "UPDATE positions SET apply_requested_by = 'user_web'")
     sent = []
     tell = lambda **kwargs: sent.append(kwargs["message"])  # noqa: E731
     queue = lambda: apply_gate.application_queue(db_path=str(home / "jobs.db"))  # noqa: E731
-    assert {item["reason"] for item in queue()["held"]} == {"web_sync_paused"}
-    assert [closer_notices.notify_paused_website_yes(tell, queue=queue()) for _ in range(2)] == [1, 0]
-    assert all(part in sent[0] for part in ("#41", "#42", "#43", "Telegram", "jht apply request", "jht cloud resume"))
+    assert {item["reason"] for item in queue()["held"]} == {"web_yes_closed"}
+    assert [closer_notices.notify_website_yes(tell, queue=queue()) for _ in range(2)] == [1, 0]
+    assert all(part in sent[0] for part in ("#41", "#42", "#43", "Telegram", "jht apply request")) and "jht cloud" not in sent[0]
     assert apply_gate.authorisation_unproven_notices(queue(), home, str(home / "jobs.db")) == []
-    rows(home, "UPDATE positions SET apply_requested_at = ? WHERE id = 41", later())
-    why[0] = "web_sync_waiting"  # the first minutes after a resume: nothing to say
-    assert closer_notices.notify_paused_website_yes(tell, queue=queue()) == 0
+    at = later()
+    rows(home, "UPDATE positions SET apply_requested_at = ? WHERE id = 41", at)
+    assert closer_notices.notify_website_yes(tell, queue=queue()) == 1, "a new yes there is told again"
+
+
+def test_a_yes_the_person_heard_of_when_it_arrived_is_not_told_twice(home, monkeypatch):
+    monkeypatch.setattr(apply_notary, "check", lambda _pid: (False, "not_authorised", {}))
+    rows(home, "UPDATE positions SET apply_requested_by = 'user_web', apply_requested_at = '2026-12-13T10:00:00.123Z' WHERE id = 41")
+    rows(home, "UPDATE positions SET apply_requested = 0 WHERE id <> 41")
+    rows(home, "INSERT INTO pending_user_messages (agent, body, kind, source_id) VALUES "
+               "('assistente', 'x', 'alert', 'web-action:apply_authorized_from_web:apply:41:1797156000123')")
+    queue = apply_gate.application_queue(db_path=str(home / "jobs.db"))
+    assert [item["reason"] for item in queue["held"]] == ["web_yes_closed"]
+    assert closer_notices.notify_website_yes(lambda **_: pytest.fail("told twice"), queue=queue) == 0
+
+
+def test_the_yes_of_the_website_refused_at_the_last_step_says_why(monkeypatch):
+    monkeypatch.setattr(apply_notary, "claim", lambda _pid, _to: (False, "web_yes_closed", {}))
+    verdict = apply_gate.claim_verdict(41, url="https://example.com/jobs/1")
+    assert (verdict.allowed, verdict.reason) == (False, "web_yes_closed")
+
+
+def test_a_broker_of_the_version_before_cannot_give_a_yes_of_the_website(home, monkeypatch):
+    held = {"origin": "user_web", "instant": later(), "destination": "web:example.com"}
+    monkeypatch.setattr(apply_notary, "check", lambda _pid: (True, "proven", held))
+    monkeypatch.setattr(apply_notary, "claim", lambda _pid, _to: (True, "claimed", held))
+    assert {item["reason"] for item in apply_gate.application_queue(db_path=str(home / "jobs.db"))["held"]} == {"web_yes_closed"}
+    assert apply_gate.claim_verdict(41, url="https://example.com/jobs/1").reason == "web_yes_closed"

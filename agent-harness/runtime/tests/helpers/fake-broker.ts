@@ -9,7 +9,7 @@ import { chmodSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 /** What `apply.check` answers for a position the broker holds. */
-export const PROVEN = { ok: true, proven: true, destination: "web:jobs.example", origin: "user_web", instant: "2026-09-20T10:00:00.000Z" };
+export const PROVEN = { ok: true, proven: true, destination: "web:jobs.example", origin: "user_local", instant: "2026-09-20T10:00:00.000Z" };
 
 /** Writes `<dir>/jht-broker`; put `dir` on PATH. `/bin/sh` and `printf` need no PATH of their own. */
 export function fakeBroker(dir: string, answer: unknown = PROVEN): string {

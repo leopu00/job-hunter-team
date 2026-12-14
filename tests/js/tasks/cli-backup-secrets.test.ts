@@ -45,7 +45,7 @@ function jht(home: string, ...args: string[]) {
       "import { Command } from 'commander'; import { registerBackupCommand } from './src/commands/backup.js'; " +
       "const p = new Command(); registerBackupCommand(p); " +
       `await p.parseAsync(['node','jht','backup',...${JSON.stringify(args)}]);`],
-    { cwd: CLI, encoding: "utf-8", env: { ...process.env, JHT_HOME: home } },
+    { cwd: CLI, encoding: "utf-8", env: { ...process.env, JHT_LANG: "en", JHT_HOME: home } },
   );
 }
 
@@ -119,6 +119,34 @@ describe("the copy", () => {
       const saved = JSON.parse(fs.readFileSync(path.join(home, "backups", backups(home)[0], "tools-config.json"), "utf-8"));
       expect(saved).toEqual({ search: { api_key: null, on: true } });
       expect(everyByte(path.join(home, "backups"))).not.toContain("SYNTH-TOOL");
+    } finally {
+      fs.rmSync(home, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("what the backup says of itself", () => {
+  it("never complete: it names the database, the profile and the CVs, and the command that saves them", () => {
+    const home = makeHome();
+    try {
+      fs.writeFileSync(path.join(home, "jobs.db"), "synthetic");
+      const run = jht(home, "create");
+      expect(run.status).toBe(0);
+      expect(run.stdout).not.toMatch(/\bcomplete\b/i);
+      expect(run.stdout).toContain("NOT in it: the database with your positions and applications, your profile, your CVs and documents");
+      expect(run.stdout).toContain("jht run snapshot <name>");
+      expect(run.stdout).toContain("jht uninstall --purge");
+      expect(fs.existsSync(path.join(home, "backups", backups(home)[0], "jobs.db"))).toBe(false); // what is said is true
+    } finally {
+      fs.rmSync(home, { recursive: true, force: true });
+    }
+  });
+
+  it("says it in the person's language", () => {
+    const home = makeHome();
+    fs.writeFileSync(path.join(home, "i18n-prefs.json"), JSON.stringify({ locale: "it" }));
+    try {
+      expect(jht(home, "create").stdout).toContain("NON contiene: il database con posizioni e candidature");
     } finally {
       fs.rmSync(home, { recursive: true, force: true });
     }

@@ -11,11 +11,14 @@ variable. A production install drops the pin.
 import hashlib
 import os
 import shlex
+import shutil
 import subprocess
 import sys
 from pathlib import Path
 
 import pytest
+
+from private_podman_compose import served_from_disk
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -41,6 +44,8 @@ def _fake_bin(tmp_path: Path, repo_digests: str, *, pull_ok: bool = True) -> Pat
         'while [ $# -gt 0 ]; do\n'
         '  case "$1" in -o) out="$2"; shift 2 ;; -*) shift ;; *) url="$1"; shift ;; esac\n'
         "done\n"
+        # the podman-compose of the wrapper, from this disk: not one of the files of the commit
+        'case "$url" in file://*) cp "${url#file://}" "$out"; exit 0 ;; esac\n'
         'printf \'%s\\n\' "$url" >> "$JHT_TEST_CURL_LOG"\n'
         f'case "$url" in {RAW}/*) ;; *) exit 22 ;; esac\n'
         f'src="$JHT_TEST_REPO/${{url#{RAW}/}}"\n'
@@ -82,6 +87,19 @@ def _fake_bin(tmp_path: Path, repo_digests: str, *, pull_ok: bool = True) -> Pat
     return fake_bin
 
 
+def _checkout(tmp_path: Path, fake_bin: Path) -> Path:
+    """The files of this checkout, with the wrapper that takes the stand-in podman-compose as the one it downloads."""
+    repo = tmp_path / "checkout"
+    (repo / "scripts").mkdir(parents=True, exist_ok=True)
+    shutil.copy(ROOT / "docker-compose.yml", repo / "docker-compose.yml")
+    for script in (ROOT / "scripts").glob("*.sh"):
+        shutil.copy(script, repo / "scripts" / script.name)
+    wrapper = repo / "scripts" / "jht-wrapper.sh"
+    wrapper.write_text(served_from_disk(wrapper.read_text(encoding="utf-8"), tmp_path / "origin", fake_bin / "podman-compose"),
+                       encoding="utf-8")
+    return repo
+
+
 def _env(tmp_path: Path, fake_bin: Path) -> dict[str, str]:
     home = tmp_path / "home"
     (home / ".jht").mkdir(parents=True, exist_ok=True)
@@ -92,7 +110,7 @@ def _env(tmp_path: Path, fake_bin: Path) -> dict[str, str]:
         "PATH": f"{fake_bin}{os.pathsep}{os.environ['PATH']}",
         "JHT_RUNTIME_DIR": str(runtime),
         "JHT_BIN_DIR": str((tmp_path / "wbin").resolve()),
-        "JHT_TEST_REPO": str(ROOT),
+        "JHT_TEST_REPO": str(_checkout(tmp_path, fake_bin)),
         "JHT_TEST_CURL_LOG": str(tmp_path / "curl.log"),
         "JHT_TEST_DOCKER_LOG": str(tmp_path / "docker.log"),
     }

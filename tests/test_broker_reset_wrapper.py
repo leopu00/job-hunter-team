@@ -43,6 +43,7 @@ def run_shell_reset(
     runtime: str,
     broker_running: bool,
     reset_code: int = 20,
+    volume_rm_code: int = 0,
 ) -> tuple[subprocess.CompletedProcess[str], Path, Path]:
     runtime_dir = tmp_path / "runtime"
     runtime_dir.mkdir()
@@ -51,12 +52,19 @@ def run_shell_reset(
     marker = runtime_dir / ".broker-legacy-migrated"
     marker.write_text("done\n", encoding="utf-8")
     log = tmp_path / "calls.log"
+    # The wrapper's own shell options, and the call written as the wrapper writes it: a bare `reset_command`. Without them
+    # the test cannot see what `set -e` does to an exit 20 (the wrapper ended there, the mail password still in its volume).
+    options = re.search(r"^set -\w+(?: pipefail)?$", SHELL_WRAPPER.read_text(encoding="utf-8"), re.M)
+    assert options and "e" in options.group(0).split()[1], "the wrapper no longer sets its shell options at the top"
     body = rf'''
+{options.group(0)}
 CONTAINER_RUNTIME={runtime!r}
 RUNTIME_DIR={str(runtime_dir)!r}
 COMPOSE_FILE={str(compose_file)!r}
 BROKER_LEGACY_MARKER={str(marker)!r}
 BROKER_VOLUME_NAMES="{' '.join(VOLUMES)}"
+COMPOSE_ALL_PROFILES="telegram,broker"
+BROKER_WANTED_MARKER={str(runtime_dir / ".broker-wanted")!r}
 HOST_RESET_CONFIRMED_EXIT=20
 ATTESTED_CONTAINER_ID=agent-id
 EXEC_FLAGS=
@@ -64,6 +72,7 @@ JHT_HOST_TYPE=test
 NODE_ENTRY=/app/cli/bin/jht.js
 FAKE_RESET_CODE={reset_code}
 FAKE_BROKER_RUNNING={1 if broker_running else 0}
+FAKE_VOLUME_RM_CODE={volume_rm_code}
 LOG={str(log)!r}
 
 info() {{ printf 'INFO %s\n' "$*" >> "$LOG"; }}
@@ -73,7 +82,7 @@ ensure_up() {{ printf 'ensure_up broker=%s\n' "$FAKE_BROKER_RUNNING" >> "$LOG"; 
 compose_project_name() {{ printf '%s\n' jht; }}
 compose() {{
   printf 'compose %s broker=%s\n' "$*" "$FAKE_BROKER_RUNNING" >> "$LOG"
-  if [ "$1 $2 $3" = "config --format json" ]; then
+  if [ "$*" = "config --format json" ]; then
     printf '%s\n' '{{' '  "name": "host-runtime",' '  "services": {{}}' '}}'
   fi
   return 0
@@ -81,7 +90,7 @@ compose() {{
 docker() {{
   printf 'docker %s\n' "$*" >> "$LOG"
   if [ "$1" = exec ]; then return "$FAKE_RESET_CODE"; fi
-  if [ "$1 $2 $3" = "volume ls -q" ]; then
+  if [ "$1 ${{2:-}} ${{3:-}}" = "volume ls -q" ]; then
     project= logical=
     for arg in "$@"; do
       case "$arg" in
@@ -98,16 +107,15 @@ docker() {{
     fi
     return 0
   fi
-  [ "$1 $2" = "volume rm" ] && return 0
+  if [ "$1 ${{2:-}}" = "volume rm" ]; then return "$FAKE_VOLUME_RM_CODE"; fi
   return 97
 }}
 
 {shell_functions('reset_compose_project_name', 'remove_broker_reset_data', 'reset_command')}
 {say_functions("it")}
+trap 'printf "rc=%s\n" "$?"' EXIT
 reset_command --scope creds --non-interactive --confirm-reset
-code=$?
-printf 'rc=%s\n' "$code"
-exit "$code"
+exit $?
 '''
     result = subprocess.run(
         ["bash", "-c", body],
@@ -153,6 +161,27 @@ def test_shell_reset_cancellation_never_stops_compose_or_removes_volumes(tmp_pat
     assert "compose down" not in calls
     assert "volume rm" not in calls
     assert marker.exists()
+
+
+def test_shell_reset_that_could_not_delete_the_files_leaves_the_volumes_and_is_an_error(tmp_path: Path):
+    """The CLI says it in words (NOT deleted, the mail password included): the wrapper must not delete them behind its back."""
+    result, log, marker = run_shell_reset(tmp_path, runtime="podman", broker_running=True, reset_code=1)
+
+    assert result.returncode == 1
+    assert "volume rm" not in log.read_text(encoding="utf-8")
+    assert marker.exists()
+
+
+def test_shell_reset_with_a_volume_that_stays_is_an_error_and_never_says_they_are_gone(tmp_path: Path):
+    result, log, _ = run_shell_reset(tmp_path, runtime="podman", broker_running=True, volume_rm_code=1)
+
+    assert result.returncode == 1
+    calls = log.read_text(encoding="utf-8")
+    for logical in VOLUMES:
+        assert f"docker volume rm jht_{logical}" in calls, "one volume that stays does not stop the others"
+        assert f"Cancellato: volume broker {logical}" not in calls
+    assert "ERR reset:" in calls
+    assert "rifai i login dei portali" not in calls
 
 
 def powershell_reset_functions() -> str:
@@ -312,7 +341,7 @@ def test_cli_and_both_wrappers_share_the_confirmed_reset_contract():
     assert "HOST_RESET_CONFIRMED_EXIT = 20" in cli
     assert "JHT_HOST_RESET_PROTOCOL=1" in shell
     assert "JHT_HOST_RESET_PROTOCOL=1" in powershell
-    assert "Portal and mailbox logins will need to be configured again" in cli
+    assert "say('reset.warn.broker'" in cli
 
 
 def test_powershell_reset_contract_targets_only_attested_broker_volumes():

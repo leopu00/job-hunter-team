@@ -22,8 +22,8 @@ set -euo pipefail
 umask 022
 
 readonly PI_VERSION="1.5.0"
-readonly PACKAGE_JSON_SHA256="32c84b2ed30ef1ea4b4cd2f545fc32dd3d5ba941c4fff53cd0327582cdea9047"
-readonly PACKAGE_LOCK_SHA256="0840c59f805d063695a12a1fefa875298dfcc0bcce02413bdd435984ad7af44a"
+readonly PACKAGE_JSON_SHA256="6d533ca3424b70c409691538ef7b2dd7d3815ed5b1cf17ae13aae1e518809517"
+readonly PACKAGE_LOCK_SHA256="093a91017d8bcf4ccaec3095662acbd57b9a65249f8315fce270d54e14e3b3d0"
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PREFIX="${JHT_PI_PREFIX:-/opt/jht-deps}"

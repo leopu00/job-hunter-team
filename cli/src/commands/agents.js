@@ -1,7 +1,7 @@
 import { errorBlock } from '../lib/ui.js';
 import { say, show, textLanguage } from '../lib/texts.js';
 import { agentTitle } from '../../../shared/i18n/role-names.js';
-import { onboardingSpendText, quotaWallText, ramGuardText, spendNow, teamPause, teamPauseText } from '../lib/budget-pause.js';
+import { onboardingSpendText, ramGuardText, spendNow, teamPause, teamPauseText } from '../lib/budget-pause.js';
 import { hostWhere } from '../lib/host-where.js';
 import { toolsSwitch } from '../lib/tools-switch.js';
 import { readObservation } from '../lib/agent-observation.js';
@@ -12,7 +12,7 @@ import { spawnFailureTexts } from '../lib/spawn-failed.js';
 
 /**
  * `--json` is what the Assistente reads for the state of the team (JHT-T354): the sessions stay open in a pause, so the pause
- * (of the budget, of the person, technical; null when the team works), the spending the brake measured last and
+ * (of the budget, of the person, of a spent quota, technical; null when the team works), the spending the brake measured last and
  * where the team runs are in it, from the same files the text of `jht team status` reads.
  */
 export function handleAgents(options = {}, read = readObservation, { pauseOf = teamPause, whereOf = hostWhere, spendOf = spendNow, switchOf = toolsSwitch } = {}) {
@@ -35,9 +35,6 @@ export function handleAgents(options = {}, read = readObservation, { pauseOf = t
       // the RAM guard retired workers: the Captain is told too, but a Captain held by the budget never reads it
       const ram = ramGuardText();
       if (ram) console.log(`⚠ ${show(ram)}`);
-      // the quota of the subscription is spent: the team is paused and says when it resumes
-      const quota = quotaWallText();
-      if (quota) console.log(`⚠ ${show(quota)}`);
       // a role that cannot start (the Dottore, the Mantenitore): said here, not only retried in the watchdog's log
       for (const text of spawnFailureTexts()) console.log(`⚠ ${show(text)}`);
     }

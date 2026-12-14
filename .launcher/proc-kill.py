@@ -23,10 +23,11 @@ scansionato salvo il target. In più escludiamo esplicitamente:
   • qualunque processo che stia eseguendo questo stesso script.
 
 Uso:
-  proc-kill.py <marker> [--grace SEC] [--settle SEC] [--verify SEC] [--verbose]
+  proc-kill.py <marker> [--leave SEC] [--grace SEC] [--settle SEC] [--verify SEC] [--verbose]
 
 Semantica (identica ai blocchi bash che sostituisce):
   • manda SIGTERM a tutti i match;
+  • se --leave > 0: aspetta fino a SEC che escano da soli (smette appena sono usciti) e manda SIGKILL solo a chi resta;
   • se --grace > 0: attende SEC, ri-scansiona e manda SIGKILL ai sopravvissuti;
   • se --settle > 0: attende SEC prima di uscire (finestra di quiescenza per
     chi rispawna subito dopo);
@@ -142,6 +143,8 @@ def main():
     ap.add_argument("marker", help="substring to find in the command line")
     ap.add_argument("--grace", type=float, default=0.0,
                     help="seconds between SIGTERM and SIGKILL (0 = SIGTERM only)")
+    ap.add_argument("--leave", type=float, default=0.0,
+                    help="seconds given to the targets to leave by themselves after SIGTERM; SIGKILL only to those still there")
     ap.add_argument("--settle", type=float, default=0.0,
                     help="seconds to wait before exiting")
     ap.add_argument("--verify", type=float, default=2.0,
@@ -157,6 +160,15 @@ def main():
     termed = _signal(sorted(targets), signal.SIGTERM, refused)
     if args.verbose and termed:
         print(f"[proc-kill] SIGTERM {args.marker}: {termed}")
+
+    # JHT-T399: the time to finish what it was doing. The wait ends as soon as they are gone, and only what is still there
+    # after it is killed: a daemon that left in time is never killed in the middle of a write.
+    if args.leave > 0 and _survivors(targets, args.marker, args.leave):
+        late = find_targets(args.marker, protected)
+        targets.update(late)
+        killed = _signal(late, signal.SIGKILL, refused)
+        if args.verbose and killed:
+            print(f"[proc-kill] SIGKILL {args.marker}: {killed}")
 
     if args.grace > 0:
         time.sleep(args.grace)

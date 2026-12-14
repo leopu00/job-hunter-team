@@ -11,7 +11,9 @@ import {
   LINKEDIN_READY_REASON,
   type ApplyRequestState,
 } from "@/lib/apply-request-rule";
-import { WEB_DAILY_CAP, queuedTomorrowAt } from "@/lib/apply-web-cap";
+import { useBoxClient } from "@/app/hooks/useBoxClient";
+import { websiteYes as websiteYesOf } from "@/lib/box-client";
+import { WEB_DAILY_CAP, WEB_ORIGIN, queuedTomorrowAt } from "@/lib/apply-web-cap";
 import { canReauth, currentUserId, startReauth } from "@/lib/reauth";
 import { takeReauthIntent, type ReauthTake } from "@/lib/reauth-intent";
 import {
@@ -220,6 +222,9 @@ export function ApplyRequestView({
   confirming = false,
   confirmation = null,
   queuedTomorrow = false,
+  websiteYes = "open",
+  onlyWebsiteYes = false,
+  command = null,
   reauth = null,
   onAuthorise,
   onConfirm,
@@ -243,6 +248,12 @@ export function ApplyRequestView({
   } | null;
   /** Autorizzata dal sito, ma il tetto di oggi è pieno: parte domani. Non è partita e non è un errore. */
   queuedTomorrow?: boolean;
+  /** Whether the team takes the yes of the website: from 0.4.0 it does not, and the page says where to give it. */
+  websiteYes?: "open" | "closed" | "unknown";
+  /** The yes this application has was given on the website. */
+  onlyWebsiteYes?: boolean;
+  /** The command that gives the yes in the terminal. */
+  command?: string | null;
   /** La porta ha chiesto un accesso recente: il pulsante per rifarlo, e se è in corso. */
   reauth?: { onClick: () => void; busy: boolean } | null;
   onAuthorise?: () => void;
@@ -281,16 +292,28 @@ export function ApplyRequestView({
     </button>
   );
 
-  let description: string;
+  // With a team on 0.4.0 the button would let the person believe they authorised: the notice takes its place. Taking a yes
+  // back still counts, so «Withdraw» stays.
+  const closed = websiteYes === "closed";
+  let notice = websiteYes !== "open" && state.kind !== "sending" && state.kind !== "sent";
+  let description: string | null;
   let accent = "var(--color-border)";
   const actions: ReactNode[] = [];
   let detail: ReactNode = null;
   switch (state.kind) {
     case "available":
-      description = t("available_desc");
-      actions.push(button(t("authorise"), onAuthorise, "primary", "authorise"));
+      description = closed ? null : t("available_desc");
+      if (!closed)
+        actions.push(button(t("authorise"), onAuthorise, "primary", "authorise"));
       break;
     case "authorised":
+      notice = notice && onlyWebsiteYes;
+      if (closed && onlyWebsiteYes) {
+        description = null;
+        accent = "var(--color-yellow)";
+        actions.push(button(t("withdraw"), onWithdraw, "quiet", "withdraw"));
+        break;
+      }
       // A LinkedIn one waits for no cap: it is prepared, never sent.
       description = queuedTomorrow && !linkedin
         ? t("queued_tomorrow_desc").replace("{cap}", String(WEB_DAILY_CAP))
@@ -305,6 +328,7 @@ export function ApplyRequestView({
     case "stopped":
       if (linkedin && state.reason === LINKEDIN_READY_REASON) {
         description = t("linkedin_ready_desc");
+        notice = false;
         accent = "var(--color-green)";
         actions.push(button(t("withdraw"), onWithdraw, "quiet", "withdraw"));
         break;
@@ -332,9 +356,10 @@ export function ApplyRequestView({
           </Link>,
         );
       }
-      actions.push(
-        button(t("reauthorise"), onAuthorise, "primary", "reauthorise"),
-      );
+      if (!closed)
+        actions.push(
+          button(t("reauthorise"), onAuthorise, "primary", "reauthorise"),
+        );
       actions.push(button(t("withdraw"), onWithdraw, "quiet", "withdraw"));
       break;
     case "sent":
@@ -347,8 +372,12 @@ export function ApplyRequestView({
     <section
       data-apply-state={state.kind}
       data-queued-tomorrow={
-        state.kind === "authorised" && queuedTomorrow && !linkedin
-          ? "true" : undefined
+        state.kind === "authorised" &&
+        queuedTomorrow &&
+        !linkedin &&
+        !(closed && onlyWebsiteYes)
+          ? "true"
+          : undefined
       }
       className="rounded-lg border p-3"
       style={{ borderColor: accent }}
@@ -356,10 +385,26 @@ export function ApplyRequestView({
       <div className="text-[12px] font-semibold text-[var(--color-white)]">
         {t("title")}
       </div>
-      <p className="mt-0.5 text-[10px] leading-relaxed text-[var(--color-muted)]">
-        {description}
-      </p>
+      {description && (
+        <p className="mt-0.5 text-[10px] leading-relaxed text-[var(--color-muted)]">
+          {description}
+        </p>
+      )}
       {detail}
+      {notice && (
+        <div
+          role="note"
+          data-website-yes={websiteYes}
+          className="mt-1 text-[10px] leading-relaxed text-[var(--color-yellow)]"
+        >
+          {t(closed ? "website_yes_closed" : "website_yes_unknown")}
+          {command && (
+            <code className="mt-1 block select-all break-all font-mono text-[var(--color-white)]">
+              {command}
+            </code>
+          )}
+        </div>
+      )}
       {actions.length > 0 && (
         <div className="mt-2 flex flex-wrap items-center gap-2">
           {actions.map((node, i) => (
@@ -394,6 +439,7 @@ export function ApplyRequestView({
         </div>
       )}
       {confirming &&
+        !closed &&
         (portal ?? ((dialog: ReactNode) => dialog))(
           <div
             className="fixed inset-0 z-50 flex items-center justify-center p-4"
@@ -490,6 +536,9 @@ export function ApplyRequestButton({
   const router = useRouter();
   // The cloud asks in two steps; so does the desktop on the team of this computer (its host answers the preview).
   const readOnlyActions = useReadOnlyActions();
+  // Only on the website: the app on the person's computer writes to its own team, and its yes counts.
+  const box = useBoxClient(twoStepProp);
+  const websiteYes = twoStepProp ? websiteYesOf(box) : "open";
   const twoStep = twoStepProp || Boolean(readOnlyActions.applyTwoStep);
   const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -680,6 +729,9 @@ export function ApplyRequestButton({
       busy={sending || isPending}
       error={error}
       queuedTomorrow={queuedTomorrow}
+      websiteYes={websiteYes}
+      onlyWebsiteYes={authorisedBy === WEB_ORIGIN}
+      command={`jht apply request ${legacyId}`}
       reauth={
         needsReauth
           ? { onClick: () => void reauthenticate(), busy: reauthBusy }

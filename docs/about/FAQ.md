@@ -18,12 +18,14 @@ thing inside a budget. State lives in a local SQLite database with a
 job-search data model — `positions`, `companies`, `scores`, `applications`,
 `position_tickets` (see `shared/skills/_db.py`).
 
-**It is not an auto-applier.** Nothing in the codebase submits an application,
-fills a form or answers a recruiter for you. Drafts are written to
-`~/Documents/Job Hunter Team/output`; the `applications` table records
-`applied`, `applied_at` and `applied_via` **after you tell it you applied**.
-The team's output is a shortlist and a set of documents — the send button
-stays yours.
+**It is not a bulk auto-applier.** Sending is off until you turn it on. Then JHT
+submits a form on a website only for a position you authorised yourself, one
+position at a time (`jht apply request <id>`): after that yes the team fills in the
+form and sends it without asking a second time. On LinkedIn it never submits an
+application, not even with your yes. Until you turn sending on, the team's output is
+a shortlist and a set of documents, written to
+`~/Documents/Job Hunter Team/output`, and you apply yourself. The rules are in the
+[README](../../README.md#the-rules).
 
 It is also not a bulk board scraper. A Scout processes **one position per
 iteration** through dedup, link verification, job-description fetch and filter
@@ -43,8 +45,9 @@ one long-running container (`scripts/install.sh`). An expert `--no-docker`
 native mode exists in the installer, but the container is the path that gets
 tested and documented.
 
-Podman is the only engine since 0.4: on macOS the installer sets up a Podman machine (Podman from
-Homebrew), on Linux rootless Podman for your user. Colima, Docker Desktop and Docker Engine are not
+Podman is the only engine since 0.4: the installer sets it up, rootless, for your user. For now 0.4.0 installs from
+scratch on Linux only: on a Mac and on Windows the installer stops before it changes anything, and a Job Hunter Team
+already there stays as it is. Colima, Docker Desktop and Docker Engine are not
 installed; a computer that ran JHT on one of them is told what to do
 ([ADR-0006](../adr/0006-user-choice-container-runtime-macos.md) is the history of that choice).
 
@@ -52,9 +55,10 @@ installed; a computer that ran JHT on one of them is told what to do
 
 Three separate things, only one of which JHT influences:
 
-1. **The AI provider**, which JHT does not include or resell: in 0.4.0, an API key for GLM,
-   Kimi, OpenAI or Claude billed per call; set a daily ceiling and the team pauses there, without one nothing stops
-   the spending (the ChatGPT subscription is not in this version). JHT counts that ceiling itself, so
+1. **The AI provider**, which JHT does not include or resell: in 0.4.0, an API key for OpenAI
+   or Claude billed per call, or a ChatGPT subscription; with a key, the guided `jht setup` proposes a
+   limit of 10 USD a day, where the team pauses; you can choose another amount or no limit; with
+   no limit, nothing stops the spending (GLM and Kimi are paused in this version). JHT counts that ceiling itself, so
    it is not a hard limit: the safe one is the limit you set with the provider. Plans, measured costs and the ceiling:
    [`PROVIDERS.md`](PROVIDERS.md).
 2. **A host**: your own PC costs you power, a VPS costs its monthly fee. The
@@ -93,7 +97,8 @@ What leaves the machine, and only that:
 | Your AI provider | Always — it is how the agents think | Prompts, and the profile or job-description context a role needs |
 | Job boards and career pages | Always — it is how positions are found | Ordinary web requests |
 | The cloud dashboard | **Only if you enable it** | Mirrored positions, scores and applications, plus the candidate profile file (capped at 64 KB) |
-| Telegram | **Only if you configure a bot** | Notifications, and the messages you send back as commands |
+| Telegram | **Only if you configure a bot** | Notifications, and the messages you write to the team. Telegram does not prove who wrote: a message from there reaches the agent marked as unverified, and the agent asks you to confirm it from your computer before it acts on it. The one exception is the button of an application request: pressing it there is your yes, with no second question, so protect your Telegram account. |
+| GitHub | When you install: the files of the runtime, and once, after a new installation on Linux, a small file that counts it (`JHT_NO_INSTALL_COUNT=1` turns that off) | Ordinary downloads: GitHub sees your IP address, the time and the user agent; no identifier and nothing about you or the computer |
 
 Cloud sync is off until you turn it on, and there are three ways to do that
 (`cli/src/commands/cloud.js`): `jht cloud login` pairs the CLI with your browser

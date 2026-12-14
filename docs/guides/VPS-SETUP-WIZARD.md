@@ -15,7 +15,7 @@ with your infrastructure provider before you start.
   that is not `root`. The team runs in rootless Podman: the app refuses to
   install it as the administrator.
 - Passwordless `sudo` for that user, so the installer can add what is missing:
-  `podman`, `podman-compose`, `uidmap`, a subordinate ID range in
+  `podman`, `uidmap`, a subordinate ID range in
   `/etc/subuid` and `/etc/subgid`, and linger for the user. Without it, ask the
   server's administrator to prepare those before you start.
 - An ed25519 SSH host key on the server: the app confirms the server's
@@ -25,8 +25,8 @@ with your infrastructure provider before you start.
 - A Google sign-in in the app. A new team on a VPS is paired with your
   account during the preparation; a local profile has no account to pair it
   with.
-- An API key for GLM (Z.ai), Kimi (Moonshot), OpenAI or Claude (Anthropic): 0.4.0 runs the team only on Pi with one of them. The
-  ChatGPT subscription with Codex and the other services are not in 0.4.0 (OpenAI on Pi with the subscription is: `jht setup` asks how Pi signs in).
+- An API key for OpenAI or Claude (Anthropic), or a ChatGPT subscription for OpenAI: 0.4.0 runs the team only on Pi with one of them
+  (`jht setup` asks how Pi signs in). GLM (Z.ai) and Kimi (Moonshot) are paused; the Codex CLI with the subscription is not in 0.4.0.
 
 ## Guided path
 

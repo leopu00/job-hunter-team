@@ -12,25 +12,33 @@ JHT runs many agents in parallel, around the clock. In 0.4.0 you need:
 
 |     | Provider   | How you pay | Status |
 | --- | ---------- | ----------- | ------ |
-| 🟢  | **GLM (Z.ai)** on the Pi harness | API key, per call | ✅ Offered in 0.4.0 — measured in short runs (~0.10 USD per scored position); `jht setup` asks for the key (typed hidden) |
-| 🟢  | **Kimi (Moonshot)** on the Pi harness | API key, per call | ✅ Offered in 0.4.0; `jht setup` asks for the key (typed hidden) |
 | 🟢  | **OpenAI** on the Pi harness | API key, per call | ✅ Offered in 0.4.0; `jht setup` asks for the key (typed hidden) |
 | 🟢  | **OpenAI** on the Pi harness | ChatGPT subscription, Pi's own login | ✅ Offered in 0.4.0, new: `jht setup` asks how Pi signs in and opens Pi for its `/login` (not yet measured; JHT promises nothing about OpenAI's terms for this use or about what a given plan covers) |
 | 🟢  | **Claude (Anthropic)** on the Pi harness | API key, per call | ✅ Offered in 0.4.0; `jht setup` asks for the key (typed hidden) |
+| ⏸️  | GLM (Z.ai) and Kimi (Moonshot) | — | ⏸️ Paused in 0.4.0: `jht setup` does not offer them |
 | 🔵  | Codex with a ChatGPT subscription | — | ⏳ Not in 0.4.0 for new users; a team set up on it with 0.3.9 keeps working, with a warning |
 
 Details and the spending ceiling of an API key: [`docs/about/PROVIDERS.md`](../about/PROVIDERS.md).
 
 > ⚠️ **The API key should be dedicated to JHT** — not the same account you use for personal/work AI tasks: the team runs around the clock, and its spending is easier to follow on an account of its own.
 
+**For now 0.4.0 installs from scratch on Linux only.** On a Mac and on Windows
+the installer says so and stops before it downloads or changes anything.
+
+**If you already have Job Hunter Team on a Mac or on Windows**, it stays as it
+is and you can keep using it: do not uninstall it to get 0.4.0. From 0.3.4 to
+0.3.9, `jht upgrade` stops by itself before it changes anything; up to 0.3.3,
+do not run it.
+
+What this page says of a Mac and of Windows is for the release that opens them.
 On a Mac you need Apple silicon (M1 and later; Intel Macs are not supported in
 0.4) and macOS 15 or later, and **Homebrew must already be installed**: the
 installer uses it to install Podman. A Mac with at least **16 GB of RAM** is
 recommended. The Podman machine the installer creates uses 2 CPUs and 4 GiB of
 memory, and a disk that grows up to 30 GiB. No minimum of free disk space has
 been measured; leave room for the team's image and persistent data. Linux: CLI
-only, experimental, on rootless Podman 5.0 or later.
-Windows is a preview in 0.4.0, CLI only: tested on Windows 10, not on Windows 11.
+only, experimental, on rootless Podman 5.0 or later (on Ubuntu 24.04 LTS, its own
+4.9.3).
 
 Before installing, use [Choose where to run Job Hunter Team](CHOOSE-WHERE-TO-RUN.md)
 to compare a local PC, dedicated Linux PC on the LAN and VPS. The team itself
@@ -54,7 +62,7 @@ Pick the path that fits how you work:
 ## 🖥️ Path 1 — Native app
 
 **The desktop app is not in 0.4.0**: there is no app to download in this
-release. Use the CLI installer (Path 2) on macOS, Linux or Windows.
+release. Use the CLI installer (Path 2), on Linux.
 
 ---
 
@@ -63,7 +71,7 @@ release. Use the CLI installer (Path 2) on macOS, Linux or Windows.
 Use this path for terminal-first setup, automation or remote administration.
 It installs the runtime and the `jht` command.
 
-**Recommended: download, inspect, and preview before running (macOS / Linux):**
+**Recommended: download, inspect, and preview before running (Linux):**
 
 ```bash
 curl -fsSL https://jobhunterteam.ai/install.sh -o install.sh
@@ -78,7 +86,7 @@ The shorter form, after you have reviewed it, is:
 curl -fsSL https://jobhunterteam.ai/install.sh | bash -s -- --runtime podman
 ```
 
-**Windows (PowerShell; WSL must be enabled):** Windows is a preview in 0.4.0, CLI only: tested on Windows 10, not on Windows 11.
+**Windows (PowerShell; WSL must be enabled): not open yet.** In 0.4.0 this command stops and changes nothing; it is here for the release that opens Windows.
 
 Requirements on Windows: WSL enabled, and **winget** (the Windows Package Manager, which comes with "App Installer"): the installer gets Podman through it. Windows 11 has it; on Windows 10 install "App Installer" from the Microsoft Store (<https://apps.microsoft.com/detail/9nblggh4nns1>, or the official link <https://aka.ms/getwinget>). Without winget, and without a Podman already installed, the installer stops at once, before it writes anything, and says so: install App Installer, open a new PowerShell window and run the same command again.
 
@@ -101,8 +109,8 @@ does not change Defender.
 
 The installer:
 
-1. Detects your OS (macOS, or Linux with apt, dnf or pacman)
-2. Installs the **container runtime**, Podman, the only one since 0.4: on macOS, Podman and its Compose provider through Homebrew (which must already be installed) and a dedicated rootless `jht-podman` machine with 2 CPUs, 4 GiB of memory and a disk of up to 30 GiB; on Linux, rootless Podman 5.0 or later and podman-compose for your user, with `sudo` that asks for no password for what is missing. It never installs Docker or Colima.
+1. Detects your OS (Linux with apt, dnf or pacman; on macOS and inside WSL it stops here for now)
+2. Installs the **container runtime**, Podman, the only one since 0.4: on macOS, Podman and its Compose provider through Homebrew (which must already be installed) and a dedicated rootless `jht-podman` machine with 2 CPUs, 4 GiB of memory and a disk of up to 30 GiB; on Linux, rootless Podman 5.0 or later (on Ubuntu 24.04 LTS, its own 4.9.3) for your user, with JHT's own podman-compose; `sudo` is needed only for what is missing, and at a terminal it may ask for your password. It never installs Docker or Colima.
 3. Downloads `docker-compose.yml`, the host wrapper and the host preflight helper.
 4. Creates `~/.jht/host.env` and registers the wrapper directory on `PATH` when needed.
 
@@ -116,19 +124,20 @@ In an interactive terminal, the installer launches the setup wizard
 automatically. If it cannot, or if you skipped onboarding, run:
 
 ```bash
-jht setup          # asks for your GLM API key (typed hidden), checks it, starts the team
+jht setup          # asks for your provider and its API key (typed hidden) or ChatGPT sign-in, starts the team
 jht doctor         # verify configuration and dependencies
 jht team status    # confirm the agents are running
 ```
 
-The wizard asks which provider (GLM, Kimi, OpenAI or Claude) and for its API key, checks it with the provider, keeps it in a private
+The wizard asks which provider (OpenAI or Claude) and for its API key, checks it with the provider, keeps it in a private
 folder of the container (the configuration holds only where it is) and runs
-`jht team start`. There is no sign-in step. Without questions:
-`jht setup --non-interactive --provider glm --api-key-stdin < key.txt`.
+`jht team start`. With OpenAI you can choose
+the ChatGPT subscription instead of a key: the wizard then opens the sign-in. Without questions:
+`jht setup --non-interactive --provider claude --api-key-stdin < key.txt`, then `jht team start`.
 
 > 📖 Full command list — including the host wrapper (`up`/`down`/`upgrade`/`logs`/`shell`/…) vs the Node CLI split, all subcommands and flags: see [`CLI-REFERENCE.md`](CLI-REFERENCE.md).
 
-The container runs `restart: unless-stopped`, so it survives host reboots. To stop everything: `jht down`. To upgrade: `jht upgrade`.
+**After the computer restarts, run `jht team start`**: JHT does not start again by itself, and this starts the container and the agents. If you had stopped the team with `jht down`, run `jht up` first. To stop everything: `jht down`. To upgrade: `jht upgrade`.
 
 You'll end up with two folders:
 
@@ -141,7 +150,7 @@ You'll end up with two folders:
 > container boundary and requires Node 22+, tmux, git and the provider CLI on
 > the host. Use it only on a dedicated machine or virtual machine.
 
-**macOS and Podman.** The commands above run the installer with `--runtime podman`
+**macOS and Podman (not open yet).** The commands above run the installer with `--runtime podman`
 (Podman is also what the installer does without the flag).
 Homebrew must already be installed: without it the installer stops before
 installing anything and says how to get it (https://brew.sh, then a new
@@ -176,7 +185,7 @@ bash scripts/install.sh --runtime=podman
 If you already use a personal AI assistant (Claude Code, OpenClaw, Codex,
 Cursor), tell it:
 
-> _"Set up Job Hunter Team for me. I have an API key for it (GLM, Kimi, OpenAI or Claude).
+> _"Set up Job Hunter Team for me. I have an API key for it (OpenAI or Claude).
 > Walk me through what you need."_
 
 The `jht` CLI is designed for this use. Follow
@@ -240,9 +249,9 @@ See [`CLI-REFERENCE.md`](CLI-REFERENCE.md) for the full CLI reference.
 
 ## 🚀 First run
 
-`jht setup` is the first-run flow: it takes the API key of GLM (Z.ai), Kimi (Moonshot), OpenAI or Claude (Anthropic) (typed
-hidden, or from a file or the standard input), checks it with the provider and
-starts the team. Run `jht doctor` before considering setup complete. The cloud
+`jht setup` is the first-run flow: it takes the API key of OpenAI or Claude (Anthropic) (typed
+hidden, or from a file or the standard input) and checks it with the provider, or
+signs in to a ChatGPT subscription, and starts the team. Run `jht doctor` before considering setup complete. The cloud
 account, Telegram and VPS paths are optional and documented separately. On a
 team that runs on this computer, CVs and the other documents land in
 `~/Documents/Job Hunter Team/`. You decide what to send.
@@ -309,7 +318,7 @@ jht positions dashboard
 
 # Provider management
 jht providers list
-jht providers use kimi      # set the active provider (glm, kimi, openai or claude in 0.4.0)
+jht providers use claude    # set the active provider (openai or claude in 0.4.0); set its key first with jht setup
 jht providers update        # update CLI versions
 ```
 
@@ -331,7 +340,7 @@ Full CLI reference: [`docs/guides/CLI-INSTALL.md`](CLI-INSTALL.md).
 
 - 📘 [`README.md`](../../README.md) — project overview, story, manifesto
 - 📋 [`docs/about/STORY.md`](../about/STORY.md) — origin story (legacy team results)
-- 💳 [`docs/about/PROVIDERS.md`](../about/PROVIDERS.md) — GLM, Kimi, OpenAI or Claude API key, or OpenAI with a ChatGPT subscription on Pi; Codex with the subscription is not in 0.4.0
+- 💳 [`docs/about/PROVIDERS.md`](../about/PROVIDERS.md) — OpenAI or Claude API key, or OpenAI with a ChatGPT subscription on Pi; GLM and Kimi are paused; Codex with the subscription is not in 0.4.0
 - 🦞 [`docs/guides/AI-AGENT-INTEGRATION.md`](AI-AGENT-INTEGRATION.md) — let your AI assistant drive JHT
 - 🎯 [`docs/about/VISION.md`](../about/VISION.md) — design philosophy, anti-goals, the Mentor
 - 🧪 [`docs/guides/BETA.md`](BETA.md) — testing, feedback and case-study evidence

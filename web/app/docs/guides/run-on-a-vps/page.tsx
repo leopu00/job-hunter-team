@@ -46,6 +46,8 @@ const T: Record<
     step4Li1Post: string;
     step4Li2Pre: string;
     step4Li2Post: string;
+    step4Li2AfterDown: string;
+    step4Li2End: string;
     calloutDesktopLabel: string;
     calloutDesktopPre: string;
     calloutDesktopLink: string;
@@ -89,8 +91,10 @@ const T: Record<
     step4Dashboard: "web dashboard",
     step4Li1Post:
       "is an additional view; the desktop app still controls the VPS runtime over SSH.",
-    step4Li2Pre: "The container runs",
-    step4Li2Post: ", so the team survives reboots automatically.",
+    step4Li2Pre: "After a restart of the server the team does not come back by itself: sign in and run",
+    step4Li2Post: ". If you had stopped the team with",
+    step4Li2AfterDown: ", first run",
+    step4Li2End: ".",
     calloutDesktopLabel: "Prefer no terminal?",
     calloutDesktopPre:
       "The desktop app can connect to and control a team running on a VPS — start, stop and monitor it from your computer. See",
@@ -136,8 +140,10 @@ const T: Record<
     step4Dashboard: "dashboard web",
     step4Li1Post:
       "è una vista aggiuntiva; l'app desktop continua a controllare il runtime VPS via SSH.",
-    step4Li2Pre: "Il container gira con",
-    step4Li2Post: ", così il team sopravvive automaticamente ai riavvii.",
+    step4Li2Pre: "Dopo un riavvio del server il team non riparte da solo: entra e lancia",
+    step4Li2Post: ". Se avevi fermato il team con",
+    step4Li2AfterDown: ", prima lancia",
+    step4Li2End: ".",
     calloutDesktopLabel: "Preferisci niente terminale?",
     calloutDesktopPre:
       "L'app desktop può connettersi a un team in esecuzione su un VPS e controllarlo — avvialo, fermalo e monitoralo dal tuo computer. Vedi",
@@ -184,9 +190,10 @@ const T: Record<
     step4Dashboard: "panel web",
     step4Li1Post:
       "es una vista adicional; la app de escritorio sigue controlando el runtime de la VPS mediante SSH.",
-    step4Li2Pre: "El contenedor se ejecuta con",
-    step4Li2Post:
-      ", así que el equipo sobrevive a los reinicios automáticamente.",
+    step4Li2Pre: "Después de reiniciar el servidor, el equipo no vuelve a arrancar solo: entra y ejecuta",
+    step4Li2Post: ". Si habías parado el equipo con",
+    step4Li2AfterDown: ", ejecuta antes",
+    step4Li2End: ".",
     calloutDesktopLabel: "¿Prefieres sin terminal?",
     calloutDesktopPre:
       "La app de escritorio puede conectarse a un equipo que se ejecuta en una VPS y controlarlo — iniciarlo, detenerlo y monitorizarlo desde tu ordenador. Mira",
@@ -234,8 +241,10 @@ const T: Record<
     step4Dashboard: "tableau de bord web",
     step4Li1Post:
       "est une vue supplémentaire ; l'application de bureau continue à contrôler le runtime VPS via SSH.",
-    step4Li2Pre: "Le conteneur tourne avec",
-    step4Li2Post: ", donc l'équipe survit automatiquement aux redémarrages.",
+    step4Li2Pre: "Après un redémarrage du serveur, l'équipe ne repart pas toute seule : connectez-vous et lancez",
+    step4Li2Post: ". Si vous aviez arrêté l'équipe avec",
+    step4Li2AfterDown: ", lancez d'abord",
+    step4Li2End: ".",
     calloutDesktopLabel: "Vous préférez sans terminal ?",
     calloutDesktopPre:
       "L'application de bureau peut se connecter à une équipe tournant sur un VPS et la contrôler — la démarrer, l'arrêter et la surveiller depuis votre ordinateur. Voir",
@@ -283,8 +292,10 @@ const T: Record<
     step4Dashboard: "Web-Dashboard",
     step4Li1Post:
       "eine zusätzliche Ansicht; die Desktop-App steuert die VPS-Laufzeit weiterhin über SSH.",
-    step4Li2Pre: "Der Container läuft mit",
-    step4Li2Post: ", sodass das Team Neustarts automatisch übersteht.",
+    step4Li2Pre: "Nach einem Neustart des Servers startet das Team nicht von selbst: Melde dich an und führe diesen Befehl aus:",
+    step4Li2Post: ". Wenn du das Team mit",
+    step4Li2AfterDown: " gestoppt hattest, führe zuerst",
+    step4Li2End: " aus.",
     calloutDesktopLabel: "Lieber ohne Terminal?",
     calloutDesktopPre:
       "Die Desktop-App kann sich mit einem Team verbinden, das auf einem VPS läuft, und es steuern — starten, stoppen und von deinem Computer aus überwachen. Siehe",
@@ -331,8 +342,10 @@ const T: Record<
     step4Dashboard: "webes irányítópult",
     step4Li1Post:
       "egy további nézet; az asztali alkalmazás továbbra is SSH-n keresztül vezérli a VPS futtatási környezetét.",
-    step4Li2Pre: "A konténer így fut:",
-    step4Li2Post: ", így a csapat automatikusan túléli az újraindításokat.",
+    step4Li2Pre: "A szerver újraindítása után a csapat nem indul el magától: jelentkezz be, és futtasd ezt:",
+    step4Li2Post: ". Ha a csapatot ezzel állítottad le:",
+    step4Li2AfterDown: ", előbb futtasd ezt:",
+    step4Li2End: ".",
     calloutDesktopLabel: "Inkább terminál nélkül?",
     calloutDesktopPre:
       "Az asztali alkalmazás csatlakozhat egy VPS-en futó csapathoz és vezérelheti azt — a saját számítógépedről indíthatod, leállíthatod és figyelheted. Lásd:",
@@ -379,9 +392,10 @@ const T: Record<
     step4Dashboard: "painel web",
     step4Li1Post:
       "é uma vista adicional; a aplicação de desktop continua a controlar o runtime da VPS por SSH.",
-    step4Li2Pre: "O contentor corre com",
-    step4Li2Post:
-      ", por isso a equipa sobrevive automaticamente aos reinícios.",
+    step4Li2Pre: "Depois de reiniciar o servidor, a equipa não volta a arrancar sozinha: entra e executa",
+    step4Li2Post: ". Se tinhas parado a equipa com",
+    step4Li2AfterDown: ", executa primeiro",
+    step4Li2End: ".",
     calloutDesktopLabel: "Preferes sem terminal?",
     calloutDesktopPre:
       "A aplicação de desktop pode ligar-se a uma equipa a correr numa VPS e controlá-la — iniciá-la, pará-la e monitorizá-la a partir do teu computador. Vê",
@@ -464,8 +478,10 @@ echo '/swapfile none swap sw 0 0' >> /etc/fstab`}
           {t.step4Li1Post}
         </LI>
         <LI>
-          {t.step4Li2Pre} <Code>restart: unless-stopped</Code>
-          {t.step4Li2Post}
+          {t.step4Li2Pre} <Code>jht team start</Code>
+          {t.step4Li2Post} <Code>jht down</Code>
+          {t.step4Li2AfterDown} <Code>jht up</Code>
+          {t.step4Li2End}
         </LI>
       </UL>
 

@@ -69,8 +69,9 @@ jobs:
   host:
     name: Host ACL, Podman machine, native pieces
     runs-on: windows-2022
-    # The host checks and both groups under pwsh take about 15 minutes; a hung step must not hold the gate for hours.
-    timeout-minutes: 40
+    # The host checks and both groups under pwsh take 15 to 40 minutes, as fast as the runner is; a hung step must not hold the
+    # gate for hours.
+    timeout-minutes: 60
     permissions:
       contents: read
     steps:

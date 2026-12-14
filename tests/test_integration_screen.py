@@ -229,9 +229,12 @@ def test_a_link_put_there_while_the_browser_was_copied_stops_the_run_before_the_
     assert "run --rm" in log and "up -d" not in log
 
 
-def test_a_plain_folder_already_there_is_used_as_it_is(host):
+def test_a_plain_folder_already_there_is_kept_and_closed_to_others(host):
+    # podman-compose makes the folder of a bind mount it reads, open to others: what is inside stays, who else can enter does not.
     folder = host.tmp / "jht-home" / "live-screen"
     folder.mkdir(parents=True)
     folder.chmod(0o755)
+    (folder / "kept").write_text("x")
     assert add(host).returncode == 0
-    assert stat.S_IMODE(folder.stat().st_mode) == 0o755, "a folder that exists is not touched"
+    assert stat.S_IMODE(folder.stat().st_mode) == 0o700
+    assert (folder / "kept").read_text() == "x"

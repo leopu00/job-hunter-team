@@ -8,7 +8,7 @@ an optional alternative, not a requirement.
 
 > **The desktop app is not in 0.4.0.** This tutorial describes the app of the
 > releases that have it; in 0.4.0 the team is installed and driven from the
-> `jht` CLI: see the [Quickstart](QUICKSTART.md).
+> `jht` CLI, for now on Linux only: see the [Quickstart](QUICKSTART.md).
 
 This tutorial follows the desktop app: it sets up the team, shows how work
 moves through it, and how to inspect a result before you decide what to do.
@@ -28,7 +28,7 @@ Keep the app open while it works.
    [jobhunterteam.ai/download](https://jobhunterteam.ai/download). **Desktop**
    is already selected: click macOS once (Windows is shown as “Not in this version”, and there is no desktop app for Linux in this version) to start the
    current release download for that platform.
-2. **Open the download for your system.** Windows has no desktop app: in 0.4.0 it is a preview of the CLI, tested on Windows 10, not on Windows 11.
+2. **Open the download for your system.** Windows has no desktop app.
    On macOS, open `job-hunter-team-macos-universal.dmg` and drag the app into
    Applications; it is signed with an Apple Developer ID and notarized by
    Apple. Only Macs with Apple silicon (M1 and later). Intel Macs are not supported in 0.4.
@@ -45,8 +45,8 @@ Keep the app open while it works.
    without it, the app says so before installing anything. It creates a Podman
    machine with 2 CPUs, 4 GiB of memory and a disk of up to 30 GiB, so a Mac with
    at least 16 GB of RAM is recommended. There is no desktop app for Linux in this version:
-   the terminal installer (`install.sh`) sets up rootless Podman (5.0 or later)
-   with podman-compose. For a VPS, enter its address, the SSH user, the port
+   the terminal installer (`install.sh`) sets up rootless Podman (5.0 or later;
+   on Ubuntu 24.04 LTS, its own 4.9.3). For a VPS, enter its address, the SSH user, the port
    and the private key file, which stays on this computer.
 5. **Choose the provider.** Select Codex, then
    **Review the setup**. You sign in with your subscription later in the setup:

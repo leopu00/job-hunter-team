@@ -442,7 +442,7 @@ describe("the gate as the runtime builds it: poppler measures the CV", () => {
     const db = openJobsDb(dbPath);
     db.prepare(
       "INSERT INTO positions (id, title, company, url, status, found_by, apply_requested, apply_requested_at, apply_requested_by) " +
-        "VALUES (1, 'T', 'Acme', 'https://x.example/1', 'ready', 'scout-1', 1, '2026-09-20 10:00:00', 'user_web')",
+        "VALUES (1, 'T', 'Acme', 'https://x.example/1', 'ready', 'scout-1', 1, '2026-09-20 10:00:00', 'user_local')",
     ).run();
     const cv = join(userDir, "cv", "CV.pdf");
     writeFileSync(cv, passingCv());

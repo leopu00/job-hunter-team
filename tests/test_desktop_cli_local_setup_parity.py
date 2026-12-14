@@ -146,6 +146,12 @@ def _without_shell_comments(source: str) -> str:
     )
 
 
+def _js_function(source: str, name: str) -> str:
+    """The top-level function `name` of a JavaScript module, to the brace that closes it at the start of a line."""
+    begin = source.index(f"async function {name}(")
+    return source[begin:source.index("\n}\n", begin) + 3]
+
+
 def test_cli_canonical_local_sequence_and_provider_ids_are_explicit():
     cli = _source(CLI_SETUP)
 
@@ -156,12 +162,18 @@ def test_cli_canonical_local_sequence_and_provider_ids_are_explicit():
     ):
         assert mapping in cli
 
-    _in_order(
-        cli,
-        "runJhtSubcommand(['providers', 'update', updateProviderId]",
-        "runProviderLoginStep({",
-        "runJhtSubcommand(['team', 'start']",
-    )
+    # The team starts in one place, startTeamAndFinish, which stands above the steps in the file: the order is the one of the steps.
+    start = "runJhtSubcommand(['team', 'start']"
+    assert cli.count(start) == 1
+    assert start in _js_function(cli, "startTeamAndFinish")
+    steps = _js_function(cli, "runSetupSteps")
+    update = steps.index("runJhtSubcommand(['providers', 'update', updateProviderId]")
+    login = steps.index("runProviderLoginStep({", update)
+    no_login = steps.index("if (!loggedIn) {", login)
+    team = steps.rindex("startTeamAndFinish(")
+    assert update < login < no_login < team
+    assert "startTeamAndFinish(" not in steps[update:team], "nothing starts the team before the sign-in is checked"
+    assert steps[no_login:team].count("return false;") == 2, "without a sign-in the setup stops before the team"
     assert "spawnSync(process.execPath, [entry, ...args]" in cli
     assert "result.status !== 0" in cli
 

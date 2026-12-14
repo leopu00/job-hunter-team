@@ -6,37 +6,37 @@ const META: Record<string, { title: string; description: string }> = {
   it: {
     title: "Privacy Policy",
     description:
-      "Privacy policy di Job Hunter Team: dati locali, nessun tracciamento, chiavi API sicure, open source.",
+      "Privacy policy di Job Hunter Team: dati locali, nessun cookie di tracciamento, chiavi API sicure, open source.",
   },
   en: {
     title: "Privacy Policy",
     description:
-      "Job Hunter Team privacy policy: local data, no tracking, secure API keys, open source.",
+      "Job Hunter Team privacy policy: local data, no tracking cookies, secure API keys, open source.",
   },
   hu: {
     title: "Adatvédelmi irányelvek",
     description:
-      "A Job Hunter Team adatvédelmi irányelvei: helyi adatok, nyomon követés nélkül, biztonságos API kulcsok, nyílt forráskód.",
+      "A Job Hunter Team adatvédelmi irányelvei: helyi adatok, nyomkövető sütik nélkül, biztonságos API kulcsok, nyílt forráskód.",
   },
   es: {
     title: "Política de Privacidad",
     description:
-      "Política de privacidad de Job Hunter Team: datos locales, sin rastreo, claves API seguras, código abierto.",
+      "Política de privacidad de Job Hunter Team: datos locales, sin cookies de rastreo, claves API seguras, código abierto.",
   },
   de: {
     title: "Datenschutzerklärung",
     description:
-      "Datenschutzerklärung von Job Hunter Team: lokale Daten, kein Tracking, sichere API-Schlüssel, Open Source.",
+      "Datenschutzerklärung von Job Hunter Team: lokale Daten, keine Tracking-Cookies, sichere API-Schlüssel, Open Source.",
   },
   fr: {
     title: "Politique de Confidentialité",
     description:
-      "Politique de confidentialité de Job Hunter Team : données locales, aucun suivi, clés API sécurisées, open source.",
+      "Politique de confidentialité de Job Hunter Team : données locales, aucun cookie de suivi, clés API sécurisées, open source.",
   },
   pt: {
     title: "Política de Privacidade",
     description:
-      "Política de privacidade do Job Hunter Team: dados locais, sem rastreamento, chaves API seguras, código aberto.",
+      "Política de privacidade do Job Hunter Team: dados locais, sem cookies de rastreamento, chaves API seguras, código aberto.",
   },
 };
 

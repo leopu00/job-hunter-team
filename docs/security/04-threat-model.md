@@ -72,7 +72,7 @@ The following vectors are treated as security bugs:
 | **Crypto weak** | decrypting credentials in `~/.jht/credentials/*.enc.json` without the passphrase |
 | **Secret leak** | API key in log/stack trace/response body |
 | **Cloud-sync IDOR** | a Supabase user who modifies/reads another user's data |
-| **Prompt-injection with boundary bypass** | prompt injection that bypasses an explicit policy (e.g. "do not run shell") |
+| **Prompt-injection with boundary bypass** | prompt injection that bypasses an explicit policy (e.g. "do not run shell"), except the known limit on web forms in [section 9](#9-things-we-deliberately-dont-do) |
 
 ---
 
@@ -162,12 +162,13 @@ Reports lacking a reproducible PoC or that fail to demonstrate a boundary bypass
 ### Outbound
 - LLM API: requests to `api.anthropic.com`, `api.openai.com`, `api.moonshot.cn` authenticated with the user's API key.
 - Cloud-sync: Supabase URL configured by the user.
+- Installer: `github.com`, `raw.githubusercontent.com` and `ghcr.io` for the runtime, on Linux also `files.pythonhosted.org` for one Python module of podman-compose, and the count of new installations (see Telemetry).
 - Job scout: fetch toward job-board sites (LinkedIn, Greenhouse, Lever, etc.) — **no SSRF guard** (correction 2026-07-30).
 
 > **Correction — 2026-07-30.** Until this date the line above read "SSRF policy applied". That was false, and it was the third place in this folder repeating it (the other two, in [`05-checklist.md`](05-checklist.md) and [`06-post-fix-comparison.md`](06-post-fix-comparison.md) §7, were corrected the same day). The scout is Python and never went through the TypeScript module the claim referred to; that module (`web/lib/ssrf.ts` + `web/lib/net/*`, 1,134 lines) had **no importer anywhere in the repo** and was deleted on 2026-07-30. **JHT has no SSRF guard.** The URLs the scout fetches come from the board configuration, not from user input, so there is no live exposure today — but the first surface that fetches a user-supplied URL must reintroduce a guard *before* shipping. The deleted implementation is recoverable verbatim from git history (`git log --diff-filter=D -- web/lib/net/ssrf.ts`).
 
 ### Telemetry
-- No automatic telemetry.
+- No usage telemetry. One count, from 0.4.0, on by default: a **new** installation on Linux that succeeds downloads `jht-install-count.txt`, an asset of its own GitHub release (`scripts/install.sh`, `count_new_install`), and the public download count of that file is the number of installations. HTTPS only, no identifier, query or cookie, fixed user agent; GitHub sees the IP address, the time and that user agent (`jht-installer`), the maintainers only the total. The installer says so before its first step. Off with `JHT_NO_INSTALL_COUNT=1` or `DO_NOT_TRACK` (anything but `0`), in CI, in a dry run, on the test channel, with a mirror or another branch, and where JHT is installed or left its files (after `jht uninstall --confirm --purge` nothing is left, and a new installation counts again). Anyone can download the file, so the number is an estimate.
 - Crash reporter: **opt-in** (TODO).
 
 ---
@@ -188,6 +189,7 @@ To avoid false expectations:
 - ❌ **No bug bounty** (open-source project, no budget)
 - ❌ **No enterprise SLA** (use at your own risk)
 - ❌ **No 100% prompt-injection-proof guarantee** (active research)
+- ❌ **No technical barrier between an agent's shell and a web form**: the user's yes is checked in JHT's own apply flow, and the broker that records it cannot be written by the agents. The agents also have a shell, a browser and the network in their container, and that they apply only through that flow is an instruction: a model that goes wrong, or a web page written to manipulate it, could send something without the user's yes. The same holds for "JHT never sends on LinkedIn"
 - ❌ **No container-escape guarantee** (Docker/OS responsibility)
 - ❌ **No signed Windows/Linux binaries** (macOS is signed and notarized; the other two are not)
 - ❌ **No auto-update channel** (updates are manual downloads)

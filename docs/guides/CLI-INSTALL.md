@@ -20,10 +20,11 @@ For onboarding inside an already-cloned repo, see [legacy `setup.sh` / `setup.ps
 | Served by | Vercel (Next.js project in `web/`) |
 | URL | `https://jobhunterteam.ai/install.sh` |
 | HTTP cache | `public, max-age=300, s-maxage=3600, stale-while-revalidate=86400` |
-| Container runtime | Podman, the only one since 0.4, on macOS and on Linux. Colima, Docker Desktop and Docker Engine are no longer installed nor accepted |
+| Container runtime | Podman, the only one since 0.4. Colima, Docker Desktop and Docker Engine are no longer installed nor accepted |
 | Expert mode | `--no-docker` (clone + build from source) |
-| OS support | macOS (Apple silicon, macOS 15 or later) · Linux (apt/dnf/pacman), experimental |
-| Windows | Windows is a preview in 0.4.0, CLI only: tested on Windows 10, not on Windows 11. Windows has its own PowerShell installer: see Path 2 of the [Quickstart](QUICKSTART.md) |
+| OS support | Linux (apt/dnf/pacman). For now 0.4.0 installs from scratch on Linux only |
+| macOS, Windows, WSL | The installer stops with `platform_not_supported` (exit 83) before it downloads or changes anything. What this page says of macOS (Apple silicon, macOS 15 or later) and of Windows describes the code that is already there, for the release that opens them |
+| Job Hunter Team already on a Mac or on Windows | It stays as it is and you can keep using it: do not uninstall it to get 0.4.0. From 0.3.4 to 0.3.9 `jht upgrade` stops by itself before it changes anything; up to 0.3.3, do not run it |
 
 ---
 
@@ -88,6 +89,7 @@ The script is `set -euo pipefail`, idempotent, and prints a step counter
 | `JHT_IMAGE` | `ghcr.io/leopu00/jht@sha256:1015e0ef3703553dd59f2d067591ee92e6b86e8136545db13a4a37ed67905261` | Content-addressed container image referenced by the compose |
 | `JHT_RAW_BASE` | `https://raw.githubusercontent.com/leopu00/job-hunter-team/$JHT_BRANCH` | Base URL for the runtime file downloads |
 | `JHT_SKIP_ONBOARD` | `0` | Skip the post-install `jht setup` wizard |
+| `JHT_NO_INSTALL_COUNT` | `0` | Do not count this installation. Without it, a new installation on Linux that succeeds downloads one small file of the release from GitHub; GitHub sees your IP address, the time and the user agent; JHT adds no identifier. `DO_NOT_TRACK` set to anything but `0` turns it off too |
 
 ### 🐳 Container path (4 steps)
 
@@ -97,9 +99,10 @@ The script is `set -euo pipefail`, idempotent, and prints a step counter
 > it dispatches to `docker compose` (lifecycle) or `docker exec` (operativity)
 > against a long-running `jht` container.
 
-1. **Detect system** — `uname -s` → macOS / Linux (a WSL environment is
-   recognized with `grep microsoft /proc/version`, but Windows has its own
-   PowerShell installer); on Linux also picks `apt` / `dnf` / `pacman`.
+1. **Detect system** — `uname -s` → macOS / Linux, and WSL with
+   `grep microsoft /proc/version`. Before anything else, macOS and WSL stop
+   here for now (`platform_not_supported`, exit 83), as `install.ps1` does on
+   Windows. On Linux it also picks `apt` / `dnf` / `pacman`.
 2. **Install container runtime** — Podman, the only engine since 0.4:
    - macOS: **Homebrew must already be installed** (it needs macOS 15 or
      later); without it the installer stops with `homebrew_missing` before
@@ -109,12 +112,17 @@ The script is `set -euo pipefail`, idempotent, and prints a step counter
      Mac with at least 16 GB of RAM is recommended) and publishes an attested JHT-only `docker` shim in
      `$JHT_RUNTIME_DIR/bin` rather than the user's global `PATH`. It never
      stops, deletes, or uninstalls Colima.
-   - Linux: rootless Podman 5.0 or later and podman-compose 1.1 or later, for
-     your user (not root). What is missing (`podman`, `podman-compose`,
-     `uidmap` or its equivalent, the subuid/subgid range and linger) is set up
-     with `sudo -n`: sudo must work without asking for a password, or the
-     installer stops with `podman_sudo_required` and says what an administrator
-     has to do. It never installs Docker.
+   - Linux: rootless Podman 5.0 or later for your user (not root); on Ubuntu
+     24.04 LTS the Podman 4.9.3 of its packages is enough. What is missing
+     (`podman`, `uidmap` or its equivalent, PyYAML, the subuid/subgid range and
+     linger) is set up with sudo. At a terminal sudo may ask for your password,
+     once; without a terminal it is never asked, and the installer stops with
+     `podman_sudo_required` and says what an administrator has to run. It never
+     installs Docker.
+     podman-compose is JHT's own: version 1.6.0, downloaded from its GitHub
+     repository, with the one Python library it needs, python-dotenv 1.0.1, from
+     `files.pythonhosted.org`; both checked by their hash, in the runtime folder
+     of JHT. The one of the system is not used and not touched.
 
    A computer that already runs the team on Docker (an install of 0.3.x on
    Colima, Docker Desktop or Docker Engine) is refused with
@@ -284,14 +292,14 @@ What `--dry-run` intentionally does **not** do:
   (rewrite to `raw.githubusercontent.com/.../<tag>/scripts/install.sh`,
   or generate `web/public/install.sh` from the latest release at build
   time).
-- **Windows** — Windows is a preview in 0.4.0, CLI only: tested on Windows 10, not on Windows 11. It installs with its own PowerShell installer (Path 2 of the [Quickstart](QUICKSTART.md)), not with this script.
+- **macOS and Windows** — no new installation in 0.4.0: both installers stop before they change anything.
 
 ---
 
 ## 📚 Related
 
 - 🚀 [`docs/guides/QUICKSTART.md`](QUICKSTART.md) — the human-friendly install guide (4 paths)
-- 💳 [`docs/about/PROVIDERS.md`](../about/PROVIDERS.md) — GLM, Kimi, OpenAI or Claude API key; the ChatGPT subscription is not in 0.4.0
+- 💳 [`docs/about/PROVIDERS.md`](../about/PROVIDERS.md) — OpenAI or Claude API key, or OpenAI with a ChatGPT subscription on Pi; GLM and Kimi are paused in 0.4.0
 - 🦞 [`docs/guides/AI-AGENT-INTEGRATION.md`](AI-AGENT-INTEGRATION.md) — let your AI assistant drive `jht`
 - 📐 [`docs/internal/ops/INFRA.md`](../internal/ops/INFRA.md) — infrastructure diagram and deployment modes
 - 🧪 [`docs/guides/BETA.md`](BETA.md) — testing and feedback channels

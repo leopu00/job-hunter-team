@@ -12,7 +12,7 @@ the public videos are not yet published.
 
 > **L'app desktop non è nella 0.4.0.** Questo tutorial descrive l'app delle
 > versioni che ce l'hanno; nella 0.4.0 il team si installa e si guida dalla CLI
-> `jht`: vedi il [Quickstart](QUICKSTART.md).
+> `jht`, per ora solo su Linux: vedi il [Quickstart](QUICKSTART.md).
 
 Questo tutorial segue l'app desktop: prepara il team, mostra come il lavoro
 attraversa il team e come controllare un risultato prima di decidere cosa fare.
@@ -32,7 +32,7 @@ mentre lavora.
    [jobhunterteam.ai/download](https://jobhunterteam.ai/download). **Desktop**
    è già selezionato: clicca una volta macOS (Windows è indicato «Non in questa versione»; per Linux non c'è l'app desktop in questa versione) per avviare il
    download della release corrente per quella piattaforma.
-2. **Apri il download per il tuo sistema.** Windows non ha l'app desktop: nella 0.4.0 è un'anteprima della CLI, provata su Windows 10, non su Windows 11.
+2. **Apri il download per il tuo sistema.** Windows non ha l'app desktop.
    Su macOS apri `job-hunter-team-macos-universal.dmg` e trascina l'app in
    Applicazioni; è firmata con un Developer ID Apple e notarizzata da Apple. Solo Mac con Apple silicon (M1 e successivi). I Mac Intel non sono supportati nella 0.4. Il nome del file dice «universal», ma nella 0.4 contiene solo la build per Apple silicon.
    Per Linux in questa versione non c'è l'app desktop: usa l'installer da terminale (`install.sh`).
@@ -48,7 +48,7 @@ mentre lavora.
    con 2 CPU, 4 GiB di memoria e un disco fino a 30 GiB, quindi si consiglia
    un Mac con almeno 16 GB di RAM. Su Linux non c'è l'app desktop in questa versione:
    l'installer da terminale (`install.sh`) prepara Podman rootless (5.0 o
-   successivo) con podman-compose.
+   successivo; su Ubuntu 24.04 LTS il suo 4.9.3).
    Per una VPS inserisci indirizzo, utente SSH, porta
    e file della chiave privata, che resta su questo computer.
 5. **Scegli il provider.** Seleziona Codex, poi
@@ -192,6 +192,11 @@ Quando il video sarà disponibile, potrai guardarlo come alternativa.
 
 ### Aplicación de escritorio (`#game`)
 
+> **La aplicación de escritorio no está en la 0.4.0.** Este tutorial describe la
+> aplicación de las versiones que la tienen; en la 0.4.0 el equipo se instala y se
+> maneja desde la CLI `jht`, por ahora solo en Linux: mira el
+> [Quickstart](QUICKSTART.md).
+
 Este tutorial sigue la aplicación de escritorio: prepara el equipo, muestra
 cómo avanza el trabajo por el equipo y cómo revisar un resultado antes de
 decidir qué hacer.
@@ -212,7 +217,7 @@ trabaja.
    [jobhunterteam.ai/download](https://jobhunterteam.ai/download). **Desktop**
    ya está seleccionado: haz clic una vez en macOS (Windows aparece como «No en esta versión»; para Linux no hay app de escritorio en esta versión) para iniciar
    la descarga de la versión actual para esa plataforma.
-2. **Abre la descarga para tu sistema.** Windows no tiene app de escritorio: en la 0.4.0 es una vista previa de la CLI, probada en Windows 10, no en Windows 11. En macOS abre `job-hunter-team-macos-universal.dmg` y arrastra la
+2. **Abre la descarga para tu sistema.** Windows no tiene app de escritorio. En macOS abre `job-hunter-team-macos-universal.dmg` y arrastra la
    aplicación a Aplicaciones; está firmada con un Developer ID de Apple y
    notarizada por Apple. Solo Mac con Apple silicon (M1 y posteriores). Los Mac con procesador Intel no son compatibles con la 0.4. El nombre del archivo dice «universal», pero en la 0.4 contiene solo la versión para Apple silicon.
    Para Linux no hay app de escritorio en esta versión: usa el instalador de terminal (`install.sh`).
@@ -228,7 +233,7 @@ trabaja.
    Podman con 2 CPU, 4 GiB de memoria y un disco de hasta 30 GiB, por lo que
    se recomienda un Mac con al menos 16 GB de RAM. En Linux no hay app de escritorio en esta versión:
    el instalador de terminal (`install.sh`) prepara Podman sin root (5.0 o
-   posterior) con podman-compose.
+   posterior; en Ubuntu 24.04 LTS, su propia 4.9.3).
    Para un VPS,
    introduce su dirección, el usuario SSH, el puerto y el archivo de la clave
    privada, que se queda en este ordenador.
@@ -379,6 +384,11 @@ Cuando el vídeo esté disponible, podrás verlo como alternativa.
 
 ### Application de bureau (`#game`)
 
+> **L'application de bureau n'est pas dans la 0.4.0.** Ce tutoriel décrit
+> l'application des versions qui l'ont ; dans la 0.4.0, l'équipe s'installe et se
+> pilote depuis la CLI `jht`, pour l'instant uniquement sous Linux : voir le
+> [Quickstart](QUICKSTART.md).
+
 Ce tutoriel suit l'application de bureau : il prépare l'équipe, montre comment
 le travail traverse l'équipe et comment examiner un résultat avant de décider
 quoi faire.
@@ -399,7 +409,7 @@ ordinateur. Gardez l'application ouverte pendant qu'elle travaille.
    [jobhunterteam.ai/download](https://jobhunterteam.ai/download). **Desktop**
    est déjà sélectionné : cliquez une fois sur macOS (Windows est indiqué « Pas dans cette version » ; pour Linux, il n'y a pas d'application de bureau dans cette version) pour
    lancer le téléchargement de la version actuelle pour cette plateforme.
-2. **Ouvrez le téléchargement pour votre système.** Windows n'a pas d'application de bureau : dans la 0.4.0 c'est un aperçu de la CLI, testé sur Windows 10, pas sur Windows 11. Sous macOS, ouvrez `job-hunter-team-macos-universal.dmg`
+2. **Ouvrez le téléchargement pour votre système.** Windows n'a pas d'application de bureau. Sous macOS, ouvrez `job-hunter-team-macos-universal.dmg`
    et faites glisser l'application dans Applications ; elle est signée avec un
    Developer ID Apple et notarisée par Apple. Uniquement les Mac avec Apple silicon (M1 et suivants). Les Mac Intel ne sont pas pris en charge dans la 0.4. Le nom du fichier dit « universal », mais dans la 0.4 il ne contient que la version pour Apple silicon.
    Pour Linux, il n'y a pas d'application de bureau dans cette version : utilisez l'installeur en terminal (`install.sh`).
@@ -417,7 +427,7 @@ ordinateur. Gardez l'application ouverte pendant qu'elle travaille.
    GiB de mémoire et un disque allant jusqu'à 30 GiB : un Mac avec au moins 16
    Go de RAM est recommandé. Sous Linux, il n'y a pas d'application de bureau dans cette version :
    l'installeur en terminal (`install.sh`) prépare Podman sans root (5.0 ou
-   plus récent) avec podman-compose.
+   plus récent ; sur Ubuntu 24.04 LTS, sa propre version 4.9.3).
    Pour un VPS, saisissez son adresse,
    l'utilisateur SSH, le port et le fichier de la clé privée, qui reste sur cet
    ordinateur.
@@ -573,6 +583,10 @@ Lorsque la vidéo sera disponible, vous pourrez la regarder comme alternative.
 
 ### Desktop-App (`#game`)
 
+> **Die Desktop-App ist nicht in 0.4.0.** Dieses Tutorial beschreibt die App der
+> Versionen, die sie haben; in 0.4.0 wird das Team über die CLI `jht` installiert
+> und gesteuert, vorerst nur unter Linux: siehe den [Quickstart](QUICKSTART.md).
+
 Dieses Tutorial folgt der Desktop-App: Es richtet das Team ein, zeigt, wie die
 Arbeit durch das Team läuft, und wie du ein Ergebnis prüfst, bevor du
 entscheidest, was als Nächstes geschieht.
@@ -593,7 +607,7 @@ geöffnet, während sie arbeitet.
    [jobhunterteam.ai/download](https://jobhunterteam.ai/download). **Desktop**
    ist bereits ausgewählt: Klicke einmal auf macOS (Windows steht als „Nicht in dieser Version“ da; für Linux gibt es in dieser Version keine Desktop-App), um den
    Download der aktuellen Version für diese Plattform zu starten.
-2. **Öffne den Download für dein System.** Windows hat keine Desktop-App: In 0.4.0 ist es eine Vorschau der CLI, getestet auf Windows 10, nicht auf Windows 11. Öffne unter macOS `job-hunter-team-macos-universal.dmg` und ziehe
+2. **Öffne den Download für dein System.** Windows hat keine Desktop-App. Öffne unter macOS `job-hunter-team-macos-universal.dmg` und ziehe
    die App in den Ordner Programme; sie ist mit einer Apple Developer ID
    signiert und von Apple notarisiert. Nur Macs mit Apple Silicon (M1 und neuer). Intel-Macs werden in 0.4 nicht unterstützt. Der Dateiname sagt „universal“, enthält in 0.4 aber nur die Version für Apple Silicon.
    Für Linux gibt es in dieser Version keine Desktop-App: nutze den Installer im Terminal (`install.sh`).
@@ -609,8 +623,8 @@ geöffnet, während sie arbeitet.
    eine Podman-Maschine mit 2 CPUs, 4 GiB Arbeitsspeicher und einer Festplatte
    bis 30 GiB an, deshalb wird ein Mac mit mindestens 16 GB RAM empfohlen.
    Für Linux gibt es in dieser Version keine Desktop-App:
-   der Installer im Terminal (`install.sh`) richtet Podman ohne Root (ab 5.0)
-   mit podman-compose ein.
+   der Installer im Terminal (`install.sh`) richtet Podman ohne Root ein (ab 5.0;
+   unter Ubuntu 24.04 LTS dessen eigene Version 4.9.3).
    Für einen VPS gibst du
    seine Adresse, den SSH-Benutzer, den Port und die Datei des privaten
    Schlüssels ein, der auf diesem Computer bleibt.
@@ -767,6 +781,10 @@ Sobald das Video verfügbar ist, kannst du es als Alternative ansehen.
 
 ### Aplicação de ambiente de trabalho (`#game`)
 
+> **A aplicação de ambiente de trabalho não está na 0.4.0.** Este tutorial descreve
+> a aplicação das versões que a têm; na 0.4.0 a equipa instala-se e conduz-se pela
+> CLI `jht`, por agora só no Linux: vê o [Quickstart](QUICKSTART.md).
+
 Este tutorial segue a aplicação de ambiente de trabalho: prepara a equipa,
 mostra como o trabalho passa pela equipa e como verificar um resultado antes de
 decidires o que fazer.
@@ -787,7 +805,7 @@ trabalha.
    [jobhunterteam.ai/download](https://jobhunterteam.ai/download). **Desktop**
    já está selecionado: clica uma vez em macOS (o Windows aparece como «Não nesta versão»; para Linux não há app de ambiente de trabalho nesta versão) para iniciar
    a transferência da versão atual para essa plataforma.
-2. **Abre o download para o teu sistema.** O Windows não tem app de ambiente de trabalho: na 0.4.0 é uma pré-visualização da CLI, testada no Windows 10, não no Windows 11. No macOS abre `job-hunter-team-macos-universal.dmg` e arrasta a
+2. **Abre o download para o teu sistema.** O Windows não tem app de ambiente de trabalho. No macOS abre `job-hunter-team-macos-universal.dmg` e arrasta a
    aplicação para Aplicações; está assinada com um Developer ID da Apple e
    notarizada pela Apple. Apenas Macs com Apple silicon (M1 e posteriores). Os Macs com processador Intel não são suportados na 0.4. O nome do ficheiro diz «universal», mas na 0.4 contém apenas a versão para Apple silicon.
    Para Linux não há app de ambiente de trabalho nesta versão: usa o instalador de terminal (`install.sh`).
@@ -803,7 +821,7 @@ trabalha.
    uma máquina Podman com 2 CPU, 4 GiB de memória e um disco até 30 GiB, por
    isso recomenda-se um Mac com pelo menos 16 GB de RAM. Para Linux não há app de ambiente de trabalho nesta versão:
    o instalador de terminal (`install.sh`) prepara o Podman sem root (5.0 ou
-   posterior) com podman-compose.
+   posterior; no Ubuntu 24.04 LTS, a sua própria 4.9.3).
    Para
    uma VPS, introduz o endereço, o utilizador SSH, a porta e o ficheiro da
    chave privada, que fica neste computador.
@@ -954,6 +972,11 @@ Quando o vídeo estiver disponível, poderás vê-lo como alternativa.
 
 ### Asztali alkalmazás (`#game`)
 
+> **Az asztali alkalmazás nincs a 0.4.0-ban.** Ez az oktatóanyag azoknak a
+> verzióknak az alkalmazását írja le, amelyekben megvan; a 0.4.0-ban a csapat a `jht`
+> CLI-ből telepíthető és irányítható, egyelőre csak Linuxon: lásd a
+> [Quickstart](QUICKSTART.md) leírást.
+
 Ez az oktatóanyag az asztali alkalmazást követi: beállítja a csapatot,
 megmutatja, hogyan halad a munka a csapaton át, és hogyan ellenőrizz egy
 eredményt, mielőtt eldöntöd, mi legyen a következő lépés.
@@ -973,7 +996,7 @@ számítógépedtől függ. Hagyd nyitva az alkalmazást, amíg dolgozik.
 1. **Töltsd le a natív asztali alkalmazást.** Nyisd meg a
    [jobhunterteam.ai/download](https://jobhunterteam.ai/download) oldalt. A
    **Desktop** már ki van jelölve: kattints egyszer a macOS lehetőségre (a Windows „Nem ebben a verzióban” jelzéssel szerepel; Linuxra ebben a verzióban nincs asztali app) az adott platform aktuális kiadásának letöltéséhez.
-2. **Nyisd meg a rendszeredhez való letöltést.** A Windowshoz nincs asztali alkalmazás: a 0.4.0-ban a CLI előzetes változata, Windows 10-en kipróbálva, Windows 11-en nem. macOS-en nyisd meg a `job-hunter-team-macos-universal.dmg`
+2. **Nyisd meg a rendszeredhez való letöltést.** A Windowshoz nincs asztali alkalmazás. macOS-en nyisd meg a `job-hunter-team-macos-universal.dmg`
    fájlt, és húzd az alkalmazást az Alkalmazások mappába; Apple Developer
    ID-val van aláírva, és az Apple hitelesítette. Csak Apple silicon-os Mac-ekhez (M1 és újabb). Az Intel-es Mac-ek a 0.4-ben nem támogatottak. A fájlnév „universal”, de a 0.4-ben csak az Apple silicon-os verziót tartalmazza.
    Linuxra ebben a verzióban nincs asztali app: használd a terminálos telepítőt (`install.sh`).
@@ -990,8 +1013,8 @@ számítógépedtől függ. Hagyd nyitva az alkalmazást, amíg dolgozik.
    az alkalmazás ezt még a telepítés előtt jelzi. Létrehoz egy Podman-gépet 2
    CPU-val, 4 GiB memóriával és legfeljebb 30 GiB-ra növekvő lemezzel, ezért
    legalább 16 GB RAM-mal rendelkező Mac ajánlott. Linuxra ebben a verzióban nincs asztali app:
-   a terminálos telepítő (`install.sh`) root nélküli Podmant (5.0 vagy újabb)
-   állít be podman-compose-szal.
+   a terminálos telepítő (`install.sh`) root nélküli Podmant állít be
+   (5.0 vagy újabb; Ubuntu 24.04 LTS-en a saját 4.9.3-as verzióját).
    VPS esetén
    add meg a címét, az SSH-felhasználót, a portot és a privát kulcs fájlját,
    amely ezen a számítógépen marad.

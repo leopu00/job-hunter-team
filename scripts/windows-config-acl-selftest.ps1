@@ -362,7 +362,7 @@ exit /b 0
   # selection installed above is Podman and therefore never chowns DrvFS.
   $env:JHT_TEST_CONTAINER_RUNTIME = 'docker'
   $windowsPowerShell = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
-  $installerOutput = & $windowsPowerShell -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $standalone -DryRun -SkipOnboard 2>&1
+  $installerOutput = & $windowsPowerShell -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $standalone -DryRun -SkipOnboard -AllowUnsupportedPlatform 2>&1
   if ($LASTEXITCODE -ne 0) { throw "desktop noninteractive installer contract failed: $($installerOutput | Out-String)" }
   if (($installerOutput | Out-String) -match 'Launching the setup wizard') { throw 'desktop installer unexpectedly launched onboarding' }
 

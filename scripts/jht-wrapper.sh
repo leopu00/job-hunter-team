@@ -549,7 +549,6 @@ This help starts nothing and downloads nothing.' ;;
     line.compose_up_timeout.podman_compose_up_non_ha) printf '%s' 'podman-compose up did not finish in %ss and was stopped. A service did not start: look at «podman ps -a» and «podman logs jht».' ;;
     line.container_jht_non_verificabile_dopo) printf '%s' 'The JHT container cannot be verified after the operation.' ;;
     line.container_s_non_attivo_leggere) printf '%s' 'container '\''%s'\'' is not running: reading the plan does not start it. Start it with '\''jht up'\'' and try again.' ;;
-    line.container_s_non_e_partito) printf '%s' 'Container '\''%s'\'' did not start within 10s. Check '\''jht logs'\''.' ;;
     line.cosa_fare_jht_mail_setup) printf '%s' 'What to do: jht mail setup' ;;
     line.cosa_fare_jht_up) printf '%s' 'What to do: jht up' ;;
     line.cosa_fare_jht_up_2) printf '%s' 'What to do: jht up' ;;
@@ -662,6 +661,7 @@ This help starts nothing and downloads nothing.' ;;
     line.per_procedere_jht_podman_machine) printf '%s' 'To go ahead: jht podman-machine-recreate --confirm' ;;
     line.pin_dell_immagine_degli_strumenti) printf '%s' 'the pin of the tools image cannot be trusted' ;;
     line.podman_compose_non_trovato_installa) printf '%s' 'podman-compose not found: install the «podman-compose» package (on Ubuntu: sudo apt install podman-compose).' ;;
+    line.podman_compose_privato_non_scaricato) printf '%s' 'The podman-compose that JHT uses could not be downloaded. Check the connection and run the command again.' ;;
     line.podman_machine_avviata_ma_il) printf '%s' 'The Podman machine started but the JHT client does not answer.' ;;
     line.podman_machine_jht_non_attiva) printf '%s' 'JHT Podman machine is not running. Run '\''jht up'\'' to start it.' ;;
     line.podman_machine_non_avviabile) printf '%s' 'The Podman machine cannot be started.' ;;
@@ -838,9 +838,15 @@ This help starts nothing and downloads nothing.' ;;
     uninstall.usage) printf '%s' 'usage: jht uninstall --confirm [--purge]' ;;
     uninstall.usage_stays) printf '%s' 'Podman, podman-compose, Docker, Colima and Homebrew stay too.' ;;
     uninstall.usage_what) printf '%s' 'Removes the local JHT runtime: the jht-podman Podman machine or JHT'\''s containers, volumes and images (the core and the full one, by the repository names ghcr.io/leopu00/jht, jht and localhost/jht), the host runtime and the jht command.' ;;
+    up.container_not_started) printf '%s' 'Container '\''%s'\'' did not start within 60s. Check '\''jht logs'\''.' ;;
     up.docker_legacy) printf '%s' 'This computer runs JHT on Docker, and its engine does not answer. Since 0.4 JHT runs only on Podman. Your data stays: ~/.jht and ~/Documents/Job Hunter Team are folders of this computer. To move to Podman: jht uninstall --confirm (it keeps those two folders), run the installer again, then jht setup with your API key (the key, the mail password and the Telegram tokens stayed in Docker'\''s volumes: give them again). To go on with Docker for now, start its engine yourself and run jht up again.' ;;
     up.done) printf '%s' 'Job Hunter Team started.' ;;
     up.engine_lost) printf '%s' 'The Podman machine stopped while the team was starting (%s). Nothing of yours was lost: your data is in the volumes and in your folders. Run jht up again: it starts the machine and the team.' ;;
+    up.image_download) printf '%s' 'Downloading the team'\''s image: only the first time, it takes a few minutes depending on your connection...' ;;
+    up.image_download_failed) printf '%s' 'The team'\''s image could not be downloaded. Check the connection and run the command again.' ;;
+    up.image_prepare) printf '%s' 'Preparing the image for your user: only the first time. It usually takes less than a minute; on some systems ten minutes or more, with nothing moving on the screen. If you stop it, it starts again from the beginning.' ;;
+    up.image_redo) printf '%s' 'The computer went off while JHT was preparing the team'\''s image: I throw that copy away and make it again. Your data is not touched.' ;;
+    up.image_redo_failed) printf '%s' 'The unfinished copy of the team'\''s image could not be removed. Run: jht uninstall --confirm, then the installer again. Your ~/.jht and Documents folders stay.' ;;
     up.storage_damaged) printf '%s' 'The team'\''s image was damaged on the Podman machine'\''s disk (the machine was stopped abruptly while it was writing it): I download it again and recreate the containers. Your data is in the volumes and in your folders, and it stays. It takes a few minutes.' ;;
     up.storage_repair_failed) printf '%s' 'The team'\''s image could not be repaired on the Podman machine. '\''jht uninstall --confirm'\'' and then the installer make a new machine (your ~/.jht and Documents folders stay).' ;;
     *) return 1 ;;
@@ -1040,7 +1046,6 @@ Questo aiuto non avvia niente e non scarica niente.' ;;
     line.compose_up_timeout.podman_compose_up_non_ha) printf '%s' 'podman-compose up non ha finito in %ss ed e'\'' stato fermato. Un servizio non e'\'' partito: guarda «podman ps -a» e «podman logs jht».' ;;
     line.container_jht_non_verificabile_dopo) printf '%s' 'Container JHT non verificabile dopo l'\''operazione.' ;;
     line.container_s_non_attivo_leggere) printf '%s' 'container '\''%s'\'' non attivo: leggere il piano non lo accende. Avvialo con '\''jht up'\'' e riprova.' ;;
-    line.container_s_non_e_partito) printf '%s' 'Container '\''%s'\'' non e'\'' partito entro 10s. Controlla '\''jht logs'\''.' ;;
     line.cosa_fare_jht_mail_setup) printf '%s' 'Cosa fare: jht mail setup' ;;
     line.cosa_fare_jht_up) printf '%s' 'Cosa fare: jht up' ;;
     line.cosa_fare_jht_up_2) printf '%s' 'Cosa fare: jht up' ;;
@@ -1153,6 +1158,7 @@ Questo aiuto non avvia niente e non scarica niente.' ;;
     line.per_procedere_jht_podman_machine) printf '%s' 'Per procedere: jht podman-machine-recreate --confirm' ;;
     line.pin_dell_immagine_degli_strumenti) printf '%s' 'pin dell'\''immagine degli strumenti non attendibile' ;;
     line.podman_compose_non_trovato_installa) printf '%s' 'podman-compose non trovato: installa il pacchetto «podman-compose» (su Ubuntu: sudo apt install podman-compose).' ;;
+    line.podman_compose_privato_non_scaricato) printf '%s' 'Non sono riuscito a scaricare il podman-compose che JHT usa. Controlla la connessione e rilancia il comando.' ;;
     line.podman_machine_avviata_ma_il) printf '%s' 'Podman machine avviata ma il client JHT non risponde.' ;;
     line.podman_machine_jht_non_attiva) printf '%s' 'Podman machine JHT non attiva. Esegui '\''jht up'\'' per avviarla.' ;;
     line.podman_machine_non_avviabile) printf '%s' 'Podman machine non avviabile.' ;;
@@ -1329,9 +1335,15 @@ Questo aiuto non avvia niente e non scarica niente.' ;;
     uninstall.usage) printf '%s' 'uso: jht uninstall --confirm [--purge]' ;;
     uninstall.usage_stays) printf '%s' 'Restano anche Podman, podman-compose, Docker, Colima e Homebrew.' ;;
     uninstall.usage_what) printf '%s' 'Rimuove il runtime locale di JHT: la macchina Podman jht-podman oppure i container, i volumi e le immagini di JHT (il nucleo e quella piena, con i nomi di repository ghcr.io/leopu00/jht, jht e localhost/jht), il runtime host e il comando jht.' ;;
+    up.container_not_started) printf '%s' 'Container '\''%s'\'' non e'\'' partito entro 60s. Controlla '\''jht logs'\''.' ;;
     up.docker_legacy) printf '%s' 'Questo computer fa girare JHT su Docker, e il suo motore non risponde. Dalla 0.4 JHT gira solo su Podman. I tuoi dati restano: ~/.jht e ~/Documents/Job Hunter Team sono cartelle di questo computer. Per passare a Podman: jht uninstall --confirm (tiene quelle due cartelle), rilancia l'\''installer, poi jht setup con la tua chiave API (la chiave, la password della posta e i token di Telegram erano nei volumi di Docker: vanno ridati). Per restare su Docker per ora, accendi tu il suo motore e rilancia jht up.' ;;
     up.done) printf '%s' 'Job Hunter Team avviato.' ;;
     up.engine_lost) printf '%s' 'La macchina Podman si e'\'' fermata mentre la squadra partiva (%s). Non hai perso niente: i tuoi dati sono nei volumi e nelle tue cartelle. Rilancia jht up: riaccende la macchina e la squadra.' ;;
+    up.image_download) printf '%s' 'Scarico l'\''immagine della squadra: solo la prima volta, ci vuole qualche minuto secondo la connessione...' ;;
+    up.image_download_failed) printf '%s' 'Non sono riuscito a scaricare l'\''immagine della squadra. Controlla la connessione e rilancia il comando.' ;;
+    up.image_prepare) printf '%s' 'Preparo l'\''immagine per il tuo utente: solo la prima volta. Di solito ci vuole meno di un minuto; su alcuni sistemi dieci minuti o più, senza che sullo schermo si muova niente. Se la interrompi, riparte da capo.' ;;
+    up.image_redo) printf '%s' 'Il computer si è spento mentre JHT preparava l'\''immagine della squadra: butto quella copia e la rifaccio. I tuoi dati non vengono toccati.' ;;
+    up.image_redo_failed) printf '%s' 'Non sono riuscito a togliere la copia incompleta dell'\''immagine della squadra. Esegui: jht uninstall --confirm, poi di nuovo l'\''installer. Le tue cartelle ~/.jht e Documents restano.' ;;
     up.storage_damaged) printf '%s' 'L'\''immagine del team si e'\'' rovinata sul disco della macchina Podman (la macchina e'\'' stata spenta di colpo mentre la scriveva): la riscarico e ricreo i container. I tuoi dati stanno nei volumi e nelle tue cartelle, e restano. Ci vuole qualche minuto.' ;;
     up.storage_repair_failed) printf '%s' 'L'\''immagine del team non si ripara sulla macchina Podman. '\''jht uninstall --confirm'\'' e poi l'\''installer fanno una macchina nuova (le cartelle ~/.jht e Documenti restano).' ;;
     *) return 1 ;;
@@ -1532,7 +1544,6 @@ Ez a súgó semmit nem indít el és semmit nem tölt le.' ;;
     line.compose_up_timeout.podman_compose_up_non_ha) printf '%s' 'A podman-compose up nem fejeződött be %s másodperc alatt, ezért leállítottam. Egy szolgáltatás nem indult el: nézd meg a „podman ps -a” és a „podman logs jht” kimenetét.' ;;
     line.container_jht_non_verificabile_dopo) printf '%s' 'A JHT-konténer a művelet után nem ellenőrizhető.' ;;
     line.container_s_non_attivo_leggere) printf '%s' 'a(z) '\''%s'\'' konténer nem fut: a terv beolvasása nem indítja el. Indítsd el a '\''jht up'\'' paranccsal, és próbáld újra.' ;;
-    line.container_s_non_e_partito) printf '%s' 'A(z) '\''%s'\'' konténer nem indult el 10 másodpercen belül. Nézd meg: '\''jht logs'\''.' ;;
     line.cosa_fare_jht_mail_setup) printf '%s' 'Teendő: jht mail setup' ;;
     line.cosa_fare_jht_up) printf '%s' 'Teendő: jht up' ;;
     line.cosa_fare_jht_up_2) printf '%s' 'Teendő: jht up' ;;
@@ -1645,6 +1656,7 @@ Ez a súgó semmit nem indít el és semmit nem tölt le.' ;;
     line.per_procedere_jht_podman_machine) printf '%s' 'A folytatáshoz: jht podman-machine-recreate --confirm' ;;
     line.pin_dell_immagine_degli_strumenti) printf '%s' 'az eszközök képének rögzítése (pin) nem megbízható' ;;
     line.podman_compose_non_trovato_installa) printf '%s' 'A podman-compose nem található: telepítsd a „podman-compose” csomagot (Ubuntun: sudo apt install podman-compose).' ;;
+    line.podman_compose_privato_non_scaricato) printf '%s' 'Nem sikerült letölteni a podman-compose-t, amelyet a JHT használ. Ellenőrizd a kapcsolatot, és futtasd újra a parancsot.' ;;
     line.podman_machine_avviata_ma_il) printf '%s' 'A Podman-gép elindult, de a JHT-kliens nem válaszol.' ;;
     line.podman_machine_jht_non_attiva) printf '%s' 'A JHT Podman-gépe nem fut. Futtasd a '\''jht up'\'' parancsot az elindításához.' ;;
     line.podman_machine_non_avviabile) printf '%s' 'A Podman-gép nem indítható el.' ;;
@@ -1821,9 +1833,15 @@ Ez a súgó semmit nem indít el és semmit nem tölt le.' ;;
     uninstall.usage) printf '%s' 'használat: jht uninstall --confirm [--purge]' ;;
     uninstall.usage_stays) printf '%s' 'A Podman, a podman-compose, a Docker, a Colima és a Homebrew is megmarad.' ;;
     uninstall.usage_what) printf '%s' 'Eltávolítja a helyi JHT-futtatókörnyezetet: a jht-podman Podman-gépet vagy a JHT konténereit, köteteit és képeit (az alapot és a teljeset, a ghcr.io/leopu00/jht, jht és localhost/jht tárolónevekkel), a gépen futó futtatókörnyezetet és a jht parancsot.' ;;
+    up.container_not_started) printf '%s' 'A(z) '\''%s'\'' konténer nem indult el 60 másodpercen belül. Nézd meg: '\''jht logs'\''.' ;;
     up.docker_legacy) printf '%s' 'Ez a gép Dockeren futtatja a JHT-t, és a motorja nem válaszol. A 0.4 óta a JHT csak Podmanen fut. Az adataid megmaradnak: a ~/.jht és a ~/Documents/Job Hunter Team ennek a gépnek a mappái. Átállás Podmanre: jht uninstall --confirm (ezt a két mappát megtartja), futtasd újra a telepítőt, majd a jht setup parancsot az API-kulcsoddal (a kulcs, a levelezési jelszó és a Telegram-tokenek a Docker köteteiben maradtak: add meg őket újra). Ha egyelőre Dockeren maradnál, indítsd el magad a motorját, és futtasd újra a jht up parancsot.' ;;
     up.done) printf '%s' 'A Job Hunter Team elindult.' ;;
     up.engine_lost) printf '%s' 'A Podman-gép leállt, miközben a csapat indult (%s). Semmid sem veszett el: az adataid a kötetekben és a mappáidban vannak. Futtasd újra a jht up parancsot: elindítja a gépet és a csapatot.' ;;
+    up.image_download) printf '%s' 'Letöltöm a csapat képfájlját: csak első alkalommal, a kapcsolattól függően néhány perc...' ;;
+    up.image_download_failed) printf '%s' 'Nem sikerült letölteni a csapat képfájlját. Ellenőrizd a kapcsolatot, és futtasd újra a parancsot.' ;;
+    up.image_prepare) printf '%s' 'Előkészítem a képfájlt a felhasználódhoz: csak az első alkalommal. Általában egy percnél rövidebb; egyes rendszereken tíz perc vagy több, miközben a képernyőn semmi sem mozdul. Ha megszakítod, elölről kezdődik.' ;;
+    up.image_redo) printf '%s' 'A számítógép kikapcsolt, miközben a JHT a csapat képfájlját készítette elő: eldobom azt a másolatot, és újra elkészítem. Az adataidhoz nem nyúlok.' ;;
+    up.image_redo_failed) printf '%s' 'A csapat képfájljának befejezetlen másolatát nem sikerült eltávolítani. Futtasd: jht uninstall --confirm, majd újra a telepítőt. A ~/.jht és a Documents mappád megmarad.' ;;
     up.storage_damaged) printf '%s' 'A csapat képe megsérült a Podman-gép lemezén (a gépet hirtelen állították le, miközben írta): újra letöltöm, és újra létrehozom a konténereket. Az adataid a kötetekben és a mappáidban vannak, és megmaradnak. Néhány percig tart.' ;;
     up.storage_repair_failed) printf '%s' 'A csapat képét nem lehet megjavítani a Podman-gépen. A '\''jht uninstall --confirm'\'', majd a telepítő új gépet hoz létre (a ~/.jht és a Dokumentumok mappád megmarad).' ;;
     *) return 1 ;;
@@ -2027,7 +2045,6 @@ Esta ayuda no arranca nada ni descarga nada.' ;;
     line.compose_up_timeout.podman_compose_up_non_ha) printf '%s' 'podman-compose up no ha terminado en %ss y se ha detenido. Un servicio no ha arrancado: mira «podman ps -a» y «podman logs jht».' ;;
     line.container_jht_non_verificabile_dopo) printf '%s' 'No se puede verificar el contenedor de JHT después de la operación.' ;;
     line.container_s_non_attivo_leggere) printf '%s' 'el contenedor '\''%s'\'' no está en marcha: leer el plan no lo enciende. Arráncalo con '\''jht up'\'' y vuelve a intentarlo.' ;;
-    line.container_s_non_e_partito) printf '%s' 'El contenedor '\''%s'\'' no ha arrancado en 10 s. Revisa '\''jht logs'\''.' ;;
     line.cosa_fare_jht_mail_setup) printf '%s' 'Qué hacer: jht mail setup' ;;
     line.cosa_fare_jht_up) printf '%s' 'Qué hacer: jht up' ;;
     line.cosa_fare_jht_up_2) printf '%s' 'Qué hacer: jht up' ;;
@@ -2140,6 +2157,7 @@ Esta ayuda no arranca nada ni descarga nada.' ;;
     line.per_procedere_jht_podman_machine) printf '%s' 'Para continuar: jht podman-machine-recreate --confirm' ;;
     line.pin_dell_immagine_degli_strumenti) printf '%s' 'el pin de la imagen de las herramientas no es fiable' ;;
     line.podman_compose_non_trovato_installa) printf '%s' 'No se encuentra podman-compose: instala el paquete «podman-compose» (en Ubuntu: sudo apt install podman-compose).' ;;
+    line.podman_compose_privato_non_scaricato) printf '%s' 'No se ha podido descargar el podman-compose que JHT usa. Comprueba la conexión y vuelve a ejecutar el comando.' ;;
     line.podman_machine_avviata_ma_il) printf '%s' 'La máquina Podman ha arrancado, pero el cliente de JHT no responde.' ;;
     line.podman_machine_jht_non_attiva) printf '%s' 'La máquina Podman de JHT no está en marcha. Ejecuta '\''jht up'\'' para arrancarla.' ;;
     line.podman_machine_non_avviabile) printf '%s' 'No se puede arrancar la máquina Podman.' ;;
@@ -2316,9 +2334,15 @@ Esta ayuda no arranca nada ni descarga nada.' ;;
     uninstall.usage) printf '%s' 'uso: jht uninstall --confirm [--purge]' ;;
     uninstall.usage_stays) printf '%s' 'Podman, podman-compose, Docker, Colima y Homebrew también se quedan.' ;;
     uninstall.usage_what) printf '%s' 'Elimina el runtime local de JHT: la máquina Podman jht-podman o los contenedores, volúmenes e imágenes de JHT (la básica y la completa, con los nombres de repositorio ghcr.io/leopu00/jht, jht y localhost/jht), el runtime del host y el comando jht.' ;;
+    up.container_not_started) printf '%s' 'El contenedor '\''%s'\'' no ha arrancado en 60 s. Revisa '\''jht logs'\''.' ;;
     up.docker_legacy) printf '%s' 'Este ordenador ejecuta JHT en Docker, y su motor no responde. Desde la 0.4, JHT solo funciona con Podman. Tus datos se quedan: ~/.jht y ~/Documents/Job Hunter Team son carpetas de este ordenador. Para pasar a Podman: jht uninstall --confirm (conserva esas dos carpetas), vuelve a ejecutar el instalador y luego jht setup con tu clave API (la clave, la contraseña del correo y los tokens de Telegram estaban en los volúmenes de Docker: tendrás que darlos otra vez). Para seguir con Docker por ahora, arranca tú su motor y vuelve a ejecutar jht up.' ;;
     up.done) printf '%s' 'Job Hunter Team arrancado.' ;;
     up.engine_lost) printf '%s' 'La máquina Podman se ha detenido mientras arrancaba el equipo (%s). No has perdido nada: tus datos están en los volúmenes y en tus carpetas. Vuelve a ejecutar jht up: arranca la máquina y el equipo.' ;;
+    up.image_download) printf '%s' 'Descargo la imagen del equipo: solo la primera vez, tarda unos minutos según tu conexión...' ;;
+    up.image_download_failed) printf '%s' 'No se ha podido descargar la imagen del equipo. Comprueba la conexión y vuelve a ejecutar el comando.' ;;
+    up.image_prepare) printf '%s' 'Preparo la imagen para tu usuario: solo la primera vez. Normalmente tarda menos de un minuto; en algunos sistemas, diez minutos o más sin que nada se mueva en la pantalla. Si lo interrumpes, vuelve a empezar desde el principio.' ;;
+    up.image_redo) printf '%s' 'El ordenador se apagó mientras JHT preparaba la imagen del equipo: descarto esa copia y la hago de nuevo. Tus datos no se tocan.' ;;
+    up.image_redo_failed) printf '%s' 'No se pudo quitar la copia incompleta de la imagen del equipo. Ejecuta: jht uninstall --confirm y después el instalador otra vez. Tus carpetas ~/.jht y Documents se quedan.' ;;
     up.storage_damaged) printf '%s' 'La imagen del equipo se ha dañado en el disco de la máquina Podman (la máquina se apagó de golpe mientras la escribía): la vuelvo a descargar y vuelvo a crear los contenedores. Tus datos están en los volúmenes y en tus carpetas, y se quedan. Tarda unos minutos.' ;;
     up.storage_repair_failed) printf '%s' 'No se ha podido reparar la imagen del equipo en la máquina Podman. '\''jht uninstall --confirm'\'' y luego el instalador crean una máquina nueva (tus carpetas ~/.jht y Documentos se quedan).' ;;
     *) return 1 ;;
@@ -2518,7 +2542,6 @@ Diese Hilfe startet nichts und lädt nichts herunter.' ;;
     line.compose_up_timeout.podman_compose_up_non_ha) printf '%s' 'podman-compose up war nach %ss nicht fertig und wurde gestoppt. Ein Dienst ist nicht gestartet: Schau in «podman ps -a» und «podman logs jht».' ;;
     line.container_jht_non_verificabile_dopo) printf '%s' 'JHT-Container nach dem Vorgang nicht überprüfbar.' ;;
     line.container_s_non_attivo_leggere) printf '%s' 'Container '\''%s'\'' nicht aktiv: Das Lesen des Plans startet ihn nicht. Starte ihn mit '\''jht up'\'' und versuch es erneut.' ;;
-    line.container_s_non_e_partito) printf '%s' 'Container '\''%s'\'' ist nicht innerhalb von 10s gestartet. Prüfe '\''jht logs'\''.' ;;
     line.cosa_fare_jht_mail_setup) printf '%s' 'Was tun: jht mail setup' ;;
     line.cosa_fare_jht_up) printf '%s' 'Was tun: jht up' ;;
     line.cosa_fare_jht_up_2) printf '%s' 'Was tun: jht up' ;;
@@ -2631,6 +2654,7 @@ Diese Hilfe startet nichts und lädt nichts herunter.' ;;
     line.per_procedere_jht_podman_machine) printf '%s' 'Zum Fortfahren: jht podman-machine-recreate --confirm' ;;
     line.pin_dell_immagine_degli_strumenti) printf '%s' 'Pin des Tool-Images nicht vertrauenswürdig' ;;
     line.podman_compose_non_trovato_installa) printf '%s' 'podman-compose nicht gefunden: Installiere das Paket «podman-compose» (unter Ubuntu: sudo apt install podman-compose).' ;;
+    line.podman_compose_privato_non_scaricato) printf '%s' 'Das podman-compose, das JHT verwendet, konnte nicht heruntergeladen werden. Prüfe die Verbindung und führe den Befehl erneut aus.' ;;
     line.podman_machine_avviata_ma_il) printf '%s' 'Podman-Maschine gestartet, aber der JHT-Client antwortet nicht.' ;;
     line.podman_machine_jht_non_attiva) printf '%s' 'JHT-Podman-Maschine nicht aktiv. Führe '\''jht up'\'' aus, um sie zu starten.' ;;
     line.podman_machine_non_avviabile) printf '%s' 'Podman-Maschine lässt sich nicht starten.' ;;
@@ -2807,9 +2831,15 @@ Diese Hilfe startet nichts und lädt nichts herunter.' ;;
     uninstall.usage) printf '%s' 'Verwendung: jht uninstall --confirm [--purge]' ;;
     uninstall.usage_stays) printf '%s' 'Podman, podman-compose, Docker, Colima und Homebrew bleiben ebenfalls.' ;;
     uninstall.usage_what) printf '%s' 'Entfernt die lokale JHT-Runtime: die Podman-Maschine jht-podman oder die Container, Volumes und Images von JHT (das Core-Image und das vollständige, unter den Repository-Namen ghcr.io/leopu00/jht, jht und localhost/jht), die Host-Runtime und den Befehl jht.' ;;
+    up.container_not_started) printf '%s' 'Container '\''%s'\'' ist nicht innerhalb von 60s gestartet. Prüfe '\''jht logs'\''.' ;;
     up.docker_legacy) printf '%s' 'Dieser Computer betreibt JHT auf Docker, und dessen Engine antwortet nicht. Seit 0.4 läuft JHT nur noch auf Podman. Deine Daten bleiben: ~/.jht und ~/Documents/Job Hunter Team sind Ordner dieses Computers. Zum Wechsel auf Podman: jht uninstall --confirm (behält diese beiden Ordner), führe den Installer erneut aus, dann jht setup mit deinem API-Schlüssel (der Schlüssel, das Mail-Passwort und die Telegram-Tokens sind in den Volumes von Docker geblieben: Gib sie erneut ein). Um vorerst mit Docker weiterzumachen, starte dessen Engine selbst und führe jht up erneut aus.' ;;
     up.done) printf '%s' 'Job Hunter Team gestartet.' ;;
     up.engine_lost) printf '%s' 'Die Podman-Maschine hat gestoppt, während das Team startete (%s). Nichts von dir ist verloren: Deine Daten liegen in den Volumes und in deinen Ordnern. Führe jht up erneut aus: Es startet die Maschine und das Team.' ;;
+    up.image_download) printf '%s' 'Ich lade das Image des Teams herunter: nur beim ersten Mal, je nach Verbindung einige Minuten...' ;;
+    up.image_download_failed) printf '%s' 'Das Image des Teams konnte nicht heruntergeladen werden. Prüfe die Verbindung und führe den Befehl erneut aus.' ;;
+    up.image_prepare) printf '%s' 'Ich bereite das Image für deinen Benutzer vor: nur beim ersten Mal. Meist dauert es weniger als eine Minute; auf manchen Systemen zehn Minuten oder mehr, ohne dass sich auf dem Bildschirm etwas bewegt. Wenn du es abbrichst, beginnt es von vorn.' ;;
+    up.image_redo) printf '%s' 'Der Computer ging aus, während JHT das Image des Teams vorbereitete: Ich verwerfe diese Kopie und mache sie neu. Deine Daten bleiben unberührt.' ;;
+    up.image_redo_failed) printf '%s' 'Die unfertige Kopie des Team-Images ließ sich nicht entfernen. Führe aus: jht uninstall --confirm, danach den Installer noch einmal. Deine Ordner ~/.jht und Documents bleiben.' ;;
     up.storage_damaged) printf '%s' 'Das Image des Teams war auf der Festplatte der Podman-Maschine beschädigt (die Maschine wurde abrupt gestoppt, während sie es schrieb): Ich lade es neu herunter und erstelle die Container neu. Deine Daten liegen in den Volumes und in deinen Ordnern und bleiben erhalten. Das dauert ein paar Minuten.' ;;
     up.storage_repair_failed) printf '%s' 'Das Image des Teams ließ sich auf der Podman-Maschine nicht reparieren. '\''jht uninstall --confirm'\'' und danach der Installer erstellen eine neue Maschine (deine Ordner ~/.jht und Documents bleiben).' ;;
     *) return 1 ;;
@@ -3009,7 +3039,6 @@ Cette aide ne démarre rien et ne télécharge rien.' ;;
     line.compose_up_timeout.podman_compose_up_non_ha) printf '%s' 'podman-compose up n'\''a pas fini en %s s et a été arrêté. Un service n'\''a pas démarré : regarde « podman ps -a » et « podman logs jht ».' ;;
     line.container_jht_non_verificabile_dopo) printf '%s' 'Conteneur JHT non vérifiable après l'\''opération.' ;;
     line.container_s_non_attivo_leggere) printf '%s' 'conteneur '\''%s'\'' inactif : lire le plan ne l'\''allume pas. Démarre-le avec '\''jht up'\'' et réessaie.' ;;
-    line.container_s_non_e_partito) printf '%s' 'Le conteneur '\''%s'\'' n'\''a pas démarré en 10 s. Regarde '\''jht logs'\''.' ;;
     line.cosa_fare_jht_mail_setup) printf '%s' 'Que faire : jht mail setup' ;;
     line.cosa_fare_jht_up) printf '%s' 'Que faire : jht up' ;;
     line.cosa_fare_jht_up_2) printf '%s' 'Que faire : jht up' ;;
@@ -3122,6 +3151,7 @@ Cette aide ne démarre rien et ne télécharge rien.' ;;
     line.per_procedere_jht_podman_machine) printf '%s' 'Pour continuer : jht podman-machine-recreate --confirm' ;;
     line.pin_dell_immagine_degli_strumenti) printf '%s' 'pin de l'\''image des outils non fiable' ;;
     line.podman_compose_non_trovato_installa) printf '%s' 'podman-compose introuvable : installe le paquet « podman-compose » (sur Ubuntu : sudo apt install podman-compose).' ;;
+    line.podman_compose_privato_non_scaricato) printf '%s' 'Le podman-compose que JHT utilise n'\''a pas pu être téléchargé. Vérifie la connexion et relance la commande.' ;;
     line.podman_machine_avviata_ma_il) printf '%s' 'Machine Podman démarrée mais le client JHT ne répond pas.' ;;
     line.podman_machine_jht_non_attiva) printf '%s' 'Machine Podman JHT inactive. Lance '\''jht up'\'' pour la démarrer.' ;;
     line.podman_machine_non_avviabile) printf '%s' 'Impossible de démarrer la machine Podman.' ;;
@@ -3298,9 +3328,15 @@ Cette aide ne démarre rien et ne télécharge rien.' ;;
     uninstall.usage) printf '%s' 'usage : jht uninstall --confirm [--purge]' ;;
     uninstall.usage_stays) printf '%s' 'Podman, podman-compose, Docker, Colima et Homebrew restent aussi.' ;;
     uninstall.usage_what) printf '%s' 'Supprime le runtime JHT local : la machine Podman jht-podman ou les conteneurs, volumes et images de JHT (celle de base et la complète, sous les noms de dépôt ghcr.io/leopu00/jht, jht et localhost/jht), le runtime hôte et la commande jht.' ;;
+    up.container_not_started) printf '%s' 'Le conteneur '\''%s'\'' n'\''a pas démarré en 60 s. Regarde '\''jht logs'\''.' ;;
     up.docker_legacy) printf '%s' 'Cet ordinateur fait tourner JHT sur Docker, et son moteur ne répond pas. Depuis la 0.4, JHT tourne uniquement sur Podman. Tes données restent : ~/.jht et ~/Documents/Job Hunter Team sont des dossiers de cet ordinateur. Pour passer à Podman : jht uninstall --confirm (il garde ces deux dossiers), relance l'\''installeur, puis jht setup avec ta clé API (la clé, le mot de passe mail et les tokens Telegram sont restés dans les volumes de Docker : redonne-les). Pour continuer avec Docker pour l'\''instant, démarre toi-même son moteur et relance jht up.' ;;
     up.done) printf '%s' 'Job Hunter Team démarré.' ;;
     up.engine_lost) printf '%s' 'La machine Podman s'\''est arrêtée pendant le démarrage de l'\''équipe (%s). Tu n'\''as rien perdu : tes données sont dans les volumes et dans tes dossiers. Relance jht up : il démarre la machine et l'\''équipe.' ;;
+    up.image_download) printf '%s' 'Je télécharge l'\''image de l'\''équipe : seulement la première fois, quelques minutes selon ta connexion...' ;;
+    up.image_download_failed) printf '%s' 'L'\''image de l'\''équipe n'\''a pas pu être téléchargée. Vérifie la connexion et relance la commande.' ;;
+    up.image_prepare) printf '%s' 'Je prépare l'\''image pour ton utilisateur : seulement la première fois. En général, cela prend moins d'\''une minute ; sur certains systèmes, dix minutes ou plus, sans que rien ne bouge à l'\''écran. Si tu l'\''interromps, tout recommence depuis le début.' ;;
+    up.image_redo) printf '%s' 'L'\''ordinateur s'\''est éteint pendant que JHT préparait l'\''image de l'\''équipe : je jette cette copie et je la refais. Tes données ne sont pas touchées.' ;;
+    up.image_redo_failed) printf '%s' 'La copie inachevée de l'\''image de l'\''équipe n'\''a pas pu être supprimée. Lance : jht uninstall --confirm, puis de nouveau l'\''installeur. Tes dossiers ~/.jht et Documents restent.' ;;
     up.storage_damaged) printf '%s' 'L'\''image de l'\''équipe a été abîmée sur le disque de la machine Podman (la machine a été arrêtée brusquement pendant qu'\''elle l'\''écrivait) : je la retélécharge et je recrée les conteneurs. Tes données sont dans les volumes et dans tes dossiers, et elles restent. Ça prend quelques minutes.' ;;
     up.storage_repair_failed) printf '%s' 'L'\''image de l'\''équipe n'\''a pas pu être réparée sur la machine Podman. '\''jht uninstall --confirm'\'' puis l'\''installeur créent une nouvelle machine (tes dossiers ~/.jht et Documents restent).' ;;
     *) return 1 ;;
@@ -3500,7 +3536,6 @@ Esta ajuda não inicia nada nem descarrega nada.' ;;
     line.compose_up_timeout.podman_compose_up_non_ha) printf '%s' 'podman-compose up não terminou em %ss e foi parado. Um serviço não arrancou: vê «podman ps -a» e «podman logs jht».' ;;
     line.container_jht_non_verificabile_dopo) printf '%s' 'Não é possível verificar o contentor do JHT depois da operação.' ;;
     line.container_s_non_attivo_leggere) printf '%s' 'o contentor '\''%s'\'' não está ativo: ler o plano não o liga. Inicia-o com '\''jht up'\'' e tenta de novo.' ;;
-    line.container_s_non_e_partito) printf '%s' 'O contentor '\''%s'\'' não arrancou em 10s. Vê '\''jht logs'\''.' ;;
     line.cosa_fare_jht_mail_setup) printf '%s' 'O que fazer: jht mail setup' ;;
     line.cosa_fare_jht_up) printf '%s' 'O que fazer: jht up' ;;
     line.cosa_fare_jht_up_2) printf '%s' 'O que fazer: jht up' ;;
@@ -3613,6 +3648,7 @@ Esta ajuda não inicia nada nem descarrega nada.' ;;
     line.per_procedere_jht_podman_machine) printf '%s' 'Para avançar: jht podman-machine-recreate --confirm' ;;
     line.pin_dell_immagine_degli_strumenti) printf '%s' 'o pin da imagem das ferramentas não é fiável' ;;
     line.podman_compose_non_trovato_installa) printf '%s' 'podman-compose não encontrado: instala o pacote «podman-compose» (no Ubuntu: sudo apt install podman-compose).' ;;
+    line.podman_compose_privato_non_scaricato) printf '%s' 'Não foi possível descarregar o podman-compose que o JHT usa. Verifica a ligação e corre o comando outra vez.' ;;
     line.podman_machine_avviata_ma_il) printf '%s' 'A máquina Podman foi iniciada, mas o cliente do JHT não responde.' ;;
     line.podman_machine_jht_non_attiva) printf '%s' 'A máquina Podman do JHT não está ativa. Corre '\''jht up'\'' para a iniciar.' ;;
     line.podman_machine_non_avviabile) printf '%s' 'Não é possível iniciar a máquina Podman.' ;;
@@ -3789,9 +3825,15 @@ Esta ajuda não inicia nada nem descarrega nada.' ;;
     uninstall.usage) printf '%s' 'utilização: jht uninstall --confirm [--purge]' ;;
     uninstall.usage_stays) printf '%s' 'O Podman, o podman-compose, o Docker, o Colima e o Homebrew também ficam.' ;;
     uninstall.usage_what) printf '%s' 'Remove o runtime local do JHT: a máquina Podman jht-podman ou os contentores, volumes e imagens do JHT (o núcleo e a completa, pelos nomes de repositório ghcr.io/leopu00/jht, jht e localhost/jht), o runtime do anfitrião e o comando jht.' ;;
+    up.container_not_started) printf '%s' 'O contentor '\''%s'\'' não arrancou em 60s. Vê '\''jht logs'\''.' ;;
     up.docker_legacy) printf '%s' 'Este computador corre o JHT no Docker, e o seu motor não responde. Desde a 0.4 o JHT só corre no Podman. Os teus dados ficam: ~/.jht e ~/Documents/Job Hunter Team são pastas deste computador. Para passar para o Podman: jht uninstall --confirm (mantém essas duas pastas), corre o instalador de novo e depois jht setup com a tua chave API (a chave, a palavra-passe do correio e os tokens do Telegram ficaram nos volumes do Docker: volta a dá-los). Para continuar com o Docker por agora, liga tu o seu motor e corre jht up de novo.' ;;
     up.done) printf '%s' 'Job Hunter Team iniciado.' ;;
     up.engine_lost) printf '%s' 'A máquina Podman parou enquanto a equipa arrancava (%s). Não perdeste nada: os teus dados estão nos volumes e nas tuas pastas. Corre jht up de novo: liga a máquina e a equipa.' ;;
+    up.image_download) printf '%s' 'Estou a descarregar a imagem da equipa: só da primeira vez, demora alguns minutos conforme a ligação...' ;;
+    up.image_download_failed) printf '%s' 'Não foi possível descarregar a imagem da equipa. Verifica a ligação e corre o comando outra vez.' ;;
+    up.image_prepare) printf '%s' 'Preparo a imagem para o teu utilizador: só da primeira vez. Normalmente demora menos de um minuto; nalguns sistemas, dez minutos ou mais, sem que nada se mexa no ecrã. Se o interromperes, recomeça do início.' ;;
+    up.image_redo) printf '%s' 'O computador desligou-se enquanto o JHT preparava a imagem da equipa: deito fora essa cópia e faço-a de novo. Os teus dados não são tocados.' ;;
+    up.image_redo_failed) printf '%s' 'Não foi possível remover a cópia incompleta da imagem da equipa. Executa: jht uninstall --confirm e depois o instalador outra vez. As tuas pastas ~/.jht e Documents ficam.' ;;
     up.storage_damaged) printf '%s' 'A imagem da equipa ficou danificada no disco da máquina Podman (a máquina foi desligada de repente enquanto a escrevia): vou transferi-la de novo e recriar os contentores. Os teus dados estão nos volumes e nas tuas pastas, e ficam. Demora alguns minutos.' ;;
     up.storage_repair_failed) printf '%s' 'Não foi possível reparar a imagem da equipa na máquina Podman. '\''jht uninstall --confirm'\'' e depois o instalador criam uma máquina nova (as pastas ~/.jht e Documentos ficam).' ;;
     *) return 1 ;;
@@ -4805,6 +4847,12 @@ podman_ensure_on_path() {
 
 podman_compose_binary() {
   local candidate=""
+  # Linux: only JHT's own, and only with the bytes this wrapper knows.
+  if podman_private_compose_wanted; then
+    podman_private_compose_trusted || return 1
+    printf '%s\n' "$PODMAN_ADAPTER_BIN/podman-compose"
+    return 0
+  fi
   for candidate in "$(command -v podman-compose 2>/dev/null || true)" \
       /opt/homebrew/bin/podman-compose /usr/local/bin/podman-compose \
       /opt/podman/bin/podman-compose; do
@@ -4825,6 +4873,82 @@ podman_compose_binary() {
 # non si accetta mai un container non verificato.
 PODMAN_NATIVE_MIN_VERSION="5.0.0"
 PODMAN_COMPOSE_NATIVE_MIN_VERSION="1.1.0"
+
+# ── podman-compose on Linux: JHT's own ──────────────────────────────────
+# Every distribution has another podman-compose (1.0.6 on Ubuntu 24.04, 1.3.0 on Debian 13, whose dry run says «run» and not
+# «create», so the team was never recognised). On Linux JHT uses one, the 1.6.0 of the Mac, kept in its own runtime folder: the one
+# Python file of the project's release and the one module it needs besides PyYAML (python-dotenv, a wheel, loaded as it is). Both
+# come by https and are used only with the hash written here; the system's podman-compose is neither used nor touched. Python is the
+# system's: another one first in PATH (conda, pyenv) may have no PyYAML. Everything is checked again at every use, and the first
+# command after an update downloads what the new wrapper wants.
+# Ubuntu 24.04 LTS stops at Podman 4.9.3: there, and only there, that version is enough.
+PODMAN_NOBLE_MIN_VERSION="4.9.3"
+PODMAN_PRIVATE_COMPOSE_PY="podman_compose-1.6.0.py"
+PODMAN_PRIVATE_COMPOSE_URL="https://raw.githubusercontent.com/containers/podman-compose/v1.6.0/podman_compose.py"
+PODMAN_PRIVATE_COMPOSE_SHA256="10df1662477a673dc803c03e89c1bc1fba6c8c091e716fb6c7dd09c0081e1255"
+PODMAN_PRIVATE_DOTENV="python_dotenv-1.0.1-py3-none-any.whl"
+PODMAN_PRIVATE_DOTENV_URL="https://files.pythonhosted.org/packages/6a/3e/b68c118422ec867fa7ab88444e1274aa40681c606d59ac27de5a5588f082/python_dotenv-1.0.1-py3-none-any.whl"
+PODMAN_PRIVATE_DOTENV_SHA256="f7b63ef50f1b690dddf550d03497b66d609393b40b564ed0d674909a68ebf16a"
+
+podman_on_noble() {
+  local release="${JHT_ETC_DIR:-/etc}/os-release"
+  [ -r "$release" ] && grep -Eq '^ID="?ubuntu"?$' "$release" && grep -Eq '^VERSION_ID="?24\.04"?$' "$release"
+}
+
+podman_private_compose_wanted() {
+  [ "$PODMAN_RUNTIME_MODE" = "native" ]
+}
+
+podman_native_min_version() {
+  if podman_on_noble; then printf '%s\n' "$PODMAN_NOBLE_MIN_VERSION"; else printf '%s\n' "$PODMAN_NATIVE_MIN_VERSION"; fi
+}
+
+# The small script in front of the two files. `-s` and the PYTHONPATH of its own: nothing of the person's Python comes in.
+podman_private_compose_launcher() {
+  printf '%s\n' '#!/bin/sh' '# JHT_PODMAN_COMPOSE=1' 'here="${0%/*}"' \
+    'unset PYTHONHOME PYTHONSTARTUP' \
+    "PYTHONPATH=\"\$here/$PODMAN_PRIVATE_DOTENV\" exec /usr/bin/python3 -s \"\$here/$PODMAN_PRIVATE_COMPOSE_PY\" \"\$@\""
+}
+
+podman_private_compose_trusted() {
+  local dir="$PODMAN_ADAPTER_BIN"
+  runtime_node_safe "$dir" dir \
+    && runtime_node_safe "$dir/podman-compose" file \
+    && runtime_node_safe "$dir/$PODMAN_PRIVATE_COMPOSE_PY" file \
+    && runtime_node_safe "$dir/$PODMAN_PRIVATE_DOTENV" file \
+    && [ -x "$dir/podman-compose" ] \
+    && [ "$(cat "$dir/podman-compose")" = "$(podman_private_compose_launcher)" ] \
+    && [ "$(runtime_sha256 "$dir/$PODMAN_PRIVATE_COMPOSE_PY")" = "$PODMAN_PRIVATE_COMPOSE_SHA256" ] \
+    && [ "$(runtime_sha256 "$dir/$PODMAN_PRIVATE_DOTENV")" = "$PODMAN_PRIVATE_DOTENV_SHA256" ]
+}
+
+# url sha256 name
+podman_private_compose_fetch() {
+  local tmp
+  if runtime_node_safe "$PODMAN_ADAPTER_BIN/$3" file && [ "$(runtime_sha256 "$PODMAN_ADAPTER_BIN/$3")" = "$2" ]; then return 0; fi
+  tmp="$(mktemp "$PODMAN_ADAPTER_BIN/.podman-compose.XXXXXX")" || return 1
+  if curl -fsSL --connect-timeout 20 --max-time 180 "$1" -o "$tmp" \
+      && [ "$(runtime_sha256 "$tmp")" = "$2" ] && chmod 600 "$tmp" && mv -f "$tmp" "$PODMAN_ADAPTER_BIN/$3"; then
+    return 0
+  fi
+  rm -f "$tmp"
+  return 1
+}
+
+# Nothing to do on a Mac, nor where the files are already the right ones (no network then). The launcher goes last: before it the
+# folder holds no podman-compose.
+podman_private_compose_ensure() {
+  local tmp
+  podman_private_compose_wanted || return 0
+  podman_private_compose_trusted && return 0
+  runtime_node_safe "$PODMAN_ADAPTER_BIN" dir || return 1
+  podman_private_compose_fetch "$PODMAN_PRIVATE_COMPOSE_URL" "$PODMAN_PRIVATE_COMPOSE_SHA256" "$PODMAN_PRIVATE_COMPOSE_PY" || return 1
+  podman_private_compose_fetch "$PODMAN_PRIVATE_DOTENV_URL" "$PODMAN_PRIVATE_DOTENV_SHA256" "$PODMAN_PRIVATE_DOTENV" || return 1
+  tmp="$(mktemp "$PODMAN_ADAPTER_BIN/.podman-compose.XXXXXX")" || return 1
+  { podman_private_compose_launcher > "$tmp" && chmod 700 "$tmp" && mv -f "$tmp" "$PODMAN_ADAPTER_BIN/podman-compose"; } \
+    || { rm -f "$tmp"; return 1; }
+  podman_private_compose_trusted
+}
 
 # Come install.sh: dei numeri iniziali conta quel che sta prima del primo carattere che non
 # e' una cifra o un punto, il resto (`+ds1`, `~rc1`, `-dev`) si scarta. I pacchetti di Ubuntu
@@ -4890,7 +5014,7 @@ podman_compose_pair_supported() {
   podman_ensure_on_path
   if [ "$PODMAN_RUNTIME_MODE" = "native" ]; then
     podman_version="$(podman_version_number "$podman_bin")" || return 1
-    version_at_least "$podman_version" "$PODMAN_NATIVE_MIN_VERSION" || return 1
+    version_at_least "$podman_version" "$(podman_native_min_version)" || return 1
     compose_version="$(podman_compose_version_number "$compose_bin")" || return 1
     version_at_least "$compose_version" "$PODMAN_COMPOSE_NATIVE_MIN_VERSION"
     return
@@ -4916,17 +5040,18 @@ podman_native_override_path() {
 }
 
 podman_native_override_ensure() {
-  local file="$1" target tmp content
+  local file="$1" target tmp content service
   target="$(podman_native_override_path)"
   content='services:
   jht:
     userns_mode: "keep-id:uid=1001,gid=1001"'
-  grep -Eq '^  jht-broker:' "$file" 2>/dev/null && content="$content
-  jht-broker:
+  # Every service of the compose that runs as 1001, as the override of Windows has them: they share volumes with jht and write in
+  # folders of this user (the screen's password, the LinkedIn profile). Without the map 1001 is another user there, and can do neither.
+  for service in jht-broker jht-telegram jht-media jht-screen jht-playwright-populate jht-login jht-login-proxy jht-login-view; do
+    grep -Eq "^  $service:" "$file" 2>/dev/null && content="$content
+  $service:
     userns_mode: \"keep-id:uid=1001,gid=1001\""
-  grep -Eq '^  jht-telegram:' "$file" 2>/dev/null && content="$content
-  jht-telegram:
-    userns_mode: \"keep-id:uid=1001,gid=1001\""
+  done
   [ ! -L "$target" ] || return 1
   if [ -f "$target" ] && [ "$(cat "$target" 2>/dev/null)" = "$content" ]; then
     printf '%s\n' "$target"
@@ -4961,8 +5086,9 @@ podman_native_no_pod_arg() {
 # Tetto di `up` sul Linux nativo. Dalla 1.3.0 podman-compose, prima di avviare un
 # servizio, aspetta le sue dipendenze (depends_on) con `podman wait` in un ciclo
 # senza fine: se un container non e' mai stato creato, `up -d` non esce piu'. Il
-# runtime e' gia' scaricato dall'installazione: su un VPS con Ubuntu 26.04
-# (podman 5.7.0, podman-compose 1.5.0) `up -d` ci mette 15 s. Il default e' 300 s;
+# tetto conta solo quello: l'immagine e' gia' qui e gia' copiata per l'utente
+# (podman_native_prepare_image), cose che durano quanto la rete e il disco. Su un
+# VPS con Ubuntu 26.04 (podman 5.7.0, podman-compose 1.5.0) `up -d` ci mette 15 s. Il default e' 300 s;
 # JHT_PODMAN_UP_TIMEOUT_S lo cambia (secondi interi, 1-3600), un valore diverso
 # non vale e resta il default.
 PODMAN_NATIVE_UP_TIMEOUT=300
@@ -4971,6 +5097,152 @@ case "${JHT_PODMAN_UP_TIMEOUT_S:-}" in
   *) [ "${#JHT_PODMAN_UP_TIMEOUT_S}" -le 4 ] && [ "$((10#$JHT_PODMAN_UP_TIMEOUT_S))" -ge 1 ] \
        && [ "$((10#$JHT_PODMAN_UP_TIMEOUT_S))" -le 3600 ] && PODMAN_NATIVE_UP_TIMEOUT="$((10#$JHT_PODMAN_UP_TIMEOUT_S))" ;;
 esac
+
+# Before the cap of `up`: the image, and its copy for this user. The installer on Linux downloads no image, and the first container
+# with a keep-id map makes Podman copy every file of the image for the mapped user (rootless storage has no idmapped mounts, on 4.9
+# as on 5): minutes on a slow line or disk, that counted as a service that does not start and ended `jht up` at 300 s with no
+# container (Ubuntu 24.04, 13/12). Both are done once per image: when they are there this costs one or two reads.
+# The copy waits for the disk at every file, and holds Podman's storage meanwhile: no `jht` command answers until it ends (480 s on
+# the disk of that round, and 750 s more for the image of the tools, in the background). On an overlay mounted `volatile` it waits
+# once, at the end (`sync`): 13 s + 7 s on the same disk. Only for this copy: containers are mounted as always.
+# The power that goes away before that `sync` can leave a copy with empty files that Podman takes for good. So the copy is made under
+# a mark that is on the disk before it begins and goes after the `sync`: a mark of an earlier start of this computer means a copy
+# nobody can trust, and the image is removed, downloaded and copied again (podman_native_copy_repair). No mark, no fast copy.
+# With `say` the person is told what is going on, and at a terminal sees Podman's own progress.
+PODMAN_PREPARE_CONTAINER="jht-image-prepare"
+PODMAN_IMAGE_FETCHED=0
+podman_native_fetch_image() {
+  local image="$1" mode="${2:-}" podman_bin quiet=(-q)
+  [ "$PODMAN_RUNTIME_MODE" = "native" ] || return 0
+  [ "$CONTAINER_RUNTIME" = podman ] && [ -n "$image" ] || return 0
+  podman_bin="$(podman_binary)" || return 0
+  ! "$podman_bin" image exists "$image" 2>/dev/null || return 0
+  [ "$mode" != say ] || info "$(jht_say up.image_download)"
+  [ "$mode" != say ] || [ ! -t 2 ] || quiet=()
+  PODMAN_IMAGE_FETCHED=1
+  "$podman_bin" pull ${quiet[@]+"${quiet[@]}"} "$image" >/dev/null || {
+    err "image_download_failed: $(jht_say up.image_download_failed)"
+    return 1
+  }
+}
+
+# The mount options of that copy, or nothing: --storage-opt takes the place of the options of storage.conf, so it is given only when
+# there are none, or only the mount options, which are kept.
+podman_native_fast_copy_options() {
+  local podman_bin="$1" store=""
+  [ "$PODMAN_RUNTIME_MODE" = "native" ] || return 0
+  store="$("$podman_bin" info --format '{{.Store.GraphDriverName}} {{index .Store.GraphStatus "Supports volatile"}} {{.Store.GraphOptions}}' 2>/dev/null)" || return 0
+  case "$store" in
+    "overlay true map[]") printf 'volatile' ;;
+    "overlay true map[overlay.mountopt:"*" "*) ;;
+    "overlay true map[overlay.mountopt:"*"]") store="${store#*mountopt:}"; printf '%s,volatile' "${store%]}" ;;
+  esac
+}
+
+podman_native_image_id() {
+  local podman_bin="$1" image="$2"
+  [ "$PODMAN_RUNTIME_MODE" = "native" ] || return 0
+  "$podman_bin" image inspect --format '{{.Id}}' "$image" 2>/dev/null | head -n 1 || true
+}
+
+# With its anonymous volumes (the image declares some): nobody else would ever remove them.
+podman_native_prepare_rm() {
+  local podman_bin="$1"
+  [ "$PODMAN_RUNTIME_MODE" = "native" ] || return 0
+  "$podman_bin" rm -f -v "$PODMAN_PREPARE_CONTAINER" >/dev/null 2>&1 || true
+}
+
+podman_boot_id() {
+  cat "${JHT_BOOT_ID_FILE:-/proc/sys/kernel/random/boot_id}" 2>/dev/null
+}
+
+# The mark of the copy of one image: a file with the start of this computer (boot_id) the copy was begun in.
+podman_native_copy_mark() {
+  printf '%s/image-copy-open.%s\n' "$RUNTIME_DIR" "$(printf '%s' "$1" | cksum | cut -d' ' -f1)"
+}
+
+podman_native_copy_begin() {
+  local mark boot
+  mark="$(podman_native_copy_mark "$1")"
+  boot="$(podman_boot_id)" || return 1
+  [ -n "$boot" ] && [ ! -L "$mark" ] || return 1
+  printf '%s\n' "$boot" 2>/dev/null > "$mark" || return 1
+  # the file and its name in the folder, both on the disk before the first byte of the copy
+  sync "$mark" "$RUNTIME_DIR" 2>/dev/null
+}
+
+# Everything of Podman's storage is on the disk: the mark can go. One that cannot be written out keeps it.
+podman_native_copy_end() {
+  local podman_bin="$1" image="$2" root=""
+  [ "$PODMAN_RUNTIME_MODE" = "native" ] || return 0
+  root="$("$podman_bin" info --format '{{.Store.GraphRoot}}' 2>/dev/null)" || root=""
+  sync -f "${root:-$HOME}" 2>/dev/null || sync || return 0
+  rm -f "$(podman_native_copy_mark "$image")"
+}
+
+# A copy begun before this computer went off, and never finished: the image goes, with all its copies, and is made from the start.
+# A copy stopped without the computer going off (Ctrl-C, a killed command) needs nothing: what it wrote is still in memory, and what
+# Podman had not finished Podman itself removes.
+podman_native_copy_repair() {
+  local podman_bin="$1" image="$2" mark boot begun id
+  [ "$PODMAN_RUNTIME_MODE" = "native" ] || return 0
+  mark="$(podman_native_copy_mark "$image")"
+  [ -f "$mark" ] && [ ! -L "$mark" ] || return 0
+  boot="$(podman_boot_id)" || boot=""
+  begun="$(cat "$mark" 2>/dev/null)" || begun=""
+  [ "$boot" != "$begun" ] || return 0
+  info "$(jht_say up.image_redo)"
+  podman_native_prepare_rm "$podman_bin"
+  id="$(podman_native_image_id "$podman_bin" "$image")"
+  # By its id: with a second name on it, the name alone would go and the copy would stay. -f: a container made from that copy goes too
+  # (the data of the team is in the volumes and in the two folders).
+  "$podman_bin" rmi -f "${id:-$image}" >/dev/null 2>&1 || true
+  if "$podman_bin" image exists "${id:-$image}" 2>/dev/null; then
+    err "image_redo_failed: $(jht_say up.image_redo_failed)"
+    return 1
+  fi
+  rm -f "$mark"
+}
+
+# The images copied, the core one and the one of the tools: one id a line, and only the last four.
+podman_native_note_prepared() {
+  local list="$RUNTIME_DIR/images-prepared" lines
+  [ -n "$1" ] && [ ! -L "$list" ] || return 0
+  lines="$({ grep -Fvx -- "$1" "$list" 2>/dev/null || true; printf '%s\n' "$1"; } | tail -n 4)"
+  printf '%s\n' "$lines" > "$list" 2>/dev/null || true
+}
+
+podman_native_prepare_image() {
+  local image="$1" mode="${2:-}" podman_bin id fast="" create begun=1
+  [ "$PODMAN_RUNTIME_MODE" = "native" ] || return 0
+  [ "$CONTAINER_RUNTIME" = podman ] && [ -n "$image" ] || return 0
+  podman_bin="$(podman_binary)" || return 0
+  podman_native_copy_repair "$podman_bin" "$image" || return 1
+  # A container of the team made from this very image, and no copy left open: the copy is there.
+  id="$(podman_native_image_id "$podman_bin" "$image")"
+  if [ -n "$id" ] && [ ! -e "$(podman_native_copy_mark "$image")" ] \
+      && [ "$("$podman_bin" container inspect --format '{{.Image}}' "$CONTAINER_SERVICE" 2>/dev/null)" = "$id" ]; then return 0; fi
+  podman_native_copy_begin "$image" || begun=0
+  PODMAN_IMAGE_FETCHED=0
+  # nothing downloaded, nothing to make again at the next start
+  podman_native_fetch_image "$image" "$mode" || { rm -f "$(podman_native_copy_mark "$image")"; return 1; }
+  [ -n "$id" ] || id="$(podman_native_image_id "$podman_bin" "$image")"
+  # After a `jht down` there is no container and the copy is still there: no «only the first time» for what takes a second.
+  [ "$mode" != say ] || { [ "$PODMAN_IMAGE_FETCHED" = 0 ] && [ -n "$id" ] && grep -Fqx -- "$id" "$RUNTIME_DIR/images-prepared" 2>/dev/null; } \
+    || info "$(jht_say up.image_prepare)"
+  # Created and never started (--replace: one may be left by a command that was stopped); `up` says what is wrong if this cannot be done.
+  create=(create --name "$PODMAN_PREPARE_CONTAINER" --replace --userns keep-id:uid=1001,gid=1001 --network none --cap-drop ALL
+    --entrypoint /bin/true "$image")
+  [ "$begun" = 0 ] || fast="$(podman_native_fast_copy_options "$podman_bin")"
+  if [ -n "$fast" ] && "$podman_bin" --storage-opt "overlay.mountopt=$fast" "${create[@]}" >/dev/null 2>&1; then
+    podman_native_note_prepared "$id"
+  elif "$podman_bin" "${create[@]}" >/dev/null 2>&1; then
+    podman_native_note_prepared "$id"
+  fi
+  podman_native_copy_end "$podman_bin" "$image"
+  podman_native_prepare_rm "$podman_bin"
+  return 0
+}
 
 compose_project_name() {
   # Identita' prodotto, non input dell'utente e non derivata dal path. Deve
@@ -5167,6 +5439,10 @@ compose_file_run() {
     local podman_bin compose_bin
     podman_ensure_on_path
     podman_bin="$(podman_binary)" || { err "$(jht_say line.podman_non_trovato_reinstalla_il_2)"; return 127; }
+    if ! podman_private_compose_ensure; then
+      err "$(jht_say line.podman_compose_privato_non_scaricato)"
+      return 127
+    fi
     if ! compose_bin="$(podman_compose_binary)"; then
       if [ "$PODMAN_RUNTIME_MODE" = "native" ]; then
         # `podman compose` non basta: delega al primo provider che trova (docker-compose,
@@ -5179,7 +5455,7 @@ compose_file_run() {
     fi
     if ! podman_compose_pair_supported "$podman_bin" "$compose_bin"; then
       if [ "$PODMAN_RUNTIME_MODE" = "native" ]; then
-        err "$(jht_say line.versione_non_supportata_servono_podman "$PODMAN_NATIVE_MIN_VERSION" "$(podman_version_number "$podman_bin" || echo '?')" "$PODMAN_COMPOSE_NATIVE_MIN_VERSION" "$(podman_compose_version_number "$compose_bin" || echo '?')")"
+        err "$(jht_say line.versione_non_supportata_servono_podman "$(podman_native_min_version)" "$(podman_version_number "$podman_bin" || echo '?')" "$PODMAN_COMPOSE_NATIVE_MIN_VERSION" "$(podman_compose_version_number "$compose_bin" || echo '?')")"
       else
         err "$(jht_say line.versione_non_supportata_sul_mac "$PODMAN_MAC_SERIES" "$PODMAN_MAC_MIN_PATCH" "$PODMAN_MAC_SERIES" "$(podman_version_number "$podman_bin" || echo '?')" "$PODMAN_COMPOSE_MAC_VERSION" "$(podman_compose_version_number "$compose_bin" || echo '?')" "$PODMAN_MAC_SERIES")"
       fi
@@ -5203,6 +5479,12 @@ compose_file_run() {
         || { err "$(jht_say line.override_compose_per_podman_rootless "$RUNTIME_DIR")"; return 1; }
       no_pod="$(podman_native_no_pod_arg "$compose_bin")" \
         || { err "$(jht_say line.versione_di_podman_compose_non)"; return 1; }
+      case "${1:-} $* " in
+        "up "*" jht-screen "*|"up "*" jht-media "*|"up "*" jht-login "*|"run "*" jht-login "*|"run "*" jht-playwright-populate "*)
+          # The image of the tools, downloaded and copied for this user outside the cap too.
+          podman_native_prepare_image "${JHT_EXTRAS_IMAGE:-}" || return 1 ;;
+        "up "*) podman_native_prepare_image "${JHT_IMAGE:-$DEFAULT_RUNTIME_IMAGE}" || return 1 ;;
+      esac
       local cap=()
       if [ "${1:-}" = "up" ] && command -v timeout >/dev/null 2>&1; then
         cap=(timeout --kill-after=10 "$PODMAN_NATIVE_UP_TIMEOUT")
@@ -6416,12 +6698,14 @@ remove_broker_reset_data() {
 }
 
 reset_command() {
+  local code=0
   ensure_up
+  # `|| code=$?`, never a bare call: the confirmed reset IS a non-zero exit, and under `set -e` a bare call ends the
+  # wrapper there, with the files gone and the mail password still in its volume.
   docker exec $EXEC_FLAGS \
     -e JHT_HOST_TYPE="$JHT_HOST_TYPE" \
     -e JHT_HOST_RESET_PROTOCOL=1 \
-    "$ATTESTED_CONTAINER_ID" node "$NODE_ENTRY" reset "$@"
-  local code=$?
+    "$ATTESTED_CONTAINER_ID" node "$NODE_ENTRY" reset "$@" || code=$?
   [ "$code" -eq "$HOST_RESET_CONFIRMED_EXIT" ] || return "$code"
   remove_broker_reset_data
 }
@@ -7871,6 +8155,7 @@ ensure_up_for_stop() {
 # again by its pinned digest, and the start is tried once more. Anything else is compose's answer, as before.
 compose_up_team() {
   local said rc=0 image
+  podman_native_prepare_image "${JHT_IMAGE:-$DEFAULT_RUNTIME_IMAGE}" say || return 1
   if [ "$CONTAINER_RUNTIME" != podman ] || [ "${JHT_COMPOSE_VERBOSE:-0}" = 1 ]; then compose_quiet up -d; return $?; fi
   said="$(mktemp "${TMPDIR:-/tmp}/jht-up.XXXXXX")" || { compose_quiet up -d; return $?; }
   compose_quiet up -d 2>"$said" || rc=$?
@@ -7987,11 +8272,19 @@ ensure_up() {
   compose_up_team
   # Attendi che il container sia in stato running e con ownership completa
   # prima di inoltrare qualunque comando nel nuovo processo.
-  local tries=20
-  while ! container_up; do
-    tries=$((tries - 1))
-    if [ "$tries" -le 0 ]; then
-      err "$(jht_say line.container_s_non_e_partito "$CONTAINER_SERVICE")"
+  # Sixty seconds by the clock. A container that runs and is not recognised is another story than one that did not start: said as
+  # what it is, or the person looks for a failure in the logs of a team that works.
+  local until=$((SECONDS + ${JHT_UP_WAIT_S:-60}))
+  while :; do
+    status=0
+    container_up || status=$?
+    [ "$status" -ne 0 ] || break
+    if [ "$SECONDS" -ge "$until" ]; then
+      if [ "$status" -eq 3 ]; then
+        err "$(jht_say up.container_not_started "$CONTAINER_SERVICE")"
+      else
+        err_unattestable "$(jht_say line.unattestable.autostart)"
+      fi
       exit 1
     fi
     sleep 0.5
@@ -10259,6 +10552,12 @@ case "$SUB" in
   agent-control)
     shift || true
     agent_control "$@"
+    ;;
+
+  # For the installer: on Linux downloads JHT's own podman-compose.
+  podman-compose-ensure)
+    require_trusted_runtime || exit 1
+    podman_private_compose_ensure || { err "$(jht_say line.podman_compose_privato_non_scaricato)"; exit 1; }
     ;;
 
   desktop-apply)
