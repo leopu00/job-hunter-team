@@ -7,7 +7,7 @@ brings back ONE worker per tick, three an hour (its cap exists for the day a bra
 after an update the team had one Scout after 11 minutes and one position before the brake paused it.
 
 At the start of the Capitano, when the first run is over and NO worker is alive, this starts the workers the roster says were working
-before the stop, in the order of the burst (two Scouts, an Analista, a Scorer, the rest), each with the brief to resume the main loop:
+before the stop, in the order of the burst (a Scout, an Analista, a Scorer, the rest), each with the brief to resume the main loop:
 
   * only a worker with a sign of life in the last JHT_ROSTER_RESTORE_WINDOW_H hours (6): one the Capitano had removed long ago is not
     brought back;

@@ -58,7 +58,7 @@ ask with `python3 /app/shared/skills/first_run.py ask-plan` (the card, never pla
 
 **The system starts it for you, at your boot, before you wake.** `captain_boot.py` runs `python3 /app/shared/skills/burst_roster.py start --auto --detach` when the burst is open and no worker of the roster is alive, and the BOOT FACTS say "THE SYSTEM IS STARTING THE ROSTER NOW". It briefs each worker itself (`start-agent.sh` sends the brief when the REPL is up): a Scout has its first command seconds after the profile is ready, instead of 0.9 to 2.8 minutes (measured 11/11). So in your first minutes you do **not** start workers and you do not run `roll_worker_number.py` for the roster: a second Scout would be a duplicate. After about two minutes look at `first_run.py status` and complete only what is still in `roster_missing` with `python3 /app/shared/skills/burst_roster.py start` (one command, the same order, it briefs them). If the BOOT FACTS do not say the system started it, run that command as your first action, before anything else of your wake.
 
-Order and pace: two Scouts, then one Analista and one Scorer, then the other Scouts, the other Analisti and the last Scorer.
+Order and pace: one Scout, then one Analista and one Scorer, then the other Scouts, the other Analisti and the last Scorer.
 The first position then finds an Analista already up, and the first checked one a Scorer, instead of the Scouts first and the
 rest minutes later (measured on 10/11: first score 10.7 minutes after the burst opened, the Analisti up at minute 5.8, the Scorers at 8).
 No pause between two workers beyond the 12 seconds the brief of the first one needs. The housekeeping of your wake (diary, replies,

@@ -199,8 +199,9 @@ def _declared_ceiling(config):
     budget = _team_budget(config)
     if budget:
         when = (lambda moment: time.strftime("%Y-%m-%d %H:%M %z", time.localtime(moment)))
-        period = ("from %s to %s" % (when(budget["starts"]), when(budget["ends"])) if budget["starts"] is not None else
-                  "over %g minutes that start at the first work of a Scout, an Analista or a Scorer" % (budget["duration"] / 60))
+        period = ("with no end (only the dollars, and the ceiling a day, stop the team)" if budget.get("open") else
+                  "from %s to %s" % (when(budget["starts"]), when(budget["ends"])) if budget["starts"] is not None else
+                  "over %g minutes that start at the first work of a Scout" % (budget["duration"] / 60))
         parts.append("a budget of %g USD %s (pi_spend_cap pauses the team at it, at its pace over the working hours, and "
                      "at the end of the period)" % (budget["usd"], period))
     return "; ".join(parts + _provider_caps(config))
@@ -238,7 +239,9 @@ def user_text(ceiling="", config=None):
     i18n = shared_i18n()
     budget = _team_budget(config) if config is not None else None
     if budget:
-        if budget["starts"] is not None:
+        if budget.get("open"):
+            amount = i18n.tf("quota_mode.budget_open", "%g" % budget["usd"])
+        elif budget["starts"] is not None:
             when = (lambda moment: time.strftime("%Y-%m-%d %H:%M", time.localtime(moment)))
             amount = i18n.tf("quota_mode.budget_dates", "%g" % budget["usd"], when(budget["starts"]), when(budget["ends"]))
         else:

@@ -44,11 +44,11 @@ def home(tmp_path):
 
 
 def test_three_dollars_for_fifteen_minutes_and_a_ceiling_per_day_are_what_the_brake_reads(home):
-    config = _jht(home, "set", "--usd", "3", "--minutes", "15", "--daily-usd", "2")
+    config = _jht(home, "set", "--usd", "3", "--minutes", "15", "--daily-usd", "4")
     budget = team_budget.read(config, home)
     assert budget["usd"] == 3.0 and budget["duration"] == 15 * 60
     assert budget["starts"] is None, "the period starts at the first work of a worker, as after the setup"
-    assert team_budget.no_quota_cap_usd(config) == {"usd": 2.0, "declared": 2.0, "currency": "USD", "rate": 1.0}
+    assert team_budget.no_quota_cap_usd(config) == {"usd": 4.0, "declared": 4.0, "currency": "USD", "rate": 1.0}
     assert config["no_quota_cap"]["tokens_per_hour"] == 500000, "the other keys of the ceiling stay"
 
 
@@ -63,7 +63,7 @@ def test_until_a_time_of_the_day_and_working_hours_give_the_brake_its_period_and
 
 
 def test_clear_leaves_the_brake_nothing_to_apply(home):
-    _jht(home, "set", "--usd", "3", "--hours", "1", "--daily-usd", "2")
+    _jht(home, "set", "--usd", "3", "--hours", "1", "--daily-usd", "4")
     config = _jht(home, "clear")
     assert team_budget.read(config, home) is None
     assert team_budget.no_quota_cap_usd(config) is None
