@@ -22,7 +22,7 @@ For onboarding inside an already-cloned repo, see [legacy `setup.sh` / `setup.ps
 | HTTP cache | `public, max-age=300, s-maxage=3600, stale-while-revalidate=86400` |
 | Container runtime | Podman, the only one since 0.4. Colima, Docker Desktop and Docker Engine are no longer installed nor accepted |
 | Expert mode | `--no-docker` (clone + build from source) |
-| OS support | Linux (apt/dnf/pacman). Tried for 0.4.0 on Debian 13 only; Ubuntu 24.04, Fedora and Arch are supported by the installer but not tried yet on this release. For now 0.4.0 installs from scratch on Linux only |
+| OS support | Linux (apt/dnf/pacman). Tried for 0.4.0 on Ubuntu 24.04 and Debian 13; Fedora and Arch are supported by the installer but not tried yet. For now 0.4.0 installs from scratch on Linux only |
 | macOS, Windows, WSL | The installer stops with `platform_not_supported` (exit 83) before it downloads or changes anything. What this page says of macOS (Apple silicon, macOS 15 or later) and of Windows describes the code that is already there, for the release that opens them |
 | Job Hunter Team already on a Mac or on Windows | It stays as it is and you can keep using it: do not uninstall it to get 0.4.0. From 0.3.4 to 0.3.9 `jht upgrade` stops by itself before it changes anything; up to 0.3.3, do not run it |
 

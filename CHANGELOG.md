@@ -144,9 +144,10 @@ The desktop app is not in 0.4.0. What was not tried for this release is listed b
 - **Codex is no longer offered to new teams.** Teams set up with 0.3.x on Codex keep working, with a warning.
   The ChatGPT subscription on Pi remains offered.
 - **Not tried for this release:**
-  - installing on Ubuntu 24.04, where only an earlier build was tried, and on Fedora and Arch: the installer supports them, and
-    this release was tried on Debian 13 only;
-  - the team at work on Debian 13: the install, the setup and a restart were tried there, with a made-up API key;
+  - installing on Fedora and Arch: the installer supports them, and was tried on Ubuntu 24.04 and Debian 13 only;
+  - the agents at work in the last trials on those two systems: the install, the setup and the uninstall were tried with a made-up
+    API key, so no model answered;
+  - the restart of the computer on Ubuntu 24.04: it was tried on Debian 13 only;
   - the OpenAI API key, as said above; the Claude API key was last tried on an earlier build;
   - replacing a working API key with another one;
   - the ChatGPT sign-in on a Linux computer with its own screen. It finished by itself once, on an earlier build, and pasting the

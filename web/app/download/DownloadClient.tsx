@@ -152,7 +152,7 @@ const REQ_OS: Record<Lang, ReqOs> = {
     reqRows: [
       [
         "Sistema",
-        "Linux con apt, dnf o pacman, con un utente normale, non root. Provato su Debian 13; Ubuntu 24.04, Fedora e Arch non ancora",
+        "Linux con apt, dnf o pacman, con un utente normale, non root. Provato su Ubuntu 24.04 e Debian 13; Fedora e Arch non ancora",
       ],
       ["Podman", "Lo prepara l'installer per il tuo utente"],
       ["Disco", "L'installer controlla lo spazio libero prima di scaricare"],
@@ -161,7 +161,7 @@ const REQ_OS: Record<Lang, ReqOs> = {
   en: {
     reqTitle: "Requirements (Linux)",
     reqRows: [
-      ["System", "Linux with apt, dnf or pacman, as an ordinary user, not root. Tried on Debian 13; Ubuntu 24.04, Fedora and Arch not yet"],
+      ["System", "Linux with apt, dnf or pacman, as an ordinary user, not root. Tried on Ubuntu 24.04 and Debian 13; Fedora and Arch not yet"],
       ["Podman", "The installer sets it up for your user"],
       ["Disk", "The installer checks the free space before it downloads"],
     ],
@@ -169,7 +169,7 @@ const REQ_OS: Record<Lang, ReqOs> = {
   es: {
     reqTitle: "Requisitos (Linux)",
     reqRows: [
-      ["Sistema", "Linux con apt, dnf o pacman, con un usuario normal, no root. Probado en Debian 13; Ubuntu 24.04, Fedora y Arch todavía no"],
+      ["Sistema", "Linux con apt, dnf o pacman, con un usuario normal, no root. Probado en Ubuntu 24.04 y Debian 13; Fedora y Arch todavía no"],
       ["Podman", "Lo prepara el instalador para tu usuario"],
       ["Disco", "El instalador comprueba el espacio libre antes de descargar"],
     ],
@@ -179,7 +179,7 @@ const REQ_OS: Record<Lang, ReqOs> = {
     reqRows: [
       [
         "Système",
-        "Linux avec apt, dnf ou pacman, avec un utilisateur ordinaire, pas root. Essayé sur Debian 13 ; Ubuntu 24.04, Fedora et Arch pas encore",
+        "Linux avec apt, dnf ou pacman, avec un utilisateur ordinaire, pas root. Essayé sur Ubuntu 24.04 et Debian 13 ; Fedora et Arch pas encore",
       ],
       ["Podman", "L'installateur le prépare pour votre utilisateur"],
       ["Disque", "L'installateur vérifie l'espace libre avant de télécharger"],
@@ -190,7 +190,7 @@ const REQ_OS: Record<Lang, ReqOs> = {
     reqRows: [
       [
         "System",
-        "Linux mit apt, dnf oder pacman, als normaler Benutzer, nicht root. Ausprobiert mit Debian 13; Ubuntu 24.04, Fedora und Arch noch nicht",
+        "Linux mit apt, dnf oder pacman, als normaler Benutzer, nicht root. Ausprobiert mit Ubuntu 24.04 und Debian 13; Fedora und Arch noch nicht",
       ],
       ["Podman", "Der Installer richtet es für deinen Benutzer ein"],
       ["Festplatte", "Der Installer prüft den freien Platz vor dem Download"],
@@ -201,7 +201,7 @@ const REQ_OS: Record<Lang, ReqOs> = {
     reqRows: [
       [
         "Sistema",
-        "Linux com apt, dnf ou pacman, com um utilizador normal, não root. Experimentado no Debian 13; Ubuntu 24.04, Fedora e Arch ainda não",
+        "Linux com apt, dnf ou pacman, com um utilizador normal, não root. Experimentado no Ubuntu 24.04 e no Debian 13; Fedora e Arch ainda não",
       ],
       ["Podman", "O instalador prepara-o para o teu utilizador"],
       ["Disco", "O instalador verifica o espaço livre antes de descarregar"],
@@ -212,7 +212,7 @@ const REQ_OS: Record<Lang, ReqOs> = {
     reqRows: [
       [
         "Rendszer",
-        "Linux apt, dnf vagy pacman csomagkezelővel, normál felhasználóval, nem rootként. Debian 13-on kipróbálva; Ubuntu 24.04-en, Fedorán és Archon még nem",
+        "Linux apt, dnf vagy pacman csomagkezelővel, normál felhasználóval, nem rootként. Ubuntu 24.04-en és Debian 13-on kipróbálva; Fedorán és Archon még nem",
       ],
       ["Podman", "A telepítő állítja be a felhasználódnak"],
       ["Lemez", "A telepítő a letöltés előtt ellenőrzi a szabad helyet"],
