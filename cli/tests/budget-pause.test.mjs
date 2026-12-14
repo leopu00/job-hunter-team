@@ -40,10 +40,10 @@ test('the pace: it resumes by itself at the hour the brake says, in the zone the
   assert.equal(whenOf('not a date', NOW), null);
 });
 
-test('no flag, a flag of another brake (the daily cap, the old ceiling in eur, the credit), a broken flag: no pause of the budget', () => {
+test('no flag, a flag of another brake (the daily cap), a reason the brake does not have, a broken flag: no pause of the budget', () => {
   assert.equal(budgetPause({ home: home() }), null);
   assert.equal(budgetPause({ home: home({ reason: 'daily-cap', pct: 101 }) }), null);
-  for (const why of ['eur', 'tokens', 'credit']) assert.equal(budgetPause({ home: home(cap({ why })) }), null, why);
+  assert.equal(budgetPause({ home: home(cap({ why: 'unheard_of' })) }), null);
   assert.equal(budgetPause({ home: home('{ not json') }), null);
 });
 
