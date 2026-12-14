@@ -2,17 +2,22 @@
 """The plain text of a CV in DOCX, ODT or RTF, with the standard library only.
 
 The image of the first setup has no pandoc, and `pandoc -f auto` never was a format: every Word CV came back as «corrupted».
-The file comes from outside: what is read of it is bounded, and an XML with a DTD (entities that grow) is refused.
+The file comes from outside: what is opened of it, what is given back and the time it takes are bounded, an XML with a DTD (entities
+that grow, or that read another file) is refused, and nothing of the archive is ever written on the disk.
 
 Usage: doc_text.py <docx|odt|rtf> <file>. The text on stdout; 1 and one line on stderr when there is none to read.
 """
 import re
+import signal
 import sys
 import zipfile
 from xml.etree import ElementTree
 
-MAX_XML = 20 * 1024 * 1024
+MAX_XML = 5 * 1024 * 1024   # each part, once opened
+MAX_TEXT = 200_000          # characters given to the agent, which pays for them: a CV is a few thousand
+TIME_LIMIT_S = 20
 W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+FALLBACK = "{http://schemas.openxmlformats.org/markup-compatibility/2006}Fallback"
 T = "{urn:oasis:names:tc:opendocument:xmlns:text:1.0}"
 
 
@@ -21,8 +26,7 @@ def _xml(archive, name):
         data = part.read(MAX_XML + 1)
     if len(data) > MAX_XML:
         raise ValueError("the document is too large once opened")
-    root_at = re.search(rb"<[A-Za-z]", data)
-    if not root_at or b"<!DOCTYPE" in data[:root_at.start()] or b"<!ENTITY" in data or b"\0" in data[:200]:
+    if b"<!DOCTYPE" in data or b"<!ENTITY" in data or b"\0" in data[:200]:
         raise ValueError("not the XML of a document")
     return ElementTree.fromstring(data)
 
@@ -33,7 +37,11 @@ def docx(path):
         parts = sorted(n for n in names if re.fullmatch(r"word/header\d*\.xml", n))[:3] + ["word/document.xml"]
         out = []
         for part in parts:
-            for node in _xml(archive, part).iter():
+            waiting = [_xml(archive, part)]
+            while waiting:
+                node = waiting.pop()
+                if node.tag == FALLBACK:
+                    continue  # a text box is written twice: what Word draws, and the same words for the versions before 2010
                 if node.tag == W + "p":
                     out.append("\n")
                 elif node.tag == W + "t":
@@ -42,6 +50,7 @@ def docx(path):
                     out.append("\t")
                 elif node.tag in (W + "br", W + "cr"):
                     out.append("\n")
+                waiting.extend(reversed(node))
     return "".join(out)
 
 
@@ -127,16 +136,19 @@ def main(argv):
     if len(argv) != 3 or argv[1] not in readers:
         print("usage: doc_text.py <docx|odt|rtf> <file>", file=sys.stderr)
         return 2
+    signal.alarm(TIME_LIMIT_S)  # past it the process ends, and the caller says that the text cannot be read
     try:
         text = readers[argv[1]](argv[2])
-    except (OSError, ValueError, KeyError, RuntimeError, RecursionError, NotImplementedError,
+    except (OSError, ValueError, KeyError, RuntimeError, RecursionError, NotImplementedError, MemoryError,
             zipfile.BadZipFile, ElementTree.ParseError) as error:
         print(f"ERROR: {type(error).__name__}: {error}", file=sys.stderr)
         return 1
-    text = re.sub(r"\n{3,}", "\n\n", re.sub(r"[ \t]+\n", "\n", text)).strip()
+    text = re.sub(r"\n{3,}", "\n\n", "\n".join(line.rstrip(" \t") for line in text.split("\n"))).strip()
     if not text:
         print("ERROR: no text in the document", file=sys.stderr)
         return 1
+    if len(text) > MAX_TEXT:
+        text = text[:MAX_TEXT] + f"\n[CUT HERE: the document has {len(text)} characters, only the first {MAX_TEXT} are given]"
     sys.stdout.buffer.write(text.encode("utf-8", "replace"))
     return 0
 

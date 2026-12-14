@@ -9,7 +9,7 @@
 #   2  → file non trovato
 #   3  → file >5 MB
 #   4  → PDF senza text layer (scansione)
-#   5  → DOCX/ODT/RTF senza testo leggibile (file corrotto?)
+#   5  → DOCX/ODT/RTF senza testo leggibile: si chiede il CV in PDF
 #   6  → MIME non supportato
 #
 # Per immagini (.jpg/.png/.heic): NON usare questa skill, il LLM
@@ -54,8 +54,9 @@ case "$MIME" in
   application/vnd.openxmlformats-officedocument.wordprocessingml.document|application/vnd.oasis.opendocument.text|application/rtf|text/rtf)
     case "$MIME" in *wordprocessingml*) KIND=docx ;; *opendocument*) KIND=odt ;; *) KIND=rtf ;; esac
     # No pandoc: the image of the first setup does not have it. doc_text.py needs only python3.
-    if ! OUT="$(python3 "$(dirname "$0")/doc_text.py" "$KIND" "$SRC" 2>/dev/null)" || [ -z "$OUT" ]; then
-      echo "ERROR: nessun testo leggibile in $SRC ($MIME)" >&2
+    # It stops by itself after 20 seconds; here the memory is bounded (1 GB; macOS does not know this limit and goes on without).
+    if ! OUT="$(ulimit -v 1048576 2>/dev/null; python3 "$(dirname "$0")/doc_text.py" "$KIND" "$SRC" 2>/dev/null)" || [ -z "$OUT" ]; then
+      echo "ERROR: nessun testo leggibile in $SRC ($MIME). Chiedi lo stesso CV in PDF." >&2
       exit 5
     fi
     ;;

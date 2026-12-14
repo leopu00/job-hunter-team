@@ -1,7 +1,7 @@
 ---
 name: parse-cv
 description: Pre-process a CV/profile file (PDF, DOCX, ODT, RTF) into plain text BEFORE feeding it to the LLM context. Reduces token cost by 5-10x on long CVs and yields more reliable extraction than reading binary PDFs directly via multimodal vision. The Assistente calls this skill on every uploaded document in `$JHT_HOME/profile/sources/` before populating `candidate_profile.yml`. For images (jpg/png of paper CV) skip this skill — read them via vision directly (the LLM is multimodal). For unsupported formats the skill exits non-zero and the Assistente asks the user for an alternative.
-allowed-tools: Bash(pdftotext *), Bash(python3 *), Bash(file *), Bash(test *), Bash(cat *), Bash(wc *), Bash(head *)
+allowed-tools: Bash(pdftotext *), Bash(python3 /app/agents/_skills/parse-cv/doc_text.py *), Bash(file *), Bash(test *), Bash(cat *), Bash(wc *), Bash(head *)
 ---
 <!-- @translation: hu, ai-translated 2026-06-06 -->
 
@@ -74,7 +74,8 @@ case "$MIME" in
   application/rtf|\
   text/rtf)
     # Word/ODT/RTF: doc_text.py (docx | odt | rtf) → plain text
-    OUT="$(python3 /app/agents/_skills/parse-cv/doc_text.py docx "$SRC" 2>/dev/null)"
+    case "$MIME" in *wordprocessingml*) KIND=docx ;; *opendocument*) KIND=odt ;; *) KIND=rtf ;; esac
+    OUT="$(python3 /app/agents/_skills/parse-cv/doc_text.py "$KIND" "$SRC" 2>/dev/null)"
     if [ -z "$OUT" ]; then
       echo "ERROR: doc_text.py non riesce a estrarre testo da $SRC ($MIME)"
       exit 5
@@ -103,7 +104,7 @@ echo "$OUT"
 | 2 | Fájl nem található | Belső hiba, naplózás + kihagyás |
 | 3 | Fájl >5 MB | Kérdezd meg a felhasználót: "Ez a fájl nagy, tényleg önéletrajz? Csak az önéletrajzot küldd el." |
 | 4 | PDF szövegréteg nélkül (szkennelés) | Tartalék megoldás: olvasd a PDF-et multimodális vision-nel (az LLM "látja" a képet). Ha az is sikertelen, kérj újrapróbálkozást: "A szkennelés nehezen olvasható, tudsz élesebb fotót készíteni vagy elküldeni az eredeti Word/PDF fájlt?" |
-| 5 | DOCX/ODT/RTF olvasható szöveg nélkül | Kérdezd: "A fájl sérültnek tűnik. Meg tudod próbálni újra exportálni a következőből: %s?" |
+| 5 | DOCX/ODT/RTF olvasható szöveg nélkül | Kérdezd: "Nem tudom elolvasni ennek a fájlnak a szövegét. El tudod küldeni PDF-ben?" |
 | 6 | Nem támogatott MIME típus (pl. Apple `.pages`) | Kérdezd: "Nem tudom olvasni ezt a formátumot. Ki tudod exportálni PDF-ként és újra elküldeni?" |
 
 ## Várt kimenet

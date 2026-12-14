@@ -1,7 +1,7 @@
 ---
 name: parse-cv
 description: Pre-process a CV/profile file (PDF, DOCX, ODT, RTF) into plain text BEFORE feeding it to the LLM context. Reduces token cost by 5-10x on long CVs and yields more reliable extraction than reading binary PDFs directly via multimodal vision. The Assistente calls this skill on every uploaded document in `$JHT_HOME/profile/sources/` before populating `candidate_profile.yml`. For images (jpg/png of paper CV) skip this skill — read them via vision directly (the LLM is multimodal). For unsupported formats the skill exits non-zero and the Assistente asks the user for an alternative.
-allowed-tools: Bash(pdftotext *), Bash(python3 *), Bash(file *), Bash(test *), Bash(cat *), Bash(wc *), Bash(head *)
+allowed-tools: Bash(pdftotext *), Bash(python3 /app/agents/_skills/parse-cv/doc_text.py *), Bash(file *), Bash(test *), Bash(cat *), Bash(wc *), Bash(head *)
 ---
 
 # parse-cv — text extraction da file caricato dall'utente
@@ -71,7 +71,8 @@ case "$MIME" in
   application/rtf|\
   text/rtf)
     # Word/ODT/RTF: doc_text.py (docx | odt | rtf) → plain text
-    OUT="$(python3 /app/agents/_skills/parse-cv/doc_text.py docx "$SRC" 2>/dev/null)"
+    case "$MIME" in *wordprocessingml*) KIND=docx ;; *opendocument*) KIND=odt ;; *) KIND=rtf ;; esac
+    OUT="$(python3 /app/agents/_skills/parse-cv/doc_text.py "$KIND" "$SRC" 2>/dev/null)"
     if [ -z "$OUT" ]; then
       echo "ERROR: doc_text.py non riesce a estrarre testo da $SRC ($MIME)"
       exit 5
@@ -100,7 +101,7 @@ echo "$OUT"
 | 2 | File non trovato | Bug interno, log + skip |
 | 3 | File >5 MB | Chiedi all'utente: "Questo file è grande, è davvero un CV? Mandami solo il CV." |
 | 4 | PDF senza text layer (scansione) | Fall-back: leggi il PDF via vision multimodal (il LLM "vede" l'immagine). Se anche quello fallisce, chiedi retry: "La scansione è poco leggibile, puoi rifare una foto più nitida o mandarmi il file originale Word/PDF?" |
-| 5 | DOCX/ODT/RTF senza testo leggibile | Chiedi: "Il file sembra corrotto. Riprovi a esportarlo da %s?" |
+| 5 | DOCX/ODT/RTF senza testo leggibile | Chiedi: "Non riesco a leggere il testo di questo file. Me lo mandi in PDF?" |
 | 6 | MIME non supportato (es. `.pages` Apple) | Chiedi: "Non riesco a leggere il formato. Puoi esportarlo come PDF e rimandarmelo?" |
 
 ## Output atteso

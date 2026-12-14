@@ -5,8 +5,10 @@ documents here are built by the test, and the PATH of the script has no pandoc.
 """
 import os
 import shutil
+import signal
 import subprocess
 import sys
+import time
 import zipfile
 from pathlib import Path
 
@@ -89,12 +91,86 @@ def test_a_broken_one_an_empty_one_and_one_with_entities_are_refused(tmp_path):
         assert (done.returncode, done.stdout) == (5, ""), cv.name
 
 
+@pytest.mark.parametrize("head", ['<?xml version="1.0"?><!-- <a --><!DOCTYPE d>', '<?xml version="1.0"?><!DOCTYPE d>'])
+def test_a_doctype_is_refused_wherever_it_is(tmp_path, head):
+    cv = tmp_path / "cv.docx"
+    _docx(cv, "<w:p><w:r><w:t>Ada</w:t></w:r></w:p>", head=head)
+    done = _extract(tmp_path, cv, DOCX_MIME)
+    assert (done.returncode, done.stdout) == (5, "")
+
+
+@pytest.mark.skipif(sys.platform == "darwin", reason="macOS does not know the limit of memory")
+def test_the_reader_runs_with_its_memory_bounded(tmp_path):
+    cv = tmp_path / "cv.docx"
+    _docx(cv, "<w:p/>")
+    (tmp_path / "tools").mkdir()
+    python = tmp_path / "tools" / "python3"
+    python.write_text(f"#!{shutil.which('bash')}\nulimit -v > '{tmp_path}/limit'\nexit 1\n")
+    python.chmod(0o755)
+    assert _extract(tmp_path, cv, DOCX_MIME).returncode == 5
+    assert (tmp_path / "limit").read_text().strip() == "1048576"
+
+
 def test_a_document_that_opens_into_too_much_is_refused(tmp_path):
     cv = tmp_path / "bomb.docx"
-    _docx(cv, "<w:p><w:r><w:t>" + "a" * (21 * 1024 * 1024) + "</w:t></w:r></w:p>")
+    _docx(cv, "<w:p><w:r><w:t>" + "a" * (6 * 1024 * 1024) + "</w:t></w:r></w:p>")
     assert cv.stat().st_size < 1024 * 1024
     done = _extract(tmp_path, cv, DOCX_MIME)
     assert (done.returncode, done.stdout) == (5, "")
+
+
+def test_the_words_of_a_text_box_come_out_once(tmp_path):
+    cv = tmp_path / "cv.docx"
+    box = "<w:txbxContent><w:p><w:r><w:t>Side column</w:t></w:r></w:p></w:txbxContent>"
+    _docx(cv, '<w:p><w:r><mc:AlternateContent xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006">'
+              f'<mc:Choice Requires="wps">{box}</mc:Choice><mc:Fallback><w:pict>{box}</w:pict></mc:Fallback>'
+              "</mc:AlternateContent></w:r><w:r><w:t>Main column</w:t></w:r></w:p>")
+    done = _extract(tmp_path, cv, DOCX_MIME)
+    assert done.returncode == 0, done.stderr
+    assert done.stdout.count("Side column") == 1
+    assert done.stdout.count("Main column") == 1
+
+
+def test_a_long_row_of_spaces_takes_no_time(tmp_path):
+    cv = tmp_path / "cv.docx"
+    _docx(cv, '<w:p><w:r><w:t xml:space="preserve">Ada' + " " * 1_000_000 + "Esempio</w:t></w:r></w:p>")
+    began = time.monotonic()
+    assert _extract(tmp_path, cv, DOCX_MIME).returncode == 0
+    assert time.monotonic() - began < 10
+
+
+def test_a_text_too_long_is_cut_and_says_so(tmp_path):
+    cv = tmp_path / "cv.docx"
+    _docx(cv, "<w:p><w:r><w:t>" + "a" * 300_000 + "</w:t></w:r></w:p>")
+    done = _extract(tmp_path, cv, DOCX_MIME)
+    assert done.returncode == 0, done.stderr
+    assert "a" * 200_000 in done.stdout and "a" * 200_001 not in done.stdout
+    assert "[CUT HERE: the document has 300000 characters, only the first 200000 are given]" in done.stdout
+
+
+def test_a_reading_that_does_not_end_is_stopped(tmp_path):
+    never = tmp_path / "never.rtf"
+    os.mkfifo(never)  # nobody writes in it: opening it waits for ever
+    code = f"import sys; sys.path.insert(0, {str(EXTRACT.parent)!r}); import doc_text; doc_text.TIME_LIMIT_S = 1; doc_text.main(['', 'rtf', {str(never)!r}])"
+    done = subprocess.run([sys.executable, "-B", "-c", code], capture_output=True, timeout=30)
+    assert done.returncode == -signal.SIGALRM
+
+
+def test_an_entity_that_reads_another_file_and_a_path_that_leaves_the_archive_do_nothing(tmp_path):
+    secret = tmp_path / "secret.txt"
+    secret.write_text("do not read me")
+    outside = tmp_path / "outside.docx"
+    _docx(outside, "<w:p><w:r><w:t>&x;</w:t></w:r></w:p>", head=f'<?xml version="1.0"?><!DOCTYPE d [<!ENTITY x SYSTEM "file://{secret}">]>')
+    done = _extract(tmp_path, outside, DOCX_MIME)
+    assert (done.returncode, done.stdout) == (5, "")
+    folder = tmp_path / "in" / "side"
+    folder.mkdir(parents=True)
+    climbs = folder / "climbs.docx"
+    _docx(climbs, "<w:p><w:r><w:t>Ada</w:t></w:r></w:p>")
+    with zipfile.ZipFile(climbs, "a") as archive:
+        archive.writestr("../../planted.txt", "planted")
+    assert _extract(tmp_path, climbs, DOCX_MIME).returncode == 0
+    assert not list(tmp_path.rglob("planted.txt"))
 
 
 def test_an_old_word_file_is_not_called_corrupted(tmp_path):
