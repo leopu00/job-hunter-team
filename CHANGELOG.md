@@ -13,13 +13,11 @@ The desktop app is not in 0.4.0. The release notes say which of this was tested 
 
 ### Platforms
 
-- **One engine: Podman**, on every platform. Colima and Docker are no longer supported: on a computer that
+- **One engine: Podman.** Colima and Docker are no longer supported: on a computer that
   runs JHT on Docker the installer changes nothing and says how to move to Podman.
-- **Mac** (Apple silicon, macOS 15 or later): CLI. The installer sets up Podman and its machine; Podman 6.1 from
-  6.1.3 on. Intel Macs are not supported.
 - **Linux is the platform of this release**: CLI only, on rootless Podman 5.0 or later.
-- **Windows**: preview, CLI only — PowerShell installer, Podman inside WSL, tested on Windows 10 and not on
-  Windows 11.
+- **Mac and Windows: not in this release.** On both the installer stops before it changes anything and says that 0.4.0 is for Linux
+  only for now. If you have 0.3.x there, keep it: it goes on working. They come back in later versions, the Mac first.
 - **The desktop app is not in 0.4.0**; `jht game` and `jht gui` say they were removed.
 
 ### Coming from 0.3.x: `jht upgrade` does not move you to 0.4.0
@@ -28,7 +26,8 @@ The desktop app is not in 0.4.0. The release notes say which of this was tested 
 
 - **From 0.3.4 to 0.3.9**: JHT may tell you that 0.4.0 is out and to run `jht upgrade`, on a Mac and on Windows too. The command
   stops before it downloads the new image: it says that JHT 0.4 requires Podman, or only that the remote runtime is not valid.
-  Nothing is replaced and the version you have keeps running. You can stay on it.
+  Nothing is replaced and the version you have keeps running. You can stay on it. There is no 0.4.0 for a Mac or Windows yet, so
+  on those stay on the version you have.
 - **Up to 0.3.3: do not run `jht upgrade`.** Those versions have no such check. The command downloads the newest image and starts
   it on Docker with the old files, a mix that nobody has tested. If you already ran it, move to Podman as below.
 - **To move to 0.4.0 on Linux**, run the installer of the [quick start](docs/guides/QUICKSTART.md). On a computer that runs JHT on
@@ -61,6 +60,8 @@ The desktop app is not in 0.4.0. The release notes say which of this was tested 
   «complete» only after a first small call that OpenAI accepts; if that call does not work, the access you had before comes back.
 - **If you signed in with `jht login chatgpt` on an earlier test version of 0.4.0, run it again**: OpenAI refuses the calls made with
   that sign-in.
+- **A ChatGPT sign-in that did not finish can be tried again** inside `jht setup`, with a new link. If you leave instead, your answers
+  stay saved: run `jht setup` again and choose «Keep existing values».
 - **Teams set up with 0.3.x on Codex keep working**, with one warning (in `jht team start`, `jht doctor`, `jht status`
   and `jht providers`); Codex is no longer offered for new teams.
 - **The Claude subscription is not part of 0.4.0.** Pi itself warns that using a Claude subscription from Pi may be billed
@@ -80,8 +81,11 @@ The desktop app is not in 0.4.0. The release notes say which of this was tested 
   (a manual LinkedIn sign-in in an isolated browser with no network) run in separate containers, started only
   on request.
 - `jht uninstall --confirm` removes the team's containers, volumes and images; `--purge` deletes the data too.
-- The installer scripts have their SHA-256 published; on Windows the recommended command checks it before running.
-- The installer for Mac and Linux speaks the 7 languages of JHT (en, it, hu, es, de, fr, pt): the system's language
+- **The installer counts new installations.** When a new installation succeeds it downloads one small file from GitHub, and the number
+  of downloads is the count. It sends no identifier and nothing about your computer; GitHub sees your IP address, the time and
+  the user agent, as for any download. To turn it off, set `JHT_NO_INSTALL_COUNT=1` before you run it.
+- The installer scripts have their SHA-256 published.
+- The installer speaks the 7 languages of JHT (en, it, hu, es, de, fr, pt): the system's language
   on a first install, the one chosen at the setup on a reinstall. `jht integration` and `jht linkedin login` say their
   lines in the language chosen too; in the JSON they print (`--json`) the state words and codes stay the same in every
   language, and only the sentence for the person (`reason`) is in that language.
@@ -98,6 +102,11 @@ The desktop app is not in 0.4.0. The release notes say which of this was tested 
   for the other countries.
 - **The roles have a name in your language** in the CLI, the chat and the notices: Captain, Capitano, Kapitány. Commands and folders
   keep the same ids.
+- **An application is not sent a second time after an unclear outcome.** When JHT cannot tell whether an application went out, it does
+  not send it again, not even with a new yes, and asks you to check. The one exception is Greenhouse, when the site shows its code
+  screen and no code was typed: there the application was not sent, and a new yes sends it again. If the vacancy changes address or
+  company, or is excluded, the yes you gave no longer holds. This is per installation: two computers with the same profile each keep
+  their own record.
 
 ### Security
 
