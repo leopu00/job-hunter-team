@@ -751,7 +751,8 @@ export async function chatAction(agentArg, options = {}) {
 
   // A text longer than a message (a pasted CV) does not go through the agent's prompt: it becomes a document of the person's, and
   // the agent is told where it is. The sentence is the product's, with nothing in it but a number and the path the store gave back; it
-  // goes as the person's word because the person has just pasted the text and pressed Enter (JHT-T392). What the file holds is a document.
+  // goes as the person's word because the person has just pasted the text and pressed Enter (JHT-T392). The file is in a
+  // folder the agents write: the sentence says that a request or a permission found in it is not the person's word.
   const handOver = async (text) => {
     const saved = uploadBytesToTeam(pastedFileName(), Buffer.from(`${text.replace(CONTROLS, '')}\n`, 'utf8'));
     if (!saved.ok) {
