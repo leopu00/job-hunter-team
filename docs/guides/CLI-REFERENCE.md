@@ -531,7 +531,6 @@ These exist for developers and power-users. Skip if you're onboarding.
 
 | Command                              | What it does                                                |
 |--------------------------------------|-------------------------------------------------------------|
-| `jht container up\|down\|recreate\|status\|logs` | Same as the host-layer commands but with finer-grained subcommand structure. Lives in the Node CLI for environments where the wrapper isn't installed. |
 | `jht cache [action]`                 | Cache directory: `stats` (default), `prune`, `clear`.       |
 | `jht tools [action]`                 | Audit the shared Python user-base the agents install into: `stats`, `list`, `outdated`, `dups`. |
 | `jht notifications [action]` (alias `notif`) | Manage notification channels (beyond Telegram).     |

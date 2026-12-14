@@ -302,12 +302,12 @@ For the full architecture diagram → see the README.
 
 ```bash
 # Team lifecycle
-jht team start
+jht team start          # also after a stop: `jht up` starts the container, not the agents
 jht team status
-jht team stop
+jht team stop --all     # stop the agents, keep the container
 
 # Container lifecycle (when you're closer to the metal)
-jht container up | down | recreate | logs | status
+jht up | down | recreate | logs | status
 
 # Monitoring (Sentinel / Bridge)
 jht sentinella status   # last sample summary
