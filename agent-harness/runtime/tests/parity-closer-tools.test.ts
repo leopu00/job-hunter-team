@@ -59,6 +59,9 @@ if (skills !== null) {
   mkdirSync(join(TREE, "shared", "cloud"), { recursive: true });
   cpSync(join(REPO, "shared", "cloud", "apply-request-rule.json"), join(TREE, "shared", "cloud", "apply-request-rule.json"));
   cpSync(join(REPO, "shared", "feedback-reasons.json"), join(TREE, "shared", "feedback-reasons.json"));
+  // `queue` also tells the person about the daily cap, in their language: closer_notices.py loads its texts from here.
+  cpSync(join(REPO, "shared", "i18n.py"), join(TREE, "shared", "i18n.py"));
+  cpSync(join(REPO, "shared", "locales"), join(TREE, "shared", "locales"), { recursive: true });
 }
 const TREE_SKILLS = skills === null ? null : join(TREE, "shared", "skills");
 
