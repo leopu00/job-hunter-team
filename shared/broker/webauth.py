@@ -37,6 +37,11 @@ SYNC_TOKEN = re.compile(r"^jht_sync_[A-Za-z0-9_-]{16,2048}$")
 
 
 SYNC_MODES = ("on", "off")
+# A yes given on the website sends nothing in this version. It is bound to the number of the position and spent only in the register of
+# this broker: on a second computer, in a copied folder or after a restore the register is empty, and the same yes sent the application
+# again. It opens again when the website spends each yes once, for the exact vacancy. A constant: no setting and no command opens it.
+# Withdrawals still arrive: they only narrow.
+WEB_YES_OPEN = False
 
 
 class WebAuthRefusal(Exception):
@@ -109,9 +114,11 @@ def sync_enabled() -> bool:
 
 
 def web_yes_waits_for() -> str:
-    """Why a yes given on the website does not count now, or "". Not while the sync is paused, also when it was fetched before:
+    """Why a yes given on the website does not count now, or "". Never in this version (WEB_YES_OPEN). Then not while the sync is paused, also when it was fetched before:
     a withdrawal on the website could not arrive. After a resume, only once the website has answered again. A state that does
     not say «on» is a pause; one that cannot be read is refused by the store."""
+    if not WEB_YES_OPEN:
+        return "web_yes_closed"
     state = _read()
     if state.get("sync") != "on":
         return "web_sync_paused"
@@ -261,6 +268,8 @@ def sync(_pages: int = 0) -> dict:
                     destination = _destination(row.get("host"))
                     if destination is None:
                         continue
+                    if not WEB_YES_OPEN:
+                        raise notary.NotaryRefusal("web_yes_closed")  # skipped like a refused one: seen, and the cursor goes on
                     notary.record(legacy_id, instant, "user_web", destination)
                 else:
                     notary.revoke(legacy_id, instant)

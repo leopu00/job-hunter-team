@@ -10,6 +10,7 @@ Run with: pytest tests/test_apply_notary_gate.py -v
 
 import io
 import json
+import sqlite3
 import sys
 from pathlib import Path
 
@@ -53,8 +54,15 @@ def register(tmp_path, monkeypatch):
     return type("R", (), {"socket": staticmethod(socket), "host": staticmethod(host)})
 
 
+@pytest.fixture(autouse=True)
+def flagged_from_this_computer(box):
+    """The box fixture flags position 1 as `user_web`, which sends nothing in this version (test_one_yes_one_send.py)."""
+    with sqlite3.connect(box / "jobs.db") as conn:
+        conn.execute("UPDATE positions SET apply_requested_by = 'user_local'")
+
+
 def test_a_flag_written_by_hand_sends_nothing(box, register):
-    # the box fixture flags position 1 as `user_web`, the way any process could write it
+    # a flag any process could write
     verdict = apply_gate.position_verdict(1, db_path=str(box / "jobs.db"))
     assert (verdict.allowed, verdict.reason) == (False, "authorisation_unproven")
     out = flow(box).send()

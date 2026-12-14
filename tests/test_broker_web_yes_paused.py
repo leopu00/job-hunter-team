@@ -1,4 +1,5 @@
-"""With the website sync paused no yes of the website reaches the check before a send, not even one fetched before the pause."""
+"""For the day a yes of the website counts again (WEB_YES_OPEN; closed in this version: test_broker_web_yes_closed.py).
+With the website sync paused no yes of the website reaches the check before a send, not even one fetched before the pause."""
 import json
 
 import pytest
@@ -27,6 +28,11 @@ def proven(broker):  # noqa: F811
 
 def claimed(broker):  # noqa: F811
     return ask(broker, "apply.claim", position_id=7, destination="web:example.com").get("claimed", False)
+
+
+@pytest.fixture(autouse=True)
+def open_again(broker, monkeypatch):  # noqa: F811
+    monkeypatch.setattr(broker.webauth, "WEB_YES_OPEN", True)
 
 
 @pytest.fixture
