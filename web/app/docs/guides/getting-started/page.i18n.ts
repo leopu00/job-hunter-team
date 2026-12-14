@@ -59,7 +59,7 @@ export type Dict = {
 export const T: Record<Locale, Dict> = {
   en: {
     title: "Getting Started",
-    tagline: "From zero to a running team in about 10 minutes",
+    tagline: "From zero to a running team",
     headerBody:
       "Job Hunter Team is a team of AI agents that hunt, vet, score and tailor job applications for you, around the clock. This page gets it running.",
     fastestLabel: "The fastest path:",
@@ -107,18 +107,18 @@ export const T: Record<Locale, Dict> = {
     fr1C: " — it writes your ",
     fr2A: "Feed it your job alerts (optional but recommended) — see ",
     emailForwarding: "Email Forwarding",
-    fr3A: "Click Start.",
-    fr3B: " The Captain dispatches Scout → Analyst → Scorer → Writer → Critic; the Sentinel keeps everyone within the spending ceiling.",
+    fr3A: "Start the team: jht team start.",
+    fr3B: " The Captain dispatches Scout → Analyst → Scorer; Writer and Critic work only on the positions you ask a CV for. The Sentinel watches the usage.",
     fr4A: "Review the output",
     dashboardLink: "dashboard",
-    fr4B: ". Nothing is ever submitted automatically — you decide what to send.",
+    fr4B: ". You decide what to send: JHT submits a form only for a position you authorised.",
     stuckA: "🩹 Stuck? ",
     stuckB: " tells you exactly what's missing. For the always-on setup see ",
     vpsLink: "Run 24/7 on a VPS",
   },
   it: {
     title: "Per iniziare",
-    tagline: "Da zero a un team operativo in circa 10 minuti",
+    tagline: "Da zero a un team operativo",
     headerBody:
       "Job Hunter Team è una squadra di agenti AI che cercano, valutano, assegnano un punteggio e personalizzano le candidature per te, 24 ore su 24. Questa pagina lo mette in funzione.",
     fastestLabel: "Il percorso più veloce:",
@@ -166,11 +166,11 @@ export const T: Record<Locale, Dict> = {
     fr1C: " — scriverà il tuo ",
     fr2A: "Forniscigli i tuoi avvisi di lavoro (opzionale ma consigliato) — vedi ",
     emailForwarding: "Inoltro email",
-    fr3A: "Clicca Start.",
-    fr3B: " Il Capitano coordina Scout → Analista → Scorer → Scrittore → Critico; la Sentinella mantiene tutti entro il tetto di spesa.",
+    fr3A: "Avvia il team: jht team start.",
+    fr3B: " Il Capitano coordina Scout → Analista → Scorer; Scrittore e Critico lavorano solo sulle posizioni per cui chiedi un CV. La Sentinella controlla il consumo.",
     fr4A: "Esamina i risultati",
     dashboardLink: "dashboard",
-    fr4B: ". Nulla viene mai inviato automaticamente — decidi tu cosa inviare.",
+    fr4B: ". Decidi tu cosa inviare: JHT invia un modulo solo per una posizione che hai autorizzato.",
     stuckA: "🩹 Bloccato? ",
     stuckB:
       " ti dice esattamente cosa manca. Per la configurazione sempre attiva vedi ",
@@ -178,7 +178,7 @@ export const T: Record<Locale, Dict> = {
   },
   es: {
     title: "Primeros pasos",
-    tagline: "De cero a un equipo en marcha en unos 10 minutos",
+    tagline: "De cero a un equipo en marcha",
     headerBody:
       "Job Hunter Team es un equipo de agentes de IA que buscan, evalúan, puntúan y adaptan tus candidaturas por ti, las 24 horas del día. Esta página lo pone en marcha.",
     fastestLabel: "La vía más rápida:",
@@ -226,11 +226,11 @@ export const T: Record<Locale, Dict> = {
     fr1C: " — escribirá tu ",
     fr2A: "Aliméntalo con tus alertas de empleo (opcional pero recomendable) — consulta ",
     emailForwarding: "Reenvío de correo",
-    fr3A: "Haz clic en Start.",
-    fr3B: " El Capitán despacha Scout → Analista → Scorer → Redactor → Crítico; el Centinela mantiene a todos dentro del tope de gasto.",
+    fr3A: "Arranca el equipo: jht team start.",
+    fr3B: " El Capitán despacha Scout → Analista → Scorer; el Redactor y el Crítico trabajan solo en las posiciones para las que pides un CV. El Centinela vigila el consumo.",
     fr4A: "Revisa los resultados",
     dashboardLink: "panel",
-    fr4B: ". Nunca se envía nada automáticamente — tú decides qué enviar.",
+    fr4B: ". Tú decides qué enviar: JHT envía un formulario solo para una posición que has autorizado.",
     stuckA: "🩹 ¿Atascado? ",
     stuckB:
       " te dice exactamente qué falta. Para la configuración siempre activa, consulta ",
@@ -238,7 +238,7 @@ export const T: Record<Locale, Dict> = {
   },
   fr: {
     title: "Pour commencer",
-    tagline: "De zéro à une équipe opérationnelle en environ 10 minutes",
+    tagline: "De zéro à une équipe en marche",
     headerBody:
       "Job Hunter Team est une équipe d'agents IA qui recherchent, évaluent, notent et personnalisent vos candidatures pour vous, 24 heures sur 24. Cette page la met en marche.",
     fastestLabel: "La voie la plus rapide :",
@@ -287,11 +287,11 @@ export const T: Record<Locale, Dict> = {
     fr1C: " — il écrira votre ",
     fr2A: "Alimentez-le avec vos alertes d'emploi (facultatif mais recommandé) — voir ",
     emailForwarding: "Transfert d'e-mails",
-    fr3A: "Cliquez sur Start.",
-    fr3B: " Le Capitaine répartit Scout → Analyste → Scorer → Rédacteur → Critique ; la Sentinelle maintient tout le monde sous le plafond de dépense.",
+    fr3A: "Démarrez l'équipe : jht team start.",
+    fr3B: " Le Capitaine répartit Scout → Analyste → Scorer ; le Rédacteur et le Critique ne travaillent que sur les postes pour lesquels vous demandez un CV. La Sentinelle surveille la consommation.",
     fr4A: "Examinez les résultats",
     dashboardLink: "tableau de bord",
-    fr4B: ". Rien n'est jamais soumis automatiquement — c'est vous qui décidez quoi envoyer.",
+    fr4B: ". C'est vous qui décidez quoi envoyer : JHT n'envoie un formulaire que pour un poste que vous avez autorisé.",
     stuckA: "🩹 Bloqué ? ",
     stuckB:
       " vous indique exactement ce qui manque. Pour la configuration permanente, voir ",
@@ -299,7 +299,7 @@ export const T: Record<Locale, Dict> = {
   },
   de: {
     title: "Erste Schritte",
-    tagline: "In etwa 10 Minuten von null zu einem laufenden Team",
+    tagline: "Von null zu einem laufenden Team",
     headerBody:
       "Job Hunter Team ist ein Team aus KI-Agenten, die rund um die Uhr für dich Stellen suchen, prüfen, bewerten und Bewerbungen anpassen. Diese Seite bringt es zum Laufen.",
     fastestLabel: "Der schnellste Weg:",
@@ -348,11 +348,11 @@ export const T: Record<Locale, Dict> = {
     fr1C: " — er schreibt deine ",
     fr2A: "Füttere es mit deinen Job-Benachrichtigungen (optional, aber empfohlen) — siehe ",
     emailForwarding: "E-Mail-Weiterleitung",
-    fr3A: "Klicke auf Start.",
-    fr3B: " Der Kapitän verteilt Scout → Analyst → Scorer → Schreiber → Kritiker; die Wache hält alle unter dem Ausgabenlimit.",
+    fr3A: "Starte das Team: jht team start.",
+    fr3B: " Der Kapitän verteilt Scout → Analyst → Scorer; Schreiber und Kritiker arbeiten nur an den Stellen, für die du einen Lebenslauf anforderst. Der Wächter beobachtet den Verbrauch.",
     fr4A: "Prüfe die Ergebnisse",
     dashboardLink: "Dashboard",
-    fr4B: ". Nichts wird jemals automatisch eingereicht — du entscheidest, was gesendet wird.",
+    fr4B: ". Du entscheidest, was gesendet wird: JHT sendet ein Formular nur für eine Stelle ab, die du freigegeben hast.",
     stuckA: "🩹 Festgefahren? ",
     stuckB:
       " sagt dir genau, was fehlt. Für die Dauerbetrieb-Einrichtung siehe ",
@@ -360,7 +360,7 @@ export const T: Record<Locale, Dict> = {
   },
   hu: {
     title: "Első lépések",
-    tagline: "A semmiből működő csapatig nagyjából 10 perc alatt",
+    tagline: "A nulláról egy működő csapatig",
     headerBody:
       "A Job Hunter Team mesterséges intelligencia ügynökök csapata, amely a nap 24 órájában keres, megvizsgál, pontoz és személyre szab álláspályázatokat helyetted. Ez az oldal beindítja.",
     fastestLabel: "A leggyorsabb út:",
@@ -409,11 +409,11 @@ export const T: Record<Locale, Dict> = {
     fr1C: " — megírja helyetted a ",
     fr2A: "Tápláld be az állásértesítéseidet (nem kötelező, de ajánlott) — lásd ",
     emailForwarding: "E-mail-továbbítás",
-    fr3A: "Kattints a Start gombra.",
-    fr3B: " A Kapitány elindítja a Felderítő → Elemző → Pontozó → Író → Kritikus sort; az Őrszem mindenkit a költési plafon alatt tart.",
+    fr3A: "Indítsd el a csapatot: jht team start.",
+    fr3B: " A Kapitány elindítja a Felderítő → Elemző → Pontozó sort; az Író és a Kritikus csak azokon az állásokon dolgozik, amelyekhez önéletrajzot kérsz. Az Őrszem figyeli a fogyasztást.",
     fr4A: "Tekintsd át az eredményeket",
     dashboardLink: "irányítópult",
-    fr4B: " oldalon. Semmi sem kerül automatikusan beadásra — te döntöd el, mit küldj el.",
+    fr4B: " oldalon. Te döntöd el, mit küldj el: a JHT csak olyan álláshoz küld be űrlapot, amelyet engedélyeztél.",
     stuckA: "🩹 Elakadtál? ",
     stuckB:
       " pontosan megmondja, mi hiányzik. A folyamatos üzemű beállításhoz lásd ",
@@ -421,7 +421,7 @@ export const T: Record<Locale, Dict> = {
   },
   pt: {
     title: "Primeiros passos",
-    tagline: "Do zero a uma equipa em funcionamento em cerca de 10 minutos",
+    tagline: "De zero a uma equipa a funcionar",
     headerBody:
       "O Job Hunter Team é uma equipa de agentes de IA que procuram, avaliam, pontuam e adaptam candidaturas por ti, 24 horas por dia. Esta página coloca tudo a funcionar.",
     fastestLabel: "O caminho mais rápido:",
@@ -469,11 +469,11 @@ export const T: Record<Locale, Dict> = {
     fr1C: " — ele escreve o teu ",
     fr2A: "Alimenta-o com os teus alertas de emprego (opcional, mas recomendado) — vê ",
     emailForwarding: "Reencaminhamento de e-mail",
-    fr3A: "Clica em Start.",
-    fr3B: " O Capitão despacha Scout → Analista → Scorer → Redator → Crítico; a Sentinela mantém todos dentro do teto de gastos.",
+    fr3A: "Arranca a equipa: jht team start.",
+    fr3B: " O Capitão despacha Scout → Analista → Scorer; o Redator e o Crítico só trabalham nas vagas para as quais pedes um CV. A Sentinela vigia o consumo.",
     fr4A: "Revê os resultados",
     dashboardLink: "painel",
-    fr4B: ". Nada é submetido automaticamente — és tu que decides o que enviar.",
+    fr4B: ". És tu que decides o que enviar: o JHT só envia um formulário para uma vaga que autorizaste.",
     stuckA: "🩹 Preso? ",
     stuckB:
       " diz-te exatamente o que falta. Para a configuração sempre ativa, vê ",

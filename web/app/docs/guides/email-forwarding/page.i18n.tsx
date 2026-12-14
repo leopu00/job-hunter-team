@@ -18,13 +18,13 @@ export const CODE_CLS =
 // L'app desktop non è nella 0.4.0: i passaggi della guida che la citano valgono per
 // le versioni che ce l'hanno. Windows è un'anteprima della CLI, come dice il README.
 export const DESKTOP_NOTE: Record<string, string> = {
-  it: "Nota: l'app desktop citata in questa guida non è nella 0.4.0, dove il team si guida dalla CLI jht. Windows è un'anteprima nella 0.4.0, solo CLI: provato su Windows 10, non su Windows 11.",
-  en: "Note: the desktop app mentioned in this guide is not in 0.4.0, where the team is driven from the jht CLI. Windows is a preview in 0.4.0, CLI only: tested on Windows 10, not on Windows 11.",
-  es: "Nota: la app de escritorio mencionada en esta guía no está en la 0.4.0, donde el equipo se maneja desde la CLI jht. Windows es una vista previa en la 0.4.0, solo CLI: probado en Windows 10, no en Windows 11.",
-  fr: "Remarque : l'application de bureau mentionnée dans ce guide n'est pas dans la 0.4.0, où l'équipe se pilote depuis la CLI jht. Windows est un aperçu dans la 0.4.0, CLI uniquement : testé sur Windows 10, pas sur Windows 11.",
-  de: "Hinweis: Die in dieser Anleitung erwähnte Desktop-App ist nicht in 0.4.0, wo das Team über die jht-CLI gesteuert wird. Windows ist in 0.4.0 eine Vorschau, nur CLI: getestet auf Windows 10, nicht auf Windows 11.",
-  hu: "Megjegyzés: az útmutatóban említett asztali alkalmazás nincs a 0.4.0-ban, ahol a csapatot a jht CLI-ből irányítod. A Windows a 0.4.0-ban előzetes változat, csak CLI: Windows 10-en kipróbálva, Windows 11-en nem.",
-  pt: "Nota: a app de ambiente de trabalho mencionada neste guia não está na 0.4.0, onde a equipa é conduzida pela CLI jht. O Windows é uma pré-visualização na 0.4.0, só CLI: testado no Windows 10, não no Windows 11.",
+  it: "Nota: nella 0.4.0 il team si guida dal terminale e la casella si salva con jht mail setup. Nella 0.3.x lo fai dall'app desktop. Per ora la 0.4.0 si installa da zero solo su Linux.",
+  en: "Note: in 0.4.0 the team is driven from the terminal, and the mailbox is saved with jht mail setup. In 0.3.x you do it from the desktop app. For now 0.4.0 installs from scratch on Linux only.",
+  es: "Nota: en la 0.4.0 el equipo se maneja desde el terminal y el buzón se guarda con jht mail setup. En la 0.3.x lo haces desde la app de escritorio. Por ahora la 0.4.0 se instala desde cero solo en Linux.",
+  fr: "Remarque : dans la 0.4.0, l'équipe se pilote depuis le terminal et la boîte s'enregistre avec jht mail setup. Dans la 0.3.x, vous le faites depuis l'app de bureau. Pour l'instant, la 0.4.0 s'installe à partir de zéro uniquement sur Linux.",
+  de: "Hinweis: In 0.4.0 wird das Team über das Terminal gesteuert, und das Postfach speicherst du mit jht mail setup. In 0.3.x machst du das in der Desktop-App. 0.4.0 lässt sich vorerst nur unter Linux neu installieren.",
+  hu: "Megjegyzés: a 0.4.0-ban a csapatot a terminálból irányítod, és a postafiókot a jht mail setup paranccsal mented el. A 0.3.x-ben ezt az asztali alkalmazásban teszed. A 0.4.0 egyelőre csak Linuxra telepíthető újonnan.",
+  pt: "Nota: na 0.4.0 a equipa conduz-se pelo terminal e a caixa de correio guarda-se com jht mail setup. Na 0.3.x faz-se na app de ambiente de trabalho. Por agora, a 0.4.0 instala-se de raiz só no Linux.",
 };
 
 export type Strings = {
@@ -35,7 +35,6 @@ export type Strings = {
   pageSubtitle: string;
   intro: React.ReactNode;
   calloutOptional: React.ReactNode;
-  calloutScreens: React.ReactNode;
 
   whyTitle: string;
   whyIntro: React.ReactNode;
@@ -55,17 +54,8 @@ export type Strings = {
 
   step2Title: string;
   step2Body: React.ReactNode;
-  tblField: string;
-  tblWhatToPut: string;
-  rowEmailLabel: React.ReactNode;
-  rowEmailValue: React.ReactNode;
-  rowDedicatedLabel: React.ReactNode;
-  rowDedicatedValue: React.ReactNode;
-  rowPwLabel: React.ReactNode;
-  rowPwValue: React.ReactNode;
   step2Local: React.ReactNode;
   step2Callout: React.ReactNode;
-  step2Save: React.ReactNode;
 
   step3Title: string;
   step3Body: React.ReactNode;
@@ -113,16 +103,6 @@ export type Strings = {
   privacy2: React.ReactNode;
   privacy3: string;
 
-  graphicsTitle: string;
-  graphicsBody: React.ReactNode;
-  tblHash: string;
-  tblExpected: string;
-  tblPath: string;
-  g1: React.ReactNode;
-  g2: React.ReactNode;
-  g3: React.ReactNode;
-  g4: React.ReactNode;
-  g5: React.ReactNode;
 
   allDocs: string;
   privacyPolicy: string;
@@ -150,13 +130,6 @@ export const T: Record<Locale, Strings> = {
         <strong>noticeably less efficient</strong>. If you set up forwarding,
         you decide what reaches the team; if you don&apos;t, the team has to
         figure it out alone.
-      </>
-    ),
-    calloutScreens: (
-      <>
-        📸 <strong>Missing screenshots:</strong> this guide doesn&apos;t have
-        screenshots of the steps yet. The placeholders are listed at the bottom
-        under <em>Graphic materials</em>.
       </>
     ),
     whyTitle: "💡 Why it makes the team better",
@@ -215,7 +188,7 @@ export const T: Record<Locale, Strings> = {
     ),
     stepsTitle: "🗺️ The three steps",
     stepsCode: `1. Create a dedicated inbox for the team   →  e.g. yourname.jht@gmail.com
-2. Share it with the team (desktop app)    →  email + app-password, saved locally
+2. Share it with the team (jht mail setup) →  address + app password
 3. Auto-forward your job alerts into it    →  from LinkedIn + any platform`,
     step1Title: "1️⃣ Create a dedicated inbox",
     step1Body: (
@@ -235,45 +208,12 @@ export const T: Record<Locale, Strings> = {
         can revoke access any time by changing one password.
       </>
     ),
-    step2Title: "2️⃣ Share the inbox with the team (desktop app)",
+    step2Title: "2️⃣ Share the inbox with the team",
     step2Body: (
-      <>
-        In the <strong>JHT desktop app</strong>, open <strong>Mail</strong> in
-        the Account menu (top right) and fill in the{" "}
-        <strong>Save a new app password</strong> form:
-      </>
-    ),
-    tblField: "Field",
-    tblWhatToPut: "What to put",
-    rowEmailLabel: <strong>Mailbox address</strong>,
-    rowEmailValue: (
-      <>
-        the dedicated inbox, e.g.{" "}
-        <code className={CODE_CLS}>yourname.jht@gmail.com</code>
-      </>
-    ),
-    rowDedicatedLabel: (
-      <strong>Is it a mailbox dedicated to forwarded job alerts?</strong>
-    ),
-    rowDedicatedValue: (
-      <>
-        choose <strong>Yes: the team reads the whole mailbox</strong>. With{" "}
-        <em>No</em> the team reads only the allowed senders.
-      </>
-    ),
-    rowPwLabel: <strong>App password (created by your mail provider)</strong>,
-    rowPwValue: (
-      <>
-        an <strong>app-specific password</strong>, not your login password
-      </>
+      <>On the computer that runs the team, type <code className={CODE_CLS}>jht mail setup</code> in the terminal. It asks three things: the address of the inbox, whether it is a mailbox dedicated to the job alerts (answer <strong>y</strong>: the team reads the whole mailbox; otherwise it reads only the senders you allow) and the <strong>app password</strong>, which does not show while you type it. It is not your login password.</>
     ),
     step2Local: (
-      <>
-        The app passes the password to the team&apos;s protected service, on the
-        machine that runs the team: the agents cannot read it. If the app shows
-        the team read only, the Mail entry is not in the menu: link the team
-        with write access first (<strong>Connect with write access</strong>).
-      </>
+      <>JHT passes the password to the team&apos;s protected service, on the machine that runs the team: the agents cannot read it. It is saved unencrypted: whoever administers that computer can read it. That is why you should use a dedicated mailbox and an app password. In 0.3.x you do this from the desktop app: <strong>Settings → Team email</strong>.</>
     ),
     step2Callout: (
       <>
@@ -283,15 +223,6 @@ export const T: Record<Locale, Strings> = {
         independently, so the team never holds your real password. Other
         providers (Outlook, Fastmail, …) have the same concept — look for
         &quot;app password&quot; or &quot;IMAP access token&quot;.
-      </>
-    ),
-    step2Save: (
-      <>
-        Then press <strong>Save the password</strong>. The app answers{" "}
-        <em>Password saved. The team uses the new one right away.</em> and the{" "}
-        <strong>Mail</strong> page shows the status <strong>configured</strong>.
-        The <strong>Mail servers</strong> section is only for a provider the app
-        does not recognise.
       </>
     ),
     step3Title: "3️⃣ Auto-forward your job alerts",
@@ -427,10 +358,7 @@ export const T: Record<Locale, Strings> = {
     ),
     v1c: "credentials not saved / wrong",
     v1f: (
-      <>
-        save the address and the <strong>app password</strong> again in the{" "}
-        <strong>Mail</strong> page of the desktop app
-      </>
+      <>save the address and the <strong>app password</strong> again with <code className={CODE_CLS}>jht mail setup</code></>
     ),
     v2s: <>&quot;Login failed&quot; in the team logs</>,
     v2c: "using login password, not app password",
@@ -464,47 +392,7 @@ export const T: Record<Locale, Strings> = {
         personal mail or your real login.
       </>
     ),
-    privacy3:
-      "Revoke any time: delete the app password (the team simply stops reading) or change it in the desktop app.",
-    graphicsTitle: "🖼️ Graphic materials",
-    graphicsBody: (
-      <>
-        This guide is user-facing but <strong>has no screenshots yet</strong>.
-        Placeholders to fill in:
-      </>
-    ),
-    tblHash: "#",
-    tblExpected: "Expected screenshot",
-    tblPath: "Target path",
-    g1: (
-      <>
-        The <strong>Mail</strong> page of the desktop app (mailbox address,
-        dedicated-mailbox question, app password, <em>Save the password</em>{" "}
-        button)
-      </>
-    ),
-    g2: (
-      <>
-        Gmail <strong>App password</strong> creation screen
-      </>
-    ),
-    g3: (
-      <>
-        LinkedIn <strong>Job Alert</strong> with email notifications on
-      </>
-    ),
-    g4: (
-      <>
-        Gmail <strong>forwarding filter</strong> forwarding alerts to the team
-        inbox
-      </>
-    ),
-    g5: (
-      <>
-        Dashboard showing positions tagged with an{" "}
-        <code className={CODE_CLS}>*-email</code> source
-      </>
-    ),
+    privacy3: "Revoke any time: delete the app password at your mail provider (the team simply stops reading) or save another one with jht mail setup.",
     allDocs: "All docs",
     privacyPolicy: "Privacy Policy",
   },
@@ -531,13 +419,6 @@ export const T: Record<Locale, Strings> = {
         <strong>nettamente meno efficiente</strong>. Se configuri
         l&apos;inoltro, decidi tu cosa arriva al team; se non lo fai, il team
         deve capirlo da solo.
-      </>
-    ),
-    calloutScreens: (
-      <>
-        📸 <strong>Screenshot mancanti:</strong> questa guida non ha ancora gli
-        screenshot dei passaggi. I segnaposto sono elencati in fondo sotto{" "}
-        <em>Materiali grafici</em>.
       </>
     ),
     whyTitle: "💡 Perché rende il team migliore",
@@ -599,7 +480,7 @@ export const T: Record<Locale, Strings> = {
     ),
     stepsTitle: "🗺️ I tre passaggi",
     stepsCode: `1. Crea una casella dedicata per il team       →  es. tuonome.jht@gmail.com
-2. Condividila con il team (app desktop)       →  email + app-password, salvate in locale
+2. Condividila con il team (jht mail setup) →  indirizzo + password per app
 3. Inoltra qui i tuoi job alert in automatico  →  da LinkedIn e da qualsiasi piattaforma`,
     step1Title: "1️⃣ Crea una casella dedicata",
     step1Body: (
@@ -620,49 +501,12 @@ export const T: Record<Locale, Strings> = {
         una sola password.
       </>
     ),
-    step2Title: "2️⃣ Condividi la casella con il team (app desktop)",
+    step2Title: "2️⃣ Condividi la casella con il team",
     step2Body: (
-      <>
-        Nell&apos;<strong>app desktop JHT</strong>, apri <strong>Posta</strong>{" "}
-        nel menu Account (in alto a destra) e compila il modulo{" "}
-        <strong>Salva una nuova password per app</strong>:
-      </>
-    ),
-    tblField: "Campo",
-    tblWhatToPut: "Cosa inserire",
-    rowEmailLabel: <strong>Indirizzo della casella</strong>,
-    rowEmailValue: (
-      <>
-        la casella dedicata, es.{" "}
-        <code className={CODE_CLS}>yourname.jht@gmail.com</code>
-      </>
-    ),
-    rowDedicatedLabel: (
-      <strong>È una casella dedicata agli avvisi di lavoro inoltrati?</strong>
-    ),
-    rowDedicatedValue: (
-      <>
-        scegli <strong>Sì: la squadra legge tutta la casella</strong>. Con{" "}
-        <em>No</em> il team legge solo i mittenti ammessi.
-      </>
-    ),
-    rowPwLabel: (
-      <strong>Password per app (creata dal tuo provider di posta)</strong>
-    ),
-    rowPwValue: (
-      <>
-        una <strong>password specifica per l&apos;app</strong>, non la tua
-        password di accesso
-      </>
+      <>Sul computer che esegue il team, scrivi <code className={CODE_CLS}>jht mail setup</code> nel terminale. Chiede tre cose: l&apos;indirizzo della casella, se è una casella dedicata agli avvisi di lavoro (rispondi <strong>s</strong>: il team legge tutta la casella; altrimenti legge solo i mittenti che ammetti) e la <strong>password per app</strong>, che non si vede mentre la scrivi. Non è la password con cui accedi.</>
     ),
     step2Local: (
-      <>
-        L&apos;app passa la password al servizio protetto del team, sulla
-        macchina che esegue il team: gli agenti non possono leggerla. Se
-        l&apos;app mostra il team in sola lettura, la voce Posta non c&apos;è
-        nel menu: serve prima il collegamento in scrittura (
-        <strong>Collega in scrittura</strong>).
-      </>
+      <>JHT passa la password al servizio protetto del team, sulla macchina che esegue il team: gli agenti non possono leggerla. È salvata non cifrata: chi amministra quel computer può leggerla. Per questo usa una casella dedicata e una password per app. Nella 0.3.x lo fai dall&apos;app desktop: <strong>Impostazioni → Email del team</strong>.</>
     ),
     step2Callout: (
       <>
@@ -673,16 +517,6 @@ export const T: Record<Locale, Strings> = {
         tua vera password. Altri provider (Outlook, Fastmail, …) hanno lo stesso
         concetto — cerca &quot;password per app&quot; o &quot;token di accesso
         IMAP&quot;.
-      </>
-    ),
-    step2Save: (
-      <>
-        Poi premi <strong>Salva la password</strong>. L&apos;app risponde{" "}
-        <em>Password salvata. La squadra usa la nuova da subito.</em> e la
-        pagina <strong>Posta</strong> mostra lo stato{" "}
-        <strong>configurata</strong>. La sezione{" "}
-        <strong>Server di posta</strong> serve solo se l&apos;app non riconosce
-        il tuo provider.
       </>
     ),
     step3Title: "3️⃣ Inoltra automaticamente i tuoi job alert",
@@ -828,10 +662,7 @@ export const T: Record<Locale, Strings> = {
     ),
     v1c: "credenziali non salvate / errate",
     v1f: (
-      <>
-        salva di nuovo l&apos;indirizzo e la <strong>password per app</strong>{" "}
-        nella pagina <strong>Posta</strong> dell&apos;app desktop
-      </>
+      <>salva di nuovo l&apos;indirizzo e la <strong>password per app</strong> con <code className={CODE_CLS}>jht mail setup</code></>
     ),
     v2s: <>&quot;Login failed&quot; nei log del team</>,
     v2c: "stai usando la password di accesso, non la password per app",
@@ -865,47 +696,7 @@ export const T: Record<Locale, Strings> = {
         conserva mai la tua posta personale né il tuo vero accesso.
       </>
     ),
-    privacy3:
-      "Revoca in qualsiasi momento: elimina la password per app (il team smette semplicemente di leggere) oppure cambiala nell'app desktop.",
-    graphicsTitle: "🖼️ Materiali grafici",
-    graphicsBody: (
-      <>
-        Questa guida è rivolta all&apos;utente ma{" "}
-        <strong>non ha ancora screenshot</strong>. Segnaposto da compilare:
-      </>
-    ),
-    tblHash: "#",
-    tblExpected: "Screenshot atteso",
-    tblPath: "Percorso di destinazione",
-    g1: (
-      <>
-        Pagina <strong>Posta</strong> dell&apos;app desktop (indirizzo della
-        casella, domanda sulla casella dedicata, password per app, pulsante{" "}
-        <em>Salva la password</em>)
-      </>
-    ),
-    g2: (
-      <>
-        Schermata di creazione della <strong>Password per app</strong> di Gmail
-      </>
-    ),
-    g3: (
-      <>
-        <strong>Job Alert</strong> di LinkedIn con le notifiche email attive
-      </>
-    ),
-    g4: (
-      <>
-        <strong>Filtro di inoltro</strong> di Gmail che inoltra gli alert alla
-        casella del team
-      </>
-    ),
-    g5: (
-      <>
-        Dashboard che mostra posizioni etichettate con sorgente{" "}
-        <code className={CODE_CLS}>*-email</code>
-      </>
-    ),
+    privacy3: "Revoca in qualsiasi momento: elimina la password per app dal tuo provider di posta (il team smette semplicemente di leggere) oppure salvane un'altra con jht mail setup.",
     allDocs: "Tutti i docs",
     privacyPolicy: "Informativa sulla privacy",
   },
@@ -932,13 +723,6 @@ export const T: Record<Locale, Strings> = {
         <strong>notablemente menos eficiente</strong>. Si configuras el reenvío,
         tú decides qué llega al equipo; si no lo haces, el equipo tiene que
         averiguarlo solo.
-      </>
-    ),
-    calloutScreens: (
-      <>
-        📸 <strong>Faltan capturas:</strong> esta guía aún no tiene capturas de
-        los pasos. Los marcadores de posición se enumeran al final en{" "}
-        <em>Materiales gráficos</em>.
       </>
     ),
     whyTitle: "💡 Por qué mejora al equipo",
@@ -1003,7 +787,7 @@ export const T: Record<Locale, Strings> = {
     ),
     stepsTitle: "🗺️ Los tres pasos",
     stepsCode: `1. Crea un buzón dedicado para el equipo            →  p. ej. tunombre.jht@gmail.com
-2. Compártelo con el equipo (app de escritorio)     →  email + contraseña de app, guardados en local
+2. Compártelo con el equipo (jht mail setup) →  dirección + contraseña de app
 3. Reenvía ahí tus alertas de empleo en automático  →  desde LinkedIn y cualquier plataforma`,
     step1Title: "1️⃣ Crea un buzón dedicado",
     step1Body: (
@@ -1024,52 +808,12 @@ export const T: Record<Locale, Strings> = {
         contraseña.
       </>
     ),
-    step2Title: "2️⃣ Comparte el buzón con el equipo (app de escritorio)",
+    step2Title: "2️⃣ Comparte el buzón con el equipo",
     step2Body: (
-      <>
-        En la <strong>app de escritorio JHT</strong>, abre{" "}
-        <strong>Correo</strong> en el menú Cuenta (arriba a la derecha) y
-        rellena el formulario{" "}
-        <strong>Guardar una nueva contraseña de aplicación</strong>:
-      </>
-    ),
-    tblField: "Campo",
-    tblWhatToPut: "Qué poner",
-    rowEmailLabel: <strong>Dirección del buzón</strong>,
-    rowEmailValue: (
-      <>
-        el buzón dedicado, p. ej.{" "}
-        <code className={CODE_CLS}>yourname.jht@gmail.com</code>
-      </>
-    ),
-    rowDedicatedLabel: (
-      <strong>¿Es un buzón dedicado a los avisos de empleo reenviados?</strong>
-    ),
-    rowDedicatedValue: (
-      <>
-        elige <strong>Sí: el equipo lee todo el buzón</strong>. Con <em>No</em>{" "}
-        el equipo lee solo los remitentes admitidos.
-      </>
-    ),
-    rowPwLabel: (
-      <strong>
-        Contraseña de aplicación (creada por tu proveedor de correo)
-      </strong>
-    ),
-    rowPwValue: (
-      <>
-        una <strong>contraseña específica de aplicación</strong>, no tu
-        contraseña de inicio de sesión
-      </>
+      <>En el ordenador que ejecuta el equipo, escribe <code className={CODE_CLS}>jht mail setup</code> en el terminal. Pide tres cosas: la dirección del buzón, si es un buzón dedicado a las alertas de empleo (responde <strong>s</strong>: el equipo lee todo el buzón; si no, lee solo los remitentes que permitas) y la <strong>contraseña de aplicación</strong>, que no se ve mientras la escribes. No es tu contraseña de acceso.</>
     ),
     step2Local: (
-      <>
-        La app pasa la contraseña al servicio protegido del equipo, en la
-        máquina que ejecuta el equipo: los agentes no pueden leerla. Si la app
-        muestra el equipo en solo lectura, la entrada Correo no está en el menú:
-        antes hace falta la conexión con escritura (
-        <strong>Conectar con escritura</strong>).
-      </>
+      <>JHT pasa la contraseña al servicio protegido del equipo, en la máquina que ejecuta el equipo: los agentes no pueden leerla. Se guarda sin cifrar: quien administra ese ordenador puede leerla. Por eso usa un buzón dedicado y una contraseña de aplicación. En la 0.3.x lo haces desde la app de escritorio: <strong>Ajustes → Correo del equipo</strong>.</>
     ),
     step2Callout: (
       <>
@@ -1081,16 +825,6 @@ export const T: Record<Locale, Strings> = {
         contraseña real. Otros proveedores (Outlook, Fastmail, …) tienen el
         mismo concepto — busca &quot;contraseña de aplicación&quot; o
         &quot;token de acceso IMAP&quot;.
-      </>
-    ),
-    step2Save: (
-      <>
-        Después pulsa <strong>Guardar la contraseña</strong>. La app responde{" "}
-        <em>Contraseña guardada. El equipo usa la nueva desde ya.</em> y la
-        página <strong>Correo</strong> muestra el estado{" "}
-        <strong>configurado</strong>. La sección{" "}
-        <strong>Servidores de correo</strong> solo sirve si la app no reconoce a
-        tu proveedor.
       </>
     ),
     step3Title: "3️⃣ Reenvía automáticamente tus alertas de empleo",
@@ -1235,11 +969,7 @@ export const T: Record<Locale, Strings> = {
     ),
     v1c: "credenciales no guardadas / incorrectas",
     v1f: (
-      <>
-        vuelve a guardar la dirección y la{" "}
-        <strong>contraseña de aplicación</strong> en la página{" "}
-        <strong>Correo</strong> de la app de escritorio
-      </>
+      <>vuelve a guardar la dirección y la <strong>contraseña de aplicación</strong> con <code className={CODE_CLS}>jht mail setup</code></>
     ),
     v2s: <>&quot;Login failed&quot; en los logs del equipo</>,
     v2c: "usas la contraseña de inicio de sesión, no la de aplicación",
@@ -1274,49 +1004,7 @@ export const T: Record<Locale, Strings> = {
         nunca tenga tu correo personal ni tu inicio de sesión real.
       </>
     ),
-    privacy3:
-      "Revoca en cualquier momento: elimina la contraseña de aplicación (el equipo simplemente deja de leer) o cámbiala en la app de escritorio.",
-    graphicsTitle: "🖼️ Materiales gráficos",
-    graphicsBody: (
-      <>
-        Esta guía es para el usuario pero <strong>aún no tiene capturas</strong>
-        . Marcadores de posición por rellenar:
-      </>
-    ),
-    tblHash: "#",
-    tblExpected: "Captura esperada",
-    tblPath: "Ruta de destino",
-    g1: (
-      <>
-        Página <strong>Correo</strong> de la app de escritorio (dirección del
-        buzón, pregunta sobre el buzón dedicado, contraseña de aplicación, botón{" "}
-        <em>Guardar la contraseña</em>)
-      </>
-    ),
-    g2: (
-      <>
-        Pantalla de creación de la <strong>Contraseña de aplicación</strong> de
-        Gmail
-      </>
-    ),
-    g3: (
-      <>
-        <strong>Job Alert</strong> de LinkedIn con las notificaciones por correo
-        activadas
-      </>
-    ),
-    g4: (
-      <>
-        <strong>Filtro de reenvío</strong> de Gmail que reenvía las alertas al
-        buzón del equipo
-      </>
-    ),
-    g5: (
-      <>
-        Panel que muestra posiciones etiquetadas con una fuente{" "}
-        <code className={CODE_CLS}>*-email</code>
-      </>
-    ),
+    privacy3: "Revoca en cualquier momento: elimina la contraseña de aplicación en tu proveedor de correo (el equipo simplemente deja de leer) o guarda otra con jht mail setup.",
     allDocs: "Todos los docs",
     privacyPolicy: "Política de privacidad",
   },
@@ -1343,13 +1031,6 @@ export const T: Record<Locale, Strings> = {
         c&apos;est <strong>nettement moins efficace</strong>. Si vous configurez
         le transfert, c&apos;est vous qui décidez ce qui arrive à l&apos;équipe
         ; sinon, l&apos;équipe doit se débrouiller seule.
-      </>
-    ),
-    calloutScreens: (
-      <>
-        📸 <strong>Captures manquantes :</strong> ce guide n&apos;a pas encore
-        de captures des étapes. Les emplacements sont listés en bas sous{" "}
-        <em>Matériaux graphiques</em>.
       </>
     ),
     whyTitle: "💡 Pourquoi ça rend l'équipe meilleure",
@@ -1419,7 +1100,7 @@ export const T: Record<Locale, Strings> = {
     ),
     stepsTitle: "🗺️ Les trois étapes",
     stepsCode: `1. Créez une boîte dédiée pour l’équipe            →  ex. votrenom.jht@gmail.com
-2. Partagez-la avec l’équipe (app de bureau)       →  email + mot de passe d’application, en local
+2. Partagez-la avec l’équipe (jht mail setup) →  adresse + mot de passe d’application
 3. Transférez-y vos alertes emploi en automatique  →  depuis LinkedIn et toute plateforme`,
     step1Title: "1️⃣ Créez une boîte dédiée",
     step1Body: (
@@ -1440,55 +1121,12 @@ export const T: Record<Locale, Strings> = {
         en changeant un seul mot de passe.
       </>
     ),
-    step2Title: "2️⃣ Partagez la boîte avec l'équipe (app de bureau)",
+    step2Title: "2️⃣ Partagez la boîte avec l'équipe",
     step2Body: (
-      <>
-        Dans l&apos;<strong>app de bureau JHT</strong>, ouvrez{" "}
-        <strong>Courrier</strong> dans le menu Compte (en haut à droite) et
-        remplissez le formulaire{" "}
-        <strong>Enregistrer un nouveau mot de passe d’application</strong> :
-      </>
-    ),
-    tblField: "Champ",
-    tblWhatToPut: "Quoi mettre",
-    rowEmailLabel: <strong>Adresse de la boîte</strong>,
-    rowEmailValue: (
-      <>
-        la boîte dédiée, p. ex.{" "}
-        <code className={CODE_CLS}>yourname.jht@gmail.com</code>
-      </>
-    ),
-    rowDedicatedLabel: (
-      <strong>
-        Est-ce une boîte réservée aux alertes d’emploi transférées ?
-      </strong>
-    ),
-    rowDedicatedValue: (
-      <>
-        choisissez <strong>Oui : l’équipe lit toute la boîte</strong>. Avec{" "}
-        <em>Non</em>, l’équipe ne lit que les expéditeurs autorisés.
-      </>
-    ),
-    rowPwLabel: (
-      <strong>
-        Mot de passe d’application (créé par ton fournisseur de messagerie)
-      </strong>
-    ),
-    rowPwValue: (
-      <>
-        un <strong>mot de passe spécifique à l&apos;application</strong>, pas
-        votre mot de passe de connexion
-      </>
+      <>Sur l&apos;ordinateur qui exécute l&apos;équipe, tapez <code className={CODE_CLS}>jht mail setup</code> dans le terminal. Il demande trois choses : l&apos;adresse de la boîte, si c&apos;est une boîte dédiée aux alertes d&apos;emploi (répondez <strong>y</strong> : l&apos;équipe lit toute la boîte ; sinon, elle ne lit que les expéditeurs que vous autorisez) et le <strong>mot de passe d&apos;application</strong>, qui ne s&apos;affiche pas pendant la saisie. Ce n&apos;est pas votre mot de passe de connexion.</>
     ),
     step2Local: (
-      <>
-        L&apos;app transmet le mot de passe au service protégé de l&apos;équipe,
-        sur la machine qui exécute l&apos;équipe : les agents ne peuvent pas le
-        lire. Si l&apos;app affiche l&apos;équipe en lecture seule,
-        l&apos;entrée Courrier n&apos;est pas dans le menu : il faut
-        d&apos;abord la connexion en écriture (
-        <strong>Connecter en écriture</strong>).
-      </>
+      <>JHT transmet le mot de passe au service protégé de l&apos;équipe, sur la machine qui exécute l&apos;équipe : les agents ne peuvent pas le lire. Il est enregistré non chiffré : la personne qui administre cet ordinateur peut le lire. Utilisez donc une boîte dédiée et un mot de passe d&apos;application. Dans la 0.3.x, vous le faites depuis l&apos;app de bureau : <strong>Paramètres → E-mail de l&apos;équipe</strong>.</>
     ),
     step2Callout: (
       <>
@@ -1500,19 +1138,6 @@ export const T: Record<Locale, Strings> = {
         ne détient jamais votre vrai mot de passe. D&apos;autres fournisseurs
         (Outlook, Fastmail, …) ont le même concept — cherchez &quot;mot de passe
         d&apos;application&quot; ou &quot;jeton d&apos;accès IMAP&quot;.
-      </>
-    ),
-    step2Save: (
-      <>
-        Appuyez ensuite sur <strong>Enregistrer le mot de passe</strong>.
-        L&apos;app répond{" "}
-        <em>
-          Mot de passe enregistré. L’équipe utilise le nouveau dès maintenant.
-        </em>{" "}
-        et la page <strong>Courrier</strong> affiche l&apos;état{" "}
-        <strong>configurée</strong>. La section{" "}
-        <strong>Serveurs de messagerie</strong> ne sert que si l&apos;app ne
-        reconnaît pas votre fournisseur.
       </>
     ),
     step3Title: "3️⃣ Transférez automatiquement vos alertes emploi",
@@ -1664,11 +1289,7 @@ export const T: Record<Locale, Strings> = {
     ),
     v1c: "identifiants non enregistrés / erronés",
     v1f: (
-      <>
-        enregistrez de nouveau l&apos;adresse et le{" "}
-        <strong>mot de passe d&apos;application</strong> dans la page{" "}
-        <strong>Courrier</strong> de l&apos;app de bureau
-      </>
+      <>enregistrez de nouveau l&apos;adresse et le <strong>mot de passe d&apos;application</strong> avec <code className={CODE_CLS}>jht mail setup</code></>
     ),
     v2s: <>&quot;Login failed&quot; dans les logs de l&apos;équipe</>,
     v2c: "vous utilisez le mot de passe de connexion, pas celui d'application",
@@ -1705,50 +1326,7 @@ export const T: Record<Locale, Strings> = {
         connexion.
       </>
     ),
-    privacy3:
-      "Révoquez à tout moment : supprimez le mot de passe d'application (l'équipe arrête simplement de lire) ou changez-le dans l'app de bureau.",
-    graphicsTitle: "🖼️ Matériaux graphiques",
-    graphicsBody: (
-      <>
-        Ce guide est destiné à l&apos;utilisateur mais{" "}
-        <strong>n&apos;a pas encore de captures</strong>. Emplacements à remplir
-        :
-      </>
-    ),
-    tblHash: "#",
-    tblExpected: "Capture attendue",
-    tblPath: "Chemin cible",
-    g1: (
-      <>
-        Page <strong>Courrier</strong> de l&apos;app de bureau (adresse de la
-        boîte, question sur la boîte dédiée, mot de passe d&apos;application,
-        bouton <em>Enregistrer le mot de passe</em>)
-      </>
-    ),
-    g2: (
-      <>
-        Écran de création du <strong>Mot de passe d&apos;application</strong> de
-        Gmail
-      </>
-    ),
-    g3: (
-      <>
-        <strong>Job Alert</strong> LinkedIn avec les notifications par e-mail
-        activées
-      </>
-    ),
-    g4: (
-      <>
-        <strong>Filtre de transfert</strong> Gmail transférant les alertes vers
-        la boîte de l&apos;équipe
-      </>
-    ),
-    g5: (
-      <>
-        Tableau de bord montrant des positions étiquetées avec une source{" "}
-        <code className={CODE_CLS}>*-email</code>
-      </>
-    ),
+    privacy3: "Révoquez à tout moment : supprimez le mot de passe d'application chez votre fournisseur de messagerie (l'équipe arrête simplement de lire) ou enregistrez-en un autre avec jht mail setup.",
     allDocs: "Tous les docs",
     privacyPolicy: "Politique de confidentialité",
   },
@@ -1775,13 +1353,6 @@ export const T: Record<Locale, Strings> = {
         dabei aber <strong>deutlich weniger effizient</strong>. Wenn du die
         Weiterleitung einrichtest, entscheidest du, was das Team erreicht; wenn
         nicht, muss das Team es allein herausfinden.
-      </>
-    ),
-    calloutScreens: (
-      <>
-        📸 <strong>Fehlende Screenshots:</strong> diese Anleitung hat noch keine
-        Screenshots der Schritte. Die Platzhalter sind unten unter{" "}
-        <em>Grafikmaterial</em> aufgeführt.
       </>
     ),
     whyTitle: "💡 Warum es das Team besser macht",
@@ -1845,7 +1416,7 @@ export const T: Record<Locale, Strings> = {
     ),
     stepsTitle: "🗺️ Die drei Schritte",
     stepsCode: `1. Erstelle ein dediziertes Postfach fürs Team  →  z. B. deinname.jht@gmail.com
-2. Teile es mit dem Team (Desktop-App)          →  E-Mail + App-Passwort, lokal gespeichert
+2. Teile es mit dem Team (jht mail setup) →  Adresse + App-Passwort
 3. Leite deine Job-Alerts automatisch dorthin   →  von LinkedIn und jeder Plattform`,
     step1Title: "1️⃣ Erstelle ein eigenes Postfach",
     step1Body: (
@@ -1866,51 +1437,12 @@ export const T: Record<Locale, Strings> = {
         einziges Passwort änderst.
       </>
     ),
-    step2Title: "2️⃣ Teile das Postfach mit dem Team (Desktop-App)",
+    step2Title: "2️⃣ Teile das Postfach mit dem Team",
     step2Body: (
-      <>
-        Öffne in der <strong>JHT-Desktop-App</strong> im Kontomenü (oben rechts){" "}
-        <strong>E-Mail</strong> und fülle das Formular{" "}
-        <strong>Ein neues App-Passwort speichern</strong> aus:
-      </>
-    ),
-    tblField: "Feld",
-    tblWhatToPut: "Was eintragen",
-    rowEmailLabel: <strong>Adresse des Postfachs</strong>,
-    rowEmailValue: (
-      <>
-        das eigene Postfach, z. B.{" "}
-        <code className={CODE_CLS}>yourname.jht@gmail.com</code>
-      </>
-    ),
-    rowDedicatedLabel: (
-      <strong>
-        Ist es ein Postfach nur für weitergeleitete Jobbenachrichtigungen?
-      </strong>
-    ),
-    rowDedicatedValue: (
-      <>
-        wähle <strong>Ja: Das Team liest das ganze Postfach</strong>. Bei{" "}
-        <em>Nein</em> liest das Team nur die zugelassenen Absender.
-      </>
-    ),
-    rowPwLabel: (
-      <strong>App-Passwort (von deinem E-Mail-Anbieter erstellt)</strong>
-    ),
-    rowPwValue: (
-      <>
-        ein <strong>app-spezifisches Passwort</strong>, nicht dein
-        Login-Passwort
-      </>
+      <>Gib auf dem Computer, auf dem das Team läuft, <code className={CODE_CLS}>jht mail setup</code> im Terminal ein. Es fragt drei Dinge: die Adresse des Postfachs, ob es ein eigenes Postfach für die Job-Benachrichtigungen ist (antworte mit <strong>y</strong>: Das Team liest das ganze Postfach; sonst liest es nur die Absender, die du erlaubst) und das <strong>App-Passwort</strong>, das beim Eingeben nicht angezeigt wird. Es ist nicht dein Login-Passwort.</>
     ),
     step2Local: (
-      <>
-        Die App übergibt das Passwort an den geschützten Dienst des Teams, auf
-        der Maschine, die das Team ausführt: Die Agenten können es nicht lesen.
-        Zeigt die App das Team nur lesend, fehlt der Eintrag E-Mail im Menü:
-        Zuerst ist die Verbindung mit Schreibzugriff nötig (
-        <strong>Mit Schreibzugriff verbinden</strong>).
-      </>
+      <>JHT übergibt das Passwort an den geschützten Dienst des Teams, auf der Maschine, die das Team ausführt: Die Agenten können es nicht lesen. Es wird unverschlüsselt gespeichert: Wer diesen Computer verwaltet, kann es lesen. Verwende deshalb ein eigenes Postfach und ein App-Passwort. In 0.3.x machst du das in der Desktop-App: <strong>Einstellungen → Team-E-Mail</strong>.</>
     ),
     step2Callout: (
       <>
@@ -1921,15 +1453,6 @@ export const T: Record<Locale, Strings> = {
         echtes Passwort hält. Andere Anbieter (Outlook, Fastmail, …) haben
         dasselbe Konzept — suche nach &quot;App-Passwort&quot; oder
         &quot;IMAP-Zugriffstoken&quot;.
-      </>
-    ),
-    step2Save: (
-      <>
-        Drücke dann auf <strong>Passwort speichern</strong>. Die App antwortet{" "}
-        <em>Passwort gespeichert. Das Team verwendet ab sofort das neue.</em>{" "}
-        und die Seite <strong>E-Mail</strong> zeigt den Status{" "}
-        <strong>eingerichtet</strong>. Der Bereich <strong>Mailserver</strong>{" "}
-        ist nur nötig, wenn die App deinen Anbieter nicht erkennt.
       </>
     ),
     step3Title: "3️⃣ Leite deine Job-Benachrichtigungen automatisch weiter",
@@ -2078,10 +1601,7 @@ export const T: Record<Locale, Strings> = {
     ),
     v1c: "Zugangsdaten nicht gespeichert / falsch",
     v1f: (
-      <>
-        speichere die Adresse und das <strong>App-Passwort</strong> auf der
-        Seite <strong>E-Mail</strong> der Desktop-App erneut
-      </>
+      <>speichere die Adresse und das <strong>App-Passwort</strong> erneut mit <code className={CODE_CLS}>jht mail setup</code></>
     ),
     v2s: <>&quot;Login failed&quot; in den Team-Logs</>,
     v2c: "du verwendest das Login-Passwort, nicht das App-Passwort",
@@ -2117,48 +1637,7 @@ export const T: Record<Locale, Strings> = {
         persönliche Post oder dein echtes Login hält.
       </>
     ),
-    privacy3:
-      "Jederzeit widerrufen: lösche das App-Passwort (das Team hört einfach auf zu lesen) oder ändere es in der Desktop-App.",
-    graphicsTitle: "🖼️ Grafikmaterial",
-    graphicsBody: (
-      <>
-        Diese Anleitung ist für Endnutzer, hat aber{" "}
-        <strong>noch keine Screenshots</strong>. Auszufüllende Platzhalter:
-      </>
-    ),
-    tblHash: "#",
-    tblExpected: "Erwarteter Screenshot",
-    tblPath: "Zielpfad",
-    g1: (
-      <>
-        Seite <strong>E-Mail</strong> der Desktop-App (Adresse des Postfachs,
-        Frage zum dedizierten Postfach, App-Passwort, Schaltfläche{" "}
-        <em>Passwort speichern</em>)
-      </>
-    ),
-    g2: (
-      <>
-        Gmail-Bildschirm zur Erstellung des <strong>App-Passworts</strong>
-      </>
-    ),
-    g3: (
-      <>
-        LinkedIn-<strong>Job Alert</strong> mit aktivierten
-        E-Mail-Benachrichtigungen
-      </>
-    ),
-    g4: (
-      <>
-        Gmail-<strong>Weiterleitungsfilter</strong>, der Benachrichtigungen an
-        das Team-Postfach weiterleitet
-      </>
-    ),
-    g5: (
-      <>
-        Dashboard, das Positionen mit einer{" "}
-        <code className={CODE_CLS}>*-email</code>-Quelle zeigt
-      </>
-    ),
+    privacy3: "Jederzeit widerrufen: Lösche das App-Passwort bei deinem E-Mail-Anbieter (das Team hört einfach auf zu lesen) oder speichere mit jht mail setup ein anderes.",
     allDocs: "Alle Docs",
     privacyPolicy: "Datenschutzerklärung",
   },
@@ -2185,13 +1664,6 @@ export const T: Record<Locale, Strings> = {
         <strong>érezhetően kevésbé hatékony</strong>. Ha beállítod a
         továbbítást, te döntöd el, mi jut el a csapathoz; ha nem, a csapatnak
         magának kell kitalálnia.
-      </>
-    ),
-    calloutScreens: (
-      <>
-        📸 <strong>Hiányzó képernyőképek:</strong> ehhez az útmutatóhoz még
-        nincsenek képernyőképek a lépésekről. A helyőrzők alul, a{" "}
-        <em>Grafikai anyagok</em> alatt vannak felsorolva.
       </>
     ),
     whyTitle: "💡 Miért teszi jobbá a csapatot",
@@ -2253,7 +1725,7 @@ export const T: Record<Locale, Strings> = {
     ),
     stepsTitle: "🗺️ A három lépés",
     stepsCode: `1. Hozz létre dedikált postafiókot a csapatnak        →  pl. nev.jht@gmail.com
-2. Oszd meg a csapattal (asztali app)                 →  e-mail + alkalmazásjelszó, helyben mentve
+2. Oszd meg a csapattal (jht mail setup) →  cím + alkalmazásjelszó
 3. Továbbítsd ide az állásértesítőidet automatikusan  →  LinkedInről és bármely platformról`,
     step1Title: "1️⃣ Hozz létre egy dedikált postafiókot",
     step1Body: (
@@ -2274,52 +1746,12 @@ export const T: Record<Locale, Strings> = {
         jelszó megváltoztatásával.
       </>
     ),
-    step2Title: "2️⃣ Oszd meg a postafiókot a csapattal (asztali alkalmazás)",
+    step2Title: "2️⃣ Oszd meg a postafiókot a csapattal",
     step2Body: (
-      <>
-        A <strong>JHT asztali alkalmazásban</strong> nyisd meg a Fiók menüben
-        (jobb felül) a <strong>Levelezés</strong> oldalt, és töltsd ki az{" "}
-        <strong>Új alkalmazásjelszó mentése</strong> űrlapot:
-      </>
-    ),
-    tblField: "Mező",
-    tblWhatToPut: "Mit írj be",
-    rowEmailLabel: <strong>A postafiók címe</strong>,
-    rowEmailValue: (
-      <>
-        a dedikált postafiók, pl.{" "}
-        <code className={CODE_CLS}>yourname.jht@gmail.com</code>
-      </>
-    ),
-    rowDedicatedLabel: (
-      <strong>
-        Ez egy csak a továbbított állásértesítéseknek szánt postafiók?
-      </strong>
-    ),
-    rowDedicatedValue: (
-      <>
-        válaszd az <strong>Igen: a csapat az egész postafiókot olvassa</strong>{" "}
-        lehetőséget. A <em>Nem</em> esetén a csapat csak az engedélyezett
-        feladókat olvassa.
-      </>
-    ),
-    rowPwLabel: (
-      <strong>Alkalmazásjelszó (a levelezési szolgáltatód hozza létre)</strong>
-    ),
-    rowPwValue: (
-      <>
-        egy <strong>alkalmazásspecifikus jelszó</strong>, nem a bejelentkezési
-        jelszavad
-      </>
+      <>Azon a számítógépen, amelyen a csapat fut, írd be a terminálba: <code className={CODE_CLS}>jht mail setup</code>. Három dolgot kérdez: a postafiók címét, hogy az állásértesítőknek szánt külön postafiók-e (válaszolj így: <strong>y</strong>, ekkor a csapat az egész postafiókot olvassa; különben csak az általad engedélyezett feladókat), és az <strong>alkalmazásjelszót</strong>, amely beírás közben nem látszik. Ez nem a bejelentkezési jelszavad.</>
     ),
     step2Local: (
-      <>
-        Az alkalmazás átadja a jelszót a csapat védett szolgáltatásának, azon a
-        gépen, amely a csapatot futtatja: az ügynökök nem tudják elolvasni. Ha
-        az alkalmazás a csapatot csak olvasható módban mutatja, a Levelezés
-        menüpont nincs a menüben: előbb írási joggal kell csatlakozni (
-        <strong>Csatlakozás írási joggal</strong>).
-      </>
+      <>A JHT átadja a jelszót a csapat védett szolgáltatásának, azon a gépen, amely a csapatot futtatja: az ügynökök nem tudják elolvasni. Titkosítatlanul van elmentve: aki azt a számítógépet felügyeli, el tudja olvasni. Ezért használj külön postafiókot és alkalmazásjelszót. A 0.3.x-ben ezt az asztali alkalmazásban teszed: <strong>Beállítások → Csapat e-mail</strong>.</>
     ),
     step2Callout: (
       <>
@@ -2331,16 +1763,6 @@ export const T: Record<Locale, Strings> = {
         Fastmail, …) ugyanez a koncepciójuk — keresd az
         &quot;alkalmazásjelszó&quot; vagy &quot;IMAP-hozzáférési token&quot;
         kifejezést.
-      </>
-    ),
-    step2Save: (
-      <>
-        Ezután nyomd meg ezt a gombot: <strong>A jelszó mentése</strong>. Az
-        alkalmazás ezt írja:{" "}
-        <em>A jelszó elmentve. A csapat azonnal az újat használja.</em> A{" "}
-        <strong>Levelezés</strong> oldalon az állapot ekkor{" "}
-        <strong>beállítva</strong>. A <strong>Levelezőszerverek</strong> rész
-        csak akkor kell, ha az alkalmazás nem ismeri fel a szolgáltatódat.
       </>
     ),
     step3Title: "3️⃣ Továbbítsd automatikusan az álláshirdetés-értesítőidet",
@@ -2483,10 +1905,7 @@ export const T: Record<Locale, Strings> = {
     ),
     v1c: "a hitelesítő adatok nincsenek mentve / hibásak",
     v1f: (
-      <>
-        mentsd el újra a címet és az <strong>alkalmazásjelszót</strong> az
-        asztali alkalmazás <strong>Levelezés</strong> oldalán
-      </>
+      <>mentsd el újra a címet és az <strong>alkalmazásjelszót</strong> ezzel: <code className={CODE_CLS}>jht mail setup</code></>
     ),
     v2s: <>&quot;Login failed&quot; a csapat naplóiban</>,
     v2c: "a bejelentkezési jelszót használod, nem az alkalmazásjelszót",
@@ -2521,47 +1940,7 @@ export const T: Record<Locale, Strings> = {
         tartsa nálad a személyes leveleidet vagy a valódi bejelentkezésedet.
       </>
     ),
-    privacy3:
-      "Bármikor visszavonhatod: töröld az alkalmazásjelszót (a csapat egyszerűen abbahagyja az olvasást), vagy módosítsd az asztali alkalmazásban.",
-    graphicsTitle: "🖼️ Grafikai anyagok",
-    graphicsBody: (
-      <>
-        Ez az útmutató felhasználóknak szól, de{" "}
-        <strong>még nincsenek képernyőképei</strong>. Kitöltendő helyőrzők:
-      </>
-    ),
-    tblHash: "#",
-    tblExpected: "Várt képernyőkép",
-    tblPath: "Célútvonal",
-    g1: (
-      <>
-        Az asztali alkalmazás <strong>Levelezés</strong> oldala (a postafiók
-        címe, kérdés a dedikált postafiókról, alkalmazásjelszó,{" "}
-        <em>A jelszó mentése</em> gomb)
-      </>
-    ),
-    g2: (
-      <>
-        Gmail <strong>Alkalmazásjelszó</strong> létrehozási képernyő
-      </>
-    ),
-    g3: (
-      <>
-        LinkedIn <strong>Job Alert</strong> bekapcsolt e-mail-értesítésekkel
-      </>
-    ),
-    g4: (
-      <>
-        Gmail <strong>továbbítási szűrő</strong>, amely az értesítőket a csapat
-        postafiókjába továbbítja
-      </>
-    ),
-    g5: (
-      <>
-        Vezérlőpult, amely <code className={CODE_CLS}>*-email</code> forrással
-        megjelölt pozíciókat mutat
-      </>
-    ),
+    privacy3: "Bármikor visszavonhatod: töröld az alkalmazásjelszót a levelezőszolgáltatódnál (a csapat egyszerűen abbahagyja az olvasást), vagy ments el egy másikat a jht mail setup paranccsal.",
     allDocs: "Összes dokumentum",
     privacyPolicy: "Adatvédelmi irányelvek",
   },
@@ -2588,13 +1967,6 @@ export const T: Record<Locale, Strings> = {
         mas é <strong>notavelmente menos eficiente</strong>. Se você configurar
         o encaminhamento, você decide o que chega à equipe; se não, a equipe tem
         que descobrir sozinha.
-      </>
-    ),
-    calloutScreens: (
-      <>
-        📸 <strong>Capturas de tela ausentes:</strong> este guia ainda não tem
-        capturas de tela dos passos. Os espaços reservados estão listados no
-        final, em <em>Materiais gráficos</em>.
       </>
     ),
     whyTitle: "💡 Por que torna a equipe melhor",
@@ -2656,7 +2028,7 @@ export const T: Record<Locale, Strings> = {
     ),
     stepsTitle: "🗺️ Os três passos",
     stepsCode: `1. Cria uma caixa dedicada para a equipa        →  ex. oteunome.jht@gmail.com
-2. Partilha-a com a equipa (app de computador)  →  email + palavra-passe de app, em local
+2. Partilha-a com a equipa (jht mail setup) →  endereço + palavra-passe de app
 3. Reencaminha aí os teus alertas de emprego    →  do LinkedIn e de qualquer plataforma`,
     step1Title: "1️⃣ Crie uma caixa de entrada dedicada",
     step1Body: (
@@ -2677,52 +2049,12 @@ export const T: Record<Locale, Strings> = {
         uma única senha.
       </>
     ),
-    step2Title:
-      "2️⃣ Compartilhe a caixa de entrada com a equipe (app de desktop)",
+    step2Title: "2️⃣ Compartilhe a caixa de entrada com a equipe",
     step2Body: (
-      <>
-        No <strong>app de desktop JHT</strong>, abra <strong>Correio</strong> no
-        menu Conta (canto superior direito) e preencha o formulário{" "}
-        <strong>Guardar uma nova palavra-passe de aplicação</strong>:
-      </>
-    ),
-    tblField: "Campo",
-    tblWhatToPut: "O que colocar",
-    rowEmailLabel: <strong>Endereço da caixa de correio</strong>,
-    rowEmailValue: (
-      <>
-        a caixa de entrada dedicada, p. ex.{" "}
-        <code className={CODE_CLS}>yourname.jht@gmail.com</code>
-      </>
-    ),
-    rowDedicatedLabel: (
-      <strong>
-        É uma caixa de correio dedicada aos alertas de emprego reencaminhados?
-      </strong>
-    ),
-    rowDedicatedValue: (
-      <>
-        escolha <strong>Sim: a equipa lê toda a caixa de correio</strong>. Com{" "}
-        <em>Não</em> a equipe lê apenas os remetentes autorizados.
-      </>
-    ),
-    rowPwLabel: (
-      <strong>
-        Palavra-passe de aplicação (criada pelo teu fornecedor de correio)
-      </strong>
-    ),
-    rowPwValue: (
-      <>
-        uma <strong>senha específica de app</strong>, não a sua senha de login
-      </>
+      <>No computador que executa a equipe, digite <code className={CODE_CLS}>jht mail setup</code> no terminal. Ele pergunta três coisas: o endereço da caixa, se é uma caixa dedicada aos alertas de emprego (responda <strong>s</strong>: a equipe lê a caixa inteira; senão, lê só os remetentes que você permitir) e a <strong>senha de app</strong>, que não aparece enquanto você digita. Não é a sua senha de login.</>
     ),
     step2Local: (
-      <>
-        O app entrega a senha ao serviço protegido da equipe, na máquina que
-        executa a equipe: os agentes não conseguem lê-la. Se o app mostrar a
-        equipe só em leitura, a entrada Correio não está no menu: é preciso
-        primeiro a ligação com escrita (<strong>Ligar com escrita</strong>).
-      </>
+      <>O JHT entrega a senha ao serviço protegido da equipe, na máquina que executa a equipe: os agentes não conseguem lê-la. Ela é salva sem criptografia: quem administra esse computador pode lê-la. Por isso, use uma caixa dedicada e uma senha de app. Na 0.3.x você faz isso no app de desktop: <strong>Configurações → E-mail da equipe</strong>.</>
     ),
     step2Callout: (
       <>
@@ -2733,17 +2065,6 @@ export const T: Record<Locale, Strings> = {
         sua senha real. Outros provedores (Outlook, Fastmail, …) têm o mesmo
         conceito — procure por &quot;senha de app&quot; ou &quot;token de acesso
         IMAP&quot;.
-      </>
-    ),
-    step2Save: (
-      <>
-        Depois clique em <strong>Guardar a palavra-passe</strong>. O app
-        responde{" "}
-        <em>Palavra-passe guardada. A equipa usa a nova a partir de agora.</em>{" "}
-        e a página <strong>Correio</strong> mostra o estado{" "}
-        <strong>configurada</strong>. A área{" "}
-        <strong>Servidores de correio</strong> só serve se o app não reconhecer
-        o seu provedor.
       </>
     ),
     step3Title: "3️⃣ Encaminhe automaticamente os seus alertas de emprego",
@@ -2892,10 +2213,7 @@ export const T: Record<Locale, Strings> = {
     ),
     v1c: "credenciais não salvas / incorretas",
     v1f: (
-      <>
-        salve novamente o endereço e a <strong>senha de app</strong> na página{" "}
-        <strong>Correio</strong> do app de desktop
-      </>
+      <>salve novamente o endereço e a <strong>senha de app</strong> com <code className={CODE_CLS}>jht mail setup</code></>
     ),
     v2s: <>&quot;Login failed&quot; nos logs da equipe</>,
     v2c: "usando a senha de login, não a senha de app",
@@ -2929,49 +2247,7 @@ export const T: Record<Locale, Strings> = {
         o seu e-mail pessoal nem o seu login real.
       </>
     ),
-    privacy3:
-      "Revogue a qualquer momento: exclua a senha de app (a equipe simplesmente para de ler) ou altere-a no app de desktop.",
-    graphicsTitle: "🖼️ Materiais gráficos",
-    graphicsBody: (
-      <>
-        Este guia é voltado para o usuário, mas{" "}
-        <strong>ainda não tem capturas de tela</strong>. Espaços reservados a
-        preencher:
-      </>
-    ),
-    tblHash: "#",
-    tblExpected: "Captura de tela esperada",
-    tblPath: "Caminho de destino",
-    g1: (
-      <>
-        Página <strong>Correio</strong> do app de desktop (endereço da caixa de
-        correio, pergunta sobre a caixa dedicada, senha de app, botão{" "}
-        <em>Guardar a palavra-passe</em>)
-      </>
-    ),
-    g2: (
-      <>
-        Tela de criação da <strong>Senha de app</strong> do Gmail
-      </>
-    ),
-    g3: (
-      <>
-        <strong>Job Alert</strong> do LinkedIn com as notificações por e-mail
-        ativadas
-      </>
-    ),
-    g4: (
-      <>
-        <strong>Filtro de encaminhamento</strong> do Gmail encaminhando alertas
-        para a caixa de entrada da equipe
-      </>
-    ),
-    g5: (
-      <>
-        Painel mostrando posições marcadas com uma fonte{" "}
-        <code className={CODE_CLS}>*-email</code>
-      </>
-    ),
+    privacy3: "Revogue a qualquer momento: exclua a senha de app no seu provedor de e-mail (a equipe simplesmente para de ler) ou salve outra com jht mail setup.",
     allDocs: "Todos os docs",
     privacyPolicy: "Política de privacidade",
   },

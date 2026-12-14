@@ -82,7 +82,7 @@ via wipe + re-pair, not concurrent runs.
 |----------------------------------|-------|-----------------------------------------------------------------------------------------|
 | `jht setup [flags]`              | Both  | Host pre-flight (swap on low-RAM VPS, lang picker) → Node interactive wizard inside the container. |
 | `jht login chatgpt`           | Host  | Signs in to a ChatGPT subscription in the browser. With no browser on this computer (a server, ssh) it shows the steps: open the link on yours, then paste the address of the last page, which stays hidden. With `ssh -L 1455:127.0.0.1:1455` open on yours the browser comes back by itself and nothing is pasted. It speaks the language of the terminal (`JHT_LANG`), or the one you chose. It says «complete» only after a first small call that OpenAI accepts. |
-| `jht oauth-login` (legacy alias `claude-login`) | Host  | Reads `active_provider` and opens the matching subscription flow: Codex device code, or, with `harness: pi`, the sign-in of Pi (run it in a terminal: Pi has `/login` only in its screen). |
+| `jht oauth-login` (legacy alias `claude-login`) | Host  | Older command, for a team set up before 0.4.0: reads `active_provider` and opens the matching subscription flow. For ChatGPT use `jht login chatgpt`. |
 | `jht doctor`                     | Node  | Surfaces Docker, Node, auth, DB checks. **Must** exit 0 before declaring setup done.    |
 | `jht health`                     | Node  | Granular service health (Supabase pairing, provider creds, bridge).                     |
 
@@ -97,7 +97,7 @@ be copied with credential values into shell history, issues or logs.
 
 | Command                       | Layer | What it does                                                       |
 |-------------------------------|-------|--------------------------------------------------------------------|
-| `jht providers list`          | Node  | List supported providers (codex).                                |
+| `jht providers list`          | Node  | List the providers of this release (OpenAI and Claude) and the active one. |
 | `jht providers current`       | Node  | Show the currently active provider + model.                        |
 | `jht providers use <id>`      | Node  | Set `active_provider` in `jht.config.json`.                        |
 | `jht providers update [id]`   | Node  | `npm install -g` inside the container. Without `id`, updates **every** offered provider (Codex); to update a team still on an archived one, name it (`jht providers update kimi`). |
@@ -416,7 +416,7 @@ concentrates the same budget into fewer hours rather than saving it.
 | `jht backup list`                    | Node  | List available backups; warns about older ones that still hold keys in clear. |
 | `jht backup restore --name <name>`   | Node  | Restore a backup; the keys now in use are kept.               |
 | `jht backup scrub`                   | Node  | Remove the keys from backups made before they were left out.  |
-| `jht reset --scope config`           | Host + Node | Delete the settings (`jht.config.json`), then the saved mail password, the Telegram tokens and the logins of the portals. |
+| `jht reset --scope config`           | Host + Node | Delete the settings (`jht.config.json`), then the saved mail password, the Telegram tokens, the logins of the portals, and the files in transit from Telegram, voice notes and photos. |
 | `jht reset --scope creds`            | Host + Node | The same, plus the saved API keys, the sign-in of the AI provider, the sessions and the saved LinkedIn session. Database, profile and documents stay. |
 | `jht reset --scope full`             | Host + Node | The same, plus everything else in `~/.jht` (database, profile, backups). `~/Documents/Job Hunter Team` stays. Asks for confirmation, like the other two, stops the whole team before it deletes, and exits with an error when something could not be deleted. |
 | `jht export <source>`                | Node  | Export one table of `jobs.db` (read only) or the config. `<source>` is `positions` \| `scores` \| `applications` \| `companies` \| `feedback` \| `notes` \| `config`. See below. |
@@ -531,7 +531,6 @@ These exist for developers and power-users. Skip if you're onboarding.
 
 | Command                              | What it does                                                |
 |--------------------------------------|-------------------------------------------------------------|
-| `jht container up\|down\|recreate\|status\|logs` | Same as the host-layer commands but with finer-grained subcommand structure. Lives in the Node CLI for environments where the wrapper isn't installed. |
 | `jht cache [action]`                 | Cache directory: `stats` (default), `prune`, `clear`.       |
 | `jht tools [action]`                 | Audit the shared Python user-base the agents install into: `stats`, `list`, `outdated`, `dups`. |
 | `jht notifications [action]` (alias `notif`) | Manage notification channels (beyond Telegram).     |

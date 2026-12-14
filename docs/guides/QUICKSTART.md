@@ -13,7 +13,7 @@ JHT runs many agents in parallel, around the clock. In 0.4.0 you need:
 |     | Provider   | How you pay | Status |
 | --- | ---------- | ----------- | ------ |
 | 🟢  | **OpenAI** on the Pi harness | API key, per call | ✅ Offered in 0.4.0; `jht setup` asks for the key (typed hidden) |
-| 🟢  | **OpenAI** on the Pi harness | ChatGPT subscription, Pi's own login | ✅ Offered in 0.4.0, new: `jht setup` asks how Pi signs in and opens Pi for its `/login` (not yet measured; JHT promises nothing about OpenAI's terms for this use or about what a given plan covers) |
+| 🟢  | **OpenAI** on the Pi harness | ChatGPT subscription, Pi's own login | ✅ Offered in 0.4.0, new: `jht setup` asks how Pi signs in, gives the link of the sign-in and waits for your browser (not yet measured; JHT promises nothing about OpenAI's terms for this use or about what a given plan covers) |
 | 🟢  | **Claude (Anthropic)** on the Pi harness | API key, per call | ✅ Offered in 0.4.0; `jht setup` asks for the key (typed hidden) |
 | ⏸️  | GLM (Z.ai) and Kimi (Moonshot) | — | ⏸️ Paused in 0.4.0: `jht setup` does not offer them |
 | 🔵  | Codex with a ChatGPT subscription | — | ⏳ Not in 0.4.0 for new users; a team set up on it with 0.3.9 keeps working, with a warning |
@@ -109,7 +109,7 @@ does not change Defender.
 
 The installer:
 
-1. Detects your OS (Linux with apt, dnf or pacman; on macOS and inside WSL it stops here for now)
+1. Detects your OS (Linux with apt, dnf or pacman; on macOS and inside WSL it stops here for now). Tried for 0.4.0 on Ubuntu 24.04 and Debian 13; Fedora and Arch are supported by the installer but not tried yet.
 2. Installs the **container runtime**, Podman, the only one since 0.4: on macOS, Podman and its Compose provider through Homebrew (which must already be installed) and a dedicated rootless `jht-podman` machine with 2 CPUs, 4 GiB of memory and a disk of up to 30 GiB; on Linux, rootless Podman 5.0 or later (on Ubuntu 24.04 LTS, its own 4.9.3) for your user, with JHT's own podman-compose; `sudo` is needed only for what is missing, and at a terminal it may ask for your password. It never installs Docker or Colima.
 3. Downloads `docker-compose.yml`, the host wrapper and the host preflight helper.
 4. Creates `~/.jht/host.env` and registers the wrapper directory on `PATH` when needed.
@@ -163,11 +163,13 @@ Your data stays: `~/.jht` (configuration, database, profile) and
 `~/Documents/Job Hunter Team` (CVs, outputs) are folders of your computer. What
 stays behind in Docker's volumes has to be given again: the API key, the mail
 password, the Telegram tokens. To move: `jht uninstall --confirm` (it keeps the
-two folders), run the installer again, then `jht setup` with your API key. On a
+two folders), run the installer again, then `jht setup` with your API key. If the
+installer stops because the folders belong to another user, run the `chown` it
+prints, then run it again. On a
 0.3.x install the old `jht` command has no `uninstall`: the message then gives,
 as the first step, the uninstall of this version's command (downloaded once,
 run, then deleted). The
-message is in Italian or English (the language of your earlier setup, or of
+message is in one of the seven languages (that of your earlier setup, or of
 the system). The Colima virtual machine stays on the disk, stopped, after the
 uninstall: if JHT created it and you use it for nothing else, the message names
 its profile and the command that removes it (`colima delete -p <profile>`).
@@ -286,11 +288,12 @@ For the full architecture diagram → see the README.
 👨‍🔬 Analyst → verifies → DB (status: checked / excluded)
 👨‍💻 Scorer → scores 0-100 → DB (status: scored)
               └─ score < 40 → excluded
-              └─ score >= 50 → notifies Writer
+              └─ score >= 40 → the team stops here
+👤 You → ask for a CV (jht positions request-cv <id>)
 👨‍🏫 Writer → CV + cover letter → 3 rounds with 👨‍⚖️ Critic
               └─ critic_score >= 5 → status: ready
               └─ critic_score < 5  → status: excluded
-👤 You → final review → submit application
+👤 You → final review → send it yourself, or authorise JHT to send it
 ```
 
 ---
@@ -299,12 +302,12 @@ For the full architecture diagram → see the README.
 
 ```bash
 # Team lifecycle
-jht team start
+jht team start          # also after `jht team stop --all`: `jht up` alone does not bring the agents back then
 jht team status
-jht team stop
+jht team stop --all     # stop the agents, keep the container
 
 # Container lifecycle (when you're closer to the metal)
-jht container up | down | recreate | logs | status
+jht up | down | recreate | logs | status
 
 # Monitoring (Sentinel / Bridge)
 jht sentinella status   # last sample summary
@@ -322,7 +325,7 @@ jht providers use claude    # set the active provider (openai or claude in 0.4.0
 jht providers update        # update CLI versions
 ```
 
-Full CLI reference: [`docs/guides/CLI-INSTALL.md`](CLI-INSTALL.md).
+Full CLI reference: [`docs/guides/CLI-REFERENCE.md`](CLI-REFERENCE.md).
 
 ---
 

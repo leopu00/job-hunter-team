@@ -114,11 +114,11 @@ The following are **not security bugs** in JHT (inspired by OpenClaw):
 JHT is designed and tested for:
 
 ✅ **Recommended setup:**
-- One machine (laptop/desktop) per user, native app + container side by side, no published port
-- Optional: cloud-sync to Supabase (authenticated), read-only dashboard in the browser
+- One Linux computer per user, the `jht` command on the host and the team in its container, no published port (the desktop app is not in 0.4.0)
+- Optional: cloud-sync to Supabase (authenticated), dashboard in the browser, which can also send messages and requests to the team
 
 ⚠️ **Advanced setups supported with documented caveats:**
-- Personal VPS running the container headless, driven over SSH from the native app: requires the `JHT_CREDENTIALS_KEY` env var (no OS keyring on a server) — see [`VPS-SETUP.md`](../guides/VPS-SETUP.md)
+- Personal VPS running the container headless, driven from the `jht` command over SSH — see [`VPS-SETUP.md`](../guides/VPS-SETUP.md)
 
 ❌ **Setups NOT supported:**
 - Multiple users on the same container
@@ -147,13 +147,10 @@ Reports lacking a reproducible PoC or that fail to demonstrate a boundary bypass
 ## 7. Crypto / data handling
 
 ### Encryption at-rest
-- Primary module `shared/credentials/`: credentials (OpenAI/Anthropic API keys, Google OAuth) encrypted in `~/.jht/credentials/*.enc.json` with **AES-256-GCM** + **PBKDF2-SHA512 100k iterations**.
-- Legacy module `cli/src/commands/secrets.js`: AES-256-CBC. Migration to GCM tracked as `[H5]` in [`05-checklist.md`](05-checklist.md).
-- Random salt per installation, persisted in `~/.jht/credentials/.salt` with 0600 permissions.
-- Master key derived from:
-  - **Desktop GUI**: OS keyring via `jht keyring set/get/delete` CLI (macOS Keychain / Windows Credential Manager / Linux libsecret) — implemented in the H4 sprint
-  - **Headless / container**: `JHT_CREDENTIALS_KEY` env var required
-  - **OAuth storage (`tui/src/oauth/storage.ts`)**: PBKDF2 + random per-file salt (post-fix H4 iter 2)
+- **The keys and sign-ins that 0.4.0 uses are not encrypted.** The API key given to `jht setup` is a plain file (mode 0600, in a 0700 folder) on the container's volume, readable by the user the agents run as; the configuration holds only its path. The ChatGPT sign-in is an unencrypted file in `~/.jht`, readable by the agents too. The mail password and the Telegram tokens are unencrypted in separate volumes that the agents' container does not see. Whoever has administrator access to the host can read all of them.
+- `jht secrets` is a separate store for what the person puts there by hand: **AES-256-GCM** with **PBKDF2-SHA512, 100k iterations** and a random salt per file, in `~/.jht/credentials/*.enc`. It needs `JHT_CREDENTIALS_KEY`. Old AES-256-CBC files can still be read. The setup does not use it.
+- The passphrase of `jht secrets` (nothing else uses it) comes from the `JHT_CREDENTIALS_KEY` environment variable. `jht keyring set|get|delete` can keep it in the keyring of the system (macOS Keychain, Windows Credential Manager, Linux libsecret), with the optional package `@napi-rs/keyring`.
+- The module `shared/credentials/` has the same format and is not used by the product in 0.4.0.
 
 ### Data residency
 - Default: **all local** (SQLite in `~/.jht/`).

@@ -9,7 +9,7 @@ export default async function JsonLd() {
     "@type": "SoftwareApplication",
     name: "Job Hunter Team",
     applicationCategory: "BusinessApplication",
-    operatingSystem: "macOS, Linux, Windows",
+    operatingSystem: "Linux",
     offers: {
       "@type": "Offer",
       price: "0",

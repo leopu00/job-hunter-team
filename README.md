@@ -32,7 +32,7 @@
 
 ---
 
-Job hunting is a second job on top of your job: scanning boards daily, qualifying listings, tailoring every application. JHT hands that grind to a team of AI agents running around the clock — Scout finds positions, Analyst verifies them, Scorer ranks them against your profile, Writer prepares tailored documents, Critic blind-reviews everything — orchestrated by a **Captain**. You only review applications that clear the quality bar.
+Job hunting is a second job on top of your job: scanning boards daily, qualifying listings, tailoring every application. JHT hands that grind to a team of AI agents running around the clock — Scout finds positions, Analyst verifies them, Scorer ranks them against your profile; for the ones you pick, Writer prepares tailored documents and Critic blind-reviews them — orchestrated by a **Captain**.
 
 Everything runs **in your container** — on your Linux computer or on your VPS, with your profile, your data and your provider account. JHT itself is **free (MIT)**; the agents run on a provider you pay for: in 0.4.0, **OpenAI or Claude (Anthropic) with an API key, or OpenAI with a ChatGPT subscription**, on the Pi harness (GLM and Kimi are paused) — see [Install](#install). A local model can currently shadow or replace the Scorer only.
 
@@ -53,7 +53,7 @@ I built JHT for my own job hunt — ~200 offers analyzed, ~20 tailored applicati
 
 **Does it break LinkedIn's terms?** Assume it can: LinkedIn's User Agreement forbids bots and automated access, and JHT does automate part of LinkedIn. The Scouts search and read job postings there automatically without logging in, and if you sign JHT in to your LinkedIn account, it also opens postings with your session to see whether they are still open. LinkedIn can restrict an account for that, and we do not claim any of it complies with their terms. JHT's apply flow never sends an application on LinkedIn, not even with your yes (the [limit above](#the-rules) holds here too): it gives you a sheet with the link, the CV to use, the few recurring details it knows (such as availability, notice period or salary) and the steps, and you open the posting, answer its questions and submit it yourself. There is a cover letter only if one was already written.
 
-**Which applications can it send, then?** On the web, only for the positions you authorised: company forms and application systems such as Greenhouse, Ashby and Lever. There is also an Oracle path, of which only the first step has been seen on a live site. On Workday it does not submit today. When an ad asks for applications by email, JHT does not send them in 0.4.0: that one is yours to send. When a captcha, a verification code it cannot read or an unknown field gets in the way, it stops and tells you.
+**Which applications can it send, then?** On the web, only for the positions you authorised: company forms and application systems such as Greenhouse, Ashby and Lever. There is also an Oracle path, of which only the first step has been seen on a live site. On Workday it does not submit today. When an ad asks for applications by email, JHT does not send them in 0.4.0: that one is yours to send. When a captcha, a verification code it cannot read or an unknown field gets in the way, it stops and tells you. No form was sent on a real website while testing 0.4.0: check on the company's site that the first ones arrived. Giving the yes on Telegram was not tried for this release either: the terminal (`jht apply request <id>`) is the other way.
 
 ## Demo
 
@@ -79,7 +79,7 @@ Live dashboards with real, anonymized field data: [jobhunterteam.ai/case-studies
 
 **Worker pool, scaled 1..N by the Captain** — 🕵️ **Scout** (finds positions) · 👨‍🔬 **Analyst** (verifies them) · 👨‍💻 **Scorer** (0–100 against your profile) · 👨‍🏫 **Writer** (CVs & cover letters) · 👨‍⚖️ **Critic** (3 blind review rounds)
 
-**Daily one-shots** — 🩺 **Dottore** (agent health) · 👷‍♂️ **Mantenitore** (infra health) · plus 📡 **Bridge**, the usage clock (a process, not an agent)
+**Regular one-shots** — 🩺 **Dottore** (agent health) · 👷‍♂️ **Mantenitore** (infra health) · plus 📡 **Bridge**, the usage clock (a process, not an agent)
 
 **Why a team instead of one clever prompt?** Each role keeps its own small context (a model that just read 50 job ads reasons measurably worse about CV tone); blind review only works if the Critic genuinely hasn't seen the Writer's reasoning; and the Captain can throttle or scale each role independently to keep 24/7 operation inside a fixed subscription budget.
 
@@ -94,6 +94,8 @@ Live dashboards with real, anonymized field data: [jobhunterteam.ai/case-studies
                                                                           ⇅
                                                                      👨‍⚖️ Critic (3 blind rounds)
 ```
+
+The team stops after the score: Writer and Critic work only on the positions you ask a CV for.
 
 Each agent is an autonomous AI session on the Pi harness, with the API key or the ChatGPT sign-in you gave it; a shared SQLite database keeps state in sync. Monitoring details: [`docs/about/MONITORING.md`](docs/about/MONITORING.md).
 
@@ -175,7 +177,7 @@ Python/tmux during migration) · Next.js 16 + Supabase (cloud dashboard) · Podm
 · SQLite · GitHub Actions + Vercel.
 
 **Status** — 0.4: the team and the CLI (the desktop app is not in 0.4.0); new installations on Linux only,
-from the CLI. What was tested, and what was not, is listed in the release notes.
+from the CLI. What was not tried for this release is listed in the [release notes](CHANGELOG.md), under «Known limits».
 Full picture: [`docs/about/ROADMAP.md`](docs/about/ROADMAP.md).
 
 Monorepo: [`desktop/`](desktop/) · [`cli/`](cli/) · [`web/`](web/) · [`shared/`](shared/) · [`agents/`](agents/) · [`api-worker/`](api-worker/) *(isolated full-team API pipeline)* · [`scripts/`](scripts/) · [`e2e/`](e2e/) · [`supabase/`](supabase/) · [`docs/`](docs/) — index in [`docs/README.md`](docs/README.md).

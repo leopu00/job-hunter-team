@@ -120,6 +120,6 @@ export const es: Record<string, string> = {
   home_pricing_kicker: "Precios",
   home_pricing_title: "Código abierto. La plataforma es gratis.",
   home_pricing_body:
-    "Job Hunter Team no se paga. El único coste es la suscripción al proveedor de IA que elijas — desde unos €40 al mes — o nada, si algún día usas modelos locales y solo pagas la electricidad.",
+    "Job Hunter Team no se paga. El único coste es el proveedor de IA que elijas: una clave de API de pago por uso o una suscripción a ChatGPT.",
   home_pricing_cta: "Mira los costes →",
 };

@@ -59,7 +59,7 @@ const T: Record<
   en: {
     title: "CLI — the jht command",
     tagline: "The essential commands to drive the team from a terminal",
-    intro1: "Everything the web — and the desktop app — does, you can do with",
+    intro1: "What the web dashboard shows, and more, you can do with",
     intro2:
       ". It's the single surface humans, power users and AI assistants share — self-sufficient for day-to-day operation. Here are the commands you'll actually use.",
     callout1: "💡 Every command supports",
@@ -73,12 +73,12 @@ const T: Record<
     lifecycleShell: "drop into the container for debugging",
     lifecycleLogs: "follow the container logs",
     h2Setup: "🧩 Setup & health",
-    setupSetup: "interactive wizard: provider, OAuth, team start",
+    setupSetup: "interactive wizard: provider, API key or ChatGPT sign-in, team start",
     setupDoctor: "check config / Node / auth / DB — must exit 0",
     setupHealth: "granular service health",
     setupStatus: "container status",
     h2Providers: "🧠 Providers",
-    providersList: "codex",
+    providersList: "OpenAI and Claude",
     providersCurrent: "active provider + model",
     providersUse: "switch the active provider",
     providersUpdate: "(re)install the provider CLI",
@@ -111,7 +111,7 @@ const T: Record<
   it: {
     title: "CLI — il comando jht",
     tagline: "I comandi essenziali per guidare il team da terminale",
-    intro1: "Tutto ciò che fa il web — e l'app desktop — lo puoi fare con",
+    intro1: "Ciò che mostra la dashboard web, e altro ancora, lo puoi fare con",
     intro2:
       ". È l'unica superficie condivisa da esseri umani, utenti esperti e assistenti AI — autosufficiente per l'uso quotidiano. Ecco i comandi che userai davvero.",
     callout1: "💡 Ogni comando supporta",
@@ -125,12 +125,12 @@ const T: Record<
     lifecycleShell: "entra nel container per il debug",
     lifecycleLogs: "segui i log del container",
     h2Setup: "🧩 Setup e salute",
-    setupSetup: "wizard interattivo: provider, OAuth, avvio del team",
+    setupSetup: "wizard interattivo: provider, chiave API o accesso ChatGPT, avvio del team",
     setupDoctor: "controlla config / Node / auth / DB — deve uscire con 0",
     setupHealth: "salute granulare dei servizi",
     setupStatus: "stato del container",
     h2Providers: "🧠 Provider",
-    providersList: "codex",
+    providersList: "OpenAI e Claude",
     providersCurrent: "provider + modello attivi",
     providersUse: "cambia il provider attivo",
     providersUpdate: "(re)installa la CLI del provider",
@@ -165,7 +165,7 @@ const T: Record<
     tagline:
       "Los comandos esenciales para dirigir el equipo desde una terminal",
     intro1:
-      "Todo lo que hace la web — y la app de escritorio — lo puedes hacer con",
+      "Lo que muestra el panel web, y más, lo puedes hacer con",
     intro2:
       ". Es la única superficie que comparten humanos, usuarios avanzados y asistentes de IA — autosuficiente para el uso diario. Estos son los comandos que realmente usarás.",
     callout1: "💡 Cada comando admite",
@@ -180,13 +180,13 @@ const T: Record<
     lifecycleShell: "entra en el contenedor para depurar",
     lifecycleLogs: "sigue los logs del contenedor",
     h2Setup: "🧩 Configuración y salud",
-    setupSetup: "asistente interactivo: proveedor, OAuth, inicio del equipo",
+    setupSetup: "asistente interactivo: proveedor, clave de API o acceso con ChatGPT, inicio del equipo",
     setupDoctor:
       "comprueba la configuración / Node / auth / DB — debe salir con 0",
     setupHealth: "salud granular de los servicios",
     setupStatus: "estado del contenedor",
     h2Providers: "🧠 Proveedores",
-    providersList: "codex",
+    providersList: "OpenAI y Claude",
     providersCurrent: "proveedor + modelo activos",
     providersUse: "cambia el proveedor activo",
     providersUpdate: "(re)instala la CLI del proveedor",
@@ -223,7 +223,7 @@ const T: Record<
     tagline:
       "Les commandes essentielles pour piloter l'équipe depuis un terminal",
     intro1:
-      "Tout ce que fait le web — et l'application de bureau — vous pouvez le faire avec",
+      "Ce que montre le tableau de bord web, et plus encore, vous pouvez le faire avec",
     intro2:
       ". C'est la seule surface partagée par les humains, les utilisateurs avancés et les assistants IA — autosuffisante pour l'usage quotidien. Voici les commandes que vous utiliserez vraiment.",
     callout1: "💡 Chaque commande prend en charge",
@@ -238,12 +238,12 @@ const T: Record<
     lifecycleShell: "entre dans le conteneur pour déboguer",
     lifecycleLogs: "suis les logs du conteneur",
     h2Setup: "🧩 Configuration et santé",
-    setupSetup: "assistant interactif : provider, OAuth, démarrage de l'équipe",
+    setupSetup: "assistant interactif : fournisseur, clé API ou connexion ChatGPT, démarrage de l'équipe",
     setupDoctor: "vérifie la config / Node / auth / DB — doit sortir avec 0",
     setupHealth: "santé granulaire des services",
     setupStatus: "état du conteneur",
     h2Providers: "🧠 Providers",
-    providersList: "codex",
+    providersList: "OpenAI et Claude",
     providersCurrent: "provider + modèle actifs",
     providersUse: "change le provider actif",
     providersUpdate: "(ré)installe la CLI du provider",
@@ -278,7 +278,7 @@ const T: Record<
     title: "CLI — der Befehl jht",
     tagline:
       "Die wesentlichen Befehle, um das Team vom Terminal aus zu steuern",
-    intro1: "Alles, was das Web und die Desktop-App tun, kannst du mit",
+    intro1: "Was das Web-Dashboard zeigt, und mehr, kannst du mit",
     intro2:
       " erledigen. Es ist die einzige Oberfläche, die Menschen, Power-User und KI-Assistenten teilen — autark für den täglichen Betrieb. Hier sind die Befehle, die du tatsächlich nutzen wirst.",
     callout1: "💡 Jeder Befehl unterstützt",
@@ -292,12 +292,12 @@ const T: Record<
     lifecycleShell: "in den Container zum Debuggen einsteigen",
     lifecycleLogs: "den Container-Logs folgen",
     h2Setup: "🧩 Einrichtung & Zustand",
-    setupSetup: "interaktiver Assistent: Provider, OAuth, Team-Start",
+    setupSetup: "interaktiver Assistent: Anbieter, API-Key oder ChatGPT-Anmeldung, Team-Start",
     setupDoctor: "Konfiguration / Node / Auth / DB prüfen — muss mit 0 beenden",
     setupHealth: "granularer Service-Zustand",
     setupStatus: "Container-Status",
     h2Providers: "🧠 Provider",
-    providersList: "codex",
+    providersList: "OpenAI und Claude",
     providersCurrent: "aktiver Provider + Modell",
     providersUse: "den aktiven Provider wechseln",
     providersUpdate: "die Provider-CLI (neu) installieren",
@@ -331,7 +331,7 @@ const T: Record<
     title: "CLI — a jht parancs",
     tagline:
       "A csapat terminálból való irányításához szükséges alapvető parancsok",
-    intro1: "Mindent, amit a web és az asztali alkalmazás csinál, megtehetsz a",
+    intro1: "Amit a webes irányítópult mutat, és még többet, megtehetsz a",
     intro2:
       " segítségével. Ez az egyetlen felület, amelyet emberek, haladó felhasználók és MI-asszisztensek megosztanak — önellátó a napi használathoz. Íme a parancsok, amelyeket valóban használni fogsz.",
     callout1: "💡 Minden parancs támogatja a",
@@ -345,13 +345,13 @@ const T: Record<
     lifecycleShell: "belépés a konténerbe hibakereséshez",
     lifecycleLogs: "a konténer naplóinak követése",
     h2Setup: "🧩 Beállítás és állapot",
-    setupSetup: "interaktív varázsló: provider, OAuth, csapat indítása",
+    setupSetup: "interaktív varázsló: szolgáltató, API-kulcs vagy ChatGPT-belépés, csapat indítása",
     setupDoctor:
       "konfiguráció / Node / auth / DB ellenőrzése — 0-val kell kilépnie",
     setupHealth: "részletes szolgáltatás-állapot",
     setupStatus: "konténer állapota",
     h2Providers: "🧠 Providerek",
-    providersList: "codex",
+    providersList: "OpenAI és Claude",
     providersCurrent: "aktív provider + modell",
     providersUse: "aktív provider váltása",
     providersUpdate: "a provider CLI (újra)telepítése",
@@ -385,7 +385,7 @@ const T: Record<
     title: "CLI — o comando jht",
     tagline:
       "Os comandos essenciais para conduzir a equipe a partir de um terminal",
-    intro1: "Tudo o que a web e a app de desktop fazem, você pode fazer com",
+    intro1: "O que o painel web mostra, e mais, você pode fazer com",
     intro2:
       ". É a única superfície partilhada por humanos, utilizadores avançados e assistentes de IA — autossuficiente para o uso diário. Aqui estão os comandos que você realmente vai usar.",
     callout1: "💡 Todos os comandos suportam",
@@ -399,12 +399,12 @@ const T: Record<
     lifecycleShell: "entra no container para depuração",
     lifecycleLogs: "segue os logs do container",
     h2Setup: "🧩 Configuração e saúde",
-    setupSetup: "assistente interativo: provider, OAuth, início da equipe",
+    setupSetup: "assistente interativo: fornecedor, chave de API ou sessão ChatGPT, início da equipa",
     setupDoctor: "verifica a configuração / Node / auth / DB — deve sair com 0",
     setupHealth: "saúde granular dos serviços",
     setupStatus: "estado do container",
     h2Providers: "🧠 Providers",
-    providersList: "codex",
+    providersList: "OpenAI e Claude",
     providersCurrent: "provider + modelo ativos",
     providersUse: "troca o provider ativo",
     providersUpdate: "(re)instala a CLI do provider",
@@ -475,7 +475,7 @@ jht status     # ${t.setupStatus}`}
       <Pre>
         {`jht providers list       # ${t.providersList}
 jht providers current    # ${t.providersCurrent}
-jht providers use codex  # ${t.providersUse}
+jht providers use claude # ${t.providersUse}
 jht providers update     # ${t.providersUpdate}`}
       </Pre>
 
@@ -497,7 +497,7 @@ jht team send  <agent> "…"   # ${t.teamSend}`}
       <Pre>
         {`jht positions list           # ${t.positionsList}
 jht positions show <id>      # ${t.positionsShow}
-jht stats                    # ${t.positionsStats}
+jht positions dashboard      # ${t.positionsStats}
 jht sentinella status        # ${t.positionsSentinellaStatus}
 jht sentinella graph         # ${t.positionsSentinellaGraph}`}
       </Pre>
@@ -516,7 +516,7 @@ jht cloud disable  # ${t.cloudDisable}`}
 jht up && jht setup
 
 # ${t.olSwitch}
-jht providers use codex && jht providers update codex
+jht providers use claude
 jht team stop --all && jht team start
 
 # ${t.olDaily}
