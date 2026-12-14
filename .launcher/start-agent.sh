@@ -549,7 +549,10 @@ if [ "$ROLE" = "bridge" ]; then
   # rimasto giù 6 giorni. Ora vive e muore con la bridge-suite.
   METER_SCRIPT="/app/shared/skills/token-meter.py"
   if [ -f "$METER_SCRIPT" ]; then
-    if jht_kill_by_marker "$METER_SCRIPT" 0 0.5; then
+    # JHT-T399: a signal, then up to eight seconds for the old meter to leave by itself, and a kill only if it is still
+    # there after them. It used to be one signal and two and a half seconds: with the disk busy the old meter was still
+    # leaving, and the start failed on it. No kill before the eight seconds: the meter may be writing the count of the spend.
+    if jht_kill_by_marker "$METER_SCRIPT" 0 0.5 8; then
       METER_LOG="$(jht_daemon_log token-meter.log)"
       setsid sh -c "
         JHT_HOME='${JHT_HOME:-/jht_home}' \
@@ -743,7 +746,7 @@ if [ "$ROLE" = "token-meter" ]; then
     exit 1
   fi
   # Kill istanze preesistenti.
-  jht_kill_by_marker "$METER_SCRIPT" 0 1 || exit 1
+  jht_kill_by_marker "$METER_SCRIPT" 0 1 8 || exit 1
   METER_LOG="$(jht_daemon_log token-meter.log)"
   setsid sh -c "
     JHT_HOME='${JHT_HOME:-/jht_home}' \
