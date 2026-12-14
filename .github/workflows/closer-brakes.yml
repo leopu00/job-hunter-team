@@ -5,7 +5,7 @@ name: Brakes of an application, on the image (throwaway branch, never merged)
 on: {push: {branches: ["gate-*"]}}
 permissions: {contents: read}
 env:
-  CANDIDATE: 11c043182336b4a0e1caefbe09e32b165c8de341
+  CANDIDATE: bd1a8c3efe4c5c45fcc3215c1e80c2f7a851006e
   DOCKER_BUILD_RECORD_UPLOAD: false
 
 jobs:
