@@ -119,12 +119,16 @@ _jht_kill_scan_fallback() {
   done
 }
 
+# $4 (JHT-T399), optional: how many seconds to wait for the old process to be gone before saying it is still there. The
+# default of the helper is 2: on a computer whose disk is busy a daemon in the middle of a write takes longer than that to
+# leave, the start said «an old process is still running» and one start of the team in four failed on it.
 jht_kill_by_marker() {
-  local marker="$1" grace="${2:-0}" settle="${3:-0}" detail=""
+  local marker="$1" grace="${2:-0}" settle="${3:-0}" verify="${4:-}" detail="" waited=0
   [ -n "$marker" ] || return 0
+  case "$verify" in ''|*[!0-9]*) verify="" ;; esac
   if command -v python3 >/dev/null 2>&1 && [ -f "$JHT_PROC_KILL_PY" ]; then
     if detail="$(python3 "$JHT_PROC_KILL_PY" "$marker" --grace "$grace" \
-        --settle "$settle" 2>&1 >/dev/null)"; then
+        --settle "$settle" ${verify:+--verify "$verify"} 2>&1 >/dev/null)"; then
       return 0
     fi
   else
@@ -138,6 +142,11 @@ jht_kill_by_marker() {
     fi
     sleep 1 2>/dev/null || true
     [ -n "$(_jht_kill_scan_fallback "$marker" 0)" ] || return 0
+    while [ "$waited" -lt "${verify:-0}" ]; do
+      sleep 1 2>/dev/null || true
+      waited=$((waited + 1))
+      [ -n "$(_jht_kill_scan_fallback "$marker" 0)" ] || return 0
+    done
     detail="still running after the signal"
   fi
   _jht_kill_refused "$marker" "$detail"
