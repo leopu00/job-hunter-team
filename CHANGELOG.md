@@ -109,7 +109,7 @@ The desktop app is not in 0.4.0. The release notes say which of this was tested 
 
 - **Codex is no longer offered to new teams.** Teams set up with 0.3.x on Codex keep working, with a warning.
   The ChatGPT subscription on Pi remains offered.
-- **Sending has not been tried on real websites.** No application form was sent on a real website while testing this release.
+- **Sending was not tried on real websites for this release.** No application form was sent on a real website while testing this release.
   Sending is off until you turn it on; when you do, check on the company's site that the first ones arrived.
 - **On Workday a dry run can still create the account.** JHT does not submit on Workday in this release, but opening the form, even
   for a dry run, can create a candidate account for you on that company's site.
