@@ -108,6 +108,7 @@ export default {
   "chat.answer.recorded": "Resposta registada",
   "chat.answer.recorded_label": "Resposta registada: {label}",
   "chat.answer.closed": "Essa pergunta já está fechada: nada foi enviado.",
+  "chat.answer.card_still_open": "Enviado como resposta à última pergunta. O cartão continua aberto: para lhe responder, escreve {answer}",
   "chat.answer.not_sent": "Não enviado — {reason}. Responde com o número que aparece na ficha.",
   "chat.answer.reason.number_out_of_range": "esse número não é uma das opções",
   "chat.answer.reason.code_mismatch": "esse código não é o da pergunta aberta",

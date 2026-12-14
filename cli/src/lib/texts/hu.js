@@ -108,6 +108,7 @@ export default {
   "chat.answer.recorded": "Válasz rögzítve",
   "chat.answer.recorded_label": "Válasz rögzítve: {label}",
   "chat.answer.closed": "Ez a kérdés már le van zárva: semmi nem lett elküldve.",
+  "chat.answer.card_still_open": "Válaszként elküldve az utolsó kérdésre. A kártya még nyitva van: ha arra válaszolnál, írd ezt: {answer}",
   "chat.answer.not_sent": "Nincs elküldve — {reason}. Válaszolj a kártyán látható számmal.",
   "chat.answer.reason.number_out_of_range": "ez a szám nincs a lehetőségek között",
   "chat.answer.reason.code_mismatch": "ez a kód nem a nyitott kérdésé",

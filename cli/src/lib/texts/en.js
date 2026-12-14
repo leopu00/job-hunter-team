@@ -271,6 +271,7 @@ export default {
   "chat.answer.recorded": "Answer recorded",
   "chat.answer.recorded_label": "Answer recorded: {label}",
   "chat.answer.closed": "That question is already closed: nothing was sent.",
+  "chat.answer.card_still_open": "Sent as a reply to the last question. The card is still open: to answer it, write {answer}",
   "chat.answer.not_sent": "Not sent — {reason}. Answer with the number shown on the card.",
   "chat.answer.reason.number_out_of_range": "that number is not one of the options",
   "chat.answer.reason.code_mismatch": "that code is not the open question’s",

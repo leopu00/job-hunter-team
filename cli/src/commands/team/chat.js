@@ -19,7 +19,7 @@ import {
   usingContainer, getActiveSessions, isAgentSession, resolveConfig, JHT_HOME,
 } from './agents.js';
 import { execInContainer, execScriptInContainer } from '../../utils/container-proxy.js';
-import { answerTyped, describeAnswer } from '../../lib/terminal-answer.js';
+import { answerTyped, describeAnswer, openCardHint } from '../../lib/terminal-answer.js';
 import { errorBlock } from '../../lib/ui.js';
 import { blockedNoticeFor } from '../../lib/chat-blocked-notice.js';
 import { creditNotice } from '../../lib/provider-credit.js';
@@ -455,6 +455,8 @@ export function sendAction(agentArg, message) {
     return;
   }
   console.log(c.green(`✓ ${session} <- "${message.length > 60 ? message.slice(0, 57) + '...' : message}"`));
+  const card = openCardHint(typed, message);
+  if (card) console.log(c.dim(card));
   // delivered is not answered: on an empty balance every call of the agent comes back refused (collaudo Linux, 12/11)
   const credit = creditNotice();
   if (credit) console.log(c.yellow(`⚠ ${credit}`));
@@ -731,6 +733,8 @@ export async function chatAction(agentArg, options = {}) {
         console.log(said.failed ? c.red(`  ${said.text}`) : c.green(`  ✓ ${said.text}`));
         continue;
       }
+      const card = openCardHint(typed, msg);
+      if (card) console.log(c.dim(`  ${card}`));
       await ask(msg);
     }
   } finally {

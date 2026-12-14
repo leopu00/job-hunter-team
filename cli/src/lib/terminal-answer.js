@@ -50,6 +50,10 @@ export function answerTyped(session, message, { usingContainer, run = runInConta
   try {
     const found = JSON.parse(String(reply.stdout || '').trim().split('\n').pop());
     if (found && found.result === 'answered') return { result: 'answered', label: String(found.label || '') };
+    // a number for the agent's last question, with a card still open: sent as text, and the person is told how to answer the card
+    if (found && found.result === 'chat' && /^Q[0-9A-F]{4}$/i.test(String(found.openCard ?? ''))) {
+      return { result: 'chat', openCard: found.openCard };
+    }
     if (found && found.result === 'closed') return { result: 'closed' };
     if (found && found.result === 'invalid') {
       const reasonKey = Object.hasOwn(INVALID_REASONS, found.reason) ? found.reason : 'reply_not_an_option';
@@ -59,6 +63,11 @@ export function answerTyped(session, message, { usingContainer, run = runInConta
     return { result: 'chat' };
   }
   return { result: 'chat' };
+}
+
+/** The line that says how to answer the card a number did not answer, or '' when there is none. */
+export function openCardHint(found, message, language = textLanguage()) {
+  return found.openCard ? say('chat.answer.card_still_open', { answer: `${found.openCard} ${message.trim()}` }, language) : '';
 }
 
 /** The line to print for a result that is not `chat`, in the person's language, and whether the line counts as a failure. */

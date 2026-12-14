@@ -304,6 +304,7 @@ export default {
   "chat.answer.recorded": "Risposta registrata",
   "chat.answer.recorded_label": "Risposta registrata: {label}",
   "chat.answer.closed": "Quella domanda è già chiusa: non è stato inviato niente.",
+  "chat.answer.card_still_open": "Inviato come risposta all'ultima domanda. La scheda è ancora aperta: per rispondere a quella scrivi {answer}",
   "chat.answer.not_sent": "Non inviato: {reason}. Rispondi con il numero che vedi sulla scheda.",
   "chat.answer.reason.number_out_of_range": "quel numero non è fra le opzioni",
   "chat.answer.reason.code_mismatch": "quel codice non è quello della domanda aperta",

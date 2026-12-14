@@ -108,6 +108,7 @@ export default {
   "chat.answer.recorded": "Antwort gespeichert",
   "chat.answer.recorded_label": "Antwort gespeichert: {label}",
   "chat.answer.closed": "Diese Frage ist schon geschlossen: Es wurde nichts gesendet.",
+  "chat.answer.card_still_open": "Als Antwort auf die letzte Frage gesendet. Die Karte ist noch offen: Um sie zu beantworten, schreib {answer}",
   "chat.answer.not_sent": "Nicht gesendet — {reason}. Antworte mit der Nummer auf der Karte.",
   "chat.answer.reason.number_out_of_range": "diese Nummer gehört nicht zu den Optionen",
   "chat.answer.reason.code_mismatch": "dieser Code ist nicht der der offenen Frage",

@@ -2132,6 +2132,31 @@ def answer(agent: str, question_id: str, raw: str) -> dict:
     return {"questionId": question_id, "accepted": True, "at": at}
 
 
+def _card_behind_another_question(aq, conn, agent: str, text: str) -> str | None:
+    """The code of the ONE open card a bare number would answer, when the agent has asked something else since (JHT-T363).
+
+    A card may stay open while the agent goes on in words: «How many years?», «3» is the years, not the third option. Only a
+    question counts (the last line of the agent, later than the card, with a question mark and not about the card): after a
+    card the agent often says where it is, and the number that follows is for the card. The card that saves the profile keeps
+    its number: the person cannot go on without it."""
+    number = text.strip()
+    if not re.fullmatch(r"[0-9]{1,2}", number):
+        return None
+    cards = aq.open_cards(conn, store_name(agent))
+    if len(cards) != 1 or not 1 <= int(number) <= len(cards[0]["options"]):
+        return None
+    question = aq.load_question(conn, cards[0]["id"])
+    if not question or any(o["id"] == aq.CONFIRM_OPTION_ID for o in question["payload"]["opzioni"]):
+        return None
+    row = conn.execute("SELECT created_at FROM pending_user_messages WHERE source_id = ?", (cards[0]["id"],)).fetchone()
+    asked = _seconds(row[0]) if row else None
+    said = [m for m in _read_page(agent, None)["messages"] if m["role"] == "agent"]
+    if asked is None or not said or said[-1]["at"] < asked + 1:  # jobs.db keeps whole seconds
+        return None
+    last, code = said[-1]["text"], cards[0]["code"]
+    return code if "?" in last and code.lower() not in last.lower() and "/cards" not in last else None
+
+
 def reply(agent: str, text: str) -> dict:
     """A line typed in a terminal to this agent (``jht team chat``, ``jht team send``): an answer to one of ITS open
     questions, or just chat.
@@ -2141,7 +2166,8 @@ def reply(agent: str, text: str) -> dict:
     button records it and followed by the same wake line to the agent. The answer is
     ``{"result": "answered", "questionId", "label"}``, ``{"result": "invalid", "reason", "code"}`` (it meant a
     question and is not one of its options: the line is NOT sent on), ``{"result": "closed"}`` (answered or expired
-    meanwhile) or ``{"result": "chat"}``: everything else, and every case where the answer cannot be given
+    meanwhile) or ``{"result": "chat"}`` (with ``openCard``, the card's code, when the line is a number that the agent's last
+    question took from an open card): everything else, and every case where the answer cannot be given
     (an image without questions, no database): the caller sends the line to the agent as text, as it always did."""
     aq = _questions_module()
     path = _db_path()
@@ -2153,8 +2179,11 @@ def reply(agent: str, text: str) -> dict:
         return {"result": "chat"}
     try:
         try:
+            card = _card_behind_another_question(aq, conn, agent, text)
+            if card is not None:
+                return {"result": "chat", "openCard": card}
             typed = aq.resolve_terminal_reply(conn, store_name(agent), text)
-        except (aq.QuestionRejected, aq.AnswerRejected, sqlite3.Error):
+        except (aq.QuestionRejected, aq.AnswerRejected, sqlite3.Error, Refusal):
             return {"result": "chat"}
     finally:
         conn.close()
