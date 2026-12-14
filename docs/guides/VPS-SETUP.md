@@ -140,7 +140,7 @@ configuration and database remain under `~/.jht/`.
 jht team stop --all   # stop agents, keep the container
 jht team start        # start the configured team, also after `jht team stop`
 jht down              # remove the container, preserve mounted data
-jht up                # recreate/start the container; then `jht team start` for the agents
+jht up                # recreate/start the container; the agents normally start again too, unless you stopped them with `jht team stop --all`
 jht upgrade           # pull the current image and recreate as needed
 ```
 

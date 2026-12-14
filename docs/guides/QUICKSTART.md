@@ -302,7 +302,7 @@ For the full architecture diagram → see the README.
 
 ```bash
 # Team lifecycle
-jht team start          # also after a stop: `jht up` starts the container, not the agents
+jht team start          # also after `jht team stop --all`: `jht up` alone does not bring the agents back then
 jht team status
 jht team stop --all     # stop the agents, keep the container
 
