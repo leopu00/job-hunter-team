@@ -6388,9 +6388,14 @@ function Invoke-TelegramLegacy {
   if (-not $image) { return 1 }
   $mode = if ($Command -eq 'remove') { 'rw' } else { 'ro' }
   $runArgs = @('run', '--rm')
-  if ($ContainerRuntime -eq 'podman') { $runArgs += @('--userns', 'keep-id:uid=1001,gid=1001') }
+  $scratch = '/tmp:size=4m,mode=1777'
+  if ($ContainerRuntime -eq 'podman') {
+    $runArgs += @('--userns', 'keep-id:uid=1001,gid=1001')
+    # Podman copies what the image has in /tmp into the new one, which is too small for it: the container died at its start.
+    $scratch += ',notmpcopyup'
+  }
   $runArgs += @(
-    '--user', '1001:1001', '--read-only', '--tmpfs', '/tmp:size=4m,mode=1777',
+    '--user', '1001:1001', '--read-only', '--tmpfs', $scratch,
     '--network', 'none', '--cap-drop', 'ALL', '--security-opt', 'no-new-privileges',
     '--volume', "${JhtHome}:/jht_home:$mode", '--entrypoint', '/usr/bin/python3',
     $image, '-I', '/app/shared/telegram_service/bin/jht-telegram-legacy.py', $Command
@@ -8129,7 +8134,7 @@ Register-JhtRunningCommand $Sub $Rest
 # This observer publishes no port until the CLI asks for a ChatGPT sign-in.
 function Test-SubscriptionLoginUrl {
   param([string]$Url)
-  return ($Url -ceq 'https://auth.openai.com/codex/device' -or $Url -cmatch '^https://auth\.openai\.com/oauth/authorize\?response_type=code&client_id=app_EMoamEEZ73f0CkXaXp7hrann&redirect_uri=http%3A%2F%2Flocalhost%3A1455%2Fauth%2Fcallback&scope=openid\+profile\+email\+offline_access&code_challenge=[A-Za-z0-9_-]{43}&code_challenge_method=S256&state=[a-f0-9]{32}&id_token_add_organizations=true&codex_cli_simplified_flow=true&originator=pi\z')
+  return ($Url -cmatch '^https://auth\.openai\.com/api/accounts/authorize\?client_id=dynamic_agent_client&agent_name_hint=Pi&ext_agent_host_id=urn%3Auuid%3A[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}&response_type=code&redirect_uri=http%3A%2F%2F127\.0\.0\.1%3A1455%2Fauth%2Fcallback&resource=https%3A%2F%2Fapi\.openai\.com%2Fv1&scope=openid\+profile\+email\+offline_access\+resource\.invoke\+chatgpt\.tokens\.use\.direct&state=[A-Za-z0-9_-]{43}&code_challenge=[A-Za-z0-9_-]{43}&code_challenge_method=S256&nonce=[A-Za-z0-9_-]{43}\z')
 }
 
 function Stop-SubscriptionRelay {
@@ -8163,6 +8168,7 @@ function Stop-SubscriptionLoginBridge {
 }
 
 function Start-SubscriptionLoginBridge {
+  param([string]$Language)
   $script:ChatGptHelper = '/app/cli/src/auth/chatgpt-login.js'
   $script:ChatGptSession = [Guid]::NewGuid().ToString('N')
   $script:ChatGptRelay = 'jht-chatgpt-' + $script:ChatGptSession
@@ -8171,44 +8177,42 @@ function Start-SubscriptionLoginBridge {
     $script:ChatGptTeam = Get-RunningComposeServiceId 'jht'
     if (-not $script:ChatGptTeam -or $script:ChatGptTeam -cnotmatch '^[0-9a-f]{12,64}\z') { return }
     $dockerPath = (Get-Command docker -CommandType Application -ErrorAction Stop | Select-Object -First 1).Source
-    $script:ChatGptWatcher = Start-Job -ArgumentList $dockerPath, $script:ChatGptTeam, $script:ChatGptHelper, $script:ChatGptSession, $script:ChatGptRelay, (${function:Test-SubscriptionLoginUrl}.ToString()), (${function:Stop-SubscriptionRelay}.ToString()), (Get-JhtText 'chatgpt_login.cleanup_failed'), $ContainerRuntime, $env:CONTAINER_CONNECTION -ScriptBlock {
-      param($Engine, $Team, $Helper, $Session, $Relay, $UrlCheck, $StopBody, $CleanupText, $Runtime, $Connection)
+    $script:ChatGptWatcher = Start-Job -ArgumentList $dockerPath, $script:ChatGptTeam, $script:ChatGptHelper, $script:ChatGptSession, $script:ChatGptRelay, (${function:Test-SubscriptionLoginUrl}.ToString()), (${function:Stop-SubscriptionRelay}.ToString()), (Get-JhtText 'chatgpt_login.cleanup_failed'), $ContainerRuntime, $env:CONTAINER_CONNECTION, $Language -ScriptBlock {
+      param($Engine, $Team, $Helper, $Session, $Relay, $UrlCheck, $StopBody, $CleanupText, $Runtime, $Connection, $Language)
       Set-Item Function:Test-SubscriptionLoginUrl ([ScriptBlock]::Create($UrlCheck))
       Set-Item Function:Stop-SubscriptionRelay ([ScriptBlock]::Create($StopBody))
       $ErrorActionPreference = 'Continue'
       $OutputEncoding = New-Object System.Text.UTF8Encoding($false)
-      $prepared = $false; $openedAuth = $false; $openedDevice = $false
+      $prepared = $false; $openedAuth = $false; $method = 'paste'
       while ($true) {
         $url = ((& $Engine exec $Team node $Helper --request $Session 2>$null) -join '').Trim()
         if ($url -ceq 'probe' -and -not $prepared) {
-          $prepared = $true; $method = 'device_code'
-          $language = ((& $Engine exec $Team node $Helper --language 2>$null) -join '').Trim()
-          if ($language -cnotmatch '^(en|it|hu|de|es|fr|pt)\z') { $language = 'en' }
+          $prepared = $true
+          if (-not $Language) { $Language = ((& $Engine exec $Team node $Helper --language 2>$null) -join '').Trim() }
+          if ($Language -cnotmatch '^(en|it|hu|de|es|fr|pt)\z') { $Language = 'en' }
           $image = ((& $Engine inspect $Team --format '{{.Image}}' 2>$null) -join '').Trim()
           if ($LASTEXITCODE -eq 0 -and $image) {
-            & $Engine run -d --rm --pull=never -e "JHT_LANG=$language" --name $Relay --publish '127.0.0.1:1455:1455' --read-only --tmpfs '/tmp:rw,noexec,nosuid,size=1m' --cap-drop ALL --security-opt no-new-privileges --log-driver none --user '1001:1001' --entrypoint node $image $Helper --relay 2>$null | Out-Null
+            # Podman copies what the image has in /tmp into the new one, which is too small for it: the relay died at its start.
+            $scratch = '/tmp:rw,noexec,nosuid,size=1m'
+            if ($Runtime -ceq 'podman') { $scratch += ',notmpcopyup' }
+            & $Engine run -d --rm --pull=never -e "JHT_LANG=$Language" --name $Relay --publish '127.0.0.1:1455:1455' --read-only --tmpfs $scratch --cap-drop ALL --security-opt no-new-privileges --log-driver none --user '1001:1001' --entrypoint node $image $Helper --relay 2>$null | Out-Null
             if ($LASTEXITCODE -eq 0) {
               foreach ($attempt in 1..5) {
                 & $Engine exec $Relay node $Helper --health 2>$null | Out-Null
-                if ($LASTEXITCODE -eq 0) { $method = 'browser'; break }
+                if ($LASTEXITCODE -eq 0) { $method = if ($env:SSH_CONNECTION) { 'tunnel' } else { 'browser' }; break }
                 Start-Sleep -Milliseconds 200
               }
             }
           }
-          if ($method -ceq 'device_code') { $null = Stop-SubscriptionRelay -Relay $Relay -Engine $Engine -Runtime $Runtime -Connection $Connection -Text $CleanupText }
+          if ($method -ceq 'paste') { $null = Stop-SubscriptionRelay -Relay $Relay -Engine $Engine -Runtime $Runtime -Connection $Connection -Text $CleanupText }
           & $Engine exec $Team node $Helper --mode $Session $method 2>$null | Out-Null
         }
-        $openUrl = $false
-        if (Test-SubscriptionLoginUrl $url) {
-          if ($url -ceq 'https://auth.openai.com/codex/device') {
-            if (-not $openedDevice) { $openedDevice = $true; $openUrl = $true }
-          } elseif (-not $openedAuth) {
-            $openedAuth = $true; $openUrl = $true
-            $state = (($url -split '&state=')[1] -split '&')[0]
-            & $Engine exec $Relay node $Helper --arm $state 2>$null | Out-Null
-          }
+        if (-not $openedAuth -and (Test-SubscriptionLoginUrl $url)) {
+          $openedAuth = $true
+          $state = (($url -split '&state=')[1] -split '&')[0]
+          if ($method -cne 'paste') { & $Engine exec $Relay node $Helper --arm $state 2>$null | Out-Null }
+          if (-not $env:SSH_CONNECTION) { try { Start-Process -FilePath $url -ErrorAction Stop | Out-Null } catch { } }
         }
-        if ($openUrl) { try { Start-Process -FilePath $url -ErrorAction Stop | Out-Null } catch { } }
         if ($prepared) {
           $callback = ((& $Engine exec $Relay node $Helper --relay-read 2>$null) -join '').Trim()
           if ($callback -cmatch '^[A-Za-z0-9_-]+\z') { $callback | & $Engine exec -i $Team node $Helper --accept $Session 2>$null | Out-Null }
@@ -8217,8 +8221,9 @@ function Start-SubscriptionLoginBridge {
       }
     }
     $script:ChatGptEnv = @('-e', "JHT_CHATGPT_LOGIN_SESSION=$script:ChatGptSession", '-e', 'JHT_CHATGPT_LOGIN_METHOD=bridge')
+    if ($Language) { $script:ChatGptEnv += @('-e', "JHT_COMMAND_LANG=$Language") }
   } catch {
-    # The CLI defaults to device_code: observer errors never block an API-key or headless setup.
+    # The CLI falls back to the pasted address: observer errors never block an API-key or headless setup.
     $script:ChatGptEnv = @()
   }
 }
@@ -8551,8 +8556,11 @@ switch ($Sub) {
     Require-ComposeFile
     Require-Docker
     Ensure-Up
+    # The sign-in speaks to the person who launches it: JHT_LANG as they set it in this terminal, otherwise the language of the
+    # wrapper. The setup does not get this: there the person chooses the language on the way.
+    $loginLanguage = if ($script:JhtCallerLang -cmatch '^(en|it|hu|es|de|fr|pt)\z') { $script:JhtCallerLang } else { Get-JhtTextLanguage }
     try {
-      Start-SubscriptionLoginBridge
+      Start-SubscriptionLoginBridge -Language $loginLanguage
       if (-not $script:ChatGptTeam) { throw (Get-JhtText 'chatgpt_login.attestation_failed') }
       & { $ErrorActionPreference = 'Continue'; & docker exec @ExecFlags @JhtTerminalEnv @ChatGptEnv $script:ChatGptTeam node $NodeEntry login chatgpt }
       $loginCode = $LASTEXITCODE

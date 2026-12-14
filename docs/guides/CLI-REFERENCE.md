@@ -81,6 +81,7 @@ via wipe + re-pair, not concurrent runs.
 | Command                          | Layer | What it does                                                                            |
 |----------------------------------|-------|-----------------------------------------------------------------------------------------|
 | `jht setup [flags]`              | Both  | Host pre-flight (swap on low-RAM VPS, lang picker) → Node interactive wizard inside the container. |
+| `jht login chatgpt`           | Host  | Signs in to a ChatGPT subscription in the browser. With no browser on this computer (a server, ssh) it shows the steps: open the link on yours, then paste the address of the last page, which stays hidden. With `ssh -L 1455:127.0.0.1:1455` open on yours the browser comes back by itself and nothing is pasted. It speaks the language of the terminal (`JHT_LANG`), or the one you chose. It says «complete» only after a first small call that OpenAI accepts. |
 | `jht oauth-login` (legacy alias `claude-login`) | Host  | Reads `active_provider` and opens the matching subscription flow: Codex device code, or, with `harness: pi`, the sign-in of Pi (run it in a terminal: Pi has `/login` only in its screen). |
 | `jht doctor`                     | Node  | Surfaces Docker, Node, auth, DB checks. **Must** exit 0 before declaring setup done.    |
 | `jht health`                     | Node  | Granular service health (Supabase pairing, provider creds, bridge).                     |

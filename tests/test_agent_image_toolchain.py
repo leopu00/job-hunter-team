@@ -78,6 +78,9 @@ def _launcher_pi_version() -> str:
     return re.search(r'^JHT_PI_VERSION="([^"]+)"', text, re.MULTILINE).group(1)
 
 
+SIGN_IN = "cli/src/auth/chatgpt-login-check.js"
+
+
 @pytest.fixture
 def image(tmp_path):
     """A fake /app and bin: everything the check looks for, all healthy."""
@@ -89,6 +92,8 @@ def image(tmp_path):
     for rel in (".launcher/start-agent.sh", ".launcher/entrypoint.sh"):
         (app / rel).chmod(0o755)
     (app / ".launcher/spawn-lib.sh").chmod(0o644)
+    (app / SIGN_IN).parent.mkdir(parents=True)
+    (app / SIGN_IN).write_text("console.log('CHATGPT_LOGIN_OK')\n", encoding="utf-8")
 
     bin_dir = tmp_path / "bin"
     bin_dir.mkdir()
@@ -219,6 +224,19 @@ def test_a_pi_that_accepts_any_flag_proves_nothing_and_is_caught(image):
     _executable(bin_dir / "pi", f"#!/bin/sh\n[ \"$1\" = --version ] && echo {_launcher_pi_version()}\nexit 0\n")
     result = _check(app, bin_dir)
     assert _tags(result) == {"pi-flags-probe"}
+
+
+@pytest.mark.parametrize("broken", [True, False], ids=["the sign-in fails", "the check is not in the image"])
+def test_a_chatgpt_sign_in_that_does_not_work_is_caught(image, broken):
+    app, bin_dir = image
+    if broken:
+        (app / SIGN_IN).write_text("console.error('CHATGPT_LOGIN_FAILED: no module'); process.exitCode = 1\n", encoding="utf-8")
+    else:
+        (app / SIGN_IN).unlink()
+    result = _check(app, bin_dir)
+    assert result.returncode == 1
+    assert _tags(result) == {"chatgpt-login"}, result.stdout
+    assert not broken or "CHATGPT_LOGIN_FAILED: no module" in result.stdout
 
 
 @pytest.mark.parametrize("tool, other", [("rg", None), ("fdfind", "fd")])
