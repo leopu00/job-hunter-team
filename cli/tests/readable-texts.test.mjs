@@ -51,7 +51,7 @@ test('team list names no internal source unless JHT_DEBUG is set', () => {
 test('a setup step whose program is not there is one sentence, never the stack trace of Node', () => {
   assert.equal(
     describeStepFailure('providers update', { missing: true }),
-    '  providers update did not complete: the JHT program was not found here. More details: JHT_DEBUG=1 jht setup',
+    '  providers update did not complete: the JHT program was not found here.',
   );
   assert.match(describeStepFailure('team start', { status: 3 }), /it ended with code 3/);
   assert.doesNotMatch(describeStepFailure('x', { missing: true }), /\n|\/app/);

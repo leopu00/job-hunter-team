@@ -47,7 +47,7 @@ function said(config, args) {
   return { text: (done.stdout + done.stderr).replace(/\s+/g, ' '), config: readFileSync(join(home, 'jht.config.json'), 'utf8') };
 }
 const CODEX_039 = { active_provider: 'openai', harness: 'codex', providers: { openai: { name: 'openai', auth_method: 'subscription', model: 'gpt-5.6-sol' } } };
-const WARNING = /The ChatGPT subscription \(Codex\) is no longer offered to new users from 0\.4\.0: your team keeps working; to move to GLM, Kimi, OpenAI or Claude with an API key: jht setup/;
+const WARNING = /The ChatGPT subscription \(Codex\) is no longer offered to new users from 0\.4\.0: your team keeps working; to move to Pi, with an OpenAI or Claude API key or with the ChatGPT subscription: jht setup/;
 
 test('a team on the ChatGPT subscription (Codex) from 0.3.9: doctor, status and providers accept it with the one warning, and touch nothing', () => {
   assert.equal(notOfferedReason(CODEX_039), 'codex_subscription');

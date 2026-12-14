@@ -2,7 +2,7 @@
 // Every other text is said in English (texts.js, PARTIAL).
 export default {
   "credit.gone": "O crédito em {provider} acabou: os agentes não podem responder. Carrega-o no site do fornecedor; a equipa retoma sozinha em meia hora.",
-  "release.codex_legacy": "A assinatura ChatGPT (Codex) já não é oferecida a novos utilizadores desde a 0.4.0: a tua equipa continua a funcionar; para passar a GLM, Kimi, OpenAI ou Claude com uma chave de API: jht setup",
+  "release.codex_legacy": "A assinatura ChatGPT (Codex) já não é oferecida a novos utilizadores desde a 0.4.0: a tua equipa continua a funcionar; para passar para o Pi, com uma chave de API da OpenAI ou do Claude ou com a assinatura ChatGPT: jht setup",
   "team.starting_container": "A ligar os agentes no contentor jht...",
   "team.result": "Resultado: {started}, {skipped}{errors}",
   "team.n_started": "{n} ligados",
@@ -91,7 +91,7 @@ export default {
   "budget.paused_hour": "A equipa está em pausa: na última hora usou {spent} tokens, o limite por hora que escolheste ({ceiling}). Retoma sozinha quando a contagem por hora descer abaixo dele.",
   "budget.paused_credit": "A equipa está em pausa: o crédito da tua conta no fornecedor de IA acabou. Recarrega-a: a equipa retoma sozinha quando uma chamada voltar a passar.",
   "budget.stop_released": "O limite que o Capitão se tinha comprometido a respeitar já não existe: só valem os de cima.",
-  "agents.paused_user": "A equipa está em pausa (pediste tu): as sessões ficam ligadas e ninguém trabalha até dizeres para retomar.",
+  "agents.paused_user": "A equipa está em pausa (pediste tu): as sessões ficam ligadas e ninguém trabalha até dizeres para retomar. Para retomar: jht standby off",
   "agents.tools_switching": "A equipa está a passar para as ferramentas completas dos Scout: volta a arrancar sozinha dentro de alguns minutos. Não tens de fazer nada.",
   "agents.paused_standby": "A equipa está em standby até às {until}: as sessões ficam ligadas e ninguém trabalha.",
   "budget.spend_now_today": "Gasto hoje: ${spent} · ${rate} por minuto nos últimos {window} min (atualizado às {at})",
@@ -161,7 +161,7 @@ export default {
   "chat.answer.reason.code_mismatch": "esse código não é o da pergunta aberta",
   "chat.answer.reason.reply_not_an_option": "isso não é uma das opções",
   "chat.card.answer_number": "Responde com o número (com várias fichas abertas, escreve primeiro o código, por exemplo «{code} 1»).",
-  "chat.card.answer_in_app": "Nesta ficha podem escolher-se várias opções: responde na app.",
+  "chat.card.answer_in_app": "Nesta ficha podem escolher-se várias opções: escreve no chat quais.",
   "chat.card.question": "pergunta",
   "chat.repl.unreadable": "(aqui o chat não pode ser lido: /pane mostra o terminal)",
   "chat.repl.empty": "(vazio)",
@@ -399,4 +399,10 @@ export default {
   "budget.both_limits": "O teto de {usd} $ por dia mantém-se: a equipa para no primeiro dos dois que atingir. Para gastar mais hoje, sobe o teto com: jht budget set --daily-usd <dólares>",
   "budget.error_config": "Nenhuma configuração encontrada: corre primeiro jht setup.",
   "budget.error_unreadable": "A configuração (jht.config.json) não se lê: nada foi alterado.",
+  "chat.team_off": "a equipa não está ligada",
+  "chat.team_off_why": "Ainda não há ninguém com quem falar como «{agent}».",
+  "chat.start_with": "Liga com: {command}",
+  "chat.agent_off": "«{agent}» não está ligado",
+  "chat.agent_off_why": "Ligados agora: {names}.",
+  "positions.none": "Não há vagas para mostrar. Os Scout acrescentam-nas à medida que as encontram: jht team status diz se a equipa está a trabalhar.",
 };

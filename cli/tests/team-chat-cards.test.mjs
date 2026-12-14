@@ -42,8 +42,8 @@ test('what a terminal obeys never reaches the screen from a card', () => {
   assert.doesNotMatch(plain(text), /[\u0000-\u0008\u000b-\u001f\u007f]/);
 });
 
-test('a card that takes several options says to answer it in the app', () => {
-  assert.match(plain(formatCard({ ...plan, multiple: true }, 'en')), /answer it in the app/);
+test('a card that takes several options says to write in the chat which ones', () => {
+  assert.match(plain(formatCard({ ...plan, multiple: true }, 'en')), /write in the chat which ones/);
 });
 
 test('the history opens with the welcome and then the cards that are open', () => {

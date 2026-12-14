@@ -154,7 +154,7 @@ ts_table() {
     en:host_setup.swap_trying_sudo) printf '%s' 'Trying sudo...' ;;
     en:host_setup.timezone_explain) printf '%s' 'The Captain uses it to convert times in Telegram messages and charts.' ;;
     en:host_setup.timezone_header) printf '%s' 'User timezone' ;;
-    en:host_setup.timezone_vps_utc) printf '%s' 'Timezone was not detected: the team will use UTC. Set yours with jht wh --tz Europe/Rome (or in the dashboard), otherwise Telegram times and working hours will be in UTC.' ;;
+    en:host_setup.timezone_vps_utc) printf '%s' 'Timezone was not detected: the team will use UTC, also for the times on Telegram. For working hours in yours, for example: jht wh set-custom mon-fri 09:00-18:00 --tz Europe/Rome' ;;
     en:host_setup.tz.ask) printf '%s' 'Timezone:' ;;
     en:host_setup.tz.ask_default) printf '%s' 'Timezone [%s]:' ;;
     en:host_setup.tz.bad_number) printf '%s' 'Choose a number between 1 and %d.' ;;
@@ -203,7 +203,7 @@ ts_table() {
     it:host_setup.swap_trying_sudo) printf '%s' 'Provo con sudo...' ;;
     it:host_setup.timezone_explain) printf '%s' 'Il Capitano lo usa per convertire gli orari nei messaggi Telegram e nei grafici.' ;;
     it:host_setup.timezone_header) printf '%s' 'Fuso orario' ;;
-    it:host_setup.timezone_vps_utc) printf '%s' 'Il fuso orario non e'\'' stato rilevato: la squadra usera'\'' UTC. Imposta il tuo con jht wh --tz Europe/Rome (o nella dashboard), altrimenti gli orari di Telegram e di lavoro saranno in UTC.' ;;
+    it:host_setup.timezone_vps_utc) printf '%s' 'Il fuso orario non e'\'' stato rilevato: la squadra usera'\'' UTC, anche per gli orari di Telegram. Per gli orari di lavoro nel tuo, per esempio: jht wh set-custom mon-fri 09:00-18:00 --tz Europe/Rome' ;;
     it:host_setup.tz.ask) printf '%s' 'Fuso orario:' ;;
     it:host_setup.tz.ask_default) printf '%s' 'Fuso orario [%s]:' ;;
     it:host_setup.tz.bad_number) printf '%s' 'Scegli un numero fra 1 e %d.' ;;
@@ -252,7 +252,7 @@ ts_table() {
     hu:host_setup.swap_trying_sudo) printf '%s' 'Megpróbálom sudo-val...' ;;
     hu:host_setup.timezone_explain) printf '%s' 'A Kapitány ezt használja az időpontok átváltására Telegram üzenetekben és grafikonokon.' ;;
     hu:host_setup.timezone_header) printf '%s' 'Időzóna' ;;
-    hu:host_setup.timezone_vps_utc) printf '%s' 'Az időzónát nem sikerült felismerni: a csapat UTC-t fog használni. Állítsd be a sajátodat a jht wh --tz Europe/Budapest paranccsal (vagy a vezérlőpulton), különben a Telegram és a munkaidő időpontjai UTC-ben lesznek.' ;;
+    hu:host_setup.timezone_vps_utc) printf '%s' 'Az időzónát nem sikerült felismerni: a csapat UTC-t fog használni, a Telegram időpontjaihoz is. Munkaidő a saját időzónádban, például: jht wh set-custom mon-fri 09:00-18:00 --tz Europe/Budapest' ;;
     hu:host_setup.tz.ask) printf '%s' 'Időzóna:' ;;
     hu:host_setup.tz.ask_default) printf '%s' 'Időzóna [%s]:' ;;
     hu:host_setup.tz.bad_number) printf '%s' 'Válassz egy számot 1 és %d között.' ;;
@@ -301,7 +301,7 @@ ts_table() {
     es:host_setup.swap_trying_sudo) printf '%s' 'Pruebo con sudo...' ;;
     es:host_setup.timezone_explain) printf '%s' 'El Capitán la usa para convertir las horas en los mensajes de Telegram y en los gráficos.' ;;
     es:host_setup.timezone_header) printf '%s' 'Zona horaria' ;;
-    es:host_setup.timezone_vps_utc) printf '%s' 'No se ha detectado la zona horaria: el equipo usará UTC. Configura la tuya con jht wh --tz Europe/Madrid (o en el panel); si no, las horas de Telegram y del horario de trabajo estarán en UTC.' ;;
+    es:host_setup.timezone_vps_utc) printf '%s' 'No se ha detectado la zona horaria: el equipo usará UTC, también para las horas de Telegram. Para un horario de trabajo en la tuya, por ejemplo: jht wh set-custom mon-fri 09:00-18:00 --tz Europe/Madrid' ;;
     es:host_setup.tz.ask) printf '%s' 'Zona horaria:' ;;
     es:host_setup.tz.ask_default) printf '%s' 'Zona horaria [%s]:' ;;
     es:host_setup.tz.bad_number) printf '%s' 'Elige un número entre 1 y %d.' ;;
@@ -350,7 +350,7 @@ ts_table() {
     de:host_setup.swap_trying_sudo) printf '%s' 'Versuche es mit sudo...' ;;
     de:host_setup.timezone_explain) printf '%s' 'Der Kapitän verwendet sie, um die Zeiten in Telegram-Nachrichten und Diagrammen umzurechnen.' ;;
     de:host_setup.timezone_header) printf '%s' 'Zeitzone' ;;
-    de:host_setup.timezone_vps_utc) printf '%s' 'Die Zeitzone wurde nicht erkannt: Das Team verwendet UTC. Stelle deine mit jht wh --tz Europe/Berlin ein (oder im Dashboard), sonst stehen die Telegram-Zeiten und die Arbeitszeiten in UTC.' ;;
+    de:host_setup.timezone_vps_utc) printf '%s' 'Die Zeitzone wurde nicht erkannt: Das Team verwendet UTC, auch für die Zeiten in Telegram. Für Arbeitszeiten in deiner Zeitzone zum Beispiel: jht wh set-custom mon-fri 09:00-18:00 --tz Europe/Berlin' ;;
     de:host_setup.tz.ask) printf '%s' 'Zeitzone:' ;;
     de:host_setup.tz.ask_default) printf '%s' 'Zeitzone [%s]:' ;;
     de:host_setup.tz.bad_number) printf '%s' 'Wähle eine Zahl zwischen 1 und %d.' ;;
@@ -399,7 +399,7 @@ ts_table() {
     fr:host_setup.swap_trying_sudo) printf '%s' 'J'\''essaie avec sudo...' ;;
     fr:host_setup.timezone_explain) printf '%s' 'Le Capitaine l'\''utilise pour convertir les heures dans les messages Telegram et les graphiques.' ;;
     fr:host_setup.timezone_header) printf '%s' 'Fuseau horaire' ;;
-    fr:host_setup.timezone_vps_utc) printf '%s' 'Le fuseau horaire n'\''a pas été détecté : l'\''équipe utilisera UTC. Règle le tien avec jht wh --tz Europe/Paris (ou dans le tableau de bord), sinon les heures de Telegram et les horaires de travail seront en UTC.' ;;
+    fr:host_setup.timezone_vps_utc) printf '%s' 'Le fuseau horaire n'\''a pas été détecté : l'\''équipe utilisera UTC, aussi pour les heures de Telegram. Pour des horaires de travail dans le tien, par exemple : jht wh set-custom mon-fri 09:00-18:00 --tz Europe/Paris' ;;
     fr:host_setup.tz.ask) printf '%s' 'Fuseau horaire :' ;;
     fr:host_setup.tz.ask_default) printf '%s' 'Fuseau horaire [%s] :' ;;
     fr:host_setup.tz.bad_number) printf '%s' 'Choisis un nombre entre 1 et %d.' ;;
@@ -448,7 +448,7 @@ ts_table() {
     pt:host_setup.swap_trying_sudo) printf '%s' 'Tento com sudo...' ;;
     pt:host_setup.timezone_explain) printf '%s' 'O Capitão usa para converter horários nas mensagens do Telegram e nos gráficos.' ;;
     pt:host_setup.timezone_header) printf '%s' 'Fuso horário' ;;
-    pt:host_setup.timezone_vps_utc) printf '%s' 'O fuso horário não foi detetado: a equipa vai usar UTC. Define o teu com jht wh --tz Europe/Lisbon (ou no painel); caso contrário, as horas do Telegram e o horário de trabalho ficam em UTC.' ;;
+    pt:host_setup.timezone_vps_utc) printf '%s' 'O fuso horário não foi detetado: a equipa vai usar UTC, também nas horas do Telegram. Para um horário de trabalho no teu, por exemplo: jht wh set-custom mon-fri 09:00-18:00 --tz Europe/Lisbon' ;;
     pt:host_setup.tz.ask) printf '%s' 'Fuso horário:' ;;
     pt:host_setup.tz.ask_default) printf '%s' 'Fuso horário [%s]:' ;;
     pt:host_setup.tz.bad_number) printf '%s' 'Escolhe um número entre 1 e %d.' ;;
@@ -1398,7 +1398,7 @@ ok "$(tsf host_setup.tz.chosen 'Timezone: %s' "$JHT_USER_TZ")"
 
 # #13 — senza una persona al terminale (o su un server che dice UTC) resta UTC: si dice come mettere il proprio fuso.
 if [ "$JHT_USER_TZ" = "UTC" ] && { [ ! -t 0 ] || [ "$NON_INTERACTIVE" -eq 1 ] || [ "$HOST_TYPE" = vps ]; }; then
-  warn "$(ts host_setup.timezone_vps_utc 'Timezone was not detected: the team will use UTC. Set yours with jht wh --tz Europe/Rome (or in the dashboard), otherwise Telegram times and working hours will be in UTC.')"
+  warn "$(ts host_setup.timezone_vps_utc 'Timezone was not detected: the team will use UTC, also for the times on Telegram. For working hours in yours, for example: jht wh set-custom mon-fri 09:00-18:00 --tz Europe/Rome')"
 fi
 
 # Persisti la scelta in ~/.jht/host.env cosi' il wrapper bash + il wizard

@@ -119,4 +119,4 @@ export function codexLegacy(config) {
 
 /** The one warning, in English, for the programs that have no catalog of their own (the launcher writes the same). */
 export const CODEX_LEGACY_WARNING =
-  "The ChatGPT subscription (Codex) is no longer offered to new users from 0.4.0: your team keeps working; to move to GLM, Kimi, OpenAI or Claude with an API key: jht setup";
+  "The ChatGPT subscription (Codex) is no longer offered to new users from 0.4.0: your team keeps working; to move to Pi, with an OpenAI or Claude API key or with the ChatGPT subscription: jht setup";
