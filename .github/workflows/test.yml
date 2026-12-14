@@ -596,6 +596,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: The sign-in of this commit with the Pi of the core and full images
         run: python3 scripts/ci/chatgpt_login_in_image.py
+      - name: The relay of the wrapper on the real Docker and the real Podman
+        run: python3 scripts/ci/chatgpt_relay_real_engines.py
 
   # La suite Python (agenti, skill, sync, installer) girava solo a mano: per
   # tre settimane nessuno ha visto che tests/test_public_installers_sync.py
