@@ -12,6 +12,7 @@ import {
 } from '../../jht-paths.js';
 import { containerRunning, listContainerSessions } from '../../utils/container-proxy.js';
 import { usesPi } from '../../../../shared/runtime/agent-harness.js';
+import { roleCatalog } from '../../../../shared/i18n/role-names.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -108,11 +109,20 @@ export function isSessionActive(name) {
   return getActiveSessions().includes(name);
 }
 
+const plainName = (text) => String(text).normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+
+/** The role behind a name: its id, or the name the person reads for it in any of the seven languages («assistant», «kapitány»). */
+function roleOfName(name) {
+  if (AGENTS.some((a) => a.role === name)) return name;
+  const names = roleCatalog();
+  return AGENTS.find((a) => Object.values(names[a.role] ?? {}).some((shown) => plainName(shown) === name))?.role ?? null;
+}
+
 export function parseAgentArg(arg) {
-  const lower = arg.toLowerCase();
-  const match = lower.match(/^([a-z]+)[-:]?(\d+)?$/);
+  const match = plainName(arg).match(/^([a-z]+)[-:]?(\d+)?$/);
   if (!match) return null;
-  const [, role, inst] = match;
+  const [, name, inst] = match;
+  const role = roleOfName(name);
   const agent = AGENTS.find((a) => a.role === role);
   if (!agent) return null;
   return { role, instance: agent.multi ? (inst || '1') : null };
