@@ -266,3 +266,59 @@ def test_a_dry_run_gives_the_refusal_the_install_would_give(tmp_path, release, e
     got, out = home.install("--dry-run", **extra)
     assert got == code and says in out, out
     assert "Dry run finished" not in out
+
+
+# ── who comes from JHT 0.3 on Docker ──────────────────────────────────────
+
+def from_docker(home: Home, mine: str):
+    """The installer with folders whose owner the test decides: nobody here can give a file to another user."""
+    (home.home / ".jht").mkdir()
+    (home.home / ".jht/jobs.db").write_text("data")
+    (home.home / "Documents/Job Hunter Team").mkdir(parents=True)
+    script = (f'JHT_INSTALLER_SOURCE_ONLY=1 . "{INSTALL}"\n'
+              f'folder_is_mine() {{ {mine}; }}\nstat() {{ echo 1001; }}\nmain\n')
+    env = {"HOME": str(home.home), "PATH": home.remote_path, "TERM": "dumb", "LANG": "en_US.UTF-8", "JHT_RAW_BASE": home.raw.as_uri(),
+           "JHT_ETC_DIR": str(home.etc), "JHT_RUN_USER_DIR": str(home.run), "XDG_RUNTIME_DIR": str(home.xdg), "JHT_SKIP_ONBOARD": "1",
+           "FAKE_LOG": str(home.log), "FAKE_STATE": str(home.state), "FAKE_PODMAN_VERSION": "5.7.0", "JHT_SYSTEM_PYTHON": str(home.python)}
+    done = subprocess.run(["bash", "-c", script], env=env, cwd=home.home, capture_output=True, text=True, timeout=120,
+                          stdin=subprocess.DEVNULL, start_new_session=True)
+    return done.returncode, done.stdout + done.stderr
+
+
+@pytest.mark.parametrize("mine", [
+    "return 1",                                              # both folders are the container's
+    'case "$1" in */.jht/jobs.db) return 1 ;; esac',         # the folder came back, what is in it did not
+], ids=["the-folders", "what-is-inside"])
+def test_folders_left_to_the_container_of_docker_are_said_with_the_command_that_gives_them_back(tmp_path, mine):
+    home = Home(tmp_path, podman="5.7.0")
+    (home.state / "linger").touch()
+    code, out = from_docker(home, mine)
+    assert code == 98 and "JHT_ERROR data_folders_of_another_user" in out, out
+    assert f'sudo chown -R 1000:1000 "{home.home}/.jht"' in out
+    assert "Your data is all there and nothing was changed" in out
+    assert not home.installs() and not (home.home / ".local").exists()
+    assert (home.home / ".jht/jobs.db").read_text() == "data"
+
+
+def test_folders_of_this_user_go_on(tmp_path):
+    home = Home(tmp_path, podman="5.7.0")
+    (home.state / "linger").touch()
+    code, out = from_docker(home, "return 0")
+    assert code == 0, out
+
+
+# ── other Linux systems ───────────────────────────────────────────────────
+
+@pytest.mark.parametrize(("manager", "release", "command"), [
+    ("dnf", "ID=fedora\nVERSION_ID=43\n", "as root: dnf install podman shadow-utils; loginctl enable-linger app"),
+    ("pacman", "ID=arch\n", "as root: pacman -S podman shadow; loginctl enable-linger app"),
+])
+def test_the_command_for_the_administrator_is_the_one_of_that_system(tmp_path, manager, release, command):
+    home = Home(tmp_path, release=release)
+    (home.fake / "apt-get").unlink()
+    _write(home.fake / manager, FAKE_LOGGER)
+    (home.etc / "subuid").write_text("app:100000:65536\n")
+    (home.etc / "subgid").write_text("app:100000:65536\n")
+    code, out = home.install(FAKE_OWN_LINGER="no")
+    assert code == 89 and command in out, out
+    assert "apt" not in out.split("as root:")[1]

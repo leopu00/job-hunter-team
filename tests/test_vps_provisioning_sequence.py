@@ -251,6 +251,7 @@ done
 FAKE_ID = r"""#!/bin/bash
 case "$*" in
   -u) echo "${FAKE_UID:-1000}" ;;
+  -g) echo "${FAKE_UID:-1000}" ;;
   -un) echo app ;;
   "-un "*)
     if [ "$2" = "${FAKE_UID:-1000}" ]; then echo app
