@@ -59,7 +59,7 @@ function validateStrict(path) {
   }
 }
 
-// The first run opens only on a declared plan (first_run.py begin-burst does not guess a roster).
+// Without a declared plan the first run opens on the smallest one (first_run.py begin-burst): the import says so.
 function planDeclared() {
   const r = spawnSync('python3', ['-I', join(dirname(VALIDATOR), 'plan_registry.py'), 'get'], { stdio: 'ignore' });
   if (r.error) return 'unknown';

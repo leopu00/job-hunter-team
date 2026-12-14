@@ -31,8 +31,17 @@ COMMAND = "python3 /app/shared/skills/assistant_welcome.py deliver"
 pytestmark = pytest.mark.skipif(sys.platform == "win32", reason="the launcher and the container are Linux")
 
 
+def _role_filled(catalog: dict, lang: str) -> dict:
+    """The catalog as the readers show it: {role:<id>} with the role's name in `lang` (shared/i18n/role-names.json)."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("role_names_t", Path(__file__).resolve().parents[1] / "shared" / "skills" / "role_names.py")
+    names = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(names)
+    return {key: names.fill(value, lang) for key, value in catalog.items()}
+
+
 def _catalog(lang: str) -> dict:
-    return json.loads((ROOT / "shared" / "locales" / f"{lang}.json").read_text(encoding="utf-8"))
+    return _role_filled(json.loads((ROOT / "shared" / "locales" / f"{lang}.json").read_text(encoding="utf-8")), lang)
 
 
 EN = _catalog("en")
@@ -670,7 +679,8 @@ def _capitano_start(tmp_path: Path, introduced: bool) -> tuple[str, str, str]:
         f'jht_daemon_log() {{ echo "{log}"; }}',
         f'_welcome_kickoff() {{ echo "$1 $2" >> "{sent}"; }}',
         "_welcome_body() { echo body; }",
-        f'timeout() {{ shift; [ "$2" = /app/shared/skills/captain_boot.py ] && echo ran >> "{boot}"; echo "FACTS"; }}',
+        "CAPTAIN_BOOT_HELPER=/app/shared/skills/captain_boot.py",
+        f'jht_timeout() {{ shift; [ "$2" = "$CAPTAIN_BOOT_HELPER" ] && echo "ran silent=${{JHT_CAPTAIN_BOOT_SILENT:-}}" >> "{boot}"; echo "FACTS"; }}',
         "ROLE=capitano",
         block,
     ])
@@ -688,7 +698,7 @@ def test_a_start_of_the_captain_already_introduced_sends_it_nothing_and_still_ru
     sent, log, boot = _capitano_start(tmp_path, True)
     assert sent == ""
     assert "capitano-welcomed.flag present" in log
-    assert boot.strip() == "ran"
+    assert boot.strip() == "ran silent=1", "nobody reads this output: the boot must not take the facts as delivered"
 
 
 def test_the_first_start_of_the_captain_still_gets_its_welcome(tmp_path):

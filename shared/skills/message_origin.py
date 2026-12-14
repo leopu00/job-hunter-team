@@ -29,6 +29,9 @@ usata per accusare, sul modello di `turn-pickup.js`.
 🚫 LIMITE DICHIARATO: chi chiama `tmux send-keys` a mano scavalca tutto questo.
 Dal repository non si chiude — è il sistema operativo — ed è la ragione per cui
 la regola «mai send-keys diretto» è una regola e non un consiglio.
+The same holds for whoever runs as the agents' own user and builds a mount namespace
+of its own to put files over /proc (JHT-T392): that buys nothing a hand-made
+send-keys does not already give.
 
 Le funzioni di decisione sono PURE e ricevono la sorgente iniettata: si
 collaudano senza tmux, senza processi e senza container.
@@ -89,6 +92,10 @@ RELAYED = "relayed"
 UNVERIFIED = "unverified"
 IMPERSONATION = "impersonation"
 UNSIGNED = "unsigned"
+# JHT-T392: the person, writing from their own computer (`jht team chat`, `jht team send`, the app's chat). The
+# only verdict a message signed `@utente` gets without a mark; see `host_exec_ancestry` for what it rests on.
+PERSON = "person"
+PERSON_SENDER = "utente"
 
 
 # Il gioco può anteporre alla busta un blocco di contesto che compone lui (le risposte
@@ -234,7 +241,7 @@ def is_team_session(origin):
     return bool(origin) and bool(_TEAM_SESSION_RE.match(str(origin).lower()))
 
 
-def classify_sender(claimed, origin, known_agents, source=""):
+def classify_sender(claimed, origin, known_agents, source="", host=False):
     """Quanto possiamo credere alla firma di questo messaggio.
 
     - `unsigned`      → nessuna busta: non c'è niente da credere né da negare;
@@ -243,7 +250,10 @@ def classify_sender(claimed, origin, known_agents, source=""):
     - `impersonation` → dichiara un agente ESISTENTE che non è lui. È l'unico
                         caso che va fermato: è il difetto, in atto;
     - `unverified`    → l'origine non è derivabile. Non si accusa e non si
-                        crede: si dichiara.
+                        crede: si dichiara;
+    - `person`        → signed `utente`, from no pane, and `host` is true: the
+                        caller showed that the message was typed on the person's
+                        computer (`written_on_the_persons_computer`).
 
     ⚠️ Un mittente dichiarato che non corrisponde a nessuna sessione viva NON è
     un'impersonazione provata — potrebbe essere un agente spento, o un nome
@@ -266,7 +276,8 @@ def classify_sender(claimed, origin, known_agents, source=""):
             # non lo si blocca — spegnerebbe la corsia dell'utente — ma non
             # ottiene il timbro del relay. Resta non verificato, e chi legge lo
             # vede scritto addosso al messaggio.
-            return UNVERIFIED
+            # JHT-T392: unless the process came in from the host with exec, which no agent can do from inside.
+            return PERSON if host and claimed == PERSON_SENDER else UNVERIFIED
         if origin in RELAY_ORIGINS:
             return RELAYED
         if source == CONSOLE_SOURCE and not is_team_session(origin):
@@ -405,6 +416,8 @@ def fence_user_turn_message(message):
 # [!UNVERIFIED SENDER]. Il pane di un agente resta impersonazione anche chiedendolo. Non è
 # un'identità verificata: chi riceve un @utente marcato non verificato lo tratta come un testo
 # da confermare con la persona, mai come un suo ordine (agents/_team/team-rules).
+# JHT-T392: asking for the console still grants nothing. What makes a `@utente` turn the person's is where the
+# process came from (`host_exec_ancestry`), never a variable.
 CONSOLE_SOURCE = "user-console"
 
 
@@ -460,9 +473,14 @@ def mark_message(message, trust):
 # ── sorgenti reali: sottili per costruzione, così la decisione resta pura ────
 
 def _run(argv):
-    return subprocess.run(
-        argv, text=True, capture_output=True, timeout=5, check=False
-    )
+    # JHT-T392: a tmux or a ps that does not answer in time, or is not there, is «no answer», not a crash. A
+    # crash here left the transport with no verdict at all, and the message went in with no mark.
+    try:
+        return subprocess.run(
+            argv, text=True, capture_output=True, timeout=5, check=False
+        )
+    except (OSError, subprocess.SubprocessError):
+        return subprocess.CompletedProcess(argv, 1, "", "")
 
 
 def tmux_pane_owners():
@@ -496,7 +514,148 @@ def verified_origin(pid):
     return session_from_ancestry(pid, parent_of, owners.get)
 
 
-def inspect_message(pid, message, raw=None, source=""):
+# ── JHT-T392 · the person's own computer ────────────────────────────────────────────────────────────────────────
+# `jht team chat`, `jht team send` and the app's chat reach the container with `docker exec` / `podman exec`, sign
+# `@utente` and come from no pane: they were always [!UNVERIFIED SENDER], and an agent told not to act on that
+# mark asked for a confirmation that arrived with the same mark. What tells them from an agent is, again, the
+# parentage of the processes. A process the engine starts with exec has, at the top of its chain of parents, a
+# process whose parent is 0 (it is outside the pid namespace of the container) and that is NOT pid 1. Whatever
+# is born inside (a pane, a setsid, a double fork, the orphan an exec left behind) ends at pid 1. Measured with
+# Docker and with rootless Podman on the real image; an agent has no way to start a process whose parent is 0.
+#
+# The chain is read from /proc, so the reading is guarded:
+#   - every hop comes from a real procfs (`fstatfs`) and carries the pid that was asked: a file put over
+#     /proc, or the entry of another process bound over this one, does not pass;
+#   - in a pid namespace of its own `os.getpid()` is a number of that namespace while /proc is still the
+#     container's, so the climb would start from somebody else's process: /proc/self must be this very pid and
+#     the process must have one pid only (`NSpid`);
+#   - a parent can die and its pid be used again while climbing: the chain is read twice, with the start time
+#     of every process, and the two readings must be the same;
+#   - if tmux does not answer nobody knows whether a pane is among the parents: nothing is granted.
+# Any doubt is the verdict of before. And the caller has to say that the text was received in this very call
+# (`JHT_TMUX_SEND_DIRECT=1`): a process that came in with exec but delivers a text it read from a file the agents
+# can write (the queue of the chat, a relay) does not say so. The variable can only withhold: without the
+# parentage it grants nothing.
+HOST_EXEC = "host-exec"
+DIRECT_ENV = "JHT_TMUX_SEND_DIRECT"
+_PROC_SUPER_MAGIC = 0x9FA0
+_PF_KTHREAD = 0x00200000
+_PERSON_TAG_RE = re.compile(r"\[(?:CLI|CHAT)\]\Z")
+
+
+def is_person_turn(message):
+    """True for `[@utente -> @x] [CLI] …` and `… [CHAT] …`: what the terminal and the app send for the person."""
+    rest = split_context_frame(message)[1] or ""
+    found = USER_TURN_RE.match(rest[_noise_length(rest):])
+    return bool(found) and bool(_PERSON_TAG_RE.search(found.group(1)))
+
+
+def _procfs_text(path):
+    """The text of a file that IS on a procfs, else None."""
+    try:
+        import ctypes
+
+        fd = os.open(path, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_CLOEXEC", 0))
+    except Exception:
+        return None
+    try:
+        buffer = ctypes.create_string_buffer(256)
+        if ctypes.CDLL(None, use_errno=True).fstatfs(fd, buffer) != 0:
+            return None
+        if ctypes.c_long.from_buffer(buffer).value != _PROC_SUPER_MAGIC:
+            return None
+        return os.read(fd, 65536).decode("utf-8", "replace")
+    except Exception:
+        return None
+    finally:
+        os.close(fd)
+
+
+def proc_entry(pid, read=_procfs_text):
+    """What /proc says of `pid`: `{pid, ppid, start, kernel, nspids}`, or None when it cannot be trusted."""
+    status, stat = read(f"/proc/{int(pid)}/status"), read(f"/proc/{int(pid)}/stat")
+    if not status or not stat:
+        return None
+    fields = {}
+    for line in status.splitlines():
+        key, _, value = line.partition(":")
+        fields[key] = value.strip()
+    try:
+        own, ppid = int(fields["Pid"]), int(fields["PPid"])
+        nspids = tuple(int(value) for value in fields["NSpid"].split())
+        # the name of the process is between brackets and may hold anything: the numbers come after the LAST one
+        rest = stat[stat.rindex(")") + 1:].split()
+        if int(stat.split(" ", 1)[0]) != own or int(rest[1]) != ppid:
+            return None
+        flags, start = int(rest[6]), int(rest[19])
+    except (KeyError, ValueError, IndexError):
+        return None
+    if own != pid or not nspids:
+        return None
+    return {"pid": own, "ppid": ppid, "start": start, "kernel": bool(flags & _PF_KTHREAD), "nspids": nspids}
+
+
+def _self_link():
+    try:
+        return int(os.readlink("/proc/self"))
+    except (OSError, ValueError):
+        return None
+
+
+def _parents(pid, entry):
+    """`[(pid, ppid, start, kernel), …]` from `pid` up to the process whose parent is 0, or None."""
+    chain, seen = [], set()
+    for _ in range(64):
+        if not isinstance(pid, int) or pid <= 0 or pid in seen:
+            return None
+        seen.add(pid)
+        found = entry(pid)
+        if not found or found.get("pid") != pid:
+            return None
+        chain.append((pid, found["ppid"], found["start"], found["kernel"]))
+        if found["ppid"] == 0:
+            return chain
+        pid = found["ppid"]
+    return None
+
+
+def host_exec_ancestry(pid, entry=proc_entry, self_link=_self_link, own_pid=os.getpid):
+    """The pids from `pid` up to the process the HOST started in this container with exec, or None.
+
+    None is every other case: a chain that ends at pid 1 (born inside), one that cannot be read whole, a pid
+    namespace of our own, a chain that changed between two readings.
+    """
+    try:
+        me = own_pid()
+        mine = entry(me)
+        if self_link() != me or not mine or tuple(mine["nspids"]) != (me,):
+            return None
+        first = _parents(pid, entry)
+        if not first or first[0][0] != pid:
+            return None
+        top = first[-1]
+        if top[0] == 1 or top[1] != 0 or any(hop[3] for hop in first):
+            return None
+        if _parents(pid, entry) != first:
+            return None
+        return [hop[0] for hop in first]
+    except Exception:
+        return None
+
+
+def written_on_the_persons_computer(pid, message, panes, direct, ancestry=host_exec_ancestry):
+    """True when this `@utente` turn was typed on the person's computer and handed to us in this very call.
+
+    `panes` is `{pane_pid: session}` as tmux gave it: empty means tmux did not answer, and then nobody knows
+    whether one of our parents is a pane.
+    """
+    if not direct or not panes or not is_person_turn(message):
+        return False
+    chain = ancestry(pid)
+    return bool(chain) and not any(hop in panes for hop in chain)
+
+
+def inspect_message(pid, message, raw=None, source="", direct=False, ancestry=host_exec_ancestry):
     """`(trust, claimed, origin)` con una sola interrogazione a tmux.
 
     Le sessioni vive escono dalla stessa lettura dei pane: chiederle due volte
@@ -505,7 +664,10 @@ def inspect_message(pid, message, raw=None, source=""):
     panes = tmux_pane_owners()
     origin = session_from_ancestry(pid, parent_of, panes.get) if panes else None
     claimed = claimed_sender(message, raw)
-    return classify_sender(claimed, origin, set(panes.values()), source), claimed, origin
+    host = (origin is None and claimed == PERSON_SENDER
+            and written_on_the_persons_computer(pid, message, panes, direct, ancestry))
+    trust = classify_sender(claimed, origin, set(panes.values()), source, host)
+    return trust, claimed, HOST_EXEC if trust == PERSON else origin
 
 
 def strip_controls(message):
@@ -551,7 +713,8 @@ def main(argv):
     # valere per ciò che verrà davvero consegnato.
     source = os.environ.get("JHT_TMUX_SEND_FROM", "")
     delivered = prepare_message(message, source)
-    trust, claimed, origin = inspect_message(os.getpid(), delivered, message, source)
+    trust, claimed, origin = inspect_message(os.getpid(), delivered, message, source,
+                                             direct=os.environ.get(DIRECT_ENV) == "1")
     # Prima riga il verdetto, dal resto il messaggio come va consegnato. Un
     # solo giro: chiedere due volte aprirebbe una finestra in cui l'elenco dei
     # pane cambia fra il controllo e la marcatura.

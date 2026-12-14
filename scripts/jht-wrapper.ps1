@@ -193,6 +193,10 @@ function Get-JhtTextTable {
     'en:line.annullato_niente_autorizzato' { return 'Cancelled: nothing authorized.' }
     'en:line.anteprima_non_valida_niente_autorizzato' { return 'Invalid preview: nothing authorized.' }
     'en:line.apply.authorize' { return 'Do you authorize this application?' }
+    'en:line.apply.linkedin_1' { return '  On LinkedIn JHT never sends: the team prepares the CV, the answers you already saved and the steps,' }
+    'en:line.apply.linkedin_2' { return '  and you send the application yourself.' }
+    'en:line.apply.linkedin_ask' { return 'Prepare the material for this position?' }
+    'en:line.apply.linkedin_done' { return 'Requested #%s: the CLOSER prepares the material on its next round, you send the application on LinkedIn.' }
     'en:line.apply_relink_account_cloud_account' { return 'apply relink-account: cloud account not available. Run jht cloud pair first.' }
     'en:line.autorizzata_s_verso_s_il' { return 'Authorized #%s, to %s: the CLOSER will pick it up on its next round.' }
     'en:line.bot_abbinato_e_copia_legacy' { return 'Bot paired and legacy copy removed. Other legacy tokens, or a token in the container environment, are still there: remove them and finish the rotation before the cutover.' }
@@ -386,7 +390,7 @@ function Get-JhtTextTable {
     'en:status.not_running_next' { return 'Start it with: jht up' }
     'en:team.stopped' { return 'Job Hunter Team is stopped: ''jht up'' starts it again.' }
     'en:tools.arriving' { return 'The Scouts'' tools are on their way: the full image is downloading in the background (about 3 GB). The search for positions starts by itself once they are here; there is nothing to do.' }
-    'en:tools.chat_reconnecting' { return 'The team is moving onto the Scouts'' full tools, so the chat stops for a moment: it comes back by itself once the team is running again (a couple of minutes).' }
+    'en:tools.chat_reconnecting' { return 'The team is moving onto the Scouts'' full tools, so the chat stops for a moment: it comes back by itself once the team is running again. It usually takes a couple of minutes, on a slow disk ten or more: leave it open.' }
     'en:tools.chat_resumed' { return 'The team has moved onto the full tools: let''s pick up again.' }
     'en:tools.chat_switched' { return 'The team is moving onto the Scouts'' full tools, so this chat has closed. Open it again in a couple of minutes with jht team chat.' }
     'en:tools.chat_update_closed' { return 'JHT is updating, so this chat has closed. Open it again in a couple of minutes with jht team chat.' }
@@ -397,7 +401,7 @@ function Get-JhtTextTable {
     'en:tools.failed' { return 'The download of the Scouts'' tools failed, so the team cannot search for positions yet. Run jht tools pull to try again (jht up tries again too).' }
     'en:tools.ready' { return 'The Scouts'' tools are here: the team searches with the full image.' }
     'en:tools.switch_failed' { return 'The Scouts'' tools are here, but the team could not be restarted on them: run jht down, then jht up.' }
-    'en:tools.switch_wait' { return 'The team is moving onto the Scouts'' full tools: waiting for it to start again (a couple of minutes at most).' }
+    'en:tools.switch_wait' { return 'The team is moving onto the Scouts'' full tools: waiting for it to start again (usually a couple of minutes, more on a slow disk).' }
     'en:tools.waiting' { return 'The Scouts'' tools are here: the team moves onto them by itself once the onboarding is closed.' }
     'en:uninstall.usage' { return 'usage: jht uninstall --confirm [--purge]' }
     'en:up.done' { return 'Job Hunter Team started.' }
@@ -448,6 +452,10 @@ function Get-JhtTextTable {
     'it:line.annullato_niente_autorizzato' { return 'Annullato: niente autorizzato.' }
     'it:line.anteprima_non_valida_niente_autorizzato' { return 'Anteprima non valida: niente autorizzato.' }
     'it:line.apply.authorize' { return 'Autorizzi questa candidatura?' }
+    'it:line.apply.linkedin_1' { return ('  Su LinkedIn JHT non invia mai: il team prepara il CV, le risposte che hai gi' + [char]0x00E0 + ' salvato e i passi,') }
+    'it:line.apply.linkedin_2' { return '  e la candidatura la invii tu.' }
+    'it:line.apply.linkedin_ask' { return 'Preparo il materiale per questa posizione?' }
+    'it:line.apply.linkedin_done' { return 'Richiesta #%s: il CLOSER prepara il materiale al prossimo giro, la candidatura su LinkedIn la invii tu.' }
     'it:line.apply_relink_account_cloud_account' { return 'apply relink-account: cloud account non disponibile. Esegui prima jht cloud pair.' }
     'it:line.autorizzata_s_verso_s_il' { return 'Autorizzata #%s, verso %s: il CLOSER la prendera'' al prossimo giro.' }
     'it:line.bot_abbinato_e_copia_legacy' { return 'Bot abbinato e copia legacy rimossa. Restano altri token legacy o un token nell''ambiente del container: rimuovili e completa la rotazione prima del cutover.' }
@@ -641,7 +649,7 @@ function Get-JhtTextTable {
     'it:status.not_running_next' { return 'Accendilo con: jht up' }
     'it:team.stopped' { return 'Job Hunter Team e'' fermato: jht up per riaccenderlo.' }
     'it:tools.arriving' { return 'Gli strumenti degli Scout stanno arrivando: l''immagine piena si scarica in background (circa 3 GB). La ricerca delle posizioni parte da sola quando sono arrivati; non devi fare niente.' }
-    'it:tools.chat_reconnecting' { return 'La squadra passa agli strumenti completi degli Scout, quindi la chat si ferma un momento: riprende da sola appena la squadra e'' ripartita (un paio di minuti).' }
+    'it:tools.chat_reconnecting' { return ('La squadra passa agli strumenti completi degli Scout, quindi la chat si ferma un momento: riprende da sola appena la squadra ' + [char]0x00E8 + ' ripartita. Di solito ci vogliono un paio di minuti, su un disco lento dieci o pi' + [char]0x00F9 + ': lasciala aperta.') }
     'it:tools.chat_resumed' { return 'La squadra e'' passata agli strumenti completi: riprendiamo.' }
     'it:tools.chat_switched' { return 'La squadra passa agli strumenti completi degli Scout, quindi questa chat si e'' chiusa. Riaprila fra un paio di minuti con jht team chat.' }
     'it:tools.chat_update_closed' { return ('JHT si sta aggiornando, quindi questa chat si ' + [char]0x00E8 + ' chiusa. Riaprila fra un paio di minuti con jht team chat.') }
@@ -652,7 +660,7 @@ function Get-JhtTextTable {
     'it:tools.failed' { return 'Il download degli strumenti degli Scout non e'' riuscito: la squadra non puo'' ancora cercare posizioni. Esegui jht tools pull per riprovare (anche jht up riprova).' }
     'it:tools.ready' { return 'Gli strumenti degli Scout sono arrivati: la squadra cerca con l''immagine piena.' }
     'it:tools.switch_failed' { return 'Gli strumenti degli Scout sono arrivati, ma la squadra non si e'' potuta riavviare con loro: esegui jht down, poi jht up.' }
-    'it:tools.switch_wait' { return 'La squadra sta passando agli strumenti completi degli Scout: aspetto che riparta (al massimo un paio di minuti).' }
+    'it:tools.switch_wait' { return ('La squadra sta passando agli strumenti completi degli Scout: aspetto che riparta (di solito un paio di minuti, di pi' + [char]0x00F9 + ' su un disco lento).') }
     'it:tools.waiting' { return 'Gli strumenti degli Scout sono arrivati: la squadra ci passa da sola quando l''onboarding e'' chiuso.' }
     'it:uninstall.usage' { return 'uso: jht uninstall --confirm [--purge]' }
     'it:up.done' { return 'Job Hunter Team avviato.' }
@@ -703,6 +711,10 @@ function Get-JhtTextTable {
     'hu:line.annullato_niente_autorizzato' { return ('Megszak' + [char]0x00ED + 'tva: semmi sincs enged' + [char]0x00E9 + 'lyezve.') }
     'hu:line.anteprima_non_valida_niente_autorizzato' { return ('' + [char]0x00C9 + 'rv' + [char]0x00E9 + 'nytelen el' + [char]0x0151 + 'n' + [char]0x00E9 + 'zet: semmi sincs enged' + [char]0x00E9 + 'lyezve.') }
     'hu:line.apply.authorize' { return ('Enged' + [char]0x00E9 + 'lyezed ezt a jelentkez' + [char]0x00E9 + 'st?') }
+    'hu:line.apply.linkedin_1' { return ('  A LinkedInen a JHT soha nem k' + [char]0x00FC + 'ld: a csapat el' + [char]0x0151 + 'k' + [char]0x00E9 + 'sz' + [char]0x00ED + 'ti az ' + [char]0x00F6 + 'n' + [char]0x00E9 + 'letrajzot, a m' + [char]0x00E1 + 'r elmentett v' + [char]0x00E1 + 'laszaidat ' + [char]0x00E9 + 's a l' + [char]0x00E9 + 'p' + [char]0x00E9 + 'seket,') }
+    'hu:line.apply.linkedin_2' { return ('  a jelentkez' + [char]0x00E9 + 'st te k' + [char]0x00FC + 'ld' + [char]0x00F6 + 'd el.') }
+    'hu:line.apply.linkedin_ask' { return ('El' + [char]0x0151 + 'k' + [char]0x00E9 + 'sz' + [char]0x00ED + 'tsem az anyagot ehhez az ' + [char]0x00E1 + 'll' + [char]0x00E1 + 'shoz?') }
+    'hu:line.apply.linkedin_done' { return ('K' + [char]0x00E9 + 'rve #%s: a CLOSER a k' + [char]0x00F6 + 'vetkez' + [char]0x0151 + ' k' + [char]0x00F6 + 'rben el' + [char]0x0151 + 'k' + [char]0x00E9 + 'sz' + [char]0x00ED + 'ti az anyagot, a LinkedIn-jelentkez' + [char]0x00E9 + 'st te k' + [char]0x00FC + 'ld' + [char]0x00F6 + 'd el.') }
     'hu:line.apply_relink_account_cloud_account' { return ('apply relink-account: a felh' + [char]0x0151 + 'fi' + [char]0x00F3 + 'k nem ' + [char]0x00E9 + 'rhet' + [char]0x0151 + ' el. El' + [char]0x0151 + 'bb futtasd a jht cloud pair parancsot.') }
     'hu:line.autorizzata_s_verso_s_il' { return ('#%s enged' + [char]0x00E9 + 'lyezve, c' + [char]0x00ED + 'm: %s: a CLOSER a k' + [char]0x00F6 + 'vetkez' + [char]0x0151 + ' k' + [char]0x00F6 + 'rben veszi ' + [char]0x00E1 + 't.') }
     'hu:line.bot_abbinato_e_copia_legacy' { return ('A bot p' + [char]0x00E1 + 'ros' + [char]0x00ED + 'tva, a r' + [char]0x00E9 + 'gi m' + [char]0x00E1 + 'solat elt' + [char]0x00E1 + 'vol' + [char]0x00ED + 'tva. Maradtak m' + [char]0x00E9 + 'g r' + [char]0x00E9 + 'gi tokenek, vagy van egy token a kont' + [char]0x00E9 + 'ner k' + [char]0x00F6 + 'rnyezet' + [char]0x00E9 + 'ben: t' + [char]0x00E1 + 'vol' + [char]0x00ED + 'tsd el ' + [char]0x0151 + 'ket, ' + [char]0x00E9 + 's fejezd be a cser' + [char]0x00E9 + 't az ' + [char]0x00E1 + 't' + [char]0x00E1 + 'll' + [char]0x00E1 + 's el' + [char]0x0151 + 'tt.') }
@@ -896,7 +908,7 @@ function Get-JhtTextTable {
     'hu:status.not_running_next' { return ('Ind' + [char]0x00ED + 'tsd el: jht up') }
     'hu:team.stopped' { return ('A Job Hunter Team le van ' + [char]0x00E1 + 'll' + [char]0x00ED + 'tva: a ''jht up'' ' + [char]0x00FA + 'jraind' + [char]0x00ED + 'tja.') }
     'hu:tools.arriving' { return ('A felder' + [char]0x00ED + 't' + [char]0x0151 + 'k (Scout) eszk' + [char]0x00F6 + 'zei ' + [char]0x00FA + 'ton vannak: a teljes k' + [char]0x00E9 + 'p a h' + [char]0x00E1 + 'tt' + [char]0x00E9 + 'rben t' + [char]0x00F6 + 'lt' + [char]0x0151 + 'dik le (kb. 3 GB). Az ' + [char]0x00E1 + 'll' + [char]0x00E1 + 'sok keres' + [char]0x00E9 + 'se mag' + [char]0x00E1 + 't' + [char]0x00F3 + 'l elindul, amint meg' + [char]0x00E9 + 'rkeztek; nincs teend' + [char]0x0151 + 'd.') }
-    'hu:tools.chat_reconnecting' { return ('A csapat ' + [char]0x00E1 + 't' + [char]0x00E1 + 'll a felder' + [char]0x00ED + 't' + [char]0x0151 + 'k (Scout) teljes eszk' + [char]0x00F6 + 'zeire, ez' + [char]0x00E9 + 'rt a cseveg' + [char]0x00E9 + 's egy pillanatra meg' + [char]0x00E1 + 'll: mag' + [char]0x00E1 + 't' + [char]0x00F3 + 'l folytat' + [char]0x00F3 + 'dik, amint a csapat ' + [char]0x00FA + 'jra fut (p' + [char]0x00E1 + 'r perc).') }
+    'hu:tools.chat_reconnecting' { return ('A csapat ' + [char]0x00E1 + 't' + [char]0x00E1 + 'll a felder' + [char]0x00ED + 't' + [char]0x0151 + 'k (Scout) teljes eszk' + [char]0x00F6 + 'zeire, ez' + [char]0x00E9 + 'rt a cseveg' + [char]0x00E9 + 's egy pillanatra meg' + [char]0x00E1 + 'll: mag' + [char]0x00E1 + 't' + [char]0x00F3 + 'l folytat' + [char]0x00F3 + 'dik, amint a csapat ' + [char]0x00FA + 'jra fut. Ez ' + [char]0x00E1 + 'ltal' + [char]0x00E1 + 'ban p' + [char]0x00E1 + 'r perc, lass' + [char]0x00FA + ' lemezen t' + [char]0x00ED + 'z vagy t' + [char]0x00F6 + 'bb: hagyd nyitva.') }
     'hu:tools.chat_resumed' { return ('A csapat ' + [char]0x00E1 + 't' + [char]0x00E1 + 'llt a teljes eszk' + [char]0x00F6 + 'z' + [char]0x00F6 + 'kre: folytassuk.') }
     'hu:tools.chat_switched' { return ('A csapat ' + [char]0x00E1 + 't' + [char]0x00E1 + 'll a felder' + [char]0x00ED + 't' + [char]0x0151 + 'k (Scout) teljes eszk' + [char]0x00F6 + 'zeire, ez' + [char]0x00E9 + 'rt ez a cseveg' + [char]0x00E9 + 's bez' + [char]0x00E1 + 'rult. P' + [char]0x00E1 + 'r perc m' + [char]0x00FA + 'lva nyisd meg ' + [char]0x00FA + 'jra a jht team chat paranccsal.') }
     'hu:tools.chat_update_closed' { return ('A JHT friss' + [char]0x00FC + 'l, ez' + [char]0x00E9 + 'rt ez a cseveg' + [char]0x00E9 + 's bez' + [char]0x00E1 + 'rult. P' + [char]0x00E1 + 'r perc m' + [char]0x00FA + 'lva nyisd meg ' + [char]0x00FA + 'jra a jht team chat paranccsal.') }
@@ -907,7 +919,7 @@ function Get-JhtTextTable {
     'hu:tools.failed' { return ('A felder' + [char]0x00ED + 't' + [char]0x0151 + 'k (Scout) eszk' + [char]0x00F6 + 'zeinek let' + [char]0x00F6 + 'lt' + [char]0x00E9 + 'se nem siker' + [char]0x00FC + 'lt, ' + [char]0x00ED + 'gy a csapat m' + [char]0x00E9 + 'g nem tud ' + [char]0x00E1 + 'll' + [char]0x00E1 + 'sokat keresni. Futtasd a jht tools pull parancsot az ' + [char]0x00FA + 'jrapr' + [char]0x00F3 + 'b' + [char]0x00E1 + 'l' + [char]0x00E1 + 'shoz (a jht up is ' + [char]0x00FA + 'jrapr' + [char]0x00F3 + 'b' + [char]0x00E1 + 'lja).') }
     'hu:tools.ready' { return ('A felder' + [char]0x00ED + 't' + [char]0x0151 + 'k (Scout) eszk' + [char]0x00F6 + 'zei meg' + [char]0x00E9 + 'rkeztek: a csapat a teljes k' + [char]0x00E9 + 'ppel keres.') }
     'hu:tools.switch_failed' { return ('A felder' + [char]0x00ED + 't' + [char]0x0151 + 'k (Scout) eszk' + [char]0x00F6 + 'zei meg' + [char]0x00E9 + 'rkeztek, de a csapatot nem siker' + [char]0x00FC + 'lt vel' + [char]0x00FC + 'k ' + [char]0x00FA + 'jraind' + [char]0x00ED + 'tani: futtasd a jht down, majd a jht up parancsot.') }
-    'hu:tools.switch_wait' { return ('A csapat ' + [char]0x00E1 + 't' + [char]0x00E1 + 'll a felder' + [char]0x00ED + 't' + [char]0x0151 + 'k (Scout) teljes eszk' + [char]0x00F6 + 'zeire: megv' + [char]0x00E1 + 'rom, am' + [char]0x00ED + 'g ' + [char]0x00FA + 'jraindul (legfeljebb p' + [char]0x00E1 + 'r perc).') }
+    'hu:tools.switch_wait' { return ('A csapat ' + [char]0x00E1 + 't' + [char]0x00E1 + 'll a felder' + [char]0x00ED + 't' + [char]0x0151 + 'k (Scout) teljes eszk' + [char]0x00F6 + 'zeire: megv' + [char]0x00E1 + 'rom, am' + [char]0x00ED + 'g ' + [char]0x00FA + 'jraindul (' + [char]0x00E1 + 'ltal' + [char]0x00E1 + 'ban p' + [char]0x00E1 + 'r perc, lass' + [char]0x00FA + ' lemezen t' + [char]0x00F6 + 'bb).') }
     'hu:tools.waiting' { return ('A felder' + [char]0x00ED + 't' + [char]0x0151 + 'k (Scout) eszk' + [char]0x00F6 + 'zei meg' + [char]0x00E9 + 'rkeztek: a csapat mag' + [char]0x00E1 + 't' + [char]0x00F3 + 'l ' + [char]0x00E1 + 'tv' + [char]0x00E1 + 'lt r' + [char]0x00E1 + 'juk, amint a bevezet' + [char]0x00E9 + 's lez' + [char]0x00E1 + 'rult.') }
     'hu:uninstall.usage' { return ('haszn' + [char]0x00E1 + 'lat: jht uninstall --confirm [--purge]') }
     'hu:up.done' { return 'A Job Hunter Team elindult.' }
@@ -958,6 +970,10 @@ function Get-JhtTextTable {
     'es:line.annullato_niente_autorizzato' { return 'Cancelado: no se ha autorizado nada.' }
     'es:line.anteprima_non_valida_niente_autorizzato' { return ('Vista previa no v' + [char]0x00E1 + 'lida: no se ha autorizado nada.') }
     'es:line.apply.authorize' { return ('' + [char]0x00BF + 'Autorizas esta candidatura?') }
+    'es:line.apply.linkedin_1' { return ('  En LinkedIn JHT nunca env' + [char]0x00ED + 'a: el equipo prepara el CV, las respuestas que ya guardaste y los pasos,') }
+    'es:line.apply.linkedin_2' { return ('  y la candidatura la env' + [char]0x00ED + 'as t' + [char]0x00FA + '.') }
+    'es:line.apply.linkedin_ask' { return ('' + [char]0x00BF + 'Preparo el material para esta posici' + [char]0x00F3 + 'n?') }
+    'es:line.apply.linkedin_done' { return ('Solicitada #%s: el CLOSER prepara el material en su pr' + [char]0x00F3 + 'xima ronda, la candidatura en LinkedIn la env' + [char]0x00ED + 'as t' + [char]0x00FA + '.') }
     'es:line.apply_relink_account_cloud_account' { return ('apply relink-account: la cuenta cloud no est' + [char]0x00E1 + ' disponible. Ejecuta antes jht cloud pair.') }
     'es:line.autorizzata_s_verso_s_il' { return ('Autorizada la #%s, hacia %s: el CLOSER la recoger' + [char]0x00E1 + ' en la pr' + [char]0x00F3 + 'xima ronda.') }
     'es:line.bot_abbinato_e_copia_legacy' { return ('Bot vinculado y copia antigua eliminada. Quedan otros tokens antiguos o un token en el entorno del contenedor: qu' + [char]0x00ED + 'talos y completa la rotaci' + [char]0x00F3 + 'n antes del cambio definitivo.') }
@@ -1151,7 +1167,7 @@ function Get-JhtTextTable {
     'es:status.not_running_next' { return ('Arr' + [char]0x00E1 + 'ncalo con: jht up') }
     'es:team.stopped' { return ('Job Hunter Team est' + [char]0x00E1 + ' detenido: ''jht up'' lo vuelve a arrancar.') }
     'es:tools.arriving' { return ('Las herramientas de los Scout est' + [char]0x00E1 + 'n en camino: la imagen completa se descarga en segundo plano (unos 3 GB). La b' + [char]0x00FA + 'squeda de puestos empieza sola cuando lleguen; no tienes que hacer nada.') }
-    'es:tools.chat_reconnecting' { return ('El equipo pasa a las herramientas completas de los Scout, as' + [char]0x00ED + ' que el chat se detiene un momento: vuelve solo en cuanto el equipo est' + [char]0x00E9 + ' en marcha de nuevo (un par de minutos).') }
+    'es:tools.chat_reconnecting' { return ('El equipo pasa a las herramientas completas de los Scout, as' + [char]0x00ED + ' que el chat se detiene un momento: vuelve solo en cuanto el equipo est' + [char]0x00E9 + ' en marcha de nuevo. Suele tardar un par de minutos, en un disco lento diez o m' + [char]0x00E1 + 's: d' + [char]0x00E9 + 'jalo abierto.') }
     'es:tools.chat_resumed' { return 'El equipo ya usa las herramientas completas: sigamos.' }
     'es:tools.chat_switched' { return ('El equipo pasa a las herramientas completas de los Scout, as' + [char]0x00ED + ' que este chat se ha cerrado. Vuelve a abrirlo en un par de minutos con jht team chat.') }
     'es:tools.chat_update_closed' { return ('JHT se est' + [char]0x00E1 + ' actualizando, as' + [char]0x00ED + ' que este chat se ha cerrado. Vuelve a abrirlo en un par de minutos con jht team chat.') }
@@ -1162,7 +1178,7 @@ function Get-JhtTextTable {
     'es:tools.failed' { return ('La descarga de las herramientas de los Scout ha fallado, as' + [char]0x00ED + ' que el equipo a' + [char]0x00FA + 'n no puede buscar puestos. Ejecuta jht tools pull para reintentarlo (jht up tambi' + [char]0x00E9 + 'n lo reintenta).') }
     'es:tools.ready' { return ('Las herramientas de los Scout ya est' + [char]0x00E1 + 'n aqu' + [char]0x00ED + ': el equipo busca con la imagen completa.') }
     'es:tools.switch_failed' { return ('Las herramientas de los Scout ya est' + [char]0x00E1 + 'n aqu' + [char]0x00ED + ', pero el equipo no se ha podido reiniciar con ellas: ejecuta jht down y luego jht up.') }
-    'es:tools.switch_wait' { return ('El equipo est' + [char]0x00E1 + ' pasando a las herramientas completas de los Scout: espero a que vuelva a arrancar (un par de minutos como mucho).') }
+    'es:tools.switch_wait' { return ('El equipo est' + [char]0x00E1 + ' pasando a las herramientas completas de los Scout: espero a que vuelva a arrancar (suele tardar un par de minutos, m' + [char]0x00E1 + 's en un disco lento).') }
     'es:tools.waiting' { return ('Las herramientas de los Scout ya est' + [char]0x00E1 + 'n aqu' + [char]0x00ED + ': el equipo pasa a ellas solo cuando el onboarding est' + [char]0x00E9 + ' cerrado.') }
     'es:uninstall.usage' { return 'uso: jht uninstall --confirm [--purge]' }
     'es:up.done' { return 'Job Hunter Team arrancado.' }
@@ -1213,6 +1229,10 @@ function Get-JhtTextTable {
     'de:line.annullato_niente_autorizzato' { return 'Abgebrochen: nichts autorisiert.' }
     'de:line.anteprima_non_valida_niente_autorizzato' { return ('Vorschau ung' + [char]0x00FC + 'ltig: nichts autorisiert.') }
     'de:line.apply.authorize' { return 'Autorisierst du diese Bewerbung?' }
+    'de:line.apply.linkedin_1' { return '  Auf LinkedIn sendet JHT nie: Das Team bereitet den Lebenslauf, deine gespeicherten Antworten und die Schritte vor,' }
+    'de:line.apply.linkedin_2' { return '  und du sendest die Bewerbung selbst.' }
+    'de:line.apply.linkedin_ask' { return ('Soll das Team das Material f' + [char]0x00FC + 'r diese Stelle vorbereiten?') }
+    'de:line.apply.linkedin_done' { return ('Angefragt #%s: Der CLOSER bereitet das Material in seiner n' + [char]0x00E4 + 'chsten Runde vor, die Bewerbung auf LinkedIn sendest du.') }
     'de:line.apply_relink_account_cloud_account' { return ('apply relink-account: Cloud-Konto nicht verf' + [char]0x00FC + 'gbar. F' + [char]0x00FC + 'hre zuerst jht cloud pair aus.') }
     'de:line.autorizzata_s_verso_s_il' { return ('#%s autorisiert, an %s: Der CLOSER nimmt sie in der n' + [char]0x00E4 + 'chsten Runde.') }
     'de:line.bot_abbinato_e_copia_legacy' { return ('Bot gekoppelt und alte Kopie entfernt. Es bleiben andere alte Tokens oder ein Token in der Umgebung des Containers: Entferne sie und schlie' + [char]0x00DF + ' die Rotation vor dem Cutover ab.') }
@@ -1406,7 +1426,7 @@ function Get-JhtTextTable {
     'de:status.not_running_next' { return 'Starte ihn mit: jht up' }
     'de:team.stopped' { return 'Job Hunter Team ist gestoppt: ''jht up'' startet es wieder.' }
     'de:tools.arriving' { return ('Die Werkzeuge der Scouts sind unterwegs: Das vollst' + [char]0x00E4 + 'ndige Image wird im Hintergrund heruntergeladen (etwa 3 GB). Die Stellensuche startet von selbst, sobald sie da sind; du musst nichts tun.') }
-    'de:tools.chat_reconnecting' { return ('Das Team wechselt auf die vollst' + [char]0x00E4 + 'ndigen Werkzeuge der Scouts, deshalb h' + [char]0x00E4 + 'lt der Chat kurz an: Er kommt von selbst zur' + [char]0x00FC + 'ck, sobald das Team wieder l' + [char]0x00E4 + 'uft (ein paar Minuten).') }
+    'de:tools.chat_reconnecting' { return ('Das Team wechselt auf die vollst' + [char]0x00E4 + 'ndigen Werkzeuge der Scouts, deshalb h' + [char]0x00E4 + 'lt der Chat kurz an: Er kommt von selbst zur' + [char]0x00FC + 'ck, sobald das Team wieder l' + [char]0x00E4 + 'uft. Meist dauert es ein paar Minuten, auf einer langsamen Festplatte zehn oder mehr: Lass ihn offen.') }
     'de:tools.chat_resumed' { return ('Das Team nutzt jetzt die vollst' + [char]0x00E4 + 'ndigen Werkzeuge: Machen wir weiter.') }
     'de:tools.chat_switched' { return ('Das Team wechselt auf die vollst' + [char]0x00E4 + 'ndigen Werkzeuge der Scouts, deshalb wurde dieser Chat geschlossen. ' + [char]0x00D6 + 'ffne ihn in ein paar Minuten wieder mit jht team chat.') }
     'de:tools.chat_update_closed' { return ('JHT wird gerade aktualisiert, deshalb wurde dieser Chat geschlossen. ' + [char]0x00D6 + 'ffne ihn in ein paar Minuten wieder mit jht team chat.') }
@@ -1417,7 +1437,7 @@ function Get-JhtTextTable {
     'de:tools.failed' { return ('Der Download der Werkzeuge der Scouts ist fehlgeschlagen, daher kann das Team noch keine Stellen suchen. F' + [char]0x00FC + 'hre jht tools pull aus, um es erneut zu versuchen (jht up versucht es auch).') }
     'de:tools.ready' { return ('Die Werkzeuge der Scouts sind da: Das Team sucht mit dem vollst' + [char]0x00E4 + 'ndigen Image.') }
     'de:tools.switch_failed' { return ('Die Werkzeuge der Scouts sind da, aber das Team konnte damit nicht neu gestartet werden: F' + [char]0x00FC + 'hre jht down und dann jht up aus.') }
-    'de:tools.switch_wait' { return ('Das Team wechselt gerade auf die vollst' + [char]0x00E4 + 'ndigen Werkzeuge der Scouts: Ich warte, bis es wieder l' + [char]0x00E4 + 'uft (h' + [char]0x00F6 + 'chstens ein paar Minuten).') }
+    'de:tools.switch_wait' { return ('Das Team wechselt gerade auf die vollst' + [char]0x00E4 + 'ndigen Werkzeuge der Scouts: Ich warte, bis es wieder l' + [char]0x00E4 + 'uft (meist ein paar Minuten, auf einer langsamen Festplatte l' + [char]0x00E4 + 'nger).') }
     'de:tools.waiting' { return 'Die Werkzeuge der Scouts sind da: Das Team wechselt von selbst darauf, sobald das Onboarding abgeschlossen ist.' }
     'de:uninstall.usage' { return 'Verwendung: jht uninstall --confirm [--purge]' }
     'de:up.done' { return 'Job Hunter Team gestartet.' }
@@ -1468,6 +1488,10 @@ function Get-JhtTextTable {
     'fr:line.annullato_niente_autorizzato' { return ('Annul' + [char]0x00E9 + ' : rien d''autoris' + [char]0x00E9 + '.') }
     'fr:line.anteprima_non_valida_niente_autorizzato' { return ('Aper' + [char]0x00E7 + 'u non valide : rien d''autoris' + [char]0x00E9 + '.') }
     'fr:line.apply.authorize' { return 'Tu autorises cette candidature ?' }
+    'fr:line.apply.linkedin_1' { return ('  Sur LinkedIn, JHT n''envoie jamais : l''' + [char]0x00E9 + 'quipe pr' + [char]0x00E9 + 'pare le CV, les r' + [char]0x00E9 + 'ponses que tu as d' + [char]0x00E9 + 'j' + [char]0x00E0 + ' enregistr' + [char]0x00E9 + 'es et les ' + [char]0x00E9 + 'tapes,') }
+    'fr:line.apply.linkedin_2' { return '  et c''est toi qui envoies la candidature.' }
+    'fr:line.apply.linkedin_ask' { return ('Pr' + [char]0x00E9 + 'parer le dossier pour ce poste ?') }
+    'fr:line.apply.linkedin_done' { return ('Demand' + [char]0x00E9 + 'e #%s : le CLOSER pr' + [char]0x00E9 + 'pare le dossier ' + [char]0x00E0 + ' son prochain tour, c''est toi qui envoies la candidature sur LinkedIn.') }
     'fr:line.apply_relink_account_cloud_account' { return 'apply relink-account : compte cloud non disponible. Lance d''abord jht cloud pair.' }
     'fr:line.autorizzata_s_verso_s_il' { return ('#%s autoris' + [char]0x00E9 + 'e, vers %s : le CLOSER la prendra au prochain tour.') }
     'fr:line.bot_abbinato_e_copia_legacy' { return ('Bot associ' + [char]0x00E9 + ' et ancienne copie supprim' + [char]0x00E9 + 'e. Il reste d''autres anciens tokens ou un token dans l''environnement du conteneur : supprime-les et termine la rotation avant le basculement.') }
@@ -1661,7 +1685,7 @@ function Get-JhtTextTable {
     'fr:status.not_running_next' { return ('D' + [char]0x00E9 + 'marre-le avec : jht up') }
     'fr:team.stopped' { return ('Job Hunter Team est arr' + [char]0x00EA + 't' + [char]0x00E9 + ' : ''jht up'' le red' + [char]0x00E9 + 'marre.') }
     'fr:tools.arriving' { return ('Les outils des Scout arrivent : l''image compl' + [char]0x00E8 + 'te se t' + [char]0x00E9 + 'l' + [char]0x00E9 + 'charge en arri' + [char]0x00E8 + 're-plan (environ 3 Go). La recherche d''offres d' + [char]0x00E9 + 'marre toute seule d' + [char]0x00E8 + 's qu''ils sont l' + [char]0x00E0 + ' ; tu n''as rien ' + [char]0x00E0 + ' faire.') }
-    'fr:tools.chat_reconnecting' { return ('L''' + [char]0x00E9 + 'quipe passe aux outils complets des Scout, donc le chat s''arr' + [char]0x00EA + 'te un instant : il revient tout seul d' + [char]0x00E8 + 's que l''' + [char]0x00E9 + 'quipe tourne ' + [char]0x00E0 + ' nouveau (quelques minutes).') }
+    'fr:tools.chat_reconnecting' { return ('L''' + [char]0x00E9 + 'quipe passe aux outils complets des Scout, donc le chat s''arr' + [char]0x00EA + 'te un instant : il revient tout seul d' + [char]0x00E8 + 's que l''' + [char]0x00E9 + 'quipe tourne ' + [char]0x00E0 + ' nouveau. Cela prend en g' + [char]0x00E9 + 'n' + [char]0x00E9 + 'ral quelques minutes, dix ou plus sur un disque lent : laisse-le ouvert.') }
     'fr:tools.chat_resumed' { return ('L''' + [char]0x00E9 + 'quipe est pass' + [char]0x00E9 + 'e aux outils complets : reprenons.') }
     'fr:tools.chat_switched' { return ('L''' + [char]0x00E9 + 'quipe passe aux outils complets des Scout, donc ce chat s''est ferm' + [char]0x00E9 + '. Rouvre-le dans quelques minutes avec jht team chat.') }
     'fr:tools.chat_update_closed' { return ('JHT se met ' + [char]0x00E0 + ' jour, donc ce chat s''est ferm' + [char]0x00E9 + '. Rouvre-le dans quelques minutes avec jht team chat.') }
@@ -1672,7 +1696,7 @@ function Get-JhtTextTable {
     'fr:tools.failed' { return ('Le t' + [char]0x00E9 + 'l' + [char]0x00E9 + 'chargement des outils des Scout a ' + [char]0x00E9 + 'chou' + [char]0x00E9 + ' : l''' + [char]0x00E9 + 'quipe ne peut pas encore chercher d''offres. Lance jht tools pull pour r' + [char]0x00E9 + 'essayer (jht up r' + [char]0x00E9 + 'essaie aussi).') }
     'fr:tools.ready' { return ('Les outils des Scout sont l' + [char]0x00E0 + ' : l''' + [char]0x00E9 + 'quipe cherche avec l''image compl' + [char]0x00E8 + 'te.') }
     'fr:tools.switch_failed' { return ('Les outils des Scout sont l' + [char]0x00E0 + ', mais l''' + [char]0x00E9 + 'quipe n''a pas pu red' + [char]0x00E9 + 'marrer avec eux : lance jht down, puis jht up.') }
-    'fr:tools.switch_wait' { return ('L''' + [char]0x00E9 + 'quipe passe aux outils complets des Scout : j''attends qu''elle red' + [char]0x00E9 + 'marre (quelques minutes au plus).') }
+    'fr:tools.switch_wait' { return ('L''' + [char]0x00E9 + 'quipe passe aux outils complets des Scout : j''attends qu''elle red' + [char]0x00E9 + 'marre (en g' + [char]0x00E9 + 'n' + [char]0x00E9 + 'ral quelques minutes, plus sur un disque lent).') }
     'fr:tools.waiting' { return ('Les outils des Scout sont l' + [char]0x00E0 + ' : l''' + [char]0x00E9 + 'quipe passe dessus toute seule d' + [char]0x00E8 + 's que l''onboarding est termin' + [char]0x00E9 + '.') }
     'fr:uninstall.usage' { return 'usage : jht uninstall --confirm [--purge]' }
     'fr:up.done' { return ('Job Hunter Team d' + [char]0x00E9 + 'marr' + [char]0x00E9 + '.') }
@@ -1723,6 +1747,10 @@ function Get-JhtTextTable {
     'pt:line.annullato_niente_autorizzato' { return 'Cancelado: nada autorizado.' }
     'pt:line.anteprima_non_valida_niente_autorizzato' { return ('Pr' + [char]0x00E9 + '-visualiza' + [char]0x00E7 + [char]0x00E3 + 'o inv' + [char]0x00E1 + 'lida: nada autorizado.') }
     'pt:line.apply.authorize' { return 'Autorizas esta candidatura?' }
+    'pt:line.apply.linkedin_1' { return ('  No LinkedIn o JHT nunca envia: a equipa prepara o CV, as respostas que j' + [char]0x00E1 + ' guardaste e os passos,') }
+    'pt:line.apply.linkedin_2' { return ('  e a candidatura ' + [char]0x00E9 + 's tu que a envias.') }
+    'pt:line.apply.linkedin_ask' { return ('Preparo o material para esta posi' + [char]0x00E7 + [char]0x00E3 + 'o?') }
+    'pt:line.apply.linkedin_done' { return ('Pedida #%s: o CLOSER prepara o material na pr' + [char]0x00F3 + 'xima volta, a candidatura no LinkedIn ' + [char]0x00E9 + 's tu que a envias.') }
     'pt:line.apply_relink_account_cloud_account' { return ('apply relink-account: conta cloud n' + [char]0x00E3 + 'o dispon' + [char]0x00ED + 'vel. Corre primeiro jht cloud pair.') }
     'pt:line.autorizzata_s_verso_s_il' { return ('Autorizada #%s, para %s: o CLOSER vai trat' + [char]0x00E1 + '-la na pr' + [char]0x00F3 + 'xima ronda.') }
     'pt:line.bot_abbinato_e_copia_legacy' { return ('Bot emparelhado e c' + [char]0x00F3 + 'pia antiga removida. Restam outros tokens antigos ou um token no ambiente do contentor: remove-os e conclui a rota' + [char]0x00E7 + [char]0x00E3 + 'o antes da transi' + [char]0x00E7 + [char]0x00E3 + 'o.') }
@@ -1916,7 +1944,7 @@ function Get-JhtTextTable {
     'pt:status.not_running_next' { return 'Liga-o com: jht up' }
     'pt:team.stopped' { return ('O Job Hunter Team est' + [char]0x00E1 + ' parado: ''jht up'' volta a lig' + [char]0x00E1 + '-lo.') }
     'pt:tools.arriving' { return ('As ferramentas dos Scout est' + [char]0x00E3 + 'o a caminho: a imagem completa est' + [char]0x00E1 + ' a ser descarregada em segundo plano (cerca de 3 GB). A procura de vagas come' + [char]0x00E7 + 'a sozinha quando chegarem; n' + [char]0x00E3 + 'o tens de fazer nada.') }
-    'pt:tools.chat_reconnecting' { return 'A equipa passa para as ferramentas completas dos Scout, por isso o chat para por um momento: volta sozinho assim que a equipa estiver a funcionar outra vez (alguns minutos).' }
+    'pt:tools.chat_reconnecting' { return 'A equipa passa para as ferramentas completas dos Scout, por isso o chat para por um momento: volta sozinho assim que a equipa estiver a funcionar outra vez. Costuma demorar alguns minutos, num disco lento dez ou mais: deixa-o aberto.' }
     'pt:tools.chat_resumed' { return 'A equipa passou para as ferramentas completas: vamos continuar.' }
     'pt:tools.chat_switched' { return 'A equipa passa para as ferramentas completas dos Scout, por isso este chat fechou-se. Volta a abri-lo dentro de alguns minutos com jht team chat.' }
     'pt:tools.chat_update_closed' { return ('O JHT est' + [char]0x00E1 + ' a atualizar-se, por isso este chat fechou-se. Volta a abri-lo dentro de alguns minutos com jht team chat.') }
@@ -1927,7 +1955,7 @@ function Get-JhtTextTable {
     'pt:tools.failed' { return ('O descarregamento das ferramentas dos Scout falhou, por isso a equipa ainda n' + [char]0x00E3 + 'o pode procurar vagas. Corre jht tools pull para tentar de novo (jht up tamb' + [char]0x00E9 + 'm tenta de novo).') }
     'pt:tools.ready' { return ('As ferramentas dos Scout j' + [char]0x00E1 + ' chegaram: a equipa procura com a imagem completa.') }
     'pt:tools.switch_failed' { return ('As ferramentas dos Scout j' + [char]0x00E1 + ' chegaram, mas n' + [char]0x00E3 + 'o foi poss' + [char]0x00ED + 'vel reiniciar a equipa com elas: corre jht down e depois jht up.') }
-    'pt:tools.switch_wait' { return ('A equipa est' + [char]0x00E1 + ' a passar para as ferramentas completas dos Scout: espero que volte a arrancar (no m' + [char]0x00E1 + 'ximo alguns minutos).') }
+    'pt:tools.switch_wait' { return ('A equipa est' + [char]0x00E1 + ' a passar para as ferramentas completas dos Scout: espero que volte a arrancar (costuma demorar alguns minutos, mais num disco lento).') }
     'pt:tools.waiting' { return ('As ferramentas dos Scout j' + [char]0x00E1 + ' chegaram: a equipa passa para elas sozinha quando o onboarding estiver conclu' + [char]0x00ED + 'do.') }
     'pt:uninstall.usage' { return ('utiliza' + [char]0x00E7 + [char]0x00E3 + 'o: jht uninstall --confirm [--purge]') }
     'pt:up.done' { return 'Job Hunter Team iniciado.' }
@@ -6296,9 +6324,17 @@ function Invoke-ApplyHostCommand {
   Write-Host ''
   Write-Host "  #${id}  $([string]$shown[5])"
   Write-Host ''
-  Write-Host (Get-JhtText 'ps.apply_auto_send_warning_1')
-  Write-Host (Get-JhtText 'ps.apply_auto_send_warning_2')
-  $answer = Read-Host ('  ' + (Get-JhtText 'line.apply.authorize') + ' [s/N]')
+  $linkedin = @('portal:linkedin', 'web:lnkd.in') -ccontains $shownDestination   # JHT never sends there
+  if ($linkedin) {
+    Write-Host (Get-JhtText 'line.apply.linkedin_1')
+    Write-Host (Get-JhtText 'line.apply.linkedin_2')
+    $question = Get-JhtText 'line.apply.linkedin_ask'
+  } else {
+    Write-Host (Get-JhtText 'ps.apply_auto_send_warning_1')
+    Write-Host (Get-JhtText 'ps.apply_auto_send_warning_2')
+    $question = Get-JhtText 'line.apply.authorize'
+  }
+  $answer = Read-Host ('  ' + $question + ' [s/N]')
   if (@('s', 'si', ('s' + [char]0x00EC), 'y', 'yes') -notcontains ([string]$answer).Trim().ToLowerInvariant()) {
     Write-Info (Get-JhtText 'line.annullato_niente_autorizzato')
     return 1
@@ -6322,7 +6358,8 @@ function Invoke-ApplyHostCommand {
     Write-Err (Get-JhtText 'line.il_broker_non_ha_registrato')
     return 1
   }
-  Write-Info (Format-JhtText 'line.autorizzata_s_verso_s_il' $id $destination)
+  if ($linkedin) { Write-Info (Format-JhtText 'line.apply.linkedin_done' $id) }
+  else { Write-Info (Format-JhtText 'line.autorizzata_s_verso_s_il' $id $destination) }
   return 0
 }
 

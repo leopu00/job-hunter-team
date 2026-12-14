@@ -8,14 +8,12 @@ if __package__ == "shared.skills":
 from dataclasses import replace
 
 try:
-    from apply_flow_constants import SUPPORTED_PLATFORMS, detect_ats, _linkedin_module
+    from apply_flow_constants import SUPPORTED_PLATFORMS, detect_ats
     from apply_flow_errors import BlockedHuman
-    from apply_flow_page import is_linkedin_job
     from apply_flow_recipes import _recipe_class
 except ImportError:
-    from shared.skills.apply_flow_constants import SUPPORTED_PLATFORMS, detect_ats, _linkedin_module
+    from shared.skills.apply_flow_constants import SUPPORTED_PLATFORMS, detect_ats
     from shared.skills.apply_flow_errors import BlockedHuman
-    from shared.skills.apply_flow_page import is_linkedin_job
     from shared.skills.apply_flow_recipes import _recipe_class
 
 
@@ -54,11 +52,6 @@ class FlowRecoveryMixin:
             if checkpoint.handoff_url:
                 # The click happened on the site the board handed over to.
                 self.url = checkpoint.handoff_url
-            elif is_linkedin_job(self.url) and self._linkedin_profile is None:
-                # Easy Apply's outcome shows only to the signed-in account.
-                module = _linkedin_module()
-                if module is not None:
-                    module.restore_session(active_page.context, self._jht_home())
             if navigate:
                 self._navigate(active_page)
             recovery_platform = checkpoint.platform or detect_ats(self.url).platform

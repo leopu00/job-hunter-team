@@ -25,7 +25,8 @@ PROFILE = ("name: Example Person\ntarget_role: Data Analyst\nlocation: anywhere\
            "languages:\n  - language: Svenska\n    level: native\n  - language: Español\n    level: B2\n"
            "  - language: English\n    level: B2\n"
            "preferences:\n  work_mode: remote or hybrid\n  relocation: true\n  salary_annual_eur: 38000 EUR gross\n")
-RESIDENCE = "residence:\n  place: Valencia, Spain\n  lat: 39.4699\n  lon: -0.3763\ncommute_max_km: 40\n"
+# as the onboarding writes it: no coordinates of the residence (the bench had them, and was green on a profile nobody has)
+RESIDENCE = "residence:\n  place: Valencia, Spain\n  lat: null\n  lon: null\ncommute_max_km: 40\n"
 
 # (title, company, work_mode, office lat, lon, country, declared pay, raw score of the Scorer)
 POSITIONS = [
@@ -112,7 +113,11 @@ def test_the_bench_before_and_after(tmp_path, capsys):
     top3 = [company for company, _m, _t in after[:3]]
     assert not {"Exempel AB (Umeå)", "Prov AB (Sundsvall)", "Prueba SA (Madrid)"} & set(top3), after
     assert "se" not in plan_after[0] and "se" in plan_after[1]
-    assert dict((c, t) for c, _m, t in after)["Exempel AB (Umeå)"] == 86 - 25 - 10
+    assert dict((c, t) for c, _m, t in after)["Exempel AB (Umeå)"] == 86 - 20 - 10
+    # every office abroad ends under every office at home with the same facts declared, whatever the role was worth
+    position = {company: n for n, (company, _m, _t) in enumerate(after)}
+    assert max(position["Muestra SL (Valencia)"], position["Ficticia SL (Paterna)"]) < min(
+        position["Exempel AB (Umeå)"], position["Prov AB (Sundsvall)"]), after
     # a home office job keeps its score, wherever its office is
     totals = dict((c, t) for c, _m, t in after)
     assert totals["Beispiel GmbH (München)"] == 75 and totals["Exempel AB (Göteborg)"] == 73

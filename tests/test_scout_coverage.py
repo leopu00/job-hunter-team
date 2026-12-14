@@ -553,6 +553,22 @@ def test_the_uk_portals_are_left_out_of_the_plan_unless_the_profile_has_the_righ
         assert all(e["access"] == "search" for e in plan["entries"] if e["country"] == "gb")
 
 
+@pytest.mark.parametrize("status", [
+    "no — needs visa sponsorship (post-Brexit)", "No", "no, serve un visto", "Nein, Visum nötig", "nem, vízum kell", "não, preciso de visto",
+    "non, il faut un visa", "needs a visa", "requires sponsorship", "without a permit",
+])
+def test_a_country_where_the_person_cannot_work_yet_is_no_right(profile, status):
+    profile.write_text(PROFILE_SV_EN + f"work_authorization:\n  - region: uk\n    status: \"{status}\"\n", encoding="utf-8")
+    assert cov.work_rights(profile) == frozenset()
+    assert _gb(cov.load_plan()) == []
+
+
+@pytest.mark.parametrize("status", ["yes (citizen)", "non-EU national with settled status", "Notting Hill resident, indefinite leave"])
+def test_a_right_whose_words_only_look_like_a_no_is_still_a_right(profile, status):
+    profile.write_text(PROFILE_SV_EN + f"work_authorization:\n  - region: uk\n    status: \"{status}\"\n", encoding="utf-8")
+    assert cov.work_rights(profile) == frozenset({"gb"})
+
+
 def test_a_profile_that_cannot_be_read_gives_no_work_right(tmp_path):
     assert cov.work_rights(tmp_path / "nothing.yml") == frozenset()
     broken = tmp_path / "p.yml"

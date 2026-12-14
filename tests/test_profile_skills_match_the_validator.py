@@ -23,11 +23,13 @@ SKILLS = ROOT / "shared" / "skills"
 sys.path.insert(0, str(SKILLS))
 
 import profile_version  # noqa: E402
+import scout_coverage  # noqa: E402
 import validate_profile  # noqa: E402
 
 LANGS = ("", ".it", ".de", ".es", ".fr", ".hu", ".pt")
 YAML_SKILL = ROOT / "agents" / "_skills" / "profile-yaml"
 SCHEMA_SKILL = ROOT / "agents" / "_skills" / "profile-schema"
+ONBOARDING_SKILL = ROOT / "agents" / "_skills" / "onboarding-flow"
 
 
 def _preference_keys_of(text: str) -> list:
@@ -98,6 +100,38 @@ def test_the_wishes_written_where_the_skill_says_validate_and_under_preferences_
     invented = dict(_base(), preferences={"work_mode": "hybrid", "coastline": "north", "shift_avoidance": "nights"})
     verdict = _validate(tmp_path, invented)
     assert verdict["ok"] is False and "preferences: unknown field" in verdict["errors"], verdict
+
+
+@pytest.mark.parametrize("lang", LANGS)
+def test_the_right_to_work_the_onboarding_writes_is_accepted_and_read(tmp_path, lang):
+    """The onboarding still told to write it under `preferences`, where the validator refuses the whole profile: whoever searched in
+    more than one country got a profile that could not be imported. Its own example, as it is written."""
+    text = (ONBOARDING_SKILL / f"SKILL{lang}.md").read_text(encoding="utf-8")
+    assert "preferences.work_authorization" not in text
+    examples = [yaml.safe_load(block) for block in re.findall(r"```yaml\n(.*?)```", text, re.S) if "work_authorization" in block]
+    assert len(examples) == 1
+    profile = dict(_base(), **examples[0])
+    verdict = _validate(tmp_path, profile)
+    assert verdict["ok"] is True, verdict
+    assert {item["region"] for item in profile["work_authorization"]} == {"eu", "uk", "ch", "us"}
+    # «uk: no, a visa is needed» is not a right to work there: the Scout would open the portals of the country
+    assert scout_coverage.work_rights(tmp_path / "candidate_profile.yml") == frozenset()
+
+
+@pytest.mark.parametrize("lang", LANGS)
+def test_the_skill_names_every_key_of_preferences(lang):
+    text = (YAML_SKILL / f"SKILL{lang}.md").read_text(encoding="utf-8")
+    line = next(row for row in text.splitlines() if "preferences: unknown field" in row)
+    assert [key for key in validate_profile.PREFERENCE_KEYS if f"`{key}`" not in line] == []
+
+
+def test_a_new_right_to_work_is_news_to_the_scout(tmp_path, monkeypatch):
+    """It was looked for only under `preferences`, where no valid profile has it."""
+    monkeypatch.setenv("JHT_HOME", str(tmp_path))
+    _profile(tmp_path, work_authorization=[{"region": "uk", "status": "no, needs a visa"}])
+    assert profile_version.check("scout-1")["first"] is True
+    _profile(tmp_path, work_authorization=[{"region": "uk", "status": "settled status"}])
+    assert profile_version.check("scout-1")["changed"] is True
 
 
 # ── the rule of the Assistente after the onboarding ─────────────────────────────────────────────────────────────────────────
