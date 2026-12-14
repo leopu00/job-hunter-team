@@ -72,7 +72,7 @@ The following vectors are treated as security bugs:
 | **Crypto weak** | decrypting credentials in `~/.jht/credentials/*.enc.json` without the passphrase |
 | **Secret leak** | API key in log/stack trace/response body |
 | **Cloud-sync IDOR** | a Supabase user who modifies/reads another user's data |
-| **Prompt-injection with boundary bypass** | prompt injection that bypasses an explicit policy (e.g. "do not run shell") |
+| **Prompt-injection with boundary bypass** | prompt injection that bypasses an explicit policy (e.g. "do not run shell"), except the known limit on web forms in [section 9](#9-things-we-deliberately-dont-do) |
 
 ---
 
@@ -188,6 +188,7 @@ To avoid false expectations:
 - ❌ **No bug bounty** (open-source project, no budget)
 - ❌ **No enterprise SLA** (use at your own risk)
 - ❌ **No 100% prompt-injection-proof guarantee** (active research)
+- ❌ **No technical barrier between an agent's shell and a web form**: the user's yes is checked in JHT's own apply flow, and the broker that records it cannot be written by the agents. The agents also have a shell, a browser and the network in their container, and that they apply only through that flow is an instruction: a model that goes wrong, or a web page written to manipulate it, could send something without the user's yes. The same holds for "JHT never sends on LinkedIn"
 - ❌ **No container-escape guarantee** (Docker/OS responsibility)
 - ❌ **No signed Windows/Linux binaries** (macOS is signed and notarized; the other two are not)
 - ❌ **No auto-update channel** (updates are manual downloads)
