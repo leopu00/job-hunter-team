@@ -6351,9 +6351,14 @@ function Invoke-TelegramLegacy {
   if (-not $image) { return 1 }
   $mode = if ($Command -eq 'remove') { 'rw' } else { 'ro' }
   $runArgs = @('run', '--rm')
-  if ($ContainerRuntime -eq 'podman') { $runArgs += @('--userns', 'keep-id:uid=1001,gid=1001') }
+  $scratch = '/tmp:size=4m,mode=1777'
+  if ($ContainerRuntime -eq 'podman') {
+    $runArgs += @('--userns', 'keep-id:uid=1001,gid=1001')
+    # Podman copies what the image has in /tmp into the new one, which is too small for it: the container died at its start.
+    $scratch += ',notmpcopyup'
+  }
   $runArgs += @(
-    '--user', '1001:1001', '--read-only', '--tmpfs', '/tmp:size=4m,mode=1777',
+    '--user', '1001:1001', '--read-only', '--tmpfs', $scratch,
     '--network', 'none', '--cap-drop', 'ALL', '--security-opt', 'no-new-privileges',
     '--volume', "${JhtHome}:/jht_home:$mode", '--entrypoint', '/usr/bin/python3',
     $image, '-I', '/app/shared/telegram_service/bin/jht-telegram-legacy.py', $Command

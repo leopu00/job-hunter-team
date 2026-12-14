@@ -228,3 +228,19 @@ def test_the_sign_in_speaks_the_language_of_who_launches_it(tmp_path, caller, wr
     harness.write_text(f'set -eu\n{valid}JHT_SAY_LANG={wrapper}\nJHT_CALLER_LANG={caller}\n{branch}printf %s "$CHATGPT_LOGIN_LANG"\n')
     result = subprocess.run(['bash', str(harness)], capture_output=True, text=True, timeout=20)
     assert (result.returncode, result.stdout) == (0, expected), result
+
+
+@pytest.mark.parametrize("runtime", ["docker", "podman"])
+def test_the_inventory_of_the_old_telegram_tokens_does_not_take_the_tmp_of_the_image_on_podman(tmp_path, runtime):
+    """scripts/ci/chatgpt_relay_real_engines.py proves it on the real engines; here, that only Podman gets the option only it knows."""
+    if os.name == 'nt':
+        pytest.skip('POSIX wrapper')
+    legacy = SOURCE[SOURCE.index('telegram_legacy() {'):SOURCE.index('read_hidden_tty() {')]
+    harness = tmp_path / 'case.sh'
+    harness.write_text('set -euo pipefail\ntelegram_image() { printf image; }\nhost_data_dirs_supported() { return 0; }\n'
+                       'docker() { printf "%s\\n" "$*"; }\n' + legacy + 'telegram_legacy inventory assistente\n')
+    env = {**os.environ, 'CONTAINER_RUNTIME': runtime, 'JHT_HOME_HOST': str(tmp_path)}
+    result = subprocess.run(['bash', str(harness)], env=env, capture_output=True, text=True, timeout=20)
+    assert result.returncode == 0, result.stderr
+    expected = '/tmp:size=4m,mode=1777' + (',notmpcopyup' if runtime == 'podman' else '')
+    assert f'--tmpfs {expected} --network none' in result.stdout
