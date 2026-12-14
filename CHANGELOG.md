@@ -53,10 +53,19 @@ The desktop app is not in 0.4.0. The release notes say which of this was tested 
 ### Providers
 
 - **Tested for 0.4.0: Pi with Claude (Anthropic)** and **Pi with OpenAI**, each with an **API key** that `jht setup`
-  asks for (typed hidden) or takes from a file or from standard input. Its cost is yours: set a spending ceiling
-  (`no_quota_cap`, see PROVIDERS) and the team pauses there; without one nothing stops the spending.
+  asks for (typed hidden) or takes from a file or from standard input. Its cost is yours; a limit on the spending is below.
+- **A limit on what the team spends, with an API key.** `jht setup` proposes 10 $ a day, and you can choose another amount, a
+  budget for a period, or no limit: then nothing stops the spending until your credit ends. The least a day is 3 $. The team
+  spreads the amount over the day or the period and pauses for a while when it goes faster. A limit a day starts again at
+  midnight in your time zone. A budget for a period, such as 5 $ for 30 minutes, counts from the first work of the team and not
+  from the first talk with the Assistant, which costs about 1 to 2 $ more; at the end the team stops, and you start it again with
+  `jht budget set`. JHT counts the spending itself and can go a little over: the safe limit is the one you set with the provider.
+- **In the first run part of a budget is kept for the scores**, so that it does not all go into searching. A role that does not
+  start says why.
 - **The ChatGPT subscription on Pi** is offered without an API key, with one command: `jht login chatgpt`. It opens the sign-in page
   in your browser and finishes by itself; on a computer without a screen, such as a VPS, it gives you a code to type on any other device.
+- **If you do not know your subscription plan**, or do not answer the question, the team starts all the same, on the smallest plan,
+  and tells you. You can say yours later in the chat.
 - **Teams set up with 0.3.x on Codex keep working**, with one warning (in `jht team start`, `jht doctor`, `jht status`
   and `jht providers`); Codex is no longer offered for new teams.
 - **The Claude subscription is not part of 0.4.0.** Pi itself warns that using a Claude subscription from Pi may be billed
@@ -91,6 +100,12 @@ The desktop app is not in 0.4.0. The release notes say which of this was tested 
   «not verified» and costs a position a few points, never as many as one measured beyond your limit.
 - **Only big cities**, if you ask for it, for jobs on site and hybrid. The list is complete for Italy and has only the main cities
   for the other countries.
+- **JHT's apply flow never sends an application on LinkedIn, not even with your yes.** It puts in a file next to your CV the link,
+  the few recurring details it knows and the steps, and you send the application yourself. The README says the limit of this check.
+  On the other sites a form is sent only after your yes for that position. Applications by email are not sent in 0.4.0.
+- **At most 10 applications a day.** The others stay authorised and go out from the next day, which starts at midnight in your time
+  zone; JHT tells you how many wait. To change the limit, set `applications.auto_apply.max_per_day` in `~/.jht/jht.config.json` to
+  another number, or to `null` for no limit. The limit of 5 a day for what you authorise on the website stays.
 - **The roles have a name in your language** in the CLI, the chat and the notices: Captain, Capitano, Kapitány. Commands and folders
   keep the same ids.
 
