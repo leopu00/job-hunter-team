@@ -103,10 +103,25 @@ test('on a server the steps come first, then the link; the pasted address is nev
   t.mock.method(fs, 'writeFileSync', (target, data, ...rest) => { wrote += String(data); return real(target, data, ...rest); });
   const { status, said, text } = await inTerminal(t, { method: 'tunnel', session: 'd'.repeat(32) });
   assert.equal(status, 0);
-  assert.deepEqual([said[0], said[1]], [says('paste_steps'), authorize()]);
-  for (const key of ['tunnel', 'received', 'checking', 'success']) assert.ok(said.includes(says(key)), key);
+  assert.deepEqual([said[0], said[1]], [says('tunnel'), authorize()]);
+  assert.equal(said.includes(says('paste_steps')), false, 'who forwards the port is not told to paste');
+  for (const key of ['received', 'checking', 'success']) assert.ok(said.includes(says(key)), key);
   assert.equal(text.includes('code=synthetic'), false);
   assert.equal(wrote.includes('code=synthetic'), false);
+});
+
+test('the sign-in speaks the language of who launches it, over the one saved in the profile', async (t) => {
+  const it = JSON.parse(fs.readFileSync(new URL('../../shared/locales/it.json', import.meta.url)));
+  process.env.JHT_COMMAND_LANG = 'it';
+  t.after(() => { delete process.env.JHT_COMMAND_LANG; });
+  const load = async () => {
+    fs.writeFileSync(join(process.env.JHT_HOME, 'i18n-prefs.json'), '{"locale":"de"}');
+    throw new Error('synthetic');
+  };
+  assert.ok((await inTerminal(t, { load })).said.includes(it['chatgpt_login.failed']));
+  process.env.JHT_COMMAND_LANG = 'xx';
+  const de = JSON.parse(fs.readFileSync(new URL('../../shared/locales/de.json', import.meta.url)));
+  assert.ok((await inTerminal(t, { load })).said.includes(de['chatgpt_login.failed']));
 });
 
 test('an address in pieces, of another link or cut says what to do again, in the same sign-in', async (t) => {

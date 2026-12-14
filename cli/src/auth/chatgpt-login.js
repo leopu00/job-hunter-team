@@ -185,7 +185,7 @@ function releaseLock(path, token) {
   } catch { /* never remove or hide a successor, and never mask the login result */ }
 }
 /** How the sign-in comes back. `browser`: the browser is on this computer and the relay receives the return. `tunnel`: the browser is on
- * another computer; the address is pasted, and the relay is there for who forwards the port. `paste`: the address is pasted. */
+ * another computer; the relay receives the return from who forwards the port, and who does not pastes the address. `paste`: the address is pasted. */
 const METHODS = ['browser', 'tunnel', 'paste'];
 
 async function hostLoginMethod(session, signal) {
@@ -368,11 +368,10 @@ export async function loginChatGpt({ load = loadProvider, output = console.log, 
           const url = loginUrl(event.url);
           authorizeUrl = url;
           if (session) privateWrite(requestPath(), { session, expires: Date.now() + TTL, url });
-          output(t(method === 'browser' ? 'chatgpt_login.instructions' : 'chatgpt_login.paste_steps'));
+          output(t({ browser: 'chatgpt_login.instructions', tunnel: 'chatgpt_login.tunnel' }[method] || 'chatgpt_login.paste_steps'));
           output(url);
           const copy = copyCommand(url, process.env.JHT_LOGIN_CLIPBOARD);
           if (copy) output(tf('chatgpt_login.copy_link', copy));
-          if (method === 'tunnel') output(t('chatgpt_login.tunnel'));
         } catch { notificationFailed = true; controller.abort(); }
       },
       async prompt(prompt) {
@@ -403,7 +402,7 @@ export async function loginChatGpt({ load = loadProvider, output = console.log, 
             const manual = async () => {
               for (;;) {
                 abort.signal.throwIfAborted();
-                const pasted = await (question ? question(abort.signal) : readHidden(input, abort.signal, t('chatgpt_login.prompt'), stop));
+                const pasted = await (question ? question(abort.signal) : readHidden(input, abort.signal, t(method === 'tunnel' ? 'chatgpt_login.prompt_tunnel' : 'chatgpt_login.prompt'), stop));
                 try {
                   const { href } = validateRedirect(authorizeUrl, pasted);
                   output(t('chatgpt_login.received'));

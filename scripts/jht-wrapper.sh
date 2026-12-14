@@ -9060,6 +9060,7 @@ convert_setup_key_args() {
 # ChatGPT host observer. A relay is created only after the CLI asks to start a login.
 CHATGPT_LOGIN_HELPER=/app/cli/src/auth/chatgpt-login.js
 CHATGPT_LOGIN_ENV=()
+CHATGPT_LOGIN_LANG=""
 chatgpt_login_url_allowed() {
   case "$1" in *[[:space:]]*|*\\*) return 1 ;; esac
   printf '%s\n' "$1" | LC_ALL=C grep -Eq '^https://auth\.openai\.com/api/accounts/authorize\?client_id=dynamic_agent_client&agent_name_hint=Pi&ext_agent_host_id=urn%3Auuid%3A[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}&response_type=code&redirect_uri=http%3A%2F%2F127\.0\.0\.1%3A1455%2Fauth%2Fcallback&resource=https%3A%2F%2Fapi\.openai\.com%2Fv1&scope=openid\+profile\+email\+offline_access\+resource\.invoke\+chatgpt\.tokens\.use\.direct&state=[A-Za-z0-9_-]{43}&code_challenge=[A-Za-z0-9_-]{43}&code_challenge_method=S256&nonce=[A-Za-z0-9_-]{43}$'
@@ -9096,7 +9097,8 @@ chatgpt_bridge_cleanup() {
 }
 chatgpt_relay_start() {
   local image n language scratch
-  language="$(docker exec "$ATTESTED_CONTAINER_ID" node "$CHATGPT_LOGIN_HELPER" --language 2>/dev/null)" || language=en
+  language="${CHATGPT_LOGIN_LANG:-}"
+  [ -n "$language" ] || language="$(docker exec "$ATTESTED_CONTAINER_ID" node "$CHATGPT_LOGIN_HELPER" --language 2>/dev/null)" || language=en
   case "$language" in en|it|hu|de|es|fr|pt) ;; *) language=en ;; esac
   image="$(docker inspect "$ATTESTED_CONTAINER_ID" --format '{{.Image}}')" || return 1
   # Podman copies what the image has in /tmp into the new one, which is too small for it: the relay died at its start.
@@ -9160,6 +9162,7 @@ chatgpt_bridge_start() {
   [ "${#CHATGPT_LOGIN_SESSION}" -eq 32 ] || return 0
   CHATGPT_RELAY="jht-chatgpt-$CHATGPT_LOGIN_SESSION"
   CHATGPT_LOGIN_ENV=(-e "JHT_LOGIN_CLIPBOARD=$(chatgpt_login_clipboard)" -e "JHT_CHATGPT_LOGIN_SESSION=$CHATGPT_LOGIN_SESSION" -e JHT_CHATGPT_LOGIN_METHOD=bridge)
+  [ -z "$CHATGPT_LOGIN_LANG" ] || CHATGPT_LOGIN_ENV+=(-e "JHT_COMMAND_LANG=$CHATGPT_LOGIN_LANG")
   chatgpt_bridge_watch &
   CHATGPT_WATCH_PID=$!
   trap 'chatgpt_bridge_cleanup' EXIT
@@ -10464,6 +10467,10 @@ case "$SUB" in
     require_compose_file
     require_docker
     ensure_up
+    # The sign-in speaks to the person who launches it: JHT_LANG as they set it in this terminal, otherwise the language of the
+    # wrapper. The setup does not get this: there the person chooses the language on the way.
+    CHATGPT_LOGIN_LANG="$JHT_SAY_LANG"
+    if jht_host_env_value_valid JHT_LANG "${JHT_CALLER_LANG:-}"; then CHATGPT_LOGIN_LANG="$JHT_CALLER_LANG"; fi
     chatgpt_bridge_start
     docker exec $EXEC_FLAGS ${CHATGPT_LOGIN_ENV[@]+"${CHATGPT_LOGIN_ENV[@]}"} "$ATTESTED_CONTAINER_ID" node "$NODE_ENTRY" login chatgpt
     exit $?
