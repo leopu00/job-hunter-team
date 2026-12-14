@@ -569,6 +569,33 @@ def test_a_right_whose_words_only_look_like_a_no_is_still_a_right(profile, statu
     assert cov.work_rights(profile) == frozenset({"gb"})
 
 
+@pytest.mark.parametrize("status", [
+    "no visa needed", "No visa required", "no work permit is needed", "no sponsorship required", "no need for a visa", "does not need a visa",
+    "doesn't require sponsorship", "visa not needed", "citizen, no visa or sponsorship needed",
+    "non serve il visto", "non serve alcun visto", "nessun visto necessario", "non ho bisogno di un visto", "visto non necessario", "senza bisogno di visto",
+    "kein Visum nötig", "keine Arbeitserlaubnis erforderlich", "Visum nicht erforderlich", "ich brauche kein Visum",
+    "no necesito visado", "no hace falta visado", "ningún visado necesario", "sin necesidad de visado", "visado no necesario",
+    "pas besoin de visa", "aucun visa requis", "visa non requis", "sans besoin de visa", "je n'ai pas besoin d'un permis de travail",
+    "nem kell vízum", "nincs szükség vízumra", "nincs szükségem munkavállalási engedélyre", "vízum nem kell",
+    "não preciso de visto", "não é necessário visto", "nenhum visto necessário", "sem necessidade de visto",
+])
+def test_a_country_where_no_visa_is_needed_is_a_right(profile, status):
+    """«no visa needed» starts with «no», and is the contrary of «no, visa needed» (JHT-T351)."""
+    profile.write_text(PROFILE_SV_EN + "work_authorization:\n  - region: uk\n    status: %s\n" % json.dumps(status, ensure_ascii=False), encoding="utf-8")
+    assert cov.work_rights(profile) == frozenset({"gb"})
+
+
+@pytest.mark.parametrize("status", [
+    "no, visa needed", "no - visa needed", "No. Visa required", "no right to work, visa needed", "no permit yet, sponsorship needed",
+    "no visa", "no sponsorship", "no, I need a visa", "no visa needed until 2020, now needs a visa", "no: no visa needed only as a tourist",
+    "no, il visto è necessario", "non ho il visto", "no, serve il visto", "nein, Visum erforderlich", "kein Visum", "no, visado necesario",
+    "sin visado", "non, visa requis", "sans visa", "nem, vízum kell", "nincs vízum", "não, visto necessário", "sem visto",
+])
+def test_a_visa_that_is_needed_or_not_there_is_still_no_right(profile, status):
+    profile.write_text(PROFILE_SV_EN + "work_authorization:\n  - region: uk\n    status: %s\n" % json.dumps(status, ensure_ascii=False), encoding="utf-8")
+    assert cov.work_rights(profile) == frozenset()
+
+
 def test_a_profile_that_cannot_be_read_gives_no_work_right(tmp_path):
     assert cov.work_rights(tmp_path / "nothing.yml") == frozenset()
     broken = tmp_path / "p.yml"
