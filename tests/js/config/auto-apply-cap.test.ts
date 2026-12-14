@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { AutoApplySchema } from "../../../shared/config/schema.js";
 
-// Operator's order 2026-09-14: no daily maximum by default. The schema must not
-// write one back (a default would reinstate a cap nobody asked for), and a
-// positive integer the user sets stays a cap, however large.
+// Absent is 10 a day, and the gate decides it (DEFAULT_MAX_PER_DAY in
+// shared/skills/apply_gate.py): the schema writes nothing back, so the file says
+// only what the user chose. Null is no cap and stays null; a positive integer is
+// that cap, however large.
 describe("applications.auto_apply.max_per_day", () => {
-  it("is absent by default: no cap is written", () => {
+  it("is left absent: the default is of the gate, not written in the file", () => {
     const parsed = AutoApplySchema.parse({ enabled: true });
     expect(parsed.max_per_day).toBeUndefined();
   });
