@@ -47,7 +47,7 @@ export const T: Record<Locale, Copy> = {
     apiKeyP1:
       "The agents run on the Pi harness. Give the key from a file or from stdin, never on the command line (it would stay in your shell history):",
     apiKeyP2:
-      "An API key has no usage window: only a daily ceiling stops the spending. Set it in the configuration as no_quota_cap (for example eur: 10) or ask the Captain; at the ceiling the team pauses and nothing is lost.",
+      "An API key has no usage window: only a limit stops the spending. The guided jht setup proposes 10 USD a day; change it later with jht budget set --daily-usd 10; at the ceiling the team pauses and nothing is lost.",
     coming: "Codex — not in this version.",
     apiKeyOpenai:
       "— with an API key, paid per call, or with a ChatGPT subscription: jht setup asks which, then checks the key (typed hidden) or opens the sign-in.",
@@ -73,7 +73,7 @@ export const T: Record<Locale, Copy> = {
     apiKeyP1:
       "Gli agenti girano sull'harness Pi. Dai la chiave da un file o da stdin, mai sulla riga di comando (resterebbe nella cronologia della shell):",
     apiKeyP2:
-      "Una chiave API non ha una finestra d'uso: la spesa la ferma solo un tetto giornaliero. Impostalo nella configurazione come no_quota_cap (per esempio eur: 10) o chiedilo al Capitano; al tetto la squadra si mette in pausa e non si perde niente.",
+      "Una chiave API non ha una finestra d'uso: la spesa la ferma solo un limite. Il jht setup guidato propone 10 USD al giorno; per cambiarlo dopo: jht budget set --daily-usd 10; al tetto la squadra si mette in pausa e non si perde niente.",
     coming: "Codex — non in questa versione.",
     apiKeyOpenai:
       "— con una chiave API, a consumo, o con un abbonamento ChatGPT: jht setup chiede quale, poi controlla la chiave (scritta nascosta) o apre l'accesso.",
@@ -99,7 +99,7 @@ export const T: Record<Locale, Copy> = {
     apiKeyP1:
       "Los agentes funcionan en el harness Pi. Da la clave desde un archivo o desde stdin, nunca en la línea de comandos (quedaría en el historial de la shell):",
     apiKeyP2:
-      "Una clave de API no tiene ventana de uso: solo un tope diario detiene el gasto. Configúralo como no_quota_cap (por ejemplo eur: 10) o pídeselo al Capitán; al llegar al tope el equipo se pausa y no se pierde nada.",
+      "Una clave de API no tiene ventana de uso: solo un límite detiene el gasto. El jht setup guiado propone 10 USD al día; para cambiarlo después: jht budget set --daily-usd 10; al llegar al tope el equipo se pausa y no se pierde nada.",
     coming: "Codex — no está en esta versión.",
     apiKeyOpenai:
       "— con una clave de API, de pago por uso, o con una suscripción a ChatGPT: jht setup pregunta cuál y luego comprueba la clave (escrita oculta) o abre el inicio de sesión.",
@@ -126,7 +126,7 @@ export const T: Record<Locale, Copy> = {
     apiKeyP1:
       "Les agents tournent sur le harness Pi. Donnez la clé depuis un fichier ou depuis stdin, jamais sur la ligne de commande (elle resterait dans l'historique du shell) :",
     apiKeyP2:
-      "Une clé d'API n'a pas de fenêtre d'usage : seul un plafond journalier arrête la dépense. Réglez-le dans la configuration avec no_quota_cap (par exemple eur: 10) ou demandez-le au Capitaine ; au plafond l'équipe se met en pause et rien n'est perdu.",
+      "Une clé d'API n'a pas de fenêtre d'usage : seule une limite arrête la dépense. Le jht setup guidé propose 10 USD par jour ; pour la changer ensuite : jht budget set --daily-usd 10 ; au plafond l'équipe se met en pause et rien n'est perdu.",
     coming: "Codex — pas dans cette version.",
     apiKeyOpenai:
       "— avec une clé d'API, payée à l'usage, ou avec un abonnement ChatGPT : jht setup demande lequel, puis vérifie la clé (saisie masquée) ou ouvre la connexion.",
@@ -154,7 +154,7 @@ export const T: Record<Locale, Copy> = {
     apiKeyP1:
       "Die Agenten laufen auf dem Pi-Harness. Gib den Key aus einer Datei oder über stdin, nie auf der Kommandozeile (er bliebe im Shell-Verlauf):",
     apiKeyP2:
-      "Ein API-Key hat kein Nutzungsfenster: nur ein Tageslimit stoppt die Ausgaben. Setze es in der Konfiguration als no_quota_cap (zum Beispiel eur: 10) oder bitte den Kapitän darum; am Limit pausiert das Team, nichts geht verloren.",
+      "Ein API-Key hat kein Nutzungsfenster: nur ein Limit stoppt die Ausgaben. Das geführte jht setup schlägt 10 USD pro Tag vor; später änderst du es mit jht budget set --daily-usd 10; am Limit pausiert das Team, nichts geht verloren.",
     coming: "Codex — nicht in dieser Version.",
     apiKeyOpenai:
       "— mit einem API-Key, pro Aufruf bezahlt, oder mit einem ChatGPT-Abo: jht setup fragt, womit, und prüft dann den Key (verdeckt eingegeben) oder öffnet die Anmeldung.",
@@ -181,7 +181,7 @@ export const T: Record<Locale, Copy> = {
     apiKeyP1:
       "Az ügynökök a Pi harnessen futnak. A kulcsot fájlból vagy stdinről add meg, soha ne a parancssorban (ott maradna a shell előzményeiben):",
     apiKeyP2:
-      "Egy API-kulcsnak nincs használati ablaka: a költést csak egy napi plafon állítja meg. Állítsd be a konfigurációban no_quota_cap néven (például eur: 10), vagy kérd a Kapitánytól; a plafonnál a csapat szünetel, semmi sem vész el.",
+      "Egy API-kulcsnak nincs használati ablaka: a költést csak egy korlát állítja meg. A lépésenkénti jht setup napi 10 USD-t javasol; később így módosíthatod: jht budget set --daily-usd 10; a plafonnál a csapat szünetel, semmi sem vész el.",
     coming: "Codex — nincs benne ebben a verzióban.",
     apiKeyOpenai:
       "— API-kulccsal, hívásonként fizetve, vagy ChatGPT-előfizetéssel: a jht setup megkérdezi, melyikkel, majd ellenőrzi a kulcsot (rejtett beírással) vagy megnyitja a bejelentkezést.",
@@ -207,7 +207,7 @@ export const T: Record<Locale, Copy> = {
     apiKeyP1:
       "Os agentes rodam no harness Pi. Passe a chave por um arquivo ou por stdin, nunca na linha de comando (ficaria no histórico do shell):",
     apiKeyP2:
-      "Uma chave de API não tem janela de uso: só um teto diário para o gasto. Defina-o na configuração como no_quota_cap (por exemplo eur: 10) ou peça ao Capitão; no teto a equipe pausa e nada se perde.",
+      "Uma chave de API não tem janela de uso: só um limite para o gasto. O jht setup guiado propõe 10 USD por dia; para mudá-lo depois: jht budget set --daily-usd 10; no teto a equipe pausa e nada se perde.",
     coming: "Codex — não está nesta versão.",
     apiKeyOpenai:
       "— com uma chave de API, paga por uso, ou com uma subscrição ChatGPT: o jht setup pergunta qual e depois verifica a chave (escrita oculta) ou abre o início de sessão.",

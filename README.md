@@ -120,7 +120,7 @@ Not sure where the team should live? Compare a
 [local PC, dedicated Linux PC on the LAN and VPS](docs/guides/CHOOSE-WHERE-TO-RUN.md).
 
 **What it costs** — with an API key (OpenAI or Claude) you pay per call. The only cost published so far, about 0.10 USD per
-scored position, was measured on GLM, which is paused: it is not the cost of OpenAI or Claude. Set a daily ceiling and the team pauses there; without one nothing stops the spending. JHT counts that ceiling itself, so it is not a hard limit: the safe one is the limit you set with the provider. (The month-long run we measured used a
+scored position, was measured on GLM, which is paused: it is not the cost of OpenAI or Claude. The guided `jht setup` proposes a limit of 10 USD a day, where the team pauses; you can choose another amount or no limit. With no limit, nothing stops the spending. JHT counts that ceiling itself, so it is not a hard limit: the safe one is the limit you set with the provider. (The month-long run we measured used a
 Codex Pro subscription, about €100/month — [results](docs/about/RESULTS.md); Codex is not in this
 version.) Details:
 [`docs/about/PROVIDERS.md`](docs/about/PROVIDERS.md).

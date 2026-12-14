@@ -56,8 +56,9 @@ installed; a computer that ran JHT on one of them is told what to do
 Three separate things, only one of which JHT influences:
 
 1. **The AI provider**, which JHT does not include or resell: in 0.4.0, an API key for OpenAI
-   or Claude billed per call, or a ChatGPT subscription; with a key, set a daily ceiling and the team pauses there, without one nothing stops
-   the spending (GLM and Kimi are paused in this version). JHT counts that ceiling itself, so
+   or Claude billed per call, or a ChatGPT subscription; with a key, the guided `jht setup` proposes a
+   limit of 10 USD a day, where the team pauses; you can choose another amount or no limit; with
+   no limit, nothing stops the spending (GLM and Kimi are paused in this version). JHT counts that ceiling itself, so
    it is not a hard limit: the safe one is the limit you set with the provider. Plans, measured costs and the ceiling:
    [`PROVIDERS.md`](PROVIDERS.md).
 2. **A host**: your own PC costs you power, a VPS costs its monthly fee. The

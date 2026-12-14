@@ -39,15 +39,21 @@ The harness is Pi (`--harness pi` is the default and the only one accepted in 0.
 
 Models per role (`shared/runtime/provider-models.list`): on OpenAI the Captain, the Writer, the Critic and the Mentor use `gpt-5.6-sol`, the Scorer, the Assistant and the Closer `gpt-5.6-terra`, the Scout, the Analyst and the Sentinel `gpt-5.6-luna`; on Claude the same split with `claude-opus-5-5`, `claude-sonnet-5-5` and `claude-haiku-5-5`.
 
-An API key has **no usage window**: nothing paces the team but a ceiling. Set it in the configuration (or ask the Captain):
+An API key has **no usage window**: nothing paces the team but a limit. The guided `jht setup` proposes 10 USD a day; you can choose another amount or no limit. To set or change it later (`none` removes it):
 
-```json
-"no_quota_cap": {"eur": 10, "tokens_per_hour": 500000}
+```bash
+jht budget set --daily-usd 10
 ```
 
-`eur` is what the agents spent today (as measured by Pi), `tokens_per_hour` what they processed in the last hour. At the ceiling the team pauses (nothing is lost) and resumes the next day, when the hour drops below the limit, or when you raise the ceiling. Without a ceiling the team keeps spending and tells you once a day how much. Set a limit with the provider too.
+It is saved in `~/.jht/jht.config.json`. A ceiling on the tokens of an hour is optional and is written there by hand:
 
-Measured cost, on GLM only, which is paused in this release (no figure for OpenAI or Claude is published yet; 30 minutes, fake persona on real job ads): **2.38 USD for 24 scored positions**, about 0.10 USD per score. The Assistant's onboarding with a CV cost 0.4–0.7 USD in the test runs.
+```json
+"no_quota_cap": {"usd": 10, "tokens_per_hour": 500000}
+```
+
+`usd` is compared with what the agents spent today, in dollars (as measured by Pi), `tokens_per_hour` with what they processed in the last hour. The older key `eur` is still read, and converted to dollars. At the ceiling the team pauses (nothing is lost) and resumes the next day, when the hour drops below the limit, or when you raise the ceiling. Without a ceiling the team keeps spending and tells you once a day how much. Set a limit with the provider too.
+
+Measured cost, on GLM only, which is paused in this release (no figure for OpenAI or Claude is published yet; 30 minutes, fake persona on real job ads): **2.38 USD for 24 scored positions**, about 0.10 USD per score. The Assistant's onboarding with a CV cost 0.4–0.7 USD in the test runs, on GLM too. For OpenAI and Claude, `jht setup` gives an estimate of 1 to 2 USD, not a measurement.
 
 ## ⚖️ Terms of service
 
