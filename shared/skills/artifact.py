@@ -58,10 +58,10 @@ UPLOAD_SUBDIR = "allegati"
 EXTS = {"markdown": ".md", "pdf": ".pdf"}
 MAX_BYTES = 10 * 1024 * 1024
 
-# Stesso elenco di VpsBackend.UPLOAD_EXTS e della route web di upload: quello
-# che il team sa leggere, non "qualunque file".
+# Quello che il team sa leggere, non "qualunque file". `odt` e `rtf` si caricano solo da qui (`jht artifact upload`):
+# gli elenchi dell'app desktop e del sito non li hanno.
 UPLOAD_EXTS = (
-    "pdf", "doc", "docx", "txt", "md", "png", "jpg", "jpeg",
+    "pdf", "doc", "docx", "odt", "rtf", "txt", "md", "png", "jpg", "jpeg",
     "csv", "xlsx", "xls", "json", "yaml", "yml",
 )
 
@@ -389,7 +389,7 @@ def upload(name: str, data: bytes) -> dict:
     ext = safe.rsplit(".", 1)[-1].lower() if "." in safe else ""
     if ext not in UPLOAD_EXTS:
         return {"ok": False,
-                "error": f"extension not allowed: {ext or '(none)'}",
+                "error": f"extension not allowed: {ext or '(none)'} (allowed: {', '.join(UPLOAD_EXTS)})",
                 "allowed": list(UPLOAD_EXTS)}
     if not data:
         return {"ok": False, "error": "empty file"}
