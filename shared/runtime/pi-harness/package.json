@@ -6,6 +6,9 @@
     "@earendil-works/pi-coding-agent": "1.5.0"
   },
   "overrides": {
-    "undici": "8.12.2"
+    "cross-spawn": "7.1.2",
+    "minimatch": "11.0.9",
+    "undici": "8.12.2",
+    "ws": "8.23.2"
   }
 }
