@@ -32,9 +32,7 @@ iteration** through dedup, link verification, job-description fetch and filter
 gates, and mass-ingesting a board in one shot is explicitly forbidden, because
 skipping the per-position gates fills the database with data the Analyst then
 burns budget cleaning (`agents/scout/scout.md`, rules SC-01 to SC-09).
-LinkedIn is read without signing in, unless you sign JHT in to your account: that is
-off until you do it, and the [README](../../README.md) says the two risks to know
-before. This is not a robots.txt-compliant crawler in the general
+LinkedIn is read without signing in. This is not a robots.txt-compliant crawler in the general
 case, and if that distinction matters to you, read those rules before
 installing.
 

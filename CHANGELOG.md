@@ -91,18 +91,18 @@ The desktop app is not in 0.4.0. What was not tried for this release is listed b
 
 - The image is split into core, full and extras: Google, media/OCR (Chromium included), the mail broker and
   Telegram are not in the first download; add them with `jht integration add …`.
-- `jht screen on|off|status` (the live screen of the assistant's browser) and the browser for a manual sign-in to LinkedIn run in
-  separate containers, started only on request. The second one reaches the network only through a separate container that lets a
-  short list of sites through. LinkedIn's terms forbid automated access: before you sign in, read the two risks in the
-  README.
+- `jht screen on|off|status` (the live screen of the assistant's browser) and the browser that will serve for a manual sign-in to
+  LinkedIn run in separate containers, started only on request. The second one reaches the network only through a separate container
+  that lets a short list of sites through, and cannot be used yet: see «Known limits». LinkedIn's terms forbid automated access: see
+  the README.
 - `jht uninstall --confirm` removes the team's containers, volumes and images; `--purge` deletes the data too.
 - **The installer counts new installations.** When a new installation succeeds it downloads one small file from GitHub, and the number
   of downloads is the count. It sends no identifier and nothing about your computer; GitHub sees your IP address, the time and
   the user agent, as for any download. To turn it off, set `JHT_NO_INSTALL_COUNT=1` before you run it.
 - The installer scripts have their SHA-256 published.
 - The installer speaks the 7 languages of JHT (en, it, hu, es, de, fr, pt): the system's language
-  on a first install, the one chosen at the setup on a reinstall. `jht integration` and `jht linkedin login` say their
-  lines in the language chosen too; in the JSON they print (`--json`) the state words and codes stay the same in every
+  on a first install, the one chosen at the setup on a reinstall. `jht integration` says its
+  lines in the language chosen too; in the JSON it prints (`--json`) the state words and codes stay the same in every
   language, and only the sentence for the person (`reason`) is in that language.
 
 ### Team
@@ -153,10 +153,11 @@ The desktop app is not in 0.4.0. What was not tried for this release is listed b
   - replacing a working API key with another one;
   - the ChatGPT sign-in on a Linux computer with its own screen. It finished by itself once, on an earlier build, and pasting the
     address of the last page was never tried with a real account;
-  - signing in to LinkedIn with a real account: the window opens, and no sign-in was ever done in it;
   - reading a real mailbox for job alerts;
   - Telegram with a real bot, and so giving your yes to an application there;
   - the move of a real 0.3.x team to 0.4.0 on Linux.
+- **You cannot sign JHT in to LinkedIn with 0.4.0 yet.** The window opens only from the desktop app, which is not in this release:
+  `jht linkedin login` in a terminal stops and says so. The Scouts read LinkedIn without signing in.
 - **Sending was not tried on real websites for this release.** No application form was sent on a real website while testing this release.
   Sending is off until you turn it on; when you do, check on the company's site that the first ones arrived.
 - **In 0.4.0 an authorisation given on the website sends nothing**, even with the sync on, and even if you gave it before updating.
