@@ -759,6 +759,7 @@ integration_do_add() { # id → 0 done · 1 failed (reason in INTEGRATION_WHY)
       integration_screen_folder_ok || { INTEGRATION_WHY="$(itx integration.add.screen_folder 'live-screen in ~/.jht is not a plain folder (a link?): I do not use it')"; return 1; }
       [ -d "$(integration_screen_folder)" ] || (umask 077 && mkdir -p -- "${JHT_HOME_HOST:-$HOME/.jht}" && mkdir -- "$(integration_screen_folder)") 2>/dev/null \
         || { INTEGRATION_WHY="$(itx integration.add.screen_password 'the folder of the screen password was not made')"; return 1; }
+      chmod go-rwx -- "$(integration_screen_folder)" 2>/dev/null || true   # one podman-compose made first is open to others
       # The closer's browser with a window comes from the volume the one-shot fills: ready before the screen is.
       JHT_EXTRAS_IMAGE="$ref" JHT_EXTRAS_DIGEST="$EXTRAS_IMAGE_DIGEST" COMPOSE_PROFILES=playwright compose run --rm --no-deps -T "$PLAYWRIGHT_POPULATE_SERVICE" >/dev/null 2>&1 \
         || { INTEGRATION_WHY="$(itx integration.add.closer_browser 'the browser of the closer does not copy into the volume')"; return 1; }
@@ -821,9 +822,15 @@ integration_extras_after_off() { # tool remove_image → appends to INTEGRATION_
 # Stops and removes one tool's container: what counts is what is left. podman-compose's stop/rm answered non-zero on a Mac with Podman
 # while the screen's container had stopped (`jht screen off` said «non si ferma» and the screen stayed «chiesto acceso ma spento»).
 # So after them the service is looked up again: none left is done; one left that is attested ours (running or stopped) is removed by
-# its id; one that cannot be attested is never touched.
+# its id; one that cannot be attested is never touched. podman-compose (1.6.0, on Linux and on the Mac) has no `rm` at all: on Podman
+# a service that is not there is asked of nobody, and what is there goes by its id.
 integration_stop_remove() { # service profile → 0 none left · 1 failed
   local service="$1" profile="$2" id status=0
+  if [ "${CONTAINER_RUNTIME:-docker}" = podman ]; then
+    read_only_service_id "$service" any-config >/dev/null 2>&1 || status=$?
+    [ "$status" -ne 3 ] || return 0
+    status=0
+  fi
   COMPOSE_PROFILES="$profile" compose stop "$service" >/dev/null 2>&1 || true
   COMPOSE_PROFILES="$profile" compose rm -f "$service" >/dev/null 2>&1 || true
   id="$(read_only_service_id "$service" any-config 2>/dev/null)" || status=$?
@@ -845,8 +852,7 @@ integration_do_remove() { # id purge remove_image → 0 done · 1 failed
       return 0
       ;;
     telegram)
-      COMPOSE_PROFILES=telegram compose stop "$TELEGRAM_SERVICE" >/dev/null 2>&1 \
-        && COMPOSE_PROFILES=telegram compose rm -f "$TELEGRAM_SERVICE" >/dev/null 2>&1 \
+      integration_stop_remove "$TELEGRAM_SERVICE" telegram \
         || { INTEGRATION_WHY="$(itx integration.remove.telegram_stop 'the Telegram service does not stop')"; return 1; }
       ;;
     media)
@@ -864,8 +870,7 @@ integration_do_remove() { # id purge remove_image → 0 done · 1 failed
       # An older compose still starts the broker with `jht up`: removing it there would only be undone by the next start.
       awk -v head="  $BROKER_SERVICE:" '$0 == head { in_service = 1; next } in_service && /^  [^ ]/ { exit } in_service && /^    profiles:/ { found = 1 } END { exit !found }' \
         "$COMPOSE_FILE" 2>/dev/null || { INTEGRATION_WHY="$(itx integration.state.not_yet 'not available yet')"; return 3; }
-      COMPOSE_PROFILES=broker compose stop "$BROKER_SERVICE" >/dev/null 2>&1 \
-        && COMPOSE_PROFILES=broker compose rm -f "$BROKER_SERVICE" >/dev/null 2>&1 \
+      integration_stop_remove "$BROKER_SERVICE" broker \
         || { INTEGRATION_WHY="$(itx integration.remove.broker_stop 'the mail broker does not stop')"; return 1; }
       rm -f -- "$BROKER_WANTED_MARKER"
       ;;
@@ -1027,7 +1032,9 @@ linkedin_profile_make() {
     [ -d "$(linkedin_base)" ] || mkdir -p -- "$(linkedin_base)"
     [ -d "$(linkedin_base)/secrets" ] || mkdir -- "$(linkedin_base)/secrets"
     [ -d "$(linkedin_profile_dir)" ] || mkdir -- "$(linkedin_profile_dir)"
-  ) 2>/dev/null && linkedin_profile_ok
+  ) 2>/dev/null && linkedin_profile_ok || return 1
+  # podman-compose makes the folders of every bind mount it reads, open to others: one it made first is closed here.
+  chmod go-rwx -- "$(linkedin_base)/secrets" "$(linkedin_profile_dir)" 2>/dev/null || true
 }
 
 linkedin_fail() { printf '{"ok": false, "reason": "%s"}\n' "$1"; }
@@ -1054,8 +1061,7 @@ linkedin_any_running() {
 linkedin_remove_all() {
   local svc rc=0
   for svc in $LOGIN_SERVICES; do
-    COMPOSE_PROFILES=login compose stop "$svc" >/dev/null 2>&1 || rc=1
-    COMPOSE_PROFILES=login compose rm -f "$svc" >/dev/null 2>&1 || rc=1
+    integration_stop_remove "$svc" login || rc=1
   done
   return $rc
 }
@@ -1067,8 +1073,11 @@ LINKEDIN_TOKEN_PATTERN='^[A-Za-z0-9_-]{43}$'
 linkedin_read_token() {
   local token=""
   [ ! -t 0 ] || return 1
-  token="$(head -c 200 2>/dev/null | head -n 1 | tr -d '\r')" || return 1
-  printf '%s' "$token" | grep -Eq "$LINKEDIN_TOKEN_PATTERN" || return 1
+  # Read by the shell alone: in `head -c 200 | head -n 1 | tr` the first could be writing when the second had already gone, and under
+  # `pipefail` a good token was then refused, now and then, on a busy computer.
+  IFS= read -r -n 200 token || [ -n "$token" ] || return 1
+  token="${token%$'\r'}"
+  [[ "$token" =~ $LINKEDIN_TOKEN_PATTERN ]] || return 1
   printf '%s' "$token"
 }
 
@@ -1079,7 +1088,8 @@ linkedin_login() {
   ref="$(integration_extras_ref)"
   [ -n "$ref" ] || { err "$(itx integration.state.not_yet 'not available yet')"; linkedin_fail view_unavailable; return 1; }
   if linkedin_any_running; then linkedin_fail view_busy; return 1; fi
-  linkedin_remove_all   # what an ended session left, stopped
+  # what an ended session left, stopped; one that is there and is not ours is never touched, and nothing is opened on it
+  linkedin_remove_all || { linkedin_fail view_unavailable; return 1; }
   linkedin_profile_make || { err "$(itx integration.linkedin.profile_not_plain 'the LinkedIn profile in ~/.jht is not a plain folder (a link?): I do not use it')"; linkedin_fail view_unavailable; return 1; }
   docker pull "$ref" >/dev/null 2>&1 || { err "$(itx integration.add.extras_pull 'downloading the tools image did not work')"; linkedin_fail view_unavailable; return 1; }
   # Checked again right before the up (the pull took time): what is left is the instant between this test and the mount of the engine.

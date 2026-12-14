@@ -4916,17 +4916,18 @@ podman_native_override_path() {
 }
 
 podman_native_override_ensure() {
-  local file="$1" target tmp content
+  local file="$1" target tmp content service
   target="$(podman_native_override_path)"
   content='services:
   jht:
     userns_mode: "keep-id:uid=1001,gid=1001"'
-  grep -Eq '^  jht-broker:' "$file" 2>/dev/null && content="$content
-  jht-broker:
+  # Every service of the compose that runs as 1001, as docker-compose.podman.yml has them: they share volumes with jht and write in
+  # folders of this user (the screen's password, the LinkedIn profile). Without the map 1001 is another user there, and can do neither.
+  for service in jht-broker jht-telegram jht-media jht-screen jht-playwright-populate jht-login jht-login-proxy jht-login-view; do
+    grep -Eq "^  $service:" "$file" 2>/dev/null && content="$content
+  $service:
     userns_mode: \"keep-id:uid=1001,gid=1001\""
-  grep -Eq '^  jht-telegram:' "$file" 2>/dev/null && content="$content
-  jht-telegram:
-    userns_mode: \"keep-id:uid=1001,gid=1001\""
+  done
   [ ! -L "$target" ] || return 1
   if [ -f "$target" ] && [ "$(cat "$target" 2>/dev/null)" = "$content" ]; then
     printf '%s\n' "$target"
@@ -4971,6 +4972,18 @@ case "${JHT_PODMAN_UP_TIMEOUT_S:-}" in
   *) [ "${#JHT_PODMAN_UP_TIMEOUT_S}" -le 4 ] && [ "$((10#$JHT_PODMAN_UP_TIMEOUT_S))" -ge 1 ] \
        && [ "$((10#$JHT_PODMAN_UP_TIMEOUT_S))" -le 3600 ] && PODMAN_NATIVE_UP_TIMEOUT="$((10#$JHT_PODMAN_UP_TIMEOUT_S))" ;;
 esac
+
+# Before the cap of `up`: the first container with a keep-id map makes Podman copy every file of the image for the mapped user, minutes
+# on a slow disk. Done here, on a container that is never started; `up` says what is wrong if it cannot be done.
+PODMAN_PREPARE_CONTAINER="jht-image-prepare"
+podman_native_prepare_image() {
+  local image="$1" podman_bin
+  [ "$PODMAN_RUNTIME_MODE" = "native" ] || return 0
+  [ -n "$image" ] && podman_bin="$(podman_binary)" || return 0
+  "$podman_bin" create --name "$PODMAN_PREPARE_CONTAINER" --replace --userns keep-id:uid=1001,gid=1001 --network none --cap-drop ALL \
+    --entrypoint /bin/true "$image" >/dev/null 2>&1 || true
+  "$podman_bin" rm -f -v "$PODMAN_PREPARE_CONTAINER" >/dev/null 2>&1 || true
+}
 
 compose_project_name() {
   # Identita' prodotto, non input dell'utente e non derivata dal path. Deve
@@ -5203,6 +5216,11 @@ compose_file_run() {
         || { err "$(jht_say line.override_compose_per_podman_rootless "$RUNTIME_DIR")"; return 1; }
       no_pod="$(podman_native_no_pod_arg "$compose_bin")" \
         || { err "$(jht_say line.versione_di_podman_compose_non)"; return 1; }
+      case "${1:-} $* " in
+        "up "*" jht-screen "*|"up "*" jht-media "*|"up "*" jht-login "*|"run "*" jht-login "*|"run "*" jht-playwright-populate "*)
+          # The image of the tools, downloaded and copied for this user outside the cap too.
+          podman_native_prepare_image "${JHT_EXTRAS_IMAGE:-}" || return 1 ;;
+      esac
       local cap=()
       if [ "${1:-}" = "up" ] && command -v timeout >/dev/null 2>&1; then
         cap=(timeout --kill-after=10 "$PODMAN_NATIVE_UP_TIMEOUT")
