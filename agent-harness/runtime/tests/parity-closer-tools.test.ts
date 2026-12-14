@@ -119,7 +119,7 @@ const LAYOUT_OK = [
  * same answer to `apply.check`: the port through its `notary` option, the script by replacing
  * `apply_notary.call` (the real `apply_notary`, so its reading of the answer is compared too).
  */
-const PROVEN = { ok: true, proven: true, destination: "web:jobs.example", origin: "user_web", instant: "2026-09-20T10:00:00.000Z" };
+const PROVEN = { ok: true, proven: true, destination: "web:jobs.example", origin: "user_local", instant: "2026-09-20T10:00:00.000Z" };
 
 function withNotary(layoutOk: boolean): string {
   return [
@@ -391,7 +391,7 @@ describe.skipIf(skills === null || !pythonReady)("apply_gate against apply_gate.
   it("the broker's register: a flag it does not hold is no authorisation, on both sides", () => {
     const seed: Seed = (db) => {
       consent({ max_per_day: 3 });
-      position(db, { id: 1 });
+      position(db, { id: 1, by: "user_local" });
       application(db, 1);
     };
     const answers = [
@@ -409,6 +409,22 @@ describe.skipIf(skills === null || !pythonReady)("apply_gate against apply_gate.
       const yes = typeof answer === "object" && answer.ok === true && (answer as { proven?: unknown }).proven === true;
       expect(runs[0]![0]).toContain(yes ? '"reason": "apply_allowed"' : '"reason": "authorisation_unproven"');
     }
+  });
+
+  it("a yes given on the website sends nothing in this version, recorded by the broker or not: the same reason on both sides", () => {
+    const seed: Seed = (db) => {
+      consent({ max_per_day: 3 });
+      position(db, { id: 1 });
+      application(db, 1);
+    };
+    for (const answer of [{ ok: true, proven: false }, { ok: false, reason: "web_yes_closed" }, { ...PROVEN, origin: "user_web" }]) {
+      const runs = compareGate([["position", "1", "--json"], ["position", "1"], ["queue", "--json"]], seed, true, answer);
+      expect(runs[0]![0]).toContain('"reason": "web_yes_closed"');
+    }
+    // A broker that does not answer is not a yes of the website.
+    expect(compareGate([["position", "1", "--json"]], seed, true, { ok: false, reason: "broker_unavailable" })[0]![0]).toContain(
+      '"reason": "authorisation_unproven"',
+    );
   });
 
   it("the queue: a CV that cannot be measured holds its position, and the queue is empty — not unreadable", () => {

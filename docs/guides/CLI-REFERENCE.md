@@ -161,9 +161,11 @@ There is no command for it: edit `~/.jht/jht.config.json`.
 { "applications": { "auto_apply": { "enabled": true, "max_per_day": 25 } } }
 ```
 
-The new value counts from the next application, with no restart. The
-applications authorised from the website keep their own limit too
-(`max_web_per_day`, 5 a day when it is not in the file).
+The new value counts from the next application, with no restart.
+
+In this version a yes given on the website sends nothing, with the sync on or
+off: give it on Telegram, or here with `jht apply request <number>`. A yes taken
+back on the website still counts.
 
 The limit is for applications. The emails an agent writes for you in the chat
 are not applications and do not count: each one waits as a draft

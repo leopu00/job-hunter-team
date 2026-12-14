@@ -58,7 +58,7 @@ quando o comando sai com `0`.
 | `authorisation_not_from_user` | o flag não foi definido por um canal do utilizador. Um flag ligado por um processo não é uma autorização |
 | `position_not_ready` | a posição já não está `ready` |
 | `earlier_send_unknown` | uma volta anterior começou a enviar esta candidatura e o resultado é desconhecido: pode já ter saído, por isso o JHT nunca mais a envia, nem com um novo sim. Quem o diz ao utilizador é o código: nunca digas que nada foi enviado |
-| `web_sync_paused` / `web_sync_waiting` | o sim foi dado no site e a sincronização está em pausa, ou o site ainda não respondeu depois da retoma. É o código que diz ao utilizador onde voltar a dá-lo: tu não fazes nada |
+| `web_yes_closed` | o sim foi dado no site, e nesta versão um sim dado lá não envia nada. É o código que diz ao utilizador onde dá-lo: tu não fazes nada |
 | `url_missing` / `cv_pdf_missing` | não há com que preencher o formulário |
 | `checkpoint_blocked_human` | o fluxo já parou nesta posição e perguntou ao utilizador. Só volta quando o utilizador a autorizar outra vez |
 | `checkpoint_dry_run` | já preenchida em modo diagnóstico |

@@ -108,6 +108,7 @@ The desktop app is not in 0.4.0. The release notes say which of this was tested 
   them into a distance only when they are clear, and asks you again when they are not. A distance that JHT could not check is marked
   «not verified» and costs a position 10 points, or 20 in another country unless you named it and would move there; one measured
   beyond your limit costs 25. If you do not want to move, jobs in countries that do not border yours are left out.
+- **JHT reads a CV in DOCX, ODT or RTF**, besides PDF. Save an old `.doc` as PDF or DOCX first.
 - **Only big cities**, if you ask for it, for jobs on site and hybrid. The list is complete for Italy and has only the main cities
   for the other countries.
 - **The roles have a name in your language** in the CLI, the chat and the notices: Captain, Capitano, Kapitány. Commands and folders

@@ -9,7 +9,7 @@
 #   2  → file non trovato
 #   3  → file >5 MB
 #   4  → PDF senza text layer (scansione)
-#   5  → pandoc failure (file corrotto?)
+#   5  → DOCX/ODT/RTF senza testo leggibile: si chiede il CV in PDF
 #   6  → MIME non supportato
 #
 # Per immagini (.jpg/.png/.heic): NON usare questa skill, il LLM
@@ -30,6 +30,12 @@ fi
 # Detect MIME via `file`
 MIME="$(file -b --mime-type "$SRC" 2>/dev/null || echo "")"
 
+# Some Word and LibreOffice files are only «a zip» for `file`: the name says which.
+case "$MIME:$(printf '%s' "$SRC" | tr '[:upper:]' '[:lower:]')" in
+  application/zip:*.docx|application/octet-stream:*.docx) MIME=application/vnd.openxmlformats-officedocument.wordprocessingml.document ;;
+  application/zip:*.odt|application/octet-stream:*.odt) MIME=application/vnd.oasis.opendocument.text ;;
+esac
+
 # Size check (5 MB anti-abuse)
 SIZE=$(stat -c%s "$SRC" 2>/dev/null || stat -f%z "$SRC" 2>/dev/null || echo 0)
 if [ "$SIZE" -gt 5242880 ]; then
@@ -45,10 +51,12 @@ case "$MIME" in
       exit 4
     fi
     ;;
-  application/vnd.openxmlformats-officedocument.wordprocessingml.document|application/msword|application/vnd.oasis.opendocument.text|application/rtf|text/rtf)
-    OUT="$(pandoc -f auto -t plain --wrap=none "$SRC" 2>/dev/null)"
-    if [ -z "$OUT" ]; then
-      echo "ERROR: pandoc non riesce a estrarre testo da $SRC ($MIME)" >&2
+  application/vnd.openxmlformats-officedocument.wordprocessingml.document|application/vnd.oasis.opendocument.text|application/rtf|text/rtf)
+    case "$MIME" in *wordprocessingml*) KIND=docx ;; *opendocument*) KIND=odt ;; *) KIND=rtf ;; esac
+    # No pandoc: the image of the first setup does not have it. doc_text.py needs only python3.
+    # It stops by itself after 20 seconds; here the memory is bounded (1 GB; macOS does not know this limit and goes on without).
+    if ! OUT="$(ulimit -v 1048576 2>/dev/null; python3 "$(dirname "$0")/doc_text.py" "$KIND" "$SRC" 2>/dev/null)" || [ -z "$OUT" ]; then
+      echo "ERROR: no readable text in $SRC ($MIME). Ask for the same CV as a PDF." >&2
       exit 5
     fi
     ;;
@@ -56,9 +64,9 @@ case "$MIME" in
     OUT="$(cat "$SRC")"
     ;;
   *)
-    echo "ERROR: MIME type non supportato: $MIME" >&2
-    echo "       Formati supportati: pdf, docx, doc, odt, rtf, txt, md" >&2
-    echo "       Per immagini usa vision multimodal direttamente." >&2
+    echo "ERROR: MIME type not supported: $MIME" >&2
+    echo "       Supported formats: pdf, docx, odt, rtf, txt, md (a .doc has to be saved as PDF or DOCX)" >&2
+    echo "       For images use multimodal vision directly." >&2
     exit 6
     ;;
 esac

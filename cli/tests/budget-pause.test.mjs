@@ -40,10 +40,10 @@ test('the pace: it resumes by itself at the hour the brake says, in the zone the
   assert.equal(whenOf('not a date', NOW), null);
 });
 
-test('no flag, a flag of another brake (the daily cap, the old ceiling in eur, the credit), a broken flag: no pause of the budget', () => {
+test('no flag, a flag of another brake (the daily cap), a reason the brake does not have, a broken flag: no pause of the budget', () => {
   assert.equal(budgetPause({ home: home() }), null);
   assert.equal(budgetPause({ home: home({ reason: 'daily-cap', pct: 101 }) }), null);
-  for (const why of ['eur', 'tokens', 'credit']) assert.equal(budgetPause({ home: home(cap({ why })) }), null, why);
+  assert.equal(budgetPause({ home: home(cap({ why: 'unheard_of' })) }), null);
   assert.equal(budgetPause({ home: home('{ not json') }), null);
 });
 
@@ -198,4 +198,33 @@ test('a stop of the brake that could not read its limits is said as such, whatev
   const root = home(cap({ why: 'brake_error' }));
   writeFileSync(join(root, 'jht.config.json'), JSON.stringify({ version: 1 }));
   assert.match(show(awaitedModule.budgetPauseText({ home: root }), 'en'), /could not read its limits/);
+});
+
+test('every reason of the brake is a paused team in the status: the ceiling a day, the tokens of the hour, the credit (JHT-T383)', () => {
+  const day = { version: 1, no_quota_cap: { usd: 10, pace: true, tokens_per_hour: 900 } };
+  for (const [flag, expected] of [
+    [{ why: 'eur', spent: 10.2, ceiling: 10 }, /it spent \$10\.20 today, the ceiling per day you set \(\$10\.00\)\. It goes on tomorrow.*jht budget set --daily-usd/],
+    [{ why: 'tokens', spent: 1200, ceiling: 900 }, /it used 1200 tokens in the last hour, the hourly limit you set \(900\)/],
+    [{ why: 'credit', spent: 0, ceiling: 0 }, /the credit of your account with the AI provider is gone/],
+  ]) {
+    const root = home(cap(flag));
+    writeFileSync(join(root, 'jht.config.json'), JSON.stringify(day));
+    assert.match(show(awaitedModule.budgetPauseText({ home: root }), 'en'), expected);
+    assert.equal(budgetPause({ home: root }).why, flag.why);
+    for (const language of ['it', 'de', 'es', 'fr', 'hu', 'pt']) assert.doesNotMatch(show(awaitedModule.budgetPauseText({ home: root }), language), /\{|undefined/);
+  }
+  const removed = home(cap({ why: 'eur', spent: 10.2, ceiling: 10 }));
+  writeFileSync(join(removed, 'jht.config.json'), JSON.stringify({ version: 1 }));
+  assert.equal(budgetPause({ home: removed }), null, 'the ceiling was taken away: the brake lifts it at its next look');
+});
+
+test('the brake knows no reason the status does not', () => {
+  const brake = readFileSync(new URL('../../shared/skills/pi_spend_cap.py', import.meta.url), 'utf8');
+  const reasons = new Set([...brake.matchAll(/why(?:"|'|)\s*[:=]\s*"([a-z_]+)"/g)].map((m) => m[1]));
+  for (const why of ['budget', 'period', 'pace', 'stop_at', 'brake_error', 'eur', 'tokens', 'credit']) assert.ok(reasons.has(why), why);
+  for (const why of reasons) {
+    const root = home(cap({ why }));
+    writeFileSync(join(root, 'jht.config.json'), JSON.stringify({ version: 1, no_quota_cap: { usd: 1, tokens_per_hour: 1, pace: true }, team: { budget: { usd: 1 } } }));
+    assert.ok(budgetPause({ home: root }), why);
+  }
 });

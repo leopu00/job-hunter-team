@@ -16,7 +16,7 @@
  *   jht budget set --work-days mon-fri --work-time 09:00-18:00   (--always: every hour)
  *   jht budget clear                             no budget and no ceiling per day
  */
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { JHT_HOME } from '../jht-paths.js';
 import { writePrivateJson } from '../lib/secure-config-io.js';
@@ -29,6 +29,18 @@ import {
 const ALL_DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
 const configPath = () => join(JHT_HOME, 'jht.config.json');
 const startPath = () => join(JHT_HOME, 'state', 'budget-start.json');
+// the stop the Capitano committed to (pi_spend_cap.py STOP_AT_FILE)
+const stopPath = () => join(JHT_HOME, 'state', 'spend-stop-at.json');
+
+/**
+ * The person sets the money: the stop the Capitano had promised on the old one is over (JHT-T383). While the team is paused on it
+ * the Capitano hears nothing, so nobody else could take it away. Returns true when there was one.
+ */
+function releaseStop() {
+  if (!existsSync(stopPath())) return false;
+  rmSync(stopPath(), { force: true });
+  return true;
+}
 
 function readConfig() {
   if (!existsSync(configPath())) return null;
@@ -225,7 +237,7 @@ export function applySet(config, opts, { now = new Date(), timeZone = localTimeZ
 
   if (!changed) return { error: say('budget.error_nothing') };
   if (Object.keys(next.team).length === 0) delete next.team;
-  return { config: next, newBudget: Boolean(chosen.budget) };
+  return { config: next, newBudget: Boolean(chosen.budget), money: Boolean(chosen.budget) || removes || opts.dailyUsd !== undefined };
 }
 
 /** The config without a budget and without a ceiling per day; the working hours stay. */
@@ -291,10 +303,12 @@ export function registerBudgetCommand(program) {
       const result = applySet(config, opts);
       if (result.error) { console.error(result.error); process.exitCode = 1; return; }
       writePrivateJson(configPath(), result.config);
+      const released = result.money && releaseStop();
       console.log(result.newBudget ? say('budget.saved') : say('budget.updated'));
       const state = budgetState(result.config, null);
       for (const line of describeState(state)) console.log(`  ${line}`);
       if (result.newBudget && state.daily) console.log(say('budget.both_limits', { usd: state.daily.usd }));
+      if (released) console.log(say('budget.stop_released'));
       console.log(say('budget.verify'));
     });
 
@@ -304,7 +318,9 @@ export function registerBudgetCommand(program) {
       const config = loaded();
       if (!config) return;
       writePrivateJson(configPath(), applyClear(config));
+      const released = releaseStop();
       console.log(say('budget.cleared'));
+      if (released) console.log(say('budget.stop_released'));
       console.log(say('budget.verify'));
     });
 }

@@ -273,6 +273,8 @@ def brake_line(b: dict) -> str:
                 + (f"it resumes by itself at {when}" if when else "no resume before the period ends"))
     elif why == "credit":
         head = "the provider's credit is exhausted; it resumes when a call goes through again"
+    elif why == "brake_error":
+        head = "the spending brake could not read its limits; it resumes by itself when it reads them"
     else:
         head = f"spending ceiling reached ({_usd(b['spent'])} of {_usd(b['ceiling'])})"
     return f"PAUSED by the spending brake — {head}. Sessions stay on; nobody works."

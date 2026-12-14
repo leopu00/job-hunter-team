@@ -9,6 +9,7 @@ position goes in it but the position's number, and one event is one notice.
 from __future__ import annotations
 
 import json
+import re
 import os
 import sqlite3
 import subprocess
@@ -44,10 +45,10 @@ def test_every_code_has_a_sentence_in_every_language_and_no_free_text():
             assert isinstance(text, str) and text.strip(), (code, lang)
             assert lang == "en" or text != english[f"web_action_notice.{code}"], (code, lang)
             # the only slot is the position's number, and only where there is a position
-            assert text.count("{") == (1 if code in wan.POSITION_CODES else 0), (code, lang)
+            assert set(re.findall(r"\{[^}]*\}?", text)) == ({"{position}"} if code in wan.POSITION_CODES else set()), (code, lang)
             assert "{position}" in text or code not in wan.POSITION_CODES
             assert wan.text_for(code, lang) == text
-    assert wan.body_for("apply_authorized_from_web", 42, "it").count("42") == 1
+    assert wan.body_for("apply_authorized_from_web", 42, "it").count("42") == 2
     # an unknown language falls back to English, not to an error
     assert wan.body_for("team_stopped_from_web", None, "xx") == english["web_action_notice.team_stopped_from_web"]
 

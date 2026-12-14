@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -179,4 +179,22 @@ test('the ceiling a day spread over the day: --daily-pace on and off, and it nee
   assert.equal('no_quota_cap' in applySet(on.config, { dailyUsd: 'none' }, { now: NOW }).config, false, 'no ceiling, no pace');
   assert.equal('no_quota_cap' in applyClear(on.config), false);
   assert.equal(budgetState(on.config, null).daily.pace, true);
+});
+
+test('a new amount takes away the stop the Capitano had committed to: paused on it, nobody else can (JHT-T383)', () => {
+  const b = box();
+  mkdirSync(join(b.home, 'state'));
+  const stop = join(b.home, 'state', 'spend-stop-at.json');
+  for (const args of [['set', '--usd', '5', '--minutes', '30'], ['set', '--daily-usd', '15'], ['set', '--usd', 'none'], ['clear']]) {
+    writeFileSync(stop, JSON.stringify({ usd: 2.4, by: 'capitano' }));
+    const r = jht(b, args);
+    assert.equal(r.status, 0, r.out);
+    assert.equal(existsSync(stop), false, args.join(' '));
+    assert.match(r.out, /The stop the Captain had committed to is gone/);
+  }
+  writeFileSync(stop, JSON.stringify({ usd: 2.4, by: 'capitano' }));
+  assert.equal(jht(b, ['set', '--always']).status, 0);
+  assert.equal(existsSync(stop), true, 'the hours are not the money');
+  assert.equal(jht(b, ['set', '--usd', 'lots', '--minutes', '30']).status, 1);
+  assert.equal(existsSync(stop), true, 'a refused change changes nothing');
 });

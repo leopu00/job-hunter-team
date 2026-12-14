@@ -1,7 +1,7 @@
 ---
 name: parse-cv
 description: Pre-process a CV/profile file (PDF, DOCX, ODT, RTF) into plain text BEFORE feeding it to the LLM context. Reduces token cost by 5-10x on long CVs and yields more reliable extraction than reading binary PDFs directly via multimodal vision. The Assistente calls this skill on every uploaded document in `$JHT_HOME/profile/sources/` before populating `candidate_profile.yml`. For images (jpg/png of paper CV) skip this skill — read them via vision directly (the LLM is multimodal). For unsupported formats the skill exits non-zero and the Assistente asks the user for an alternative.
-allowed-tools: Bash(pdftotext *), Bash(pandoc *), Bash(file *), Bash(test *), Bash(cat *), Bash(wc *), Bash(head *)
+allowed-tools: Bash(pdftotext *), Bash(python3 /app/agents/_skills/parse-cv/doc_text.py *), Bash(file *), Bash(test *), Bash(cat *), Bash(wc *), Bash(head *)
 ---
 <!-- @translation: hu, ai-translated 2026-06-06 -->
 
@@ -18,7 +18,7 @@ a strukturált adatokat (név, pozíció, készségek, tapasztalatok) a
 - Változó eredmények szkennelt PDF-ek / nem szabványos formátumok esetén
 - Csendes hiba .pages/.numbers fájloknál (nem olvasható Apple formátumok)
 
-**Előfeldolgozással** (ez a skill): a pdftotext/pandoc 50-200ms alatt
+**Előfeldolgozással** (ez a skill): a pdftotext/doc_text.py 50-200ms alatt
 kinyeri a nyers szöveget, az LLM csak a szöveget kapja (500-2000 token).
 Öt-tízszer kevesebb token, megbízhatóbb elemzés.
 
@@ -36,7 +36,7 @@ Az Asszisztens a parse-cv-t hívja:
 
 Már telepítve (ellenőrizd a `command -v` paranccsal):
 - `pdftotext` (a `poppler-utils` csomagon keresztül) — PDF → szöveg
-- `pandoc` — docx/odt/rtf/html → szöveg/markdown
+- `doc_text.py` — docx/odt/rtf → text (`.doc`: exit 6)
 - `file` — MIME típus felismerés
 - NEM elérhető: `tesseract` (OCR), `unrtf` — gyenge minőségű
   szkennelések esetén az LLM a multimodális vision-re támaszkodik,
@@ -70,14 +70,14 @@ case "$MIME" in
     fi
     ;;
   application/vnd.openxmlformats-officedocument.wordprocessingml.document|\
-  application/msword|\
   application/vnd.oasis.opendocument.text|\
   application/rtf|\
   text/rtf)
-    # Word/ODT/RTF: pandoc → plain text
-    OUT="$(pandoc -f auto -t plain --wrap=none "$SRC" 2>/dev/null)"
+    # Word/ODT/RTF: doc_text.py (docx | odt | rtf) → plain text
+    case "$MIME" in *wordprocessingml*) KIND=docx ;; *opendocument*) KIND=odt ;; *) KIND=rtf ;; esac
+    OUT="$(python3 /app/agents/_skills/parse-cv/doc_text.py "$KIND" "$SRC" 2>/dev/null)"
     if [ -z "$OUT" ]; then
-      echo "ERROR: pandoc non riesce a estrarre testo da $SRC ($MIME)"
+      echo "ERROR: doc_text.py non riesce a estrarre testo da $SRC ($MIME)"
       exit 5
     fi
     ;;
@@ -86,7 +86,7 @@ case "$MIME" in
     ;;
   *)
     echo "ERROR: MIME type non supportato: $MIME"
-    echo "       Formati supportati: pdf, docx, doc, odt, rtf, txt, md"
+    echo "       Formati supportati: pdf, docx, odt, rtf, txt, md"
     echo "       Per immagini usa vision multimodal direttamente."
     exit 6
     ;;
@@ -104,7 +104,7 @@ echo "$OUT"
 | 2 | Fájl nem található | Belső hiba, naplózás + kihagyás |
 | 3 | Fájl >5 MB | Kérdezd meg a felhasználót: "Ez a fájl nagy, tényleg önéletrajz? Csak az önéletrajzot küldd el." |
 | 4 | PDF szövegréteg nélkül (szkennelés) | Tartalék megoldás: olvasd a PDF-et multimodális vision-nel (az LLM "látja" a képet). Ha az is sikertelen, kérj újrapróbálkozást: "A szkennelés nehezen olvasható, tudsz élesebb fotót készíteni vagy elküldeni az eredeti Word/PDF fájlt?" |
-| 5 | pandoc hiba | Kérdezd: "A fájl sérültnek tűnik. Meg tudod próbálni újra exportálni a következőből: %s?" |
+| 5 | DOCX/ODT/RTF olvasható szöveg nélkül | Kérdezd: "Nem tudom elolvasni ennek a fájlnak a szövegét. El tudod küldeni PDF-ben?" |
 | 6 | Nem támogatott MIME típus (pl. Apple `.pages`) | Kérdezd: "Nem tudom olvasni ezt a formátumot. Ki tudod exportálni PDF-ként és újra elküldeni?" |
 
 ## Várt kimenet

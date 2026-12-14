@@ -238,10 +238,17 @@ function authWord(method) {
  * Whether the setup moves a team that is already saved to another service or another CLI (GLM → Claude, pi → codex): the agents
  * that are running read the service when their session STARTS, so they stay on the old one until they are stopped. No saved
  * team (or none with a provider) is no change; «moonshot» and «kimi» are the same service.
+ *
+ * How the agents sign in is read at their start too. `access` says what this setup saved: another `authMethod` than the saved
+ * one (a key, then the ChatGPT subscription) is a change, and so is a key that is not the one of before (`keyReplaced`): agents
+ * left on the old access go on being refused, or go on being billed.
  */
-export function serviceChanged(previous, providerName, harness) {
+export function serviceChanged(previous, providerName, harness, { authMethod, keyReplaced = false } = {}) {
   if (!previous || typeof previous !== 'object' || typeof previous.active_provider !== 'string') return false;
   const was = piApiProvider(previous.active_provider) ?? previous.active_provider;
   const now = piApiProvider(providerName) ?? providerName;
-  return was !== now || (previous.harness ?? DEFAULT_HARNESS) !== harness;
+  if (was !== now || (previous.harness ?? DEFAULT_HARNESS) !== harness) return true;
+  const savedAuth = previous.providers?.[previous.active_provider]?.auth_method;
+  if (authMethod && savedAuth && savedAuth !== authMethod) return true;
+  return keyReplaced === true;
 }
