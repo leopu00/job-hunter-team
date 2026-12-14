@@ -45,8 +45,8 @@ Keep the app open while it works.
    without it, the app says so before installing anything. It creates a Podman
    machine with 2 CPUs, 4 GiB of memory and a disk of up to 30 GiB, so a Mac with
    at least 16 GB of RAM is recommended. There is no desktop app for Linux in this version:
-   the terminal installer (`install.sh`) sets up rootless Podman (5.0 or later)
-   with podman-compose. For a VPS, enter its address, the SSH user, the port
+   the terminal installer (`install.sh`) sets up rootless Podman (5.0 or later;
+   on Ubuntu 24.04 LTS, its own 4.9.3). For a VPS, enter its address, the SSH user, the port
    and the private key file, which stays on this computer.
 5. **Choose the provider.** Select Codex, then
    **Review the setup**. You sign in with your subscription later in the setup:

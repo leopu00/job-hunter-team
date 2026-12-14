@@ -67,8 +67,9 @@ LANDING = text("web/app/components/landing/LandingI18n.tsx")
 
 
 def test_the_linux_step_says_what_the_linux_installer_needs():
-    # rootless Podman at the versions the installer enforces, with a sudo that asks for no password
-    assert 'PODMAN_MIN_VERSION="5.0.0"' in INSTALL and 'PODMAN_COMPOSE_MIN_VERSION="1.1.0"' in INSTALL
+    # rootless Podman at the versions the installer enforces (Ubuntu 24.04 LTS keeps its own 4.9.3); podman-compose is JHT's own
+    assert 'PODMAN_MIN_VERSION="5.0.0"' in INSTALL and 'PODMAN_NOBLE_MIN_VERSION="4.9.3"' in INSTALL
+    assert "podman-compose-ensure" in INSTALL and "PODMAN_COMPOSE_MIN_VERSION" not in INSTALL
     assert "sudo -n" in INSTALL
 
 

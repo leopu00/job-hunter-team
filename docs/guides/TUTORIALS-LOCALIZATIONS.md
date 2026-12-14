@@ -48,7 +48,7 @@ mentre lavora.
    con 2 CPU, 4 GiB di memoria e un disco fino a 30 GiB, quindi si consiglia
    un Mac con almeno 16 GB di RAM. Su Linux non c'è l'app desktop in questa versione:
    l'installer da terminale (`install.sh`) prepara Podman rootless (5.0 o
-   successivo) con podman-compose.
+   successivo; su Ubuntu 24.04 LTS il suo 4.9.3).
    Per una VPS inserisci indirizzo, utente SSH, porta
    e file della chiave privata, che resta su questo computer.
 5. **Scegli il provider.** Seleziona Codex, poi
@@ -228,7 +228,7 @@ trabaja.
    Podman con 2 CPU, 4 GiB de memoria y un disco de hasta 30 GiB, por lo que
    se recomienda un Mac con al menos 16 GB de RAM. En Linux no hay app de escritorio en esta versión:
    el instalador de terminal (`install.sh`) prepara Podman sin root (5.0 o
-   posterior) con podman-compose.
+   posterior; en Ubuntu 24.04 LTS, su propia 4.9.3).
    Para un VPS,
    introduce su dirección, el usuario SSH, el puerto y el archivo de la clave
    privada, que se queda en este ordenador.
@@ -417,7 +417,7 @@ ordinateur. Gardez l'application ouverte pendant qu'elle travaille.
    GiB de mémoire et un disque allant jusqu'à 30 GiB : un Mac avec au moins 16
    Go de RAM est recommandé. Sous Linux, il n'y a pas d'application de bureau dans cette version :
    l'installeur en terminal (`install.sh`) prépare Podman sans root (5.0 ou
-   plus récent) avec podman-compose.
+   plus récent ; sur Ubuntu 24.04 LTS, sa propre version 4.9.3).
    Pour un VPS, saisissez son adresse,
    l'utilisateur SSH, le port et le fichier de la clé privée, qui reste sur cet
    ordinateur.
@@ -609,8 +609,8 @@ geöffnet, während sie arbeitet.
    eine Podman-Maschine mit 2 CPUs, 4 GiB Arbeitsspeicher und einer Festplatte
    bis 30 GiB an, deshalb wird ein Mac mit mindestens 16 GB RAM empfohlen.
    Für Linux gibt es in dieser Version keine Desktop-App:
-   der Installer im Terminal (`install.sh`) richtet Podman ohne Root (ab 5.0)
-   mit podman-compose ein.
+   der Installer im Terminal (`install.sh`) richtet Podman ohne Root ein (ab 5.0;
+   unter Ubuntu 24.04 LTS dessen eigene Version 4.9.3).
    Für einen VPS gibst du
    seine Adresse, den SSH-Benutzer, den Port und die Datei des privaten
    Schlüssels ein, der auf diesem Computer bleibt.
@@ -803,7 +803,7 @@ trabalha.
    uma máquina Podman com 2 CPU, 4 GiB de memória e um disco até 30 GiB, por
    isso recomenda-se um Mac com pelo menos 16 GB de RAM. Para Linux não há app de ambiente de trabalho nesta versão:
    o instalador de terminal (`install.sh`) prepara o Podman sem root (5.0 ou
-   posterior) com podman-compose.
+   posterior; no Ubuntu 24.04 LTS, a sua própria 4.9.3).
    Para
    uma VPS, introduz o endereço, o utilizador SSH, a porta e o ficheiro da
    chave privada, que fica neste computador.
@@ -990,8 +990,8 @@ számítógépedtől függ. Hagyd nyitva az alkalmazást, amíg dolgozik.
    az alkalmazás ezt még a telepítés előtt jelzi. Létrehoz egy Podman-gépet 2
    CPU-val, 4 GiB memóriával és legfeljebb 30 GiB-ra növekvő lemezzel, ezért
    legalább 16 GB RAM-mal rendelkező Mac ajánlott. Linuxra ebben a verzióban nincs asztali app:
-   a terminálos telepítő (`install.sh`) root nélküli Podmant (5.0 vagy újabb)
-   állít be podman-compose-szal.
+   a terminálos telepítő (`install.sh`) root nélküli Podmant állít be
+   (5.0 vagy újabb; Ubuntu 24.04 LTS-en a saját 4.9.3-as verzióját).
    VPS esetén
    add meg a címét, az SSH-felhasználót, a portot és a privát kulcs fájlját,
    amely ezen a számítógépen marad.

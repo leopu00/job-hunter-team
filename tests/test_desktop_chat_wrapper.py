@@ -14,6 +14,7 @@ from podman_machine_fixture import (
     write_machine_config,
     write_macos_host_tools,
 )
+from private_podman_compose import serve_installed
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -282,6 +283,8 @@ case "$*" in
   "info --format {{.Host.Security.Rootless}} {{.Host.ServiceIsRemote}}")
     printf '%s %s\n' "$JHT_TEST_PODMAN_ROOTLESS" "$remote"
     exit 0 ;;
+  # the image is here, and copied for the user before `up`
+  "image exists "*|"image inspect "*|"container inspect "*|"create --name jht-image-prepare "*|"rm -f jht-image-prepare") exit 0 ;;
 esac
 exit 93
 """,
@@ -323,6 +326,8 @@ esac
     # carries both, and the attestation of an existing container expects both.
     env["JHT_TEST_CONFIG_FILES"] = f"{runtime}/docker-compose.yml,{runtime}/docker-compose.podman-linux.yml"
     env["CONTAINER_CONNECTION"] = "user-default-machine"
+    (runtime / "bin").mkdir(mode=0o700, exist_ok=True)
+    serve_installed(wrapper, runtime, tmp_path / "origin", provider)
     return wrapper, env, log
 
 

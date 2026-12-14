@@ -15,7 +15,7 @@ with your infrastructure provider before you start.
   that is not `root`. The team runs in rootless Podman: the app refuses to
   install it as the administrator.
 - Passwordless `sudo` for that user, so the installer can add what is missing:
-  `podman`, `podman-compose`, `uidmap`, a subordinate ID range in
+  `podman`, `uidmap`, a subordinate ID range in
   `/etc/subuid` and `/etc/subgid`, and linger for the user. Without it, ask the
   server's administrator to prepare those before you start.
 - An ed25519 SSH host key on the server: the app confirms the server's
