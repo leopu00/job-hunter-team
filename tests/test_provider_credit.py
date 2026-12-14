@@ -25,6 +25,9 @@ RATE_LIMIT = "429 Rate limit reached for requests: please retry after 20 seconds
                                                    (RATE_LIMIT, None), ("500 server error", None), ("", None), (None, None),
                                                    ("500 upstream error, request id 1113, try again", None),
                                                    ("503 gateway at 11:13, port 1113 unreachable", None),
+                                                   ('400 {"type":"error","error":{"type":"invalid_request_error","message":"Your credit balance is too '
+                                                    'low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits."}}', "anthropic"),
+                                                   ('400 {"type":"error","error":{"type":"invalid_request_error","message":"max_tokens: too low"}}', None),
                                                    ('429 {"error":{"code":1113,"message":"x"}}', "zai")])
 def test_only_the_words_of_a_credit_that_is_gone_are_told(message, provider):
     assert provider_credit.credit_gone(message) == provider
@@ -130,8 +133,8 @@ def test_an_answer_from_before_the_setup_changed_the_service_is_no_verdict_on_th
     os.utime(config, (NOW - 60, NOW - 60))
     assert provider_credit.exhausted(tmp_path, NOW) is None
     # the new service refuses too, after the setup: that answer is newer and counts
-    session(tmp_path, "assistente", [error_row(stamp(-120), "zai", ZAI_1113), error_row(stamp(-20), "anthropic", "402 credit balance is too low")])
-    assert provider_credit.exhausted(tmp_path, NOW) is None, "the words of Anthropic are not one of the signs: unchanged"
+    session(tmp_path, "assistente", [error_row(stamp(-120), "zai", ZAI_1113), error_row(stamp(-20), "anthropic", "400 Your credit balance is too low to access the Anthropic API")])
+    assert provider_credit.exhausted(tmp_path, NOW)["provider"] == "anthropic"
     session(tmp_path, "assistente", [error_row(stamp(-120), "zai", ZAI_1113), error_row(stamp(-20), "zai", ZAI_1113)])
     assert provider_credit.exhausted(tmp_path, NOW)["provider"] == "zai"
 

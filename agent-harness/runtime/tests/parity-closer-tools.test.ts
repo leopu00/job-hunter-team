@@ -485,6 +485,10 @@ describe.skipIf(skills === null || !pythonReady)("apply_gate against apply_gate.
       db.prepare(
         "INSERT INTO email_application_attempts (position_id, idempotency_key, state, message_id, recipients_json, body_sha256, attachments_json, send_started_at) VALUES (9, 'k', 'send_started', 'm', '[]', 'h', '[]', '2026-09-20T10:00:00Z')",
       ).run();
+      // Its step already told the person: the plain read of the Python gate tells an email cut in the middle, and here nobody
+      // carries the message (the notices are not part of the port).
+      mkdirSync(join(home, ".cache", "apply-flow"), { recursive: true });
+      writeFileSync(join(home, ".cache", "apply-flow", "notices.json"), JSON.stringify({ sent: ["9:send_outcome_unknown:2026-09-20 10:00:00"] }));
       position(db, { id: 10 });
       application(db, 10);
       checkpoint(10, { state: "denied", updated_at: "2026-09-21T00:00:00Z" }, "email-application");
@@ -495,6 +499,12 @@ describe.skipIf(skills === null || !pythonReady)("apply_gate against apply_gate.
       position(db, { id: 12 });
       application(db, 12);
       checkpoint(12, { state: "blocked_human", reason: "cv_pdf_layout_bad", updated_at: "2026-09-21T00:00:00Z" }, "email-application");
+      // 13-15: an email held back by a stop or a pause of the team is free again without a new yes.
+      ["team_stopped", "team_paused", "agent_paused"].forEach((reason, n) => {
+        position(db, { id: 13 + n });
+        application(db, 13 + n);
+        checkpoint(13 + n, { state: "denied", reason, updated_at: "2026-09-21T00:00:00Z" }, "email-application");
+      });
     };
     const runs = compareGate([["queue", "--json"], ["queue"]], seed, true);
     expect(runs[0]![0]).toContain('"reason": "queue_ready"');

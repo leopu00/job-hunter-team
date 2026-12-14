@@ -23,6 +23,9 @@ function sandbox() {
     active_provider: "openai",
     providers: { openai: { auth_method: "subscription" } },
   }), "utf-8");
+  // the first questions are over: before this file `jht doctor` expects the Assistente alone
+  mkdirSync(path.join(home, "profile"), { recursive: true });
+  writeFileSync(path.join(home, "profile", "ready.flag"), "", "utf-8");
   writeExec(path.join(bin, "tmux"), [
     "case \"$*\" in",
     "  *list-sessions*) printf 'ASSISTENTE\\nCAPITANO\\nMENTOR\\nSENTINELLA\\nSCOUT-1\\nunrelated\\n' ;;",

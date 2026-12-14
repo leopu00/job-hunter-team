@@ -2,7 +2,7 @@
 // Every other text is said in English (texts.js, PARTIAL).
 export default {
   "credit.gone": "Das Guthaben bei {provider} ist aufgebraucht: Die Agenten können nicht antworten. Lade es auf der Seite des Anbieters auf; das Team macht innerhalb einer halben Stunde von selbst weiter.",
-  "release.codex_legacy": "Das ChatGPT-Abo (Codex) wird neuen Nutzern seit 0.4.0 nicht mehr angeboten: Dein Team arbeitet weiter; um zu GLM, Kimi, OpenAI oder Claude mit einem API-Schlüssel zu wechseln: jht setup",
+  "release.codex_legacy": "Das ChatGPT-Abo (Codex) wird neuen Nutzern seit 0.4.0 nicht mehr angeboten: Dein Team arbeitet weiter; um zu Pi zu wechseln, mit einem API-Schlüssel von OpenAI oder Claude oder mit dem ChatGPT-Abo: jht setup",
   "team.starting_container": "Starte die Agenten im jht-Container...",
   "team.result": "Ergebnis: {started}, {skipped}{errors}",
   "team.n_started": "{n} gestartet",
@@ -91,7 +91,7 @@ export default {
   "budget.paused_hour": "Das Team ist pausiert: Es hat in der letzten Stunde {spent} Tokens verbraucht, dein Stundenlimit ({ceiling}). Es macht von selbst weiter, wenn die Stundenzahl darunter fällt.",
   "budget.paused_credit": "Das Team ist pausiert: Das Guthaben deines Kontos beim KI-Anbieter ist aufgebraucht. Lade es auf: Das Team macht von selbst weiter, sobald wieder ein Aufruf durchgeht.",
   "budget.stop_released": "Das Limit, das sich der Kapitän gesetzt hatte, gilt nicht mehr: Es gelten nur die oben genannten.",
-  "agents.paused_user": "Das Team ist pausiert (auf deinen Wunsch): Die Sitzungen bleiben an und niemand arbeitet, bis du sagst, dass es weitergeht.",
+  "agents.paused_user": "Das Team ist pausiert (auf deinen Wunsch): Die Sitzungen bleiben an und niemand arbeitet, bis du sagst, dass es weitergeht. Zum Fortsetzen: jht standby off",
   "agents.tools_switching": "Das Team wechselt auf die vollständigen Werkzeuge der Scouts: Es startet in ein paar Minuten von selbst wieder. Du musst nichts tun.",
   "agents.paused_standby": "Das Team ist bis {until} im Standby: Die Sitzungen bleiben an und niemand arbeitet.",
   "budget.spend_now_today": "Heute ausgegeben: ${spent} · ${rate} pro Minute in den letzten {window} Min. (aktualisiert um {at})",
@@ -161,7 +161,7 @@ export default {
   "chat.answer.reason.code_mismatch": "dieser Code ist nicht der der offenen Frage",
   "chat.answer.reason.reply_not_an_option": "das ist keine der Optionen",
   "chat.card.answer_number": "Antworte mit der Nummer (sind mehrere Karten offen, schreib zuerst den Code, z. B. «{code} 1»).",
-  "chat.card.answer_in_app": "Auf dieser Karte kann man mehrere Optionen wählen: Antworte in der App.",
+  "chat.card.answer_in_app": "Auf dieser Karte kann man mehrere Optionen wählen: Schreib im Chat, welche.",
   "chat.card.question": "Frage",
   "chat.repl.unreadable": "(der Chat lässt sich hier nicht lesen: /pane zeigt das Terminal)",
   "chat.repl.empty": "(leer)",
@@ -399,4 +399,10 @@ export default {
   "budget.both_limits": "Die Tagesobergrenze von {usd} $ bleibt: Das Team stoppt bei der Grenze, die es zuerst erreicht. Um heute mehr auszugeben, erhöhe die Obergrenze mit: jht budget set --daily-usd <Dollar>",
   "budget.error_config": "Keine Konfiguration gefunden: Führe zuerst jht setup aus.",
   "budget.error_unreadable": "Die Konfiguration (jht.config.json) ist nicht lesbar: Es wurde nichts geändert.",
+  "chat.team_off": "das Team läuft nicht",
+  "chat.team_off_why": "Als «{agent}» ist noch niemand da, mit dem du reden kannst.",
+  "chat.start_with": "Starte mit: {command}",
+  "chat.agent_off": "«{agent}» läuft nicht",
+  "chat.agent_off_why": "Jetzt aktiv: {names}.",
+  "positions.none": "Keine Stellen anzuzeigen. Die Scouts fügen sie hinzu, sobald sie welche finden: jht team status sagt, ob das Team arbeitet.",
 };

@@ -591,6 +591,32 @@ def _notary():
     return apply_notary
 
 
+# The team stopped by the person (`jht team stop --all`, Stop in the app), or the team or the closer in pause: nothing goes out,
+# and the yes is not spent.
+TEAM_BRAKES = ("team_stopped", "team_paused", "agent_paused")
+
+
+def team_brake(jht_home: Path | None = None) -> str:
+    """Which of TEAM_BRAKES holds the sends now, or "". The marks are the ones the watchdogs read: files of the team's home.
+    They are brakes and not a wall: an agent can write there. What an agent cannot make is the yes, which stays the broker's.
+    A mark of a pause that is there and cannot be read holds too: the watchdogs take it for no pause, a send does not."""
+    home = jht_home or _jht_home()
+    if os.path.lexists(home / ".team-halted.flag"):
+        return "team_stopped"
+    try:
+        import agent_pause
+        import standby
+    except ImportError:  # pragma: no cover - package import
+        from shared.skills import agent_pause, standby
+    for brake, state in (("team_paused", lambda: standby.status(home=home)), ("agent_paused", lambda: agent_pause.status("CLOSER-1", home=home))):
+        try:
+            if state()["state"] not in ("off", "expired"):
+                return brake
+        except Exception:  # noqa: BLE001 — a mark nobody can read is not a go
+            return brake
+    return ""
+
+
 def claim_verdict(position_id: int, *, url: str | None = None, address: str | None = None) -> Verdict:
     """The last decision before the send: the broker gives the authorisation once, and only for
     the destination the person saw. `url` is the page the application is about to be submitted
@@ -610,6 +636,11 @@ def claim_verdict(position_id: int, *, url: str | None = None, address: str | No
             "the application would go to a place with no closed destination",
             {"position_id": pid},
         )
+    # Read here, after everything else and before the yes is spent: a run that a stop left alive ends at this line.
+    brake = team_brake()
+    if brake:
+        return Verdict(False, brake, "the team is stopped or paused: nothing goes out, and the yes stays for later",
+                       {"position_id": pid, "destination": destination})
     claimed, why, held = notary.claim(pid, destination)
     if claimed and held.get("origin") == WEB_ORIGIN:  # a broker of before, see `position_verdict`
         claimed, why = False, WEB_YES_CLOSED
@@ -1030,9 +1061,10 @@ def _email_hold(
     state = data.get("state")
     if state not in EMAIL_HELD_STATES:
         return ""
-    if data.get("reason") in CV_LAYOUT_REASONS:
+    if data.get("reason") in (*CV_LAYOUT_REASONS, *TEAM_BRAKES):
         # Same rule as the browser checkpoint: the CV is judged from the file on
         # every queue read, so a CV rendered again is not kept out by this stop.
+        # A stop or a pause of the team ends without a new yes.
         return ""
     held_at = _parse_instant(data.get("updated_at"))
     asked_at = _parse_instant(authorised_at)

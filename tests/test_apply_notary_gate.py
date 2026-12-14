@@ -136,3 +136,53 @@ def test_the_flow_asks_the_broker_right_before_the_click():
     click = source.index("recipe.submit(active_page)", marker)
     assert cap < claim < marker < click
     assert "self._release_cap_slot(slot)\n            return self._deny(checkpoint, claim" in source
+
+
+def _brake(home, reason):
+    """The mark as its own writer leaves it: `jht team stop --all`, standby.py, agent_pause.py. Returns the file."""
+    import agent_pause
+
+    if reason == "agent_paused":
+        agent_pause.pause("CLOSER-1", home=home, notify=False)
+        return agent_pause.marker_path("CLOSER-1", home)
+    mark = home / {"team_stopped": ".team-halted.flag", "team_paused": ".team-standby.flag"}[reason]
+    mark.write_text("" if reason == "team_stopped" else json.dumps({"mode": "pause", "manual": True, "until": "2999-01-01T00:00:00Z"}))
+    return mark
+
+
+@pytest.mark.parametrize("reason", apply_gate.TEAM_BRAKES)
+def test_a_team_stopped_or_paused_sends_nothing_and_the_yes_stays(box, register, reason):
+    register.host("record", "1", FLAG_AT, "web:example.com")
+    mark = _brake(box, reason)
+    page = apply_flow._default_authorisation_claimer(position_id=1, url="https://jobs.example.com/apply")
+    assert (page.allowed, page.reason) == (False, reason)
+    out = flow(box).send()
+    assert (out.state, out.reason) == ("denied", reason)
+    assert FakeTransport.sends == []
+    assert sql(box, "SELECT state FROM apply_cap_reservations") == [("released",)]
+    assert register.socket("apply.check", {"position_id": 1})["proven"] is True
+    mark.unlink()
+    # back at work: the same yes is in the queue again, and sends once
+    held = apply_gate.application_queue(db_path=str(box / "jobs.db"))["held"]
+    assert "email_denied" not in [item["reason"] for item in held]
+    assert flow(box).send().state == "sent"
+    assert len(FakeTransport.sends) == 1
+
+
+def test_a_pause_that_ran_out_holds_nothing(box):
+    (box / ".team-standby.flag").write_text(json.dumps({"mode": "pause", "until": "2001-01-01T00:00:00Z"}))
+    assert apply_gate.team_brake() == ""
+
+
+@pytest.mark.parametrize("damage", ("", "{ half", "{}", "[]", "a folder"))
+@pytest.mark.parametrize("reason", ("team_paused", "agent_paused"))
+def test_a_pause_that_cannot_be_read_holds_the_send(box, register, reason, damage):
+    register.host("record", "1", FLAG_AT, "web:example.com")
+    mark = _brake(box, reason)
+    if damage == "a folder":
+        mark.unlink()
+        mark.mkdir()
+    else:
+        mark.write_text(damage)
+    assert apply_flow._default_authorisation_claimer(position_id=1, url="https://jobs.example.com/apply").reason == reason
+    assert register.socket("apply.check", {"position_id": 1})["proven"] is True

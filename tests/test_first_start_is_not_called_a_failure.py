@@ -58,7 +58,9 @@ def test_the_swap_never_waits_for_a_password_nobody_is_asked_for(tmp_path, open_
     log = tmp_path / "calls.log"
     log.write_text("")
     tools = {
-        "sudo": f'echo "sudo $*" >> "{log}"\n[ "$1" = -n ] || {{ echo WAITS >> "{log}"; exit 1; }}\n{"exit 0" if open_sudo else "exit 1"}',
+        # `tee` reads what it is given, as the real one: a printf whose reader has already gone ends the script now and then (141)
+        "sudo": f'echo "sudo $*" >> "{log}"\n[ "$1" = -n ] || {{ echo WAITS >> "{log}"; exit 1; }}\n'
+                f'case " $* " in *" tee "*) cat >/dev/null ;; esac\n{"exit 0" if open_sudo else "exit 1"}',
         # 4 GB of memory and no swap, whatever this computer has
         "awk": 'case "$*" in *MemTotal*) echo 4000000 ;; *SwapTotal*) echo 0 ;; *) exec /usr/bin/awk "$@" ;; esac',
         "id": 'case "$*" in -u) echo 1000 ;; *) exec /usr/bin/id "$@" ;; esac',

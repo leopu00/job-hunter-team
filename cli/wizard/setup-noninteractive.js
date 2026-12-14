@@ -273,7 +273,7 @@ export async function runNonInteractiveSetup(opts) {
 /** The key from the standard input, or null (and the reason said, exit code 1) when none came or it is too big for a key. */
 async function readStdinKey(stream) {
   if (stream.isTTY) {
-    console.error(pc.red('--api-key-stdin reads the key from a pipe: nothing is typed here (example: "type key.txt | jht setup ... --api-key-stdin").'));
+    console.error(pc.red('--api-key-stdin reads the key from a pipe: nothing is typed here (example: "jht setup ... --api-key-stdin < key.txt").'));
     process.exitCode = 1;
     return null;
   }
@@ -411,5 +411,7 @@ function saveNonInteractiveConfig({ providerName, selectedProvider, authMethod, 
     console.log(pc.dim(harness === 'pi' && !subscriptionConfig
       ? '  ' + t('chatgpt_login.next_step') + '\n'
       : '  Then start the CLI OAuth login provider (device flow).\n'));
+  } else {
+    console.log(pc.dim('  Next step: jht team start\n'));
   }
 }
