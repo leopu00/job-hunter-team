@@ -18,12 +18,14 @@ thing inside a budget. State lives in a local SQLite database with a
 job-search data model — `positions`, `companies`, `scores`, `applications`,
 `position_tickets` (see `shared/skills/_db.py`).
 
-**It is not an auto-applier.** Nothing in the codebase submits an application,
-fills a form or answers a recruiter for you. Drafts are written to
-`~/Documents/Job Hunter Team/output`; the `applications` table records
-`applied`, `applied_at` and `applied_via` **after you tell it you applied**.
-The team's output is a shortlist and a set of documents — the send button
-stays yours.
+**It is not a bulk auto-applier.** Sending is off until you turn it on. Then JHT
+submits a form on a website only for a position you authorised yourself, one
+position at a time (`jht apply request <id>`): after that yes the team fills in the
+form and sends it without asking a second time. On LinkedIn it never submits an
+application, not even with your yes. Until you turn sending on, the team's output is
+a shortlist and a set of documents, written to
+`~/Documents/Job Hunter Team/output`, and you apply yourself. The rules are in the
+[README](../../README.md#the-rules).
 
 It is also not a bulk board scraper. A Scout processes **one position per
 iteration** through dedup, link verification, job-description fetch and filter
@@ -52,9 +54,9 @@ installed; a computer that ran JHT on one of them is told what to do
 
 Three separate things, only one of which JHT influences:
 
-1. **The AI provider**, which JHT does not include or resell: in 0.4.0, an API key for GLM,
-   Kimi, OpenAI or Claude billed per call; set a daily ceiling and the team pauses there, without one nothing stops
-   the spending (the ChatGPT subscription is not in this version). JHT counts that ceiling itself, so
+1. **The AI provider**, which JHT does not include or resell: in 0.4.0, an API key for OpenAI
+   or Claude billed per call, or a ChatGPT subscription; with a key, set a daily ceiling and the team pauses there, without one nothing stops
+   the spending (GLM and Kimi are paused in this version). JHT counts that ceiling itself, so
    it is not a hard limit: the safe one is the limit you set with the provider. Plans, measured costs and the ceiling:
    [`PROVIDERS.md`](PROVIDERS.md).
 2. **A host**: your own PC costs you power, a VPS costs its monthly fee. The
